@@ -1,0 +1,26 @@
+# 031. Footnotes, code blocks, images
+
+**Depends on:** 026  
+**Read (design docs):** `docs/design/03-source-format.md`, `docs/design/06-page-layout.md`  
+**Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
+
+## Goal
+
+Footnotes, highlighted code blocks, images with width.
+
+## Scope
+
+- Footnote emission and `footnote` style
+- Code blocks with language highlighting in style `code`
+- Images: path resolution relative to the source file, `width` attribute
+
+## Acceptance (each item is a test or a verifiable result)
+
+- [ ] Footnote text appears at page bottom in the footnote style (integration)
+- [ ] Unknown code language falls back to plain with a warning
+- [ ] Missing image file is an error with position
+- [ ] Image width in `%` and absolute lengths
+
+## Done when
+
+All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.

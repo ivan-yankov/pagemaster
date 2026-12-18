@@ -1,0 +1,31 @@
+# 026. Equations, figures, tables, appendices, references
+
+**Depends on:** 024, 020, 016, 017  
+**Read (design docs):** `docs/design/05-numbering-and-lists.md`, `docs/design/07-math-refs-bibliography.md`, `docs/design/08-typst-backend.md`  
+**Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
+
+## Goal
+
+Numbered display equations, captioned figures and tables, appendices, cross-references.
+
+## Scope
+
+- Display equation centred, number at the right margin, optional label, `{-}`
+- Figure/table/scheme counters, captions with localized label and `caption_sep`
+- `{appendix}` switch; `{@label}` references using `refs.<kind>` formats
+
+## Acceptance (each item is a test or a verifiable result)
+
+- [ ] Golden and integration: `({h1}.{n})` and `({n})` equation formats
+- [ ] Unnumbered equation has no number and does not advance the counter
+- [ ] References show the displayed number, enclosure included once
+- [ ] Labelled and unlabelled equations both numbered; only labelled ones referenceable
+- [ ] Appendix numbering and dependent counters
+
+## Invariants covered
+
+INV-REF-1, INV-REF-2, INV-REF-4, INV-NUM-4, INV-NUM-5
+
+## Done when
+
+All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.

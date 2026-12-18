@@ -1,0 +1,127 @@
+# Implementation backlog
+
+Ordered tasks for building PageMaster. This is the only place that says what to do next; the design docs (`../design/`) say how the system must behave.
+
+## Rules
+
+- Numbers are permanent unique identifiers. Execution order is decided by dependencies: take the lowest-numbered `todo` task whose *Depends on* tasks are all `done`. New tasks get the next free number and may have to be done before lower numbers; dependencies say so.
+- One task = one session. Each task is independent enough to be tested on its own: it ends with passing tests (or, for spikes, recorded results).
+- Order follows the system logic: verify Typst (A), foundation with no Typst needed (B), source front end (C), Typst backend (D), page layout (E), delivery (F).
+- Every task file lists the design docs to read. Read only those.
+- Tasks using Typst have tests that are skipped when Typst is not installed.
+
+## How to run a task
+
+Slash commands live in `/.claude/commands/`. They hold the procedure, so you do not retype it.
+
+| Command | What it does |
+|---|---|
+| `/status` | progress, the next task, blocked tasks, inconsistencies (read-only) |
+| `/task NNN` | runs task NNN: checks dependencies, sets `doing`, runs the task's agents in order, runs the tests, ticks verified acceptance boxes, sets `done` only if everything passes |
+| `/review NNN` | read-only review of task NNN by `design-reviewer` |
+| `/newtask <feature\|change\|bug> <text>` | adds a task with the next unique number through `backlog-manager` |
+
+Full owner guide (Bulgarian): `workflow.bg.md`.
+
+Normal loop:
+
+1. `/status` shows the next task.
+2. `/task NNN` (start from a fresh session or after `/clear`).
+3. You check the result yourself (below). Commit with `T0NN: summary`.
+4. If a decision changed, ask for `doc-keeper` to update the docs (BG and EN together).
+
+## After each task: what the owner checks
+
+Do not rely on the agent's own report.
+
+1. `git diff --stat`: only files named in the task's Scope changed (plus docs updated by `doc-keeper`).
+2. `go vet ./... && go test ./...` is green (Go tasks). For spike tasks: the Results table is filled with evidence.
+3. Every acceptance box in the task file is ticked, and `/review NNN` says PASS.
+4. The status in the table matches the task file. `/status` flags mismatches.
+
+The commands and `CLAUDE.md` are instructions to a model, not enforcement: these four checks are what makes the process reliable.
+
+## Working within a Claude Pro plan
+
+- One task per session; commit at the end; start the next task in a fresh session.
+- Start a session with `/task NNN`; use `/clear` or a new session between tasks.
+- Use the strongest model for spikes (001-004), emitter and layout tasks (022-030); a lighter model is enough for config, tests and CLI tasks.
+- If a usage limit interrupts a task, commit work in progress; the unfinished acceptance boxes in the task file are the handoff.
+
+## Task list and status
+
+Status values: `todo`, `doing`, `done`.
+
+
+### A. Verification (no Go code)
+
+| # | Task | Depends on | Status |
+|---|---|---|---|
+| 001 | [Spike: Typst environment, fonts, diagnostics](backlog/001-spike-typst-environment.md) | - | todo |
+| 002 | [Spike: numbering, counters, references](backlog/002-spike-numbering-and-refs.md) | 001 | todo |
+| 003 | [Spike: spacing sums, list and heading layout](backlog/003-spike-spacing-lists-headings.md) | 001 | todo |
+| 004 | [Spike: keep rules, columns, bibliography, PDF standards](backlog/004-spike-pagination-bibliography-pdfa.md) | 001 | todo |
+
+### B. Foundation (pure Go, no Typst needed)
+
+| # | Task | Depends on | Status |
+|---|---|---|---|
+| 005 | [Repository bootstrap and CLI shell](backlog/005-repo-bootstrap-and-cli-shell.md) | 001 | todo |
+| 006 | [Config schema and strict loading](backlog/006-config-schema-and-loading.md) | 005 | todo |
+| 007 | [Built-in assets, defaults, template merge, locales](backlog/007-builtin-assets-defaults-and-locales.md) | 006 | todo |
+| 008 | [Style flattening and validation](backlog/008-style-flattening.md) | 007 | todo |
+| 009 | [Spacing gap resolver](backlog/009-spacing-gap-resolver.md) | 008 | todo |
+| 010 | [Project discovery and `pgm check` (config)](backlog/010-project-discovery-and-check-command.md) | 007, 009 | todo |
+
+### C. Source front end (pure Go)
+
+| # | Task | Depends on | Status |
+|---|---|---|---|
+| 011 | [Document IR and label table](backlog/011-ir-and-label-table.md) | 005 | todo |
+| 012 | [Markdown core blocks](backlog/012-markdown-core-blocks.md) | 011 | todo |
+| 013 | [Attributes and labels](backlog/013-attributes-and-labels.md) | 012 | todo |
+| 014 | [Fenced divs](backlog/014-fenced-divs.md) | 013 | todo |
+| 015 | [Block directives](backlog/015-block-directives.md) | 013 | todo |
+| 016 | [Math capture](backlog/016-math-capture.md) | 013 | todo |
+| 017 | [Figures, tables, footnotes, citations, cross-references](backlog/017-figures-tables-footnotes-citations-refs.md) | 013, 016 | todo |
+| 018 | [Front matter and multi-file content](backlog/018-front-matter-and-multifile.md) | 012, 010 | todo |
+| 019 | [Numbering patterns and counters](backlog/019-numbering-patterns.md) | 006 | todo |
+| 020 | [Semantic checks and `pgm check` (document)](backlog/020-semantic-checks.md) | 017, 018, 019, 009 | todo |
+
+### D. Typst backend
+
+| # | Task | Depends on | Status |
+|---|---|---|---|
+| 021 | [Typst runner](backlog/021-typst-runner.md) | 005, 001 | todo |
+| 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007 | todo |
+| 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009 | todo |
+| 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003 | todo |
+| 025 | [Lists and offsets](backlog/025-lists-and-offsets.md) | 024, 020, 003 | todo |
+| 026 | [Equations, figures, tables, appendices, references](backlog/026-equations-figures-tables-appendices-refs.md) | 024, 020, 016, 017 | todo |
+
+### E. Page layout
+
+| # | Task | Depends on | Status |
+|---|---|---|---|
+| 027 | [Page setup, headers, footers, page numbering](backlog/027-page-setup-headers-footers.md) | 023, 004 | todo |
+| 028 | [Title page, boxes, vertical alignment](backlog/028-titlepage-boxes-valign.md) | 027 | todo |
+| 029 | [Page layouts, columns, keep rules, lists of figures and tables](backlog/029-layouts-columns-keep-rules-lists-of-figures.md) | 027, 026, 004 | todo |
+| 030 | [Bibliography and citations](backlog/030-bibliography-and-citations.md) | 026, 004, 020 | todo |
+| 031 | [Footnotes, code blocks, images](backlog/031-footnotes-code-images.md) | 026 | todo |
+| 032 | [Alphabetical index (optional)](backlog/032-alphabetical-index.md) | 026 | todo |
+
+### F. Delivery
+
+| # | Task | Depends on | Status |
+|---|---|---|---|
+| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020 | todo |
+| 034 | [`pgm add` (optional)](backlog/034-add-command.md) | 033 | todo |
+| 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031 | todo |
+| 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | todo |
+| 037 | [User documentation](backlog/037-user-documentation.md) | 035, 036 | todo |
+| 038 | [CI hardening and release](backlog/038-ci-hardening-and-release.md) | 035, 036, 004 | todo |
+
+### G. Added later (bugs, changes, new needs)
+
+| # | Task | Depends on | Status |
+|---|---|---|---|

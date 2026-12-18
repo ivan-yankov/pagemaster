@@ -1,0 +1,82 @@
+# 11. Document project layout, templates, scaffolding
+
+A **document project** is the directory a user writes in (an article, a book). It is created ONLY by the CLI: `pgm init <type> [dir]` (D-13). The structure of the tool's own code repository is a different thing: see `02-repository-structure.md`.
+
+## Scaffolding command
+
+```text
+pgm init <type> [dir] [flags]
+
+type:   article | book | <local template name>
+dir:    target directory (default: ./<name>); created if missing
+
+flags:  --name <name>        project name, used for output file and title (default: dir name)
+        --title <text>       document title in front matter (default: name)
+        --author <text>      author in front matter
+        --lang <bg|en|...>   document language (default: bg)
+        --template <name>    template to copy styles/layout from (default: same as type)
+        --force              allow writing into a non-empty directory; existing files are still never overwritten unless listed with --overwrite
+        --overwrite          with --force, overwrite files that exist
+        --dry-run            print the files that would be created
+```
+
+- INV-INIT-1: `init` writes only into `dir`; it refuses a non-empty `dir` without `--force`; it never overwrites an existing file without `--overwrite`.
+- INV-INIT-2: Works offline: all scaffold files come from embedded assets.
+- INV-INIT-3: Deterministic: same arguments give byte-identical files (no timestamps).
+- INV-INIT-4: A freshly created project passes `pgm check` and builds with `pgm build` without edits (given Typst and fonts are available). This is an integration test for both types.
+- INV-INIT-5: Generated YAML files carry short English comments explaining each key and a pointer to the user guide.
+- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content`; the project layout below is created exactly, including empty directories (with a `.gitkeep`).
+
+Optional (backlog task 034, MAY): `pgm add chapter <slug>` creates `chapters/NN-<slug>.md` with a heading and appends it to `content:` in `pgm.yml` (text-level append; comments preserved); `pgm add appendix <slug>` likewise with a leading `{appendix}`.
+
+## Structure created by `pgm init article my-article`
+
+```text
+my-article/
+  pgm.yml              project: name, title, author, language, template, content, bibliography, fonts
+  layout.yml           page, margins, header/footer, numbering, offsets (starter copy of the template)
+  styles.yml           styles with based_on (starter copy of the template)
+  article.md           front matter + sample content: heading, formula with label, reference, figure, table, citation, footnote
+  refs.bib             sample bibliography entry
+  figures/             images (contains one small sample image)
+  fonts/               project font files (add your own)
+  .gitignore           ignores build/
+  build/               created by `pgm build`, never by hand
+```
+
+## Structure created by `pgm init book my-book`
+
+```text
+my-book/
+  pgm.yml              content lists files in order: front, chapters, appendices
+  layout.yml
+  styles.yml
+  front/
+    titlepage.md       ::: {.titlepage} block with title and author
+    preface.md         starts with {pages format=roman start=1}; contains {toc}
+  chapters/
+    01-introduction.md starts with {pages format=arabic start=1}; sample content
+    02-methods.md      sample: hierarchical headings, {continue} list, labelled formula
+  appendices/
+    a-supplement.md    starts with {appendix}
+  refs.bib
+  figures/
+  fonts/
+  locales/             empty; optional label overrides (<lang>.yml)
+  templates/           empty; optional project-local templates
+  .gitignore
+  build/               created by `pgm build`
+```
+
+## Templates
+
+A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and `locales/`, plus a `scaffold/` directory listing the files and directories `init` creates for that type (path and content, with placeholders `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}`).
+
+- Built-in (embedded in the binary, see `assets/templates/`): `base` (always loaded first at build time), `article`, `book`.
+- Local templates: `<project>/templates/<name>/` (same structure); `pgm init <name>` can use a template found in the current directory's `templates/`.
+- `init` copies the template's `layout.yml` and `styles.yml` into the project so they are editable; at build time project files override the template (merge rules in doc 04).
+- INV-INIT-7: `scaffold/` is the single source of truth for what `init` creates; no file lists are hard-coded in Go.
+
+## Examples shipped in the code repository
+
+`examples/article/` and `examples/book/` are projects as created by `init` plus richer content. They double as golden integration tests (doc 12) and are the basis of the user documentation (`docs/user/`, backlog task 037).

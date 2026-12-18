@@ -1,0 +1,66 @@
+# 02. Repository structure (the tool's code)
+
+This is the layout of the **PageMaster code repository**. It is NOT the layout of a user's document project (that is created by `pgm init`, see `11-project-layout.md`).
+
+Package boundaries and import rules: `01-architecture.md`. A file marked with a task number appears when that backlog task (`../implementation/backlog/`) is done.
+
+```text
+pagemaster/
+├── CLAUDE.md                     short entry instructions for Claude Code
+├── README.md                     what the system is, how to use it in brief
+├── go.mod                        Go module (final module path set by task 005)
+├── Makefile                      build, test, vet, golden-update (wrappers over go)
+├── .gitignore
+│
+├── .claude/
+│   ├── agents/                   Claude Code subagent definitions (they read docs/design)
+│   └── commands/                 slash commands: task.md, status.md, review.md, newtask.md (procedure for backlog work)
+│
+├── .github/workflows/            CI: Linux + macOS (+ optional Windows)            [005, 038]
+│
+├── cmd/pgm/                      main.go only: wiring, calls internal/cli          [005]
+│
+├── internal/                     all logic, not importable from outside
+│   ├── cli/                      subcommands, flags, diagnostics output, exit codes [005..]
+│   ├── project/                  finds the project, reads pgm.yml, orders content   [010]
+│   ├── config/                   schema, strict YAML loading, merge, validation     [006, 007]
+│   ├── style/                    style flattening (based_on), spacing Gap()          [008, 009]
+│   ├── i18n/                     locale loading and key lookup                       [007]
+│   ├── ir/                       Document IR, source positions, label table          [011]
+│   ├── md/                       Markdown front end (goldmark + our extensions)      [012..018]
+│   ├── numbering/                number pattern parser/formatter and counters        [019]
+│   ├── resolve/                  semantic checks: labels, refs, citations, {continue} [020]
+│   ├── typst/                    locate, verify, run Typst; parse diagnostics        [021]
+│   ├── emit/                     IR + config -> Typst files, source map, escaping    [022..032]
+│   ├── fonts/                    font discovery per platform, `pgm fonts`            [036]
+│   └── scaffold/                 `pgm init` / `pgm add` from embedded templates      [033, 034]
+│
+├── assets/                       embedded into the binary (go:embed, one Go package)
+│   ├── templates/
+│   │   ├── base/                 default layout.yml, styles.yml, always loaded first [007]
+│   │   ├── article/              layout.yml, styles.yml, scaffold/                   [033]
+│   │   └── book/                 layout.yml, styles.yml, scaffold/                   [033]
+│   ├── typst/                    pgm.typ, the Typst library used by generated code   [022..]
+│   └── locales/                  bg.yml, en.yml: localized labels                    [007]
+│
+├── examples/                     article/, book/: full sample projects, also integration tests [035]
+├── testdata/                     config/, md/ fixtures; golden/ expected generated .typ files
+├── spike/                        experiments of spike tasks 001-004 (hand-written Typst)
+│
+└── docs/
+    ├── README.md                 map of the documentation areas
+    ├── requirements/             what the system must do (BG, EN), future work
+    ├── design/                   what the system is: architecture, rules, invariants
+    ├── user/                     how to use the system: bg/ and en/ with the same files [037]
+    └── implementation/           how to build it: ordered backlog of tasks
+```
+
+## Placement rules
+
+- New logic goes into the package named for its responsibility. A new package needs a line in `01-architecture.md` and here first.
+- Files that `pgm init` creates live ONLY under `assets/templates/<type>/scaffold/` (INV-INIT-7).
+- Language-dependent user-visible text lives in `assets/locales/`, never in Go or Typst code (INV-I18N-1).
+- Generated output is never committed: `build/` directories (also in examples) are git-ignored. Golden files in `testdata/golden/` are the only committed generated files.
+- Platform-specific code exists only in `internal/typst` and `internal/fonts`.
+- Keep files short and single-purpose; split before a file grows past a few hundred lines.
+- A directory that no task uses is not created.

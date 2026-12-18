@@ -1,0 +1,30 @@
+# 024. Heading numbering and table of contents
+
+**Depends on:** 023, 019, 002, 003  
+**Read (design docs):** `docs/design/05-numbering-and-lists.md`, `docs/design/06-page-layout.md`, `docs/design/08-typst-backend.md`  
+**Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
+
+## Goal
+
+Numbered headings with hanging layout and `{toc}`.
+
+## Scope
+
+- Native headings with numbering functions generated from patterns (or the fallback decided in task 002)
+- Number, gap, title layout with measured width; multi-line hanging
+- `{toc}` with depth, entry styles `toc_1..3`, title from locale
+
+## Acceptance (each item is a test or a verifiable result)
+
+- [ ] Golden: all heading formats from `05` (flat roman, flat arabic, hierarchical)
+- [ ] Level-1 headings have no indent; deeper levels offset by `indent_step`
+- [ ] TOC entries show the same numbers as headings (integration test with text extraction when available)
+- [ ] TOC title comes from the locale file
+
+## Invariants covered
+
+INV-BE-4, INV-NUM-6, INV-NUM-7
+
+## Done when
+
+All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
