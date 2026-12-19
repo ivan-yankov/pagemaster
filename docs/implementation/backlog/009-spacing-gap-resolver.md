@@ -14,11 +14,11 @@ Pure function computing the gap between adjacent blocks.
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] `body(after_other=4pt)` then `h1(before_other=18pt)` gives 22pt
+- [ ] `body(after_other=4pt)` then `h1(before_other=18pt)` gives 22pt + `h1.line_gap` (both text blocks); a text block followed by a non-text block gets the plain sum (D-18)
 - [ ] Same style uses `*_same`, different style uses `*_other`; identity is by style name, not property equality
 - [ ] Missing values count as 0; negative values are rejected by config validation (test at config level)
 - [ ] First element of a sequence has no leading gap
-- [ ] `line_gap` is never added to gaps
+- [ ] `line_gap` is added only between two text blocks, once, and it is B's `line_gap`
 
 ## Invariants covered
 

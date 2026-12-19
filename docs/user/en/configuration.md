@@ -48,7 +48,7 @@ _Example (verified by building):_
 
 ## Spacing between paragraphs
 
-<!-- TODO(037): The rule "after of the first + before of the second"; same/other neighbour; no negative values; numeric example (22pt). -->
+<!-- TODO(037): The rule "after of the first + before of the second"; same/other neighbour; no negative values; the spacing is extra space on top of normal line spacing between text blocks, plain sum next to figures, tables, equations, boxes; numeric example (22pt + line spacing). -->
 
 _Example (verified by building):_
 

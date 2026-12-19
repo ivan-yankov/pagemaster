@@ -1,0 +1,338 @@
+== s03-native ==
+PASS S0.3/doc-start: leading weak v dropped (y = top margin): got 28.346 expect 28.346
+PASS S0.3/sum: one weak v(22pt) = 4pt + 18pt: got 22 expect 22
+PASS S0.3/small: one weak v(4pt): got 4 expect 4 (in native mode this shows whether weak v replaces the larger block spacing)
+PASS S0.3/none: no v between blocks: got 13.2 expect 13.2
+PASS S0.3/zero-weak: v(0pt,weak) between blocks: got 0 expect 0 (native mode: does a zero weak v suppress the native spacing?)
+PASS S0.3/two-weak: v(4pt,weak) v(18pt,weak) -> max, not sum: got 18 expect 18
+PASS S0.3/two-weak-rev: v(18pt,weak) v(4pt,weak) -> max: got 18 expect 18
+PASS S0.3/two-strong: v(4pt) v(18pt) -> sum (+ native spacing once): got 35.2 expect 35.2
+PASS S0.3/strong: one strong v(22pt) (+ native spacing once): got 35.2 expect 35.2
+PASS S0.3/weak+strong: v(4pt,weak) v(18pt) -> SUM (weak does not collapse with strong): got 22 expect 22
+PASS S0.3/par-sum: paragraph, weak v(22pt), paragraph: got 22 expect 22 (gap = inter-paragraph pitch - line pitch + leading)
+PASS S0.3/par-none: paragraph, paragraph (no v): gap (leading is NOT added): got 13.20000000000004 expect 13.2
+PASS S0.3/par-edges: no v, ascender/descender edges: pitch = measured ascender+descender height: got 25.74 expect 25.74
+PASS S0.3/page-break (5pt left): B on next page: got 1 expect 1
+PASS S0.3/page-break (5pt left): B at top margin (gap dropped): got 28.346 expect 28.346
+PASS S0.3/page-break (30pt left): B on next page: got 1 expect 1
+PASS S0.3/page-break (30pt left): B at top margin (gap dropped): got 28.346 expect 28.346
+PASS S0.3/page-break control (40pt left): same page: got 0 expect 0
+PASS S0.3/page-break control (40pt left): gap 22pt: got 22 expect 22
+PASS S0.3/page-break strong v that does not fit: B at top of next page: got 28.346 expect 28.346
+PASS S0.3/after pagebreak(): weak v dropped: got 28.346 expect 28.346
+PASS S0.3/page-break before a paragraph: first line at top of next page: got 28.346 expect 28.346456692913385 (page 13 vs filler page 12)
+PASS S0.3/container start: weak v at the start of a block is dropped (only native spacing remains): got 13.2 expect 13.2
+PASS S0.3/column-break (5pt left): B in column 2 (x moved): got 118.386 expect 118.386
+PASS S0.3/column-break (5pt left): B at column top (gap dropped): got 28.346 expect 28.346
+PASS S0.3/column-break (30pt left): B in column 2: got 118.386 expect 118.386
+PASS S0.3/column-break (30pt left): B at column top (gap dropped): got 28.346 expect 28.346
+PASS S0.3/after colbreak(): weak v dropped: got 28.346 expect 28.346
+PASS S0.3/page columns: B at top of column 2: got 28.346 expect 28.346
+PASS S0.3/page columns: same page: got 0 expect 0
+PASS S0.3/element heading: spacing above+below: got 28.05 expect 28.05 (mode native)
+PASS S0.3/element list: spacing above+below: got 26.4 expect 26.4 (mode native)
+PASS S0.3/element enum: spacing above+below: got 26.4 expect 26.4 (mode native)
+PASS S0.3/element equation: spacing above+below: got 26.4 expect 26.4 (mode native)
+PASS S0.3/element raw: spacing above+below: got 26.4 expect 26.4 (mode native)
+PASS S0.3/element quote: spacing above+below: got 46.2 expect 46.2 (mode native)
+PASS S0.3/element figure: spacing above+below: got 26.4 expect 26.4 (mode native)
+PASS S0.3/element table: spacing above+below: got 26.4 expect 26.4 (mode native)
+PASS S0.3/element block: spacing above+below: got 26.4 expect 26.4 (mode native)
+PASS S0.3/element par: spacing above+below: got 26.4 expect 26.4 (mode native)
+PASS S0.3/element heading with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element list with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element enum with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element equation with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element raw with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element quote with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element figure with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element table with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element block with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+PASS S0.3/element par with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode native)
+== s03-zero ==
+PASS S0.3/doc-start: leading weak v dropped (y = top margin): got 28.346 expect 28.346
+PASS S0.3/sum: one weak v(22pt) = 4pt + 18pt: got 22 expect 22
+PASS S0.3/small: one weak v(4pt): got 4 expect 4 (in native mode this shows whether weak v replaces the larger block spacing)
+PASS S0.3/none: no v between blocks: got 0 expect 0
+PASS S0.3/zero-weak: v(0pt,weak) between blocks: got 0 expect 0 (native mode: does a zero weak v suppress the native spacing?)
+PASS S0.3/two-weak: v(4pt,weak) v(18pt,weak) -> max, not sum: got 18 expect 18
+PASS S0.3/two-weak-rev: v(18pt,weak) v(4pt,weak) -> max: got 18 expect 18
+PASS S0.3/two-strong: v(4pt) v(18pt) -> sum (+ native spacing once): got 22 expect 22
+PASS S0.3/strong: one strong v(22pt) (+ native spacing once): got 22 expect 22
+PASS S0.3/weak+strong: v(4pt,weak) v(18pt) -> SUM (weak does not collapse with strong): got 22 expect 22
+PASS S0.3/par-sum: paragraph, weak v(22pt), paragraph: got 22 expect 22 (gap = inter-paragraph pitch - line pitch + leading)
+PASS S0.3/par-none: paragraph, paragraph (no v): gap (leading is NOT added): got -5.329070518200751e-15 expect 0
+PASS S0.3/par-edges: no v, ascender/descender edges: pitch = measured ascender+descender height: got 12.54 expect 12.54
+PASS S0.3/page-break (5pt left): B on next page: got 1 expect 1
+PASS S0.3/page-break (5pt left): B at top margin (gap dropped): got 28.346 expect 28.346
+PASS S0.3/page-break (30pt left): B on next page: got 1 expect 1
+PASS S0.3/page-break (30pt left): B at top margin (gap dropped): got 28.346 expect 28.346
+PASS S0.3/page-break control (40pt left): same page: got 0 expect 0
+PASS S0.3/page-break control (40pt left): gap 22pt: got 22 expect 22
+PASS S0.3/page-break strong v that does not fit: B at top of next page: got 28.346 expect 28.346
+PASS S0.3/after pagebreak(): weak v dropped: got 28.346 expect 28.346
+PASS S0.3/page-break before a paragraph: first line at top of next page: got 28.346 expect 28.346456692913385 (page 13 vs filler page 12)
+PASS S0.3/container start: weak v at the start of a block is dropped (only native spacing remains): got 0 expect 0
+PASS S0.3/column-break (5pt left): B in column 2 (x moved): got 118.386 expect 118.386
+PASS S0.3/column-break (5pt left): B at column top (gap dropped): got 28.346 expect 28.346
+PASS S0.3/column-break (30pt left): B in column 2: got 118.386 expect 118.386
+PASS S0.3/column-break (30pt left): B at column top (gap dropped): got 28.346 expect 28.346
+PASS S0.3/after colbreak(): weak v dropped: got 28.346 expect 28.346
+PASS S0.3/page columns: B at top of column 2: got 28.346 expect 28.346
+PASS S0.3/page columns: same page: got 0 expect 0
+PASS S0.3/element heading: spacing above+below: got 28.05 expect 28.05 (mode zero)
+PASS S0.3/element list: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element enum: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element equation: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element raw: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element quote: spacing above+below: got 46.2 expect 46.2 (mode zero)
+PASS S0.3/element figure: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element table: spacing above+below: got -0 expect 0 (mode zero)
+PASS S0.3/element block: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element par: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element heading with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element list with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element enum with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element equation with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element raw with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element quote with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element figure with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element table with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element block with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element par with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+== s03-zeroshow ==
+PASS S0.3/doc-start: leading weak v dropped (y = top margin): got 28.346 expect 28.346
+PASS S0.3/sum: one weak v(22pt) = 4pt + 18pt: got 22 expect 22
+PASS S0.3/small: one weak v(4pt): got 4 expect 4 (in native mode this shows whether weak v replaces the larger block spacing)
+PASS S0.3/none: no v between blocks: got 0 expect 0
+PASS S0.3/zero-weak: v(0pt,weak) between blocks: got 0 expect 0 (native mode: does a zero weak v suppress the native spacing?)
+PASS S0.3/two-weak: v(4pt,weak) v(18pt,weak) -> max, not sum: got 18 expect 18
+PASS S0.3/two-weak-rev: v(18pt,weak) v(4pt,weak) -> max: got 18 expect 18
+PASS S0.3/two-strong: v(4pt) v(18pt) -> sum (+ native spacing once): got 22 expect 22
+PASS S0.3/strong: one strong v(22pt) (+ native spacing once): got 22 expect 22
+PASS S0.3/weak+strong: v(4pt,weak) v(18pt) -> SUM (weak does not collapse with strong): got 22 expect 22
+PASS S0.3/par-sum: paragraph, weak v(22pt), paragraph: got 22 expect 22 (gap = inter-paragraph pitch - line pitch + leading)
+PASS S0.3/par-none: paragraph, paragraph (no v): gap (leading is NOT added): got -5.329070518200751e-15 expect 0
+PASS S0.3/par-edges: no v, ascender/descender edges: pitch = measured ascender+descender height: got 12.54 expect 12.54
+PASS S0.3/page-break (5pt left): B on next page: got 1 expect 1
+PASS S0.3/page-break (5pt left): B at top margin (gap dropped): got 28.346 expect 28.346
+PASS S0.3/page-break (30pt left): B on next page: got 1 expect 1
+PASS S0.3/page-break (30pt left): B at top margin (gap dropped): got 28.346 expect 28.346
+PASS S0.3/page-break control (40pt left): same page: got 0 expect 0
+PASS S0.3/page-break control (40pt left): gap 22pt: got 22 expect 22
+PASS S0.3/page-break strong v that does not fit: B at top of next page: got 28.346 expect 28.346
+PASS S0.3/after pagebreak(): weak v dropped: got 28.346 expect 28.346
+PASS S0.3/page-break before a paragraph: first line at top of next page: got 28.346 expect 28.346456692913385 (page 13 vs filler page 12)
+PASS S0.3/container start: weak v at the start of a block is dropped (only native spacing remains): got 0 expect 0
+PASS S0.3/column-break (5pt left): B in column 2 (x moved): got 118.386 expect 118.386
+PASS S0.3/column-break (5pt left): B at column top (gap dropped): got 28.346 expect 28.346
+PASS S0.3/column-break (30pt left): B in column 2: got 118.386 expect 118.386
+PASS S0.3/column-break (30pt left): B at column top (gap dropped): got 28.346 expect 28.346
+PASS S0.3/after colbreak(): weak v dropped: got 28.346 expect 28.346
+PASS S0.3/page columns: B at top of column 2: got 28.346 expect 28.346
+PASS S0.3/page columns: same page: got 0 expect 0
+PASS S0.3/element heading: spacing above+below: got 0 expect 0 (mode zeroshow)
+PASS S0.3/element list: spacing above+below: got 0 expect 0 (mode zeroshow)
+PASS S0.3/element enum: spacing above+below: got 0 expect 0 (mode zeroshow)
+PASS S0.3/element equation: spacing above+below: got -0 expect 0 (mode zeroshow)
+PASS S0.3/element raw: spacing above+below: got 0 expect 0 (mode zeroshow)
+PASS S0.3/element quote: spacing above+below: got -0 expect 0 (mode zeroshow)
+PASS S0.3/element figure: spacing above+below: got 0 expect 0 (mode zeroshow)
+PASS S0.3/element table: spacing above+below: got 0 expect 0 (mode zeroshow)
+PASS S0.3/element block: spacing above+below: got 0 expect 0 (mode zeroshow)
+PASS S0.3/element par: spacing above+below: got 0 expect 0 (mode zeroshow)
+PASS S0.3/element heading with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element list with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element enum with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element equation with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element raw with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element quote with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element figure with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element table with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element block with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+PASS S0.3/element par with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zeroshow)
+== s04-mono ==
+PASS S0.4/A: h1 '1.' marker_x = 0 (level 1 not indented): got 34.016 expect 34.016
+PASS S0.4/A: h2 '1.1.' marker_x = indent_step: got 47.216 expect 47.216
+PASS S0.4/A: h1 '2.' marker_x = 0: got 34.016 expect 34.016
+PASS S0.4/A: body under 1. (tab): first line +tab_size, continuation at base 0: got [50.516,34.016,34.016,34.016,34.016] expect [50.516,34.016,34.016,34.016,34.016] (5 lines, pages 1)
+PASS S0.4/A: body under 1.1. at base = (2-1)*indent_step, no tab: got [47.216,47.216,47.216,47.216] expect [47.216,47.216,47.216,47.216] (4 lines, pages 1)
+PASS S0.4/A: body under 2. at base 0: got [34.016,34.016,34.016] expect [34.016,34.016,34.016] (3 lines, pages 1)
+PASS S0.4/B: item '1.' marker_x = 0: got 34.016 expect 34.016
+PASS S0.4/B: item '1.1.' marker_x = indent_step: got 47.216 expect 47.216
+PASS S0.4/B: text of '1.' at col(level 1): got [52.261] expect [52.261] (1 lines, pages 2)
+PASS S0.4/B: text of '1.1.' at indent_step + col(level 2): got [78.706] expect [78.706] (1 lines, pages 2)
+PASS S0.4/B: body under 1. (tab): got [50.516,34.016,34.016,34.016,34.016] expect [50.516,34.016,34.016,34.016,34.016] (5 lines, pages 2)
+PASS S0.4/B: body under 1.1.: got [47.216,47.216,47.216,47.216] expect [47.216,47.216,47.216,47.216] (4 lines, pages 2)
+PASS S0.4/B: body under 2.: got [34.016,34.016,34.016] expect [34.016,34.016,34.016] (3 lines, pages 2)
+PASS S0.4/C: C-1 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-2 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-9 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-10 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-2a marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: C-2b marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: D-1 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: D-2 marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: D-3 marker_x = base + (k-1)*indent_step, k=3: got 73.616 expect 73.616
+PASS S0.4/C: '1.' long: all lines at text_x(1): got [72.083,72.083,72.083,72.083,72.083] expect [72.083,72.083,72.083,72.083,72.083] (5 lines, pages 3)
+PASS S0.4/C: '2.' at text_x(1): got [72.083] expect [72.083] (1 lines, pages 3)
+PASS S0.4/C: '10.' long: all lines at text_x(1): got [72.083,72.083,72.083,72.083] expect [72.083,72.083,72.083,72.083] (4 lines, pages 4)
+PASS S0.4/C: 'a)' long: all lines at text_x(2): got [78.661,78.661,78.661,78.661] expect [78.661,78.661,78.661,78.661] (4 lines, pages 3)
+PASS S0.4/C: paragraph under item 2: tab, then base of item scope: got [63.716,47.216,47.216,47.216] expect [63.716,47.216,47.216,47.216] (4 lines, pages 3)
+PASS S0.4/C: bullet level 1: got [62.216,62.216,62.216,62.216,62.216] expect [62.216,62.216,62.216,62.216,62.216] (5 lines, pages 4)
+PASS S0.4/C: bullet level 2: got [75.416,75.416,75.416,75.416] expect [75.416,75.416,75.416,75.416] (4 lines, pages 4)
+PASS S0.4/C: bullet level 3: got [88.616,88.616,88.616] expect [88.616,88.616,88.616] (3 lines, pages 4)
+PASS S0.4/C: INV-NUM-8 text of '1.' and '10.' start at the same x: got 72.083 expect 72.083
+PASS S0.4/C: INV-NUM-8 text of '2.' and '9.' start at the same x: got 72.083 expect 72.083
+PASS S0.4/C: level-1 text offset from marker = max(min, widest('10.') + gap): got 24.867 expect 24.868
+PASS S0.4/C: bullet column = marker_min_width (bullet + gap is narrower): got 15 expect 15
+PASS S0.4/mono: width('10.') = 3 * width('0') (cell width): got 19.868 expect 19.868
+PASS S0.4/mono: width('1.') = 2 * width('0'): got 13.245 expect 13.245
+PASS S0.4/C: W-NUM-WIDE recorded for level 1 enum ('10.' + gap > min): got true expect true (flagged items: B-1,B-11,B-2,C-1,C-2,C-2a,C-2b,C-3,C-4,C-5,C-6,C-7,C-8,C-9,C-10,E-1)
+PASS S0.4/E: item split across a page break: all lines at text_x(1): got [58.883,58.883,58.883,58.883,58.883,58.883] expect [58.883,58.883,58.883,58.883,58.883,58.883] (6 lines, pages 5,6)
+PASS S0.4/E: the item really spans two pages: got 2 expect 2
+== s04-serif ==
+PASS S0.4/A: h1 '1.' marker_x = 0 (level 1 not indented): got 34.016 expect 34.016
+PASS S0.4/A: h2 '1.1.' marker_x = indent_step: got 47.216 expect 47.216
+PASS S0.4/A: h1 '2.' marker_x = 0: got 34.016 expect 34.016
+PASS S0.4/A: body under 1. (tab): first line +tab_size, continuation at base 0: got [50.516,34.016,34.016] expect [50.516,34.016,34.016] (3 lines, pages 1)
+PASS S0.4/A: body under 1.1. at base = (2-1)*indent_step, no tab: got [47.216,47.216,47.216] expect [47.216,47.216,47.216] (3 lines, pages 1)
+PASS S0.4/A: body under 2. at base 0: got [34.016,34.016] expect [34.016,34.016] (2 lines, pages 1)
+PASS S0.4/B: item '1.' marker_x = 0: got 34.016 expect 34.016
+PASS S0.4/B: item '1.1.' marker_x = indent_step: got 47.216 expect 47.216
+PASS S0.4/B: text of '1.' at col(level 1): got [49.016] expect [49.016] (1 lines, pages 2)
+PASS S0.4/B: text of '1.1.' at indent_step + col(level 2): got [67.286] expect [67.286] (1 lines, pages 2)
+PASS S0.4/B: body under 1. (tab): got [50.516,34.016,34.016] expect [50.516,34.016,34.016] (3 lines, pages 2)
+PASS S0.4/B: body under 1.1.: got [47.216,47.216,47.216] expect [47.216,47.216,47.216] (3 lines, pages 2)
+PASS S0.4/B: body under 2.: got [34.016,34.016] expect [34.016,34.016] (2 lines, pages 2)
+PASS S0.4/C: C-1 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-2 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-9 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-10 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-2a marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: C-2b marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: D-1 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: D-2 marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: D-3 marker_x = base + (k-1)*indent_step, k=3: got 73.616 expect 73.616
+PASS S0.4/C: '1.' long: all lines at text_x(1): got [64.866,64.866,64.866] expect [64.866,64.866,64.866] (3 lines, pages 3)
+PASS S0.4/C: '2.' at text_x(1): got [64.866] expect [64.866] (1 lines, pages 3)
+PASS S0.4/C: '10.' long: all lines at text_x(1): got [64.866,64.866,64.866] expect [64.866,64.866,64.866] (3 lines, pages 3)
+PASS S0.4/C: 'a)' long: all lines at text_x(2): got [75.416,75.416,75.416] expect [75.416,75.416,75.416] (3 lines, pages 3)
+PASS S0.4/C: paragraph under item 2: tab, then base of item scope: got [63.716,47.216,47.216] expect [63.716,47.216,47.216] (3 lines, pages 3)
+PASS S0.4/C: bullet level 1: got [62.216,62.216,62.216] expect [62.216,62.216,62.216] (3 lines, pages 3)
+PASS S0.4/C: bullet level 2: got [75.416,75.416,75.416] expect [75.416,75.416,75.416] (3 lines, pages 4)
+PASS S0.4/C: bullet level 3: got [88.616,88.616] expect [88.616,88.616] (2 lines, pages 4)
+PASS S0.4/C: INV-NUM-8 text of '1.' and '10.' start at the same x: got 64.866 expect 64.866
+PASS S0.4/C: INV-NUM-8 text of '2.' and '9.' start at the same x: got 64.866 expect 64.866
+PASS S0.4/C: level-1 text offset from marker = max(min, widest('10.') + gap): got 17.65 expect 17.65
+PASS S0.4/C: bullet column = marker_min_width (bullet + gap is narrower): got 15 expect 15
+PASS S0.4/C: W-NUM-WIDE recorded for level 1 enum ('10.' + gap > min): got true expect true (flagged items: B-11,C-1,C-2,C-3,C-4,C-5,C-6,C-7,C-8,C-9,C-10,E-1)
+PASS S0.4/E: item split across a page break: all lines at text_x(1): got [51.666,51.666,51.666,51.666] expect [51.666,51.666,51.666,51.666] (4 lines, pages 5,6)
+PASS S0.4/E: the item really spans two pages: got 2 expect 2
+== s05-mono-min0 ==
+PASS S0.5: 1. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 1. all title lines at marker_x + max(min, w(number) + gap): got [59.281,59.281,59.281,59.281] expect [59.281,59.281,59.281,59.281] (4 lines, pages 1)
+PASS S0.5: 1. title start - number start = max(min, w + gap) (w measured in heading style): got 25.265 expect 25.266
+PASS S0.5: 1.1. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 1.1. all title lines at marker_x + max(min, w(number) + gap): got [84.522,84.522,84.522,84.522] expect [84.522,84.522,84.522,84.522] (4 lines, pages 1)
+PASS S0.5: 1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 37.306 expect 37.307
+PASS S0.5: 1.1.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 1.1.1. all title lines at marker_x + max(min, w(number) + gap): got [106.151,106.151,106.151,106.151] expect [106.151,106.151,106.151,106.151] (4 lines, pages 1)
+PASS S0.5: 1.1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 45.735 expect 45.735
+PASS S0.5: 13. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 13. all title lines at marker_x + max(min, w(number) + gap): got [68.914,68.914,68.914,68.914] expect [68.914,68.914,68.914,68.914] (4 lines, pages 3)
+PASS S0.5: 13. title start - number start = max(min, w + gap) (w measured in heading style): got 34.898 expect 34.898
+PASS S0.5: 13.10. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 13.10. all title lines at marker_x + max(min, w(number) + gap): got [100.176,100.176,100.176,100.176] expect [100.176,100.176,100.176,100.176] (4 lines, pages 3)
+PASS S0.5: 13.10. title start - number start = max(min, w + gap) (w measured in heading style): got 52.96 expect 52.96
+PASS S0.5: 13.10.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 13.10.1. all title lines at marker_x + max(min, w(number) + gap): got [119.396,119.396,119.396,119.396] expect [119.396,119.396,119.396,119.396] (4 lines, pages 3)
+PASS S0.5: 13.10.1. title start - number start = max(min, w + gap) (w measured in heading style): got 58.98 expect 58.98
+PASS S0.5: body under h1 at 0: got [34.016,34.016,34.016] expect [34.016,34.016,34.016] (3 lines, pages 1)
+PASS S0.5: body under h2 at indent_step: got [47.216,47.216,47.216] expect [47.216,47.216,47.216] (3 lines, pages 1)
+PASS S0.5: body under h3 at 2*indent_step: got [60.416,60.416,60.416,60.416] expect [60.416,60.416,60.416,60.416] (4 lines, pages 1,2)
+PASS S0.5: measuring '13.' in the body style would be wrong (differs from heading style): got true expect true (body 19.87pt vs heading 28.9pt)
+PASS S0.5: 1.2em resolved inside a 16pt heading = 19.2pt, not 13.2pt: got 19.2 expect 19.2 (Go must emit indent_step as an absolute length)
+== s05-mono-min40 ==
+PASS S0.5: 1. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 1. all title lines at marker_x + max(min, w(number) + gap): got [74.016,74.016,74.016,74.016] expect [74.016,74.016,74.016,74.016] (4 lines, pages 1)
+PASS S0.5: 1. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 1.1. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 1.1. all title lines at marker_x + max(min, w(number) + gap): got [87.216,87.216,87.216,87.216] expect [87.216,87.216,87.216,87.216] (4 lines, pages 1)
+PASS S0.5: 1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 1.1.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 1.1.1. all title lines at marker_x + max(min, w(number) + gap): got [106.151,106.151,106.151,106.151] expect [106.151,106.151,106.151,106.151] (4 lines, pages 1)
+PASS S0.5: 1.1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 45.735 expect 45.735
+PASS S0.5: 13. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 13. all title lines at marker_x + max(min, w(number) + gap): got [74.016,74.016,74.016,74.016] expect [74.016,74.016,74.016,74.016] (4 lines, pages 3)
+PASS S0.5: 13. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 13.10. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 13.10. all title lines at marker_x + max(min, w(number) + gap): got [100.176,100.176,100.176,100.176] expect [100.176,100.176,100.176,100.176] (4 lines, pages 3)
+PASS S0.5: 13.10. title start - number start = max(min, w + gap) (w measured in heading style): got 52.96 expect 52.96
+PASS S0.5: 13.10.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 13.10.1. all title lines at marker_x + max(min, w(number) + gap): got [119.396,119.396,119.396,119.396] expect [119.396,119.396,119.396,119.396] (4 lines, pages 3)
+PASS S0.5: 13.10.1. title start - number start = max(min, w + gap) (w measured in heading style): got 58.98 expect 58.98
+PASS S0.5: body under h1 at 0: got [34.016,34.016,34.016] expect [34.016,34.016,34.016] (3 lines, pages 1)
+PASS S0.5: body under h2 at indent_step: got [47.216,47.216,47.216] expect [47.216,47.216,47.216] (3 lines, pages 1)
+PASS S0.5: body under h3 at 2*indent_step: got [60.416,60.416,60.416,60.416] expect [60.416,60.416,60.416,60.416] (4 lines, pages 1,2)
+PASS S0.5: measuring '13.' in the body style would be wrong (differs from heading style): got true expect true (body 19.87pt vs heading 28.9pt)
+PASS S0.5: 1.2em resolved inside a 16pt heading = 19.2pt, not 13.2pt: got 19.2 expect 19.2 (Go must emit indent_step as an absolute length)
+== s05-serif-min0 ==
+PASS S0.5: 1. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 1. all title lines at marker_x + max(min, w(number) + gap): got [52.144,52.144,52.144] expect [52.144,52.144,52.144] (3 lines, pages 1)
+PASS S0.5: 1. title start - number start = max(min, w + gap) (w measured in heading style): got 18.128 expect 18.128
+PASS S0.5: 1.1. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 1.1. all title lines at marker_x + max(min, w(number) + gap): got [72.924,72.924,72.924] expect [72.924,72.924,72.924] (3 lines, pages 1)
+PASS S0.5: 1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 25.708 expect 25.708
+PASS S0.5: 1.1.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 1.1.1. all title lines at marker_x + max(min, w(number) + gap): got [91.43,91.43,91.43] expect [91.43,91.43,91.43] (3 lines, pages 1)
+PASS S0.5: 1.1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 31.014 expect 31.014
+PASS S0.5: 13. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 13. all title lines at marker_x + max(min, w(number) + gap): got [60.368,60.368,60.368] expect [60.368,60.368,60.368] (3 lines, pages 2)
+PASS S0.5: 13. title start - number start = max(min, w + gap) (w measured in heading style): got 26.352 expect 26.352
+PASS S0.5: 13.10. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 13.10. all title lines at marker_x + max(min, w(number) + gap): got [86.288,86.288,86.288] expect [86.288,86.288,86.288] (3 lines, pages 2)
+PASS S0.5: 13.10. title start - number start = max(min, w + gap) (w measured in heading style): got 39.072 expect 39.072
+PASS S0.5: 13.10.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 13.10.1. all title lines at marker_x + max(min, w(number) + gap): got [102.738,102.738,102.738] expect [102.738,102.738,102.738] (3 lines, pages 2)
+PASS S0.5: 13.10.1. title start - number start = max(min, w + gap) (w measured in heading style): got 42.322 expect 42.322
+PASS S0.5: body under h1 at 0: got [34.016,34.016] expect [34.016,34.016] (2 lines, pages 1)
+PASS S0.5: body under h2 at indent_step: got [47.216,47.216] expect [47.216,47.216] (2 lines, pages 1)
+PASS S0.5: body under h3 at 2*indent_step: got [60.416,60.416,60.416] expect [60.416,60.416,60.416] (3 lines, pages 1)
+PASS S0.5: measuring '13.' in the body style would be wrong (differs from heading style): got true expect true (body 12.65pt vs heading 20.35pt)
+PASS S0.5: 1.2em resolved inside a 16pt heading = 19.2pt, not 13.2pt: got 19.2 expect 19.2 (Go must emit indent_step as an absolute length)
+== s05-serif-min40 ==
+PASS S0.5: 1. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 1. all title lines at marker_x + max(min, w(number) + gap): got [74.016,74.016,74.016] expect [74.016,74.016,74.016] (3 lines, pages 1)
+PASS S0.5: 1. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 1.1. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 1.1. all title lines at marker_x + max(min, w(number) + gap): got [87.216,87.216,87.216] expect [87.216,87.216,87.216] (3 lines, pages 1)
+PASS S0.5: 1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 1.1.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 1.1.1. all title lines at marker_x + max(min, w(number) + gap): got [100.416,100.416,100.416] expect [100.416,100.416,100.416] (3 lines, pages 1)
+PASS S0.5: 1.1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 13. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 13. all title lines at marker_x + max(min, w(number) + gap): got [74.016,74.016,74.016] expect [74.016,74.016,74.016] (3 lines, pages 2)
+PASS S0.5: 13. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 13.10. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 13.10. all title lines at marker_x + max(min, w(number) + gap): got [87.216,87.216,87.216] expect [87.216,87.216,87.216] (3 lines, pages 2)
+PASS S0.5: 13.10. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 13.10.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 13.10.1. all title lines at marker_x + max(min, w(number) + gap): got [102.738,102.738,102.738] expect [102.738,102.738,102.738] (3 lines, pages 2)
+PASS S0.5: 13.10.1. title start - number start = max(min, w + gap) (w measured in heading style): got 42.322 expect 42.322
+PASS S0.5: body under h1 at 0: got [34.016,34.016] expect [34.016,34.016] (2 lines, pages 1)
+PASS S0.5: body under h2 at indent_step: got [47.216,47.216] expect [47.216,47.216] (2 lines, pages 1)
+PASS S0.5: body under h3 at 2*indent_step: got [60.416,60.416,60.416] expect [60.416,60.416,60.416] (3 lines, pages 1)
+PASS S0.5: measuring '13.' in the body style would be wrong (differs from heading style): got true expect true (body 12.65pt vs heading 20.35pt)
+PASS S0.5: 1.2em resolved inside a 16pt heading = 19.2pt, not 13.2pt: got 19.2 expect 19.2 (Go must emit indent_step as an absolute length)
+== Diagnostics: none expected ==
+PASS s03-native.stderr empty
+PASS s03-zeroshow.stderr empty
+PASS s03-zero.stderr empty
+PASS s04-mono.stderr empty
+PASS s04-serif.stderr empty
+PASS s05-mono-min0.stderr empty
+PASS s05-mono-min40.stderr empty
+PASS s05-serif-min0.stderr empty
+PASS s05-serif-min40.stderr empty
+FAILS=0

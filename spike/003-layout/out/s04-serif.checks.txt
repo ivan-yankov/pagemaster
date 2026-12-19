@@ -1,0 +1,37 @@
+PASS S0.4/A: h1 '1.' marker_x = 0 (level 1 not indented): got 34.016 expect 34.016
+PASS S0.4/A: h2 '1.1.' marker_x = indent_step: got 47.216 expect 47.216
+PASS S0.4/A: h1 '2.' marker_x = 0: got 34.016 expect 34.016
+PASS S0.4/A: body under 1. (tab): first line +tab_size, continuation at base 0: got [50.516,34.016,34.016] expect [50.516,34.016,34.016] (3 lines, pages 1)
+PASS S0.4/A: body under 1.1. at base = (2-1)*indent_step, no tab: got [47.216,47.216,47.216] expect [47.216,47.216,47.216] (3 lines, pages 1)
+PASS S0.4/A: body under 2. at base 0: got [34.016,34.016] expect [34.016,34.016] (2 lines, pages 1)
+PASS S0.4/B: item '1.' marker_x = 0: got 34.016 expect 34.016
+PASS S0.4/B: item '1.1.' marker_x = indent_step: got 47.216 expect 47.216
+PASS S0.4/B: text of '1.' at col(level 1): got [49.016] expect [49.016] (1 lines, pages 2)
+PASS S0.4/B: text of '1.1.' at indent_step + col(level 2): got [67.286] expect [67.286] (1 lines, pages 2)
+PASS S0.4/B: body under 1. (tab): got [50.516,34.016,34.016] expect [50.516,34.016,34.016] (3 lines, pages 2)
+PASS S0.4/B: body under 1.1.: got [47.216,47.216,47.216] expect [47.216,47.216,47.216] (3 lines, pages 2)
+PASS S0.4/B: body under 2.: got [34.016,34.016] expect [34.016,34.016] (2 lines, pages 2)
+PASS S0.4/C: C-1 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-2 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-9 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-10 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: C-2a marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: C-2b marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: D-1 marker_x = base + (k-1)*indent_step, k=1: got 47.216 expect 47.216
+PASS S0.4/C: D-2 marker_x = base + (k-1)*indent_step, k=2: got 60.416 expect 60.416
+PASS S0.4/C: D-3 marker_x = base + (k-1)*indent_step, k=3: got 73.616 expect 73.616
+PASS S0.4/C: '1.' long: all lines at text_x(1): got [64.866,64.866,64.866] expect [64.866,64.866,64.866] (3 lines, pages 3)
+PASS S0.4/C: '2.' at text_x(1): got [64.866] expect [64.866] (1 lines, pages 3)
+PASS S0.4/C: '10.' long: all lines at text_x(1): got [64.866,64.866,64.866] expect [64.866,64.866,64.866] (3 lines, pages 3)
+PASS S0.4/C: 'a)' long: all lines at text_x(2): got [75.416,75.416,75.416] expect [75.416,75.416,75.416] (3 lines, pages 3)
+PASS S0.4/C: paragraph under item 2: tab, then base of item scope: got [63.716,47.216,47.216] expect [63.716,47.216,47.216] (3 lines, pages 3)
+PASS S0.4/C: bullet level 1: got [62.216,62.216,62.216] expect [62.216,62.216,62.216] (3 lines, pages 3)
+PASS S0.4/C: bullet level 2: got [75.416,75.416,75.416] expect [75.416,75.416,75.416] (3 lines, pages 4)
+PASS S0.4/C: bullet level 3: got [88.616,88.616] expect [88.616,88.616] (2 lines, pages 4)
+PASS S0.4/C: INV-NUM-8 text of '1.' and '10.' start at the same x: got 64.866 expect 64.866
+PASS S0.4/C: INV-NUM-8 text of '2.' and '9.' start at the same x: got 64.866 expect 64.866
+PASS S0.4/C: level-1 text offset from marker = max(min, widest('10.') + gap): got 17.65 expect 17.65
+PASS S0.4/C: bullet column = marker_min_width (bullet + gap is narrower): got 15 expect 15
+PASS S0.4/C: W-NUM-WIDE recorded for level 1 enum ('10.' + gap > min): got true expect true (flagged items: B-11,C-1,C-2,C-3,C-4,C-5,C-6,C-7,C-8,C-9,C-10,E-1)
+PASS S0.4/E: item split across a page break: all lines at text_x(1): got [51.666,51.666,51.666,51.666] expect [51.666,51.666,51.666,51.666] (4 lines, pages 5,6)
+PASS S0.4/E: the item really spans two pages: got 2 expect 2

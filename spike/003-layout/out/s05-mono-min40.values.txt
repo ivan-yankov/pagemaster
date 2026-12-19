@@ -1,0 +1,6 @@
+S0.5: width of '1.' in heading style (DejaVu Sans Mono, 16pt bold) = 19.266pt
+S0.5: width of '1.1.' in heading style (DejaVu Sans Mono, 13pt bold) = 31.307pt
+S0.5: width of '1.1.1.' in heading style (DejaVu Sans Mono, 11pt bold) = 39.735pt
+S0.5: width of '13.' in heading style (DejaVu Sans Mono, 16pt bold) = 28.898pt
+S0.5: width of '13.10.' in heading style (DejaVu Sans Mono, 13pt bold) = 46.96pt
+S0.5: width of '13.10.1.' in heading style (DejaVu Sans Mono, 11pt bold) = 52.98pt

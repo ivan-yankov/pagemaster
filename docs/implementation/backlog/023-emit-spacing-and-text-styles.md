@@ -15,7 +15,7 @@ Apply style properties and emit computed gaps.
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] Golden: body followed by heading shows a 22pt gap for the 4pt/18pt example
+- [ ] Golden: body followed by heading emits one weak `v` of 22pt + the heading's `line_gap` for the 4pt/18pt example (doc 04, D-18)
 - [ ] First block in a flow gets no gap
 - [ ] Every style property of a sample style appears in the generated output
 - [ ] Integration: PDF builds with several styles (skipped without Typst)

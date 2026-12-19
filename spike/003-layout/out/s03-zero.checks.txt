@@ -1,0 +1,50 @@
+PASS S0.3/doc-start: leading weak v dropped (y = top margin): got 28.346 expect 28.346
+PASS S0.3/sum: one weak v(22pt) = 4pt + 18pt: got 22 expect 22
+PASS S0.3/small: one weak v(4pt): got 4 expect 4 (in native mode this shows whether weak v replaces the larger block spacing)
+PASS S0.3/none: no v between blocks: got 0 expect 0
+PASS S0.3/zero-weak: v(0pt,weak) between blocks: got 0 expect 0 (native mode: does a zero weak v suppress the native spacing?)
+PASS S0.3/two-weak: v(4pt,weak) v(18pt,weak) -> max, not sum: got 18 expect 18
+PASS S0.3/two-weak-rev: v(18pt,weak) v(4pt,weak) -> max: got 18 expect 18
+PASS S0.3/two-strong: v(4pt) v(18pt) -> sum (+ native spacing once): got 22 expect 22
+PASS S0.3/strong: one strong v(22pt) (+ native spacing once): got 22 expect 22
+PASS S0.3/weak+strong: v(4pt,weak) v(18pt) -> SUM (weak does not collapse with strong): got 22 expect 22
+PASS S0.3/par-sum: paragraph, weak v(22pt), paragraph: got 22 expect 22 (gap = inter-paragraph pitch - line pitch + leading)
+PASS S0.3/par-none: paragraph, paragraph (no v): gap (leading is NOT added): got -5.329070518200751e-15 expect 0
+PASS S0.3/par-edges: no v, ascender/descender edges: pitch = measured ascender+descender height: got 12.54 expect 12.54
+PASS S0.3/page-break (5pt left): B on next page: got 1 expect 1
+PASS S0.3/page-break (5pt left): B at top margin (gap dropped): got 28.346 expect 28.346
+PASS S0.3/page-break (30pt left): B on next page: got 1 expect 1
+PASS S0.3/page-break (30pt left): B at top margin (gap dropped): got 28.346 expect 28.346
+PASS S0.3/page-break control (40pt left): same page: got 0 expect 0
+PASS S0.3/page-break control (40pt left): gap 22pt: got 22 expect 22
+PASS S0.3/page-break strong v that does not fit: B at top of next page: got 28.346 expect 28.346
+PASS S0.3/after pagebreak(): weak v dropped: got 28.346 expect 28.346
+PASS S0.3/page-break before a paragraph: first line at top of next page: got 28.346 expect 28.346456692913385 (page 13 vs filler page 12)
+PASS S0.3/container start: weak v at the start of a block is dropped (only native spacing remains): got 0 expect 0
+PASS S0.3/column-break (5pt left): B in column 2 (x moved): got 118.386 expect 118.386
+PASS S0.3/column-break (5pt left): B at column top (gap dropped): got 28.346 expect 28.346
+PASS S0.3/column-break (30pt left): B in column 2: got 118.386 expect 118.386
+PASS S0.3/column-break (30pt left): B at column top (gap dropped): got 28.346 expect 28.346
+PASS S0.3/after colbreak(): weak v dropped: got 28.346 expect 28.346
+PASS S0.3/page columns: B at top of column 2: got 28.346 expect 28.346
+PASS S0.3/page columns: same page: got 0 expect 0
+PASS S0.3/element heading: spacing above+below: got 28.05 expect 28.05 (mode zero)
+PASS S0.3/element list: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element enum: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element equation: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element raw: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element quote: spacing above+below: got 46.2 expect 46.2 (mode zero)
+PASS S0.3/element figure: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element table: spacing above+below: got -0 expect 0 (mode zero)
+PASS S0.3/element block: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element par: spacing above+below: got 0 expect 0 (mode zero)
+PASS S0.3/element heading with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element list with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element enum with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element equation with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element raw with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element quote with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element figure with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element table with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element block with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)
+PASS S0.3/element par with weak v 22pt/8pt: spacing above+below: got 30 expect 30 (mode zero)

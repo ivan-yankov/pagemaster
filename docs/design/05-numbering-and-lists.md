@@ -55,6 +55,8 @@ layout:
   scope_indent: true      # body text under a numbered item follows the item's offset (A-02)
 ```
 
+`em` in `layout` and `numbering` lengths (`indent_step`, `gap`, `min_width`, `marker_min_width`) is relative to the `body` font size. Go converts them to absolute `pt` before emitting (D-17, INV-CFG-3), because Typst resolves `em` against the local font size: `1.2em` inside a 16pt heading is 19.2pt, not 13.2pt (backlog 003, S0.5).
+
 ## Layout model (normative)
 
 Definitions: nesting level k >= 1; `scope` = nearest preceding numbered heading or top-level list item context.
@@ -66,9 +68,11 @@ text_x(k)   = marker_x(k) + max(marker_min_width, measured(marker) + gap)
 
 - `base` is the current scope offset: 0 at document level; `(k_h-1)*indent_step` under a heading of level `k_h` when `scope_indent` is true.
 - Level 1 headings have marker_x = 0 (no indent).
-- INV-NUM-6: Offsets depend only on nesting level and config. Source whitespace is ignored (INV-SRC-3). All offsets are lengths (D-10), so monospace fonts behave the same.
-- INV-NUM-7: Hanging indent: continuation lines of an item or heading start at `text_x` of its first line. Marker width is measured at layout time, so alignment never depends on character counts.
-- INV-NUM-8: Within one list level, items use the same `text_x` (the maximum over the level's markers) so texts align; if a marker is wider than `marker_min_width` the whole level widens and a warning `W-NUM-WIDE` is emitted.
+- INV-NUM-6: Offsets depend only on nesting level and config. Source whitespace is ignored (INV-SRC-3). All offsets are lengths (D-10), so monospace fonts behave the same. Offsets are emitted as absolute `pt` values computed in Go (D-17), so heading and body offsets agree regardless of the local font size.
+- INV-NUM-7: Hanging indent: continuation lines of an item or heading start at `text_x` of its first line. Marker width is measured at layout time, so alignment never depends on character counts. A heading number is measured in the heading's own text style (font, size, weight); the body style gives a different width. Each heading places its title on its own: `text_x = number_x + max(min_width, measured(number) + gap)`, where `number_x` is the heading's `marker_x` and only its own number is measured. Headings of one level do not share a `text_x` (unlike list levels, INV-NUM-8), so `1.` and `13.10.1.` start their titles at different x. `numbering.heading.min_width` is how a user gets column-like alignment: with a `min_width` at least as wide as every number of a level plus `gap`, all titles of that level start at the same x (D-20). Evidence: backlog 003, S0.5 (`spike/003-layout/out/s05-*.values.txt`: serif `min_width` 0 gives offsets 18.128pt for `1.` and 42.322pt for `13.10.1.`; `min_width` 40pt gives 40pt for `1.`, `1.1.` and `1.1.1.`, and 42.322pt for the wider `13.10.1.`).
+- INV-NUM-8: Within one list level, items use the same `text_x` (the maximum over the level's markers) so texts align; if a marker is wider than `marker_min_width` the whole level widens automatically. No warning is reported: the output stays correct (D-19). The emitter passes the strings of **all markers of that list level** on every item (Go knows them because it numbers list items); Typst measures them at the item, so no document-wide lookup is needed. The shared `text_x` applies to list levels only, not to headings (INV-NUM-7).
+- Note: `marker_x(k)` does not depend on the parent's `text_x`, so a level-2 marker can sit left of the level-1 text. This matches the requirements example.
+- List item whose body starts with a block (display equation, nested list, figure, code): there is no first line of text to hang the marker on. The marker is emitted alone on its own line, as its own paragraph at `marker_x` with the marker in the hanging box of width `text_x - marker_x`. The block follows below at the item's `text_x`. The boundary between the marker line (a list item, i.e. a text block) and the block gets the normal gap of doc 04. A nested list is the exception to the `text_x` position: its items keep their own `marker_x(k+1)` from the formula above, so the rule only adds the marker line above it.
 - INV-NUM-9: Body paragraphs after a numbered heading or item start at `base` of that scope; a leading TAB in the source adds one `tab_size` first-line indent. Without tab, no first-line indent.
 - INV-NUM-10: A heading of level <= scope level closes the scope.
 
@@ -81,6 +85,18 @@ Body under 1.                 indent 0
   Body under 1.1.             indent = indent_step
 2. Next
 ```
+
+### Typst primitives
+
+Verified in backlog 003 (S0.4, S0.5; `spike/003-layout/pm-layout.typ`, `out/s04-*`, `out/s05-*`), in a proportional and a monospace font, across page breaks:
+
+- **List item:** `pad(left: marker_x)` around `par(first-line-indent: 0pt, hanging-indent: H)[#box(width: H)[marker]text]`, where `H = max(marker_min_width, max over the level's markers of measure(marker).width + gap)`, computed in `context` at the item. `H` is `text_x - marker_x`.
+- **Heading:** the show rule sets the heading's text style (size, weight), then `block(above: 0pt, below: 0pt, sticky: true, context {...})`: the number comes from `counter(heading).display(it.numbering)`, `H = max(min_width, measure(number).width + gap)`, and the title is drawn as `pad(left: (k-1) * indent_step, par(first-line-indent: 0pt, hanging-indent: H, justify: false)[#box(width: H, number)#it.body])`. `sticky: true` implements `keep_with_next`.
+- **Body paragraphs in a scope (INV-NUM-9):** `pad(left: base)` around `par(first-line-indent: (amount: tab_size, all: true))` for a paragraph with a leading tab. `all: true` is required: by default Typst indents only consecutive paragraphs.
+- **List item whose body starts with a block** (see Layout model): the marker paragraph is `pad(left: marker_x)` around `par(first-line-indent: 0pt, hanging-indent: H)[#box(width: H)[marker]]` with the same `H` as the level's other items; the block follows as the next sibling in `pad(left: text_x)`. Not verified in backlog 003; backlog 025 tests it.
+- Lists are emitted flat: items and the paragraphs that follow them are siblings with absolute offsets.
+- `pad` splits across pages; continuation lines keep `text_x` on the next page.
+- `grid` is not used: the `par`/`box` approach keeps justification and page breaking native.
 
 ## Ordered lists and `{continue}`
 

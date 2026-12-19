@@ -59,7 +59,7 @@ Status values: `todo`, `doing`, `done`.
 |---|---|---|---|
 | 001 | [Spike: Typst environment, fonts, diagnostics](backlog/001-spike-typst-environment.md) | - | done |
 | 002 | [Spike: numbering, counters, references](backlog/002-spike-numbering-and-refs.md) | 001 | done |
-| 003 | [Spike: spacing sums, list and heading layout](backlog/003-spike-spacing-lists-headings.md) | 001 | todo |
+| 003 | [Spike: spacing sums, list and heading layout](backlog/003-spike-spacing-lists-headings.md) | 001 | done |
 | 004 | [Spike: keep rules, columns, bibliography, PDF standards](backlog/004-spike-pagination-bibliography-pdfa.md) | 001 | todo |
 
 ### B. Foundation (pure Go, no Typst needed)

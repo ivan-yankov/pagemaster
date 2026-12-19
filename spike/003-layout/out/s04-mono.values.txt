@@ -1,0 +1,10 @@
+S0.4/width '1.' (DejaVu Sans Mono, 11pt) = 13.245pt
+S0.4/width '9.' (DejaVu Sans Mono, 11pt) = 13.245pt
+S0.4/width '10.' (DejaVu Sans Mono, 11pt) = 19.868pt
+S0.4/width 'a)' (DejaVu Sans Mono, 11pt) = 13.245pt
+S0.4/width 'b)' (DejaVu Sans Mono, 11pt) = 13.245pt
+S0.4/width '1.1.' (DejaVu Sans Mono, 11pt) = 26.49pt
+S0.4/width '•' (DejaVu Sans Mono, 11pt) = 6.623pt
+S0.4/width '◦' (DejaVu Sans Mono, 11pt) = 6.623pt
+S0.4/width '–' (DejaVu Sans Mono, 11pt) = 6.623pt
+S0.4/width '0' (DejaVu Sans Mono, 11pt) = 6.623pt

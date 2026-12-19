@@ -1,0 +1,6 @@
+S0.5: width of '1.' in heading style (Libertinus Serif, 16pt bold) = 12.128pt
+S0.5: width of '1.1.' in heading style (Libertinus Serif, 13pt bold) = 19.708pt
+S0.5: width of '1.1.1.' in heading style (Libertinus Serif, 11pt bold) = 25.014pt
+S0.5: width of '13.' in heading style (Libertinus Serif, 16pt bold) = 20.352pt
+S0.5: width of '13.10.' in heading style (Libertinus Serif, 13pt bold) = 33.072pt
+S0.5: width of '13.10.1.' in heading style (Libertinus Serif, 11pt bold) = 36.322pt

@@ -18,8 +18,8 @@ The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It 
 ## Emission rules
 
 - INV-BE-1: All text is escaped so that no source character is interpreted as Typst markup (INV-SRC-5). A property test with random printable strings checks round-trip.
-- INV-BE-2: Each block is emitted with its style name; the library applies the resolved style. Native paragraph/block spacing is set to zero.
-- INV-BE-3: Between sibling blocks the emitter inserts `v(gap, weak: true)` with `gap = style.Gap(a, b)` (doc 04). First block of a flow: none.
+- INV-BE-2: Each block is emitted with its style name; the library applies the resolved style. Native paragraph/block spacing is set to zero, including the built-in heading and quote spacing (method in doc 04 INV-STY-6).
+- INV-BE-3: Between sibling blocks the emitter inserts exactly one `v(space, weak: true)` with `space = style.Gap(a, b)` (doc 04: the summed gap, plus `line_gap` of the second block when both blocks are text blocks). First block of a flow: none. All lengths are emitted as absolute `pt` (D-17).
 - INV-BE-4: Headings use Typst's native heading element with a numbering function built from patterns, so outline and references work natively. Show rules draw number + gap + title with hanging indent via measured width (doc 05). Details confirmed in backlog 002 (`spike/002-numbering/`):
   - Go pre-parses each pattern into data in `resolved.typ` (an array of parts: literal string or token with style); `pgm.typ` builds the numbering functions for headings, equations and figure kinds from that data. Typst calls them in the context of the target, so references and outline show the target's displayed number.
   - Labels are passed to library functions as label values and attached directly after the element inside the function. A label written after the call (`#pm-h1[..] <x>`) fails with `cannot reference sequence`, because the function returns a sequence.

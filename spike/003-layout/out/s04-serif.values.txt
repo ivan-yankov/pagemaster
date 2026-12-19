@@ -1,0 +1,10 @@
+S0.4/width '1.' (Libertinus Serif, 11pt) = 7.535pt
+S0.4/width '9.' (Libertinus Serif, 11pt) = 7.535pt
+S0.4/width '10.' (Libertinus Serif, 11pt) = 12.65pt
+S0.4/width 'a)' (Libertinus Serif, 11pt) = 8.305pt
+S0.4/width 'b)' (Libertinus Serif, 11pt) = 8.701pt
+S0.4/width '1.1.' (Libertinus Serif, 11pt) = 15.07pt
+S0.4/width '•' (Libertinus Serif, 11pt) = 3.861pt
+S0.4/width '◦' (Libertinus Serif, 11pt) = 3.861pt
+S0.4/width '–' (Libertinus Serif, 11pt) = 6.028pt
+S0.4/width '0' (Libertinus Serif, 11pt) = 5.115pt

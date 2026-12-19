@@ -1,0 +1,4 @@
+S0.3/pitch: line pitch inside a paragraph (default edges) = 14.388pt
+S0.3/pitch: paragraph to paragraph, no v (default edges) = 20.438pt
+S0.3/pitch: line pitch inside a paragraph (ascender/descender edges) = 19.69pt
+S0.3/pitch: paragraph to paragraph, no v (ascender/descender edges) = 25.74pt

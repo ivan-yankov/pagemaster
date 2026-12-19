@@ -1,0 +1,23 @@
+PASS S0.5: 1. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 1. all title lines at marker_x + max(min, w(number) + gap): got [74.016,74.016,74.016] expect [74.016,74.016,74.016] (3 lines, pages 1)
+PASS S0.5: 1. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 1.1. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 1.1. all title lines at marker_x + max(min, w(number) + gap): got [87.216,87.216,87.216] expect [87.216,87.216,87.216] (3 lines, pages 1)
+PASS S0.5: 1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 1.1.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 1.1.1. all title lines at marker_x + max(min, w(number) + gap): got [100.416,100.416,100.416] expect [100.416,100.416,100.416] (3 lines, pages 1)
+PASS S0.5: 1.1.1. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 13. number at marker_x = (k-1)*indent_step: got 34.016 expect 34.016
+PASS S0.5: 13. all title lines at marker_x + max(min, w(number) + gap): got [74.016,74.016,74.016] expect [74.016,74.016,74.016] (3 lines, pages 2)
+PASS S0.5: 13. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 13.10. number at marker_x = (k-1)*indent_step: got 47.216 expect 47.216
+PASS S0.5: 13.10. all title lines at marker_x + max(min, w(number) + gap): got [87.216,87.216,87.216] expect [87.216,87.216,87.216] (3 lines, pages 2)
+PASS S0.5: 13.10. title start - number start = max(min, w + gap) (w measured in heading style): got 40 expect 40
+PASS S0.5: 13.10.1. number at marker_x = (k-1)*indent_step: got 60.416 expect 60.416
+PASS S0.5: 13.10.1. all title lines at marker_x + max(min, w(number) + gap): got [102.738,102.738,102.738] expect [102.738,102.738,102.738] (3 lines, pages 2)
+PASS S0.5: 13.10.1. title start - number start = max(min, w + gap) (w measured in heading style): got 42.322 expect 42.322
+PASS S0.5: body under h1 at 0: got [34.016,34.016] expect [34.016,34.016] (2 lines, pages 1)
+PASS S0.5: body under h2 at indent_step: got [47.216,47.216] expect [47.216,47.216] (2 lines, pages 1)
+PASS S0.5: body under h3 at 2*indent_step: got [60.416,60.416,60.416] expect [60.416,60.416,60.416] (3 lines, pages 1)
+PASS S0.5: measuring '13.' in the body style would be wrong (differs from heading style): got true expect true (body 12.65pt vs heading 20.35pt)
+PASS S0.5: 1.2em resolved inside a 16pt heading = 19.2pt, not 13.2pt: got 19.2 expect 19.2 (Go must emit indent_step as an absolute length)
