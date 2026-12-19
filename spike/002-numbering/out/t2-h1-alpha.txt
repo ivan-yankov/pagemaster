@@ -1,0 +1,65 @@
+Contents
+I. One ...
+1.1. One sub ...
+II. Two ...
+A First appendix ...
+A.1. Appendix sub ...
+B Second appendix ...
+C Third appendix ...
+FWD: appendix-h1=Appendix A appendix-h2=Section A.1. appendix-
+eq=Equation (A.1) appendix-fig=Figure A.1
+I. One
+𝑎=1  (1.1)
+𝑏=2  (1.2)
+f
+Figure 1.1. Fig one one
+a b
+Table 1.1. Tab one one
+s
+Scheme 1.1. Sch one one
+1.1. One sub
+𝑐=3  (1.3)
+f
+Figure 1.2. Fig one two
+II. Two
+𝑑=4  (2.1)
+f
+Figure 2.1. Fig two one
+a b
+Table 2.1. Tab two one
+a b
+Table 2.2. Tab two two
+s
+Scheme 2.1. Sch two one
+Appendix A First appendix
+A.1. Appendix sub
+𝑒=5  (A.1)
+𝑓 =6  (A.2)
+f
+Figure A.1. Fig appx one
+a b
+Table A.1. Tab appx one
+Appendix B Second appendix
+𝑔=7  (B.1)
+f
+Figure B.1. Fig appx two
+Appendix C Third appendix
+BACK: h1=Section I. h1s=Section 1.1. h2=Section II. ap2=Appendix B
+ap3=Appendix C
+EQREFS: Equation (1.1) Equation (1.2) Equation (1.3) Equation (2.1)
+Equation (A.1) Equation (A.2) Equation (B.1)
+EQBARE: (1.3) (B.1)
+FIGREFS: Figure 1.1 Figure 1.2 Figure 2.1 Figure A.1 Figure B.1
+TABREFS: Table 1.1 Table 2.1 Table 2.2 Table A.1
+SCHREFS: Scheme 1.1 Scheme 2.1
+Figures
+Figure 1.1 Fig one one ...
+Figure 1.2 Fig one two ...
+Figure 2.1 Fig two one ...
+Figure A.1 Fig appx one ...
+Figure B.1 Fig appx two ...
+Tables
+Table 1.1 Tab one one ...
+Table 2.1 Tab two one ...
+Table 2.2 Tab two two ...
+Table A.1 Tab appx one ...

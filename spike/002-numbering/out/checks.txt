@@ -1,0 +1,59 @@
+== Item 1: heading formats (body) ==
+PASS t1-hier: 1. Alpha
+PASS t1-hier: 1.1. Alpha one
+PASS t1-hier: 1.1.1. Alpha one one
+PASS t1-hier: 1.1.2. Alpha one two
+PASS t1-hier: 2.1.1. Beta one one
+PASS t1-roman: I. Alpha
+PASS t1-roman: II. Beta
+PASS t1-roman-n: 2. Alpha one two
+== Item 5: outline entries show heading numbers ==
+PASS t1-hier: 1.1.1. Alpha one one ...
+PASS t1-hier: 2.1. Beta one ...
+PASS t1-roman: II. Beta ...
+PASS t2-h1-alpha: A First appendix ...
+PASS t2-h1-alpha: A.1. Appendix sub ...
+== Item 5: references = displayed number of target ==
+PASS t1-hier: a11=Section 1.1.1.
+PASS t1-hier: b11=Section 2.1.1.
+PASS t1-roman: b=Section II.
+PASS t1-hier: BARE: 2.1.1. / 2.1.1.
+PASS t2-h1: EQREFS: Equation (1.1) Equation (1.2) Equation (1.3) Equation (2.1)
+PASS t2-h1: Equation (1.1) Equation (1.2) Equation (2.1)
+PASS t2-h1: EQBARE: (1.3) (2.1)
+PASS t2-h1-alpha: EQBARE: (1.3) (B.1)
+PASS t2-h1-alpha: FIGREFS: Figure 1.1 Figure 1.2 Figure 2.1 Figure A.1 Figure B.1
+PASS t2-h1-alpha: TABREFS: Table 1.1 Table 2.1 Table 2.2 Table A.1
+PASS t2-h1: SCHREFS: Scheme 1.1 Scheme 2.1
+-- forward refs (before the appendix) and backward refs (after it)
+PASS t2-h1-alpha: FWD: appendix-h1=Appendix A appendix-h2=Section A.1. appendix-
+PASS t2-h1-alpha: eq=Equation (A.1) appendix-fig=Figure A.1
+PASS t2-h1-alpha: BACK: h1=Section I. h1s=Section 1.1. h2=Section II. ap2=Appendix B
+== Item 2: equations ==
+PASS t2-h1: sequence [(1.1) (1.2) (1.3) (2.1) (1.1) (1.2) (2.1)]
+PASS t2-h1-alpha: sequence [(1.1) (1.2) (1.3) (2.1) (A.1) (A.2) (B.1)]
+PASS t2-global: sequence [(1) (2) (3) (4) (5) (6) (7)]
+PASS t2-global: EQBARE: (3) (7)
+-- control: without the emitted counter updates Typst does NOT reset
+   equation/figure counters at level-1 headings or at the appendix start
+PASS t2-noreset: sequence [(1.1) (1.2) (1.3) (2.4) (A.5) (A.6) (B.7)]
+PASS t2-noreset: FIGREFS: Figure 1.1 Figure 1.2 Figure 2.3 Figure A.4 Figure B.5
+== Item 3: appendix numbering and dependent counters ==
+PASS t2-h1: sequence [Appendix 1 Appendix 2 Appendix 3]
+PASS t2-h1-alpha: sequence [Appendix A Appendix B Appendix C]
+PASS t2-h1: 1 First appendix ...
+PASS t2-h1: 3 Third appendix ...
+== Item 4: figure/table/scheme captions with separator '. ' ==
+PASS t2-h1-alpha: sequence [Figure 1.1. Fig one one Figure 1.2. Fig one two Figure 2.1. Fig two one Figure A.1. Fig appx one Figure B.1. Fig appx two]
+PASS t2-h1-alpha: sequence [Table 1.1. Tab one one Table 2.1. Tab two one Table 2.2. Tab two two Table A.1. Tab appx one]
+PASS t2-h1: sequence [Scheme 1.1. Sch one one Scheme 2.1. Sch two one]
+PASS t2-h1-alpha: Figure A.1 Fig appx one ...
+== Warnings: none expected ==
+PASS t1-hier.stderr empty
+PASS t1-roman-n.stderr empty
+PASS t1-roman.stderr empty
+PASS t2-global.stderr empty
+PASS t2-h1-alpha.stderr empty
+PASS t2-h1.stderr empty
+PASS t2-noreset.stderr empty
+FAILS=0

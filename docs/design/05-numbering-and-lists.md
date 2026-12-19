@@ -8,7 +8,7 @@ A pattern is a string with tokens:
 
 | Token | Meaning |
 |---|---|
-| `{h1}`..`{h6}` | current counter of heading level k (appendix counter replaces `{h1}` inside appendices) |
+| `{h1}`..`{h6}` | current counter of heading level k (appendix counter replaces `{h1}` inside appendices, see INV-NUM-3) |
 | `{n}` | the element's own counter (for headings: the counter of its own level) |
 | `{x:style}` | token with number style: `arabic` (default), `roman` (I, II), `roman_lower`, `alpha`, `alpha_upper` |
 
@@ -16,7 +16,7 @@ Any other characters are literal (enclosures, dots, spaces). Unknown tokens are 
 
 ```yaml
 numbering:
-  heading:                        # one pattern per level
+  heading:                        # one pattern per level used (INV-NUM-13)
     levels:
       - "{h1}."                   # 1.
       - "{h1}.{h2}."              # 1.1.
@@ -41,10 +41,11 @@ refs:
 ```
 
 - INV-NUM-1: A level-k heading increments counter k and resets counters k+1.. .
-- INV-NUM-2: `reset_on: h1` resets the element counter at each level-1 heading (and at each appendix start). `never` is document-global.
-- INV-NUM-3: Inside `{appendix}` the level-1 counter uses `numbering.appendix`; dependent patterns using `{h1}` show the appendix number.
-- INV-NUM-4: Enclosure characters belong to the pattern; the reference text uses the displayed number as is.
+- INV-NUM-2: `reset_on: h1` resets the element counter at each level-1 heading (and at each appendix start). `never` is document-global. Typst does not reset element counters at headings by itself (backlog 002, `spike/002-numbering/out/t2-noreset.txt`), so `pgm` emits the resets explicitly: before each level-1 heading and at the appendix start, one counter reset per element kind with `reset_on: h1` (doc 08).
+- INV-NUM-3: Inside `{appendix}` the level-1 counter uses `numbering.appendix`; dependent patterns using `{h1}` show the appendix number in the number style of the `{n}` token of `numbering.appendix`. The style written in the `{h1}` token is ignored there: `{h1:roman}` shows `A` when the appendix pattern is `{n:alpha_upper}`.
+- INV-NUM-4: Enclosure characters belong to the pattern; the reference text uses the displayed number as is. This includes trailing literals: with heading pattern `{h1}.{h2}.` a reference reads `Section 1.1.` (known limitation, accepted; a separate reference number form is not supported).
 - INV-NUM-5: A display equation is numbered unless `{-}`; label optional.
+- INV-NUM-13: `numbering.heading.levels` defines heading levels 1..len(levels). A numbered heading of a deeper level is an error `E-NUM-LEVEL`; patterns never repeat for deeper levels (a repeated pattern would keep its literal `{hK}` tokens and show wrong numbers).
 
 ## Global offsets
 
