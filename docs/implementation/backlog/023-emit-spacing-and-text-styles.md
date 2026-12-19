@@ -21,6 +21,9 @@ Apply style properties and emit computed gaps.
 - [ ] Integration: PDF builds with several styles (skipped without Typst)
 - [ ] No overlap at 0pt gap in Libertinus Serif and Noto Serif.
 - [ ] At the default configuration no two adjacent blocks touch or overlap.
+- [ ] Edges are measured per font family from text.edge_probe, including the code font
+- [ ] Line height is identical for lines with and without tall glyphs
+- [ ] No overlap at 0pt gap for the recommended fonts at 9, 11, 14 and 24pt
 
 ## Invariants covered
 

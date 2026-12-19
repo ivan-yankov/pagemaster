@@ -19,4 +19,4 @@ Everything below is deliberately NOT in v1. The architecture must not block any 
 | FW-13 | Named/alternating lists | rejected for now; `{continue}` only |
 | FW-14 | Full Windows support (v1 is best effort) | no platform-specific code outside `internal/typst` and `internal/fonts` |
 | FW-15 | Plugin mechanism for custom blocks/directives | directive and div registries are tables in code |
-| FW-16 | Detect font glyph overshoot above the ascender and warn | interim: set `before` of the affected style to at least 2pt (doc 04) |
+| FW-16 | Extend the text-edge probe automatically from the characters of the document | config `text.edge_probe`; users add characters by hand in v1 (doc 04) |
