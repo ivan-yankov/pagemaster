@@ -1,0 +1,6 @@
+out/col/c1-start.typ:1:1: error: unknown variable: foo
+out/col/c2-ascii.typ:1:5: error: unknown variable: foo
+out/col/c3-cyrillic.typ:1:5: error: unknown variable: foo
+out/col/c4-tab.typ:1:4: error: unknown variable: foo
+out/col/c5-combining.typ:1:6: error: unknown variable: foo
+out/col/c6-zwj-emoji.typ:1:5: error: unknown variable: foo

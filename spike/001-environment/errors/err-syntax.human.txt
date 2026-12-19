@@ -1,0 +1,8 @@
+$ typst compile --root errors/src --diagnostic-format human errors/src/err-syntax.typ out/err-syntax.pdf
+error: unclosed delimiter
+  ┌─ errors/src/err-syntax.typ:4:5
+  │
+4 │ #text(size: 12pt[Текст]
+  │      ^
+
+[exit 1]

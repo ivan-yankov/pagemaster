@@ -27,10 +27,27 @@ The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It 
 
 ## Running Typst (`internal/typst`)
 
-- Locate: `--typst-path`, then `$PGM_HOME/bin/typst`, then `PATH`. Verify `typst --version` equals the version pinned in the `pgm` binary (constant `PinnedTypstVersion`, decided in backlog task 001). Mismatch = error with install hint; `--allow-typst-mismatch` for development prints a warning.
-- Optional `pgm setup typst` downloads the pinned release from the official release page and verifies its checksum (backlog task 036).
-- Invocation: `typst compile --root <project> --font-path <fonts...> [--ignore-system-fonts] [--pdf-standard <std>] build/main.typ build/<name>.pdf`. Exact flag names verified in backlog task 001 against the pinned version.
-- Diagnostics: parse Typst's error output (file, line, column, message, hints), map through the source map, print in our format (doc 09).
+- Locate: `--typst-path`, then `$PGM_HOME/bin/typst`, then `PATH`. Verify the Typst version equals the version pinned in the `pgm` binary: constant `PinnedTypstVersion = "0.15.1"` (D-14), compared with the second whitespace-separated field of `typst --version` (output form: `typst 0.15.1 (9dfd3a08)`). Mismatch = error with install hint; `--allow-typst-mismatch` for development prints a warning.
+- Optional `pgm setup typst` downloads the pinned release from the official release page and verifies its checksum (backlog task 036; asset names and sha256 values are in the Results of backlog task 001).
+- Invocation: `typst --color never compile --root <project> --font-path <fonts...> [--ignore-system-fonts] [--pdf-standard <std>] build/main.typ build/<name>.pdf`. Flag names confirmed against 0.15.1 (backlog task 001). `--color` is a global flag and goes before `compile`; `never` gives plain text even on a terminal. `--font-path` may be repeated. The input file must be inside `--root`, otherwise Typst fails.
+- Embedded Typst fonts stay enabled: `pgm` never passes `--ignore-embedded-fonts` (D-14). The pinned binary fixes them, so they are reproducible and a safe last fallback. Font priority in Typst: `--font-path`, then system fonts, then embedded fonts.
+- Exit codes of Typst: 1 = at least one error; 0 = success or warnings only; 2 = CLI usage error (e.g. bad `--pdf-standard` value). Exit 0 does not mean "no problems": warnings must still be parsed.
+
+### Diagnostics
+
+- Typst writes diagnostics to stderr. `pgm` parses the **human** format (the default `--diagnostic-format human`). The short format is not used for mapping: it drops hints and the include/call trace. Golden test inputs are the samples in `spike/001-environment/errors/`.
+- Human format, one diagnostic:
+  - header `^(error|warning): (.*)$`;
+  - optional location line `^\s*┌─ (.+):(\d+):(\d+)$`, followed by a source excerpt with `^^^` marks;
+  - zero or more hints `^\s*= hint: (.*)$`;
+  - zero or more trace frames `^\s*while .* at (.+):(\d+):(\d+)$` (`while calling` / `while including`), each followed by a code line;
+  - a blank line.
+- Some diagnostics have no location (no `┌─` line), e.g. PDF standard errors; they can still carry hints. They are reported without a source position.
+- Positions: lines are 1-based; columns are 0-based and count Unicode code points (not bytes, not display width; a tab counts 1). `pgm` adds 1 to the column before printing (doc 09 uses 1-based columns). Paths are relative to the current directory of the Typst process, not to `--root`.
+- Typst stops evaluation at the first error, so one run may report fewer errors than the file contains.
+- Mapping: map the location through `build/sourcemap.json`. If the location is in `pgm.typ`, walk the trace to the first frame in `build/body.typ` and map that frame.
+- Font warnings: Typst reports a missing family as `warning: unknown font family: <lowercased name>` and exits 0. `pgm` turns it into `W-FONT-MISSING` (doc 10).
+- No usable font: if Typst finds no font at all it still exits 0 and writes a PDF without text. `pgm` treats this as an error, not a success (doc 10).
 
 ## Static vs dynamic
 

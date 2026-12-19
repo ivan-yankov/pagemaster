@@ -1,0 +1,117 @@
+/usr/share/fonts/opentype/urw-base35/C059-BdIta.otf | C059 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/C059-Bold.otf | C059 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/C059-Italic.otf | C059 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/C059-Roman.otf | C059 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-BoldItalic.otf | Nimbus Mono PS | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Bold.otf | Nimbus Mono PS | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Italic.otf | Nimbus Mono PS | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Regular.otf | Nimbus Mono PS | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusRoman-BoldItalic.otf | Nimbus Roman | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusRoman-Bold.otf | Nimbus Roman | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusRoman-Italic.otf | Nimbus Roman | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusRoman-Regular.otf | Nimbus Roman | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusSans-BoldItalic.otf | Nimbus Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusSans-Bold.otf | Nimbus Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusSans-Italic.otf | Nimbus Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-BoldOblique.otf | Nimbus Sans Narrow | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-Bold.otf | Nimbus Sans Narrow | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-Oblique.otf | Nimbus Sans Narrow | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-Regular.otf | Nimbus Sans Narrow | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/NimbusSans-Regular.otf | Nimbus Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/P052-BoldItalic.otf | P052 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/P052-Bold.otf | P052 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/P052-Italic.otf | P052 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/P052-Roman.otf | P052 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/URWBookman-DemiItalic.otf | URW Bookman | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/URWBookman-Demi.otf | URW Bookman | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/URWBookman-LightItalic.otf | URW Bookman | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/URWBookman-Light.otf | URW Bookman | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/URWGothic-BookOblique.otf | URW Gothic | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/URWGothic-Book.otf | URW Gothic | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/URWGothic-DemiOblique.otf | URW Gothic | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/URWGothic-Demi.otf | URW Gothic | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/opentype/urw-base35/Z003-MediumItalic.otf | Z003 | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/crosextra/Carlito-BoldItalic.ttf | Carlito | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf | Carlito | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/crosextra/Carlito-Italic.ttf | Carlito | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf | Carlito | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf | DejaVu Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf | DejaVu Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-BoldOblique.ttf | DejaVu Sans Condensed | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf | DejaVu Sans Condensed | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Oblique.ttf | DejaVu Sans Condensed | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf | DejaVu Sans Condensed | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSans-ExtraLight.ttf | DejaVu Sans Light | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSansMono-BoldOblique.ttf | DejaVu Sans Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf | DejaVu Sans Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Oblique.ttf | DejaVu Sans Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf | DejaVu Sans Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf | DejaVu Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf | DejaVu Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf | DejaVu Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf | DejaVu Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-BoldItalic.ttf | DejaVu Serif Condensed | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Bold.ttf | DejaVu Serif Condensed | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Italic.ttf | DejaVu Serif Condensed | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed.ttf | DejaVu Serif Condensed | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf | DejaVu Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf | DejaVu Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeMonoBoldOblique.ttf | FreeMono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeMonoBold.ttf | FreeMono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeMonoOblique.ttf | FreeMono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeMono.ttf | FreeMono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf | FreeSans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeSansBold.ttf | FreeSans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeSansOblique.ttf | FreeSans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeSans.ttf | FreeSans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf | FreeSerif | cyrl=True | BGR=True | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf | FreeSerif | cyrl=True | BGR=True | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeSerifItalic.ttf | FreeSerif | cyrl=True | BGR=True | locl=False | single-subst=0
+/usr/share/fonts/truetype/freefont/FreeSerif.ttf | FreeSerif | cyrl=True | BGR=True | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationMono-BoldItalic.ttf | Liberation Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationMono-Bold.ttf | Liberation Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationMono-Italic.ttf | Liberation Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationMono-Regular.ttf | Liberation Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationSans-BoldItalic.ttf | Liberation Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf | Liberation Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationSans-Italic.ttf | Liberation Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf | Liberation Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationSerif-BoldItalic.ttf | Liberation Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationSerif-Bold.ttf | Liberation Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationSerif-Italic.ttf | Liberation Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf | Liberation Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationMono-BoldItalic.ttf | Liberation Mono | cyrl=False | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf | Liberation Mono | cyrl=False | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationMono-Italic.ttf | Liberation Mono | cyrl=False | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf | Liberation Mono | cyrl=False | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf | Liberation Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf | Liberation Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf | Liberation Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSansNarrow-BoldItalic.ttf | Liberation Sans Narrow | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf | Liberation Sans Narrow | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Italic.ttf | Liberation Sans Narrow | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Regular.ttf | Liberation Sans Narrow | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf | Liberation Sans | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf | Liberation Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf | Liberation Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf | Liberation Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf | Liberation Serif | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/Nakula/nakula.ttf | Nakula | cyrl=False | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/noto/NotoMono-Regular.ttf | Noto Mono | cyrl=False | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/noto/NotoSansMono-Bold.ttf | Noto Sans Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf | Noto Sans Mono | cyrl=True | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/Sahadeva/sahadeva.ttf | Sahadeva | cyrl=False | BGR=False | locl=False | single-subst=0
+/usr/share/fonts/truetype/ubuntu/Ubuntu-BI.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf | Ubuntu Condensed | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-LI.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-L.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-MI.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/UbuntuMono-BI.ttf | Ubuntu Mono | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf | Ubuntu Mono | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf | Ubuntu Mono | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf | Ubuntu Mono | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-RI.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1
+/usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf | Ubuntu | cyrl=True | BGR=True | locl=True | single-subst=1

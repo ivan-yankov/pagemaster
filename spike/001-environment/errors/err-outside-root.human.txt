@@ -1,0 +1,11 @@
+$ typst compile --root errors/src --diagnostic-format human errors/src/err-outside-root.typ out/err-outside-root.pdf
+error: path `"../../../run.sh"` would escape the project root
+  ┌─ errors/src/err-outside-root.typ:2:6
+  │
+2 │ #read("../../../run.sh")
+  │       ^^^^^^^^^^^^^^^^^
+  │
+  = hint: cannot access files outside of the project sandbox
+  = hint: you can adjust the project root with the `--root` argument
+
+[exit 1]

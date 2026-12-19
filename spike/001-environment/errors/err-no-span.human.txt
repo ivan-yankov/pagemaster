@@ -1,0 +1,5 @@
+$ typst compile --diagnostic-format human --pdf-standard ua-1 bg-letters.typ out/ua.pdf
+error: PDF/UA-1 error: missing document title
+ = hint: set the title with `set document(title: [...])`
+
+[exit 1]

@@ -1,0 +1,10 @@
+$ typst compile --root errors/src --diagnostic-format human errors/src/err-multi.typ out/err-multi.pdf
+error: unknown variable: undefined-one
+  ┌─ errors/src/err-multi.typ:2:9
+  │
+2 │ #let a = undefined-one
+  │          ^^^^^^^^^^^^^
+  │
+  = hint: if you meant to use subtraction, try adding spaces around the minus sign: `undefined - one`
+
+[exit 1]

@@ -1,0 +1,3 @@
+$ typst compile --diagnostic-format short --pdf-standard ua-1 bg-letters.typ out/ua.pdf
+error: PDF/UA-1 error: missing document title
+[exit 1]

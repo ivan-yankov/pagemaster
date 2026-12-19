@@ -1,0 +1,3 @@
+$ typst compile --root errors/src --diagnostic-format short errors/src/err-syntax.typ out/err-syntax.pdf
+errors/src/err-syntax.typ:4:5: error: unclosed delimiter
+[exit 1]

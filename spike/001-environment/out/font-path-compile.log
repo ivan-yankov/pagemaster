@@ -1,0 +1,71 @@
+$ typst compile --diagnostic-format short font-path.typ out/fp-system.pdf
+font-path.typ:10:12: warning: unknown font family: pgmnosuchfont
+font-path.typ:12:12: warning: unknown font family: pgmnosuchfont
+[exit 0]
+
+$ pdffonts out/fp-system.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+EGUXIM+DejaVuSerif                   CID TrueType      Identity-H       yes yes yes     10  0
+MJYYNW+UbuntuCondensed-Regular       CID TrueType      Identity-H       yes yes yes     13  0
+VSOUUO+LibertinusSerif-Regular-Identity-H CID Type 0C       Identity-H       yes yes yes     16  0
+[exit 0]
+
+$ pdftotext -layout out/fp-system.pdf -
+DejaVu Serif: Вълкът гледа към дъжда.
+Ubuntu: Вълкът гледа към дъжда.
+PgmNoSuchFont: Вълкът гледа към дъжда.
+[exit 0]
+
+$ typst compile --diagnostic-format short --ignore-system-fonts --font-path out/fonts-a font-path.typ out/fp-a.pdf
+font-path.typ:8:12: warning: unknown font family: ubuntu
+font-path.typ:10:12: warning: unknown font family: pgmnosuchfont
+font-path.typ:12:12: warning: unknown font family: pgmnosuchfont
+[exit 0]
+
+$ pdffonts out/fp-a.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+EGUXIM+DejaVuSerif                   CID TrueType      Identity-H       yes yes yes     10  0
+ZZBMSB+LibertinusSerif-Regular-Identity-H CID Type 0C       Identity-H       yes yes yes     13  0
+[exit 0]
+
+$ pdftotext -layout out/fp-a.pdf -
+DejaVu Serif: Вълкът гледа към дъжда.
+Ubuntu: Вълкът гледа към дъжда.
+PgmNoSuchFont: Вълкът гледа към дъжда.
+[exit 0]
+
+$ typst compile --diagnostic-format short --ignore-system-fonts --ignore-embedded-fonts --font-path out/fonts-a font-path.typ out/fp-a-noemb.pdf
+font-path.typ:8:12: warning: unknown font family: ubuntu
+font-path.typ:10:12: warning: unknown font family: pgmnosuchfont
+font-path.typ:12:12: warning: unknown font family: pgmnosuchfont
+[exit 0]
+
+$ pdffonts out/fp-a-noemb.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+QLGYIE+DejaVuSerif                   CID TrueType      Identity-H       yes yes yes     10  0
+[exit 0]
+
+$ pdftotext -layout out/fp-a-noemb.pdf -
+DejaVu Serif: Вълкът гледа към дъжда.
+Ubuntu: Вълкът гледа към дъжда.
+PgmNoSuchFont: Вълкът гледа към дъжда.
+[exit 0]
+
+$ typst compile --diagnostic-format short --ignore-system-fonts --ignore-embedded-fonts font-path.typ out/fp-none.pdf
+font-path.typ:6:12: warning: unknown font family: dejavu serif
+font-path.typ:8:12: warning: unknown font family: ubuntu
+font-path.typ:10:12: warning: unknown font family: pgmnosuchfont
+font-path.typ:12:12: warning: unknown font family: pgmnosuchfont
+[exit 0]
+
+$ pdffonts out/fp-none.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+[exit 0]
+
+$ pdftotext -layout out/fp-none.pdf -
+[exit 0]
+

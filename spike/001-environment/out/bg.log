@@ -1,0 +1,52 @@
+$ typst compile --ignore-system-fonts --input font=Libertinus Serif --input lang=bg bg-letters.typ out/bg-letters.pdf
+[exit 0]
+
+$ typst compile --ignore-system-fonts --input font=Libertinus Serif --input lang=bg --format png bg-letters.typ out/bg-letters.png
+[exit 0]
+
+$ pdffonts out/bg-letters.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+OCHRGH+DejaVuSansMono                CID TrueType      Identity-H       yes yes yes     12  0
+FYHMMH+LibertinusSerif-Regular-Identity-H CID Type 0C       Identity-H       yes yes yes     15  0
+[exit 0]
+
+$ pdftotext -layout out/bg-letters.pdf -
+font: Libertinus Serif, lang: bg, stylistic-set: 0
+
+
+
+
+вгджиклптцчшщ
+ю
+ВГДЖИКЛПТЦЧШ
+ЩЮ
+бзйъьб
+Вълкът гледа към дъжда, а жълтата птица чуруликаше; щъркелът
+юначно прелиташе над целия кът.
+[exit 0]
+
+$ typst compile --pdf-standard a-2b bg-letters.typ out/bg-letters-a2b.pdf
+[exit 0]
+
+$ typst compile --format png --ppi 110 bg-compare.typ out/bg-compare.png
+[exit 0]
+
+$ typst compile bg-compare.typ out/bg-compare.pdf
+[exit 0]
+
+$ pdffonts out/bg-compare.pdf
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+TLHMVF+DejaVuSansMono                CID TrueType      Identity-H       yes yes yes     65  0
+KBHCAG+NewCM10-Regular-Identity-H    CID Type 0C       Identity-H       yes yes yes     68  0
+OJLJCB+LibertinusSerif-Regular-Identity-H CID Type 0C       Identity-H       yes yes yes     71  0
+RKRGZG+UbuntuCondensed-Regular       CID TrueType      Identity-H       yes yes yes     74  0
+JFXGJF+FreeSerif                     CID TrueType      Identity-H       yes yes yes     77  0
+YSRKWC+DejaVuSerif                   CID TrueType      Identity-H       yes yes yes     80  0
+CCZVJQ+DejaVuSans                    CID TrueType      Identity-H       yes yes yes     83  0
+QQAUYA+LiberationSerif               CID TrueType      Identity-H       yes yes yes     86  0
+DSMLTF+NotoSansMono-Regular          CID TrueType      Identity-H       yes yes yes     89  0
+VLJOTI+C059-Roman-Identity-H         CID Type 0C       Identity-H       yes yes yes     92  0
+[exit 0]
+

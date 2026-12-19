@@ -1,0 +1,10 @@
+$ typst compile --root errors/src --diagnostic-format human errors/src/err-unknown-var.typ out/err-unknown-var.pdf
+error: unknown variable: pm-undefined-style
+  ┌─ errors/src/err-unknown-var.typ:4:7
+  │
+4 │ Текст #pm-undefined-style още текст.
+  │        ^^^^^^^^^^^^^^^^^^
+  │
+  = hint: if you meant to use subtraction, try adding spaces around the minus signs: `pm - undefined - style`
+
+[exit 1]

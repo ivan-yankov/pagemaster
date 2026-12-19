@@ -1,0 +1,14 @@
+$ typst compile --diagnostic-format human font-path.typ out/warn.pdf
+warning: unknown font family: pgmnosuchfont
+   ┌─ font-path.typ:10:12
+   │
+10 │ #text(font: "PgmNoSuchFont")[PgmNoSuchFont: Вълкът гледа към дъжда.]
+   │             ^^^^^^^^^^^^^^^
+
+warning: unknown font family: pgmnosuchfont
+   ┌─ font-path.typ:12:12
+   │
+12 │ #text(font: "PgmNoSuchFont", fallback: false)[PgmNoSuchFont, fallback false: Вълкът.]
+   │             ^^^^^^^^^^^^^^^
+
+[exit 0]

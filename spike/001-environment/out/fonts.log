@@ -1,0 +1,28 @@
+families found with system+embedded fonts: 169
+$ typst fonts --ignore-system-fonts
+DejaVu Sans Mono
+Libertinus Serif
+New Computer Modern
+New Computer Modern Math
+[exit 0]
+
+$ typst fonts --ignore-system-fonts --ignore-embedded-fonts
+[exit 0]
+
+$ typst fonts --ignore-system-fonts --ignore-embedded-fonts --font-path out/fonts-a --font-path out/fonts-b
+DejaVu Serif
+Ubuntu
+[exit 0]
+
+$ typst fonts --ignore-system-fonts --ignore-embedded-fonts --font-path out/fonts-a:out/fonts-b
+DejaVu Serif
+Ubuntu
+[exit 0]
+
+$ env TYPST_FONT_PATHS=out/fonts-b typst fonts --ignore-system-fonts --ignore-embedded-fonts --variants
+Ubuntu
+  └ out/fonts-b/Ubuntu-R.ttf
+      Style: Normal, Weight: 400, Stretch: 100%
+
+[exit 0]
+

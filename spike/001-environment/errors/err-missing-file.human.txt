@@ -1,0 +1,8 @@
+$ typst compile --root errors/src --diagnostic-format human errors/src/err-missing-file.typ out/err-missing-file.pdf
+error: file not found (searched at <spike-dir>/errors/src/sub/does-not-exist.typ)
+  ┌─ errors/src/err-missing-file.typ:4:9
+  │
+4 │ #include "sub/does-not-exist.typ"
+  │          ^^^^^^^^^^^^^^^^^^^^^^^^
+
+[exit 1]

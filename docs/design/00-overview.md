@@ -36,6 +36,9 @@ Division of labour: **Go decides everything that is static** (configuration, inh
 | D-11 | Typst is an external binary with a version pinned by the `pgm` release. |
 | D-13 | New document projects are created only by `pgm init <type>` from embedded templates (doc 09, 11). |
 | D-12 | Cross-reference syntax `{@label}`; citation syntax `[@key]`. |
+| D-14 | Pinned Typst version is 0.15.1 (backlog 001). Fonts embedded in the Typst binary stay enabled as the last fallback. Typst diagnostics are read from the human format with `--color never` (doc 08). |
+| D-15 | No OpenType feature control in v1: `pgm` passes only `lang`; styles cannot set Typst `stylistic-set` or other OpenType features. Fonts with Bulgarian forms only in a stylistic set (FreeSerif, IBM Plex Sans) give Russian forms; documentation recommends fonts with Bulgarian forms in `locl` (doc 10). May be revisited through a new backlog task. |
+| D-16 | `pgm.typ` never sets Typst `fallback: false`. Reason: backlog 001 showed text in a missing family is dropped silently with `fallback: false` (`spike/001-environment/out/font-path-compile.log`, pdftotext output) (doc 10). |
 
 ## Assumptions to verify with the first real documents
 

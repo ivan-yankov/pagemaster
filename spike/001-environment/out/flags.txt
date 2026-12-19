@@ -1,0 +1,6 @@
+      --root <DIR>
+      --font-path <DIR>
+      --ignore-system-fonts
+      --ignore-embedded-fonts
+      --pdf-standard <PDF_STANDARD>
+      --diagnostic-format <DIAGNOSTIC_FORMAT>

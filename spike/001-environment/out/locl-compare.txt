@@ -1,0 +1,10 @@
+font | png(lang=bg) == png(lang=ru)?
+New Computer Modern | DIFFERENT (lang bg changes glyphs)
+Libertinus Serif | same (no visible locl effect)
+Ubuntu | DIFFERENT (lang bg changes glyphs)
+FreeSerif | same (no visible locl effect)
+DejaVu Serif | same (no visible locl effect)
+DejaVu Sans | same (no visible locl effect)
+Liberation Serif | same (no visible locl effect)
+Noto Sans Mono | same (no visible locl effect)
+C059 | same (no visible locl effect)

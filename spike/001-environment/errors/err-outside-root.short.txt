@@ -1,0 +1,3 @@
+$ typst compile --root errors/src --diagnostic-format short errors/src/err-outside-root.typ out/err-outside-root.pdf
+errors/src/err-outside-root.typ:2:6: error: path `"../../../run.sh"` would escape the project root
+[exit 1]

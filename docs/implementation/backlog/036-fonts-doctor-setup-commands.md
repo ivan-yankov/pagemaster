@@ -10,7 +10,7 @@ Environment commands.
 
 ## Scope
 
-- `internal/fonts/` discovery per platform and `pgm fonts [dir]` report
+- `internal/fonts/` font listing via `typst fonts --variants` with the same `--font-path` and `--ignore-system-fonts` flags as the build (no own scan of OS font directories), and `pgm fonts [dir]` report
 - `pgm doctor`: Typst presence and version, fonts dirs, platform
 - `pgm setup typst`: download the pinned release and verify its checksum
 

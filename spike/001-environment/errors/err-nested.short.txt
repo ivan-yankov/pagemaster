@@ -1,0 +1,3 @@
+$ typst compile --root errors/src --diagnostic-format short errors/src/err-nested.typ out/err-nested.pdf
+errors/src/sub/inner.typ:2:36: error: expected length, found string
+[exit 1]

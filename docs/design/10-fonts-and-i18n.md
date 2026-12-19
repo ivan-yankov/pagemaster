@@ -2,16 +2,34 @@
 
 ## Fonts
 
-- Resolution order for the build: project `fonts/` (via `--font-path`), then system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires bundled fonts).
-- Styles name font families; `font.fallback: [..]` list is supported. A family not found is a warning `W-FONT-MISSING` with the fallback actually used (from `pgm fonts`).
-- PageMaster does not bundle fonts. Users put font files in the project `fonts/` directory. Recommended open-licensed families with Cyrillic coverage (candidates, to be confirmed in spike S0.1, backlog 001): Noto Serif/Sans/Sans Mono, PT Serif, Source Serif, DejaVu, Liberation. Check licence and Bulgarian `locl` forms before recommending.
+- Resolution order for the build: project `fonts/` (via `--font-path`), then system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires bundled fonts), then the fonts embedded in the pinned Typst binary (always on, D-14). Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
+- Styles name font families; `font.fallback: [..]` list is supported. A family not found is a warning `W-FONT-MISSING` with the fallback actually used (from `pgm fonts`). Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm` maps that warning (doc 08).
+- Decision (D-16): `pgm.typ` never sets `fallback: false`. Reason: backlog 001 showed (`spike/001-environment/out/font-path-compile.log`) that with `fallback: false` text in a missing family is dropped silently with only a warning; with the default `fallback: true` the text is kept in another font and `pgm` reports `W-FONT-MISSING`.
+- No usable font at all is an error: Typst exits 0 and writes a PDF without text, so `pgm` must not report success.
+- PageMaster does not bundle fonts. Users put font files in the project `fonts/` directory. Recommended open-licensed families (backlog 001, S0.1):
+
+  | Family | Licence | Bulgarian forms (`locl` for `cyrl/BGR`) |
+  |---|---|---|
+  | Source Serif 4 | OFL-1.1 | reported (`locl`, also `ss01`); not yet verified locally |
+  | Source Sans 3 | OFL-1.1 | reported (since 3.006R); not yet verified locally |
+  | IBM Plex Sans/Serif/Mono | OFL-1.1 | reported (Plex Sans also `ss06`); not yet verified locally. If Plex Sans has Bulgarian forms only in `ss06`, v1 does not use them (D-15) |
+  | DejaVu Serif/Sans/Mono | Bitstream Vera licence + public domain | none: Russian forms |
+  | Liberation Serif/Sans/Mono | OFL-1.1 (2.x) | none: Russian forms |
+  | Noto Serif/Sans/Sans Mono | OFL-1.1 | not confirmed; Russian forms in the tested Noto Sans Mono |
+  | PT Serif | OFL-1.1 | not confirmed |
+
+  Typst's default font, Libertinus Serif, has no Bulgarian forms. The three "reported" families must be checked by eye before user documentation recommends them for Bulgarian forms.
 - Monospace and proportional fonts both work because offsets are lengths (INV-NUM-6).
-- Platform notes: Linux and macOS system font locations differ; the font discovery code lives only in `internal/fonts`. Windows best effort.
+- Platform notes (Windows best effort):
+  - Typst finds system fonts itself. Linux: it reads the fontconfig configuration files (`$FONTCONFIG_FILE`, `~/.config/fontconfig/fonts.conf`, `/etc/fonts/fonts.conf`) without calling libfontconfig; fallback directories `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.fonts`, `~/.local/share/fonts`. macOS (not verified on a Mac): `/Library/Fonts`, `/System/Library/Fonts`, `/System/Library/AssetsV2/com_apple_MobileAsset_Font*`, `/Network/Library/Fonts`, `~/Library/Fonts`.
+  - `internal/fonts` lists fonts by running `typst fonts --variants` with the same `--font-path` and `--ignore-system-fonts` flags as the build. It does not scan OS directories itself, so the list matches what the build sees. Font-related platform code stays only in `internal/fonts`.
+  - Ambiguous variants: two files can declare the same family, weight and stretch (e.g. `Ubuntu-C.ttf`, Ubuntu Condensed, declares family Ubuntu like `Ubuntu-R.ttf`). Typst may then pick either (seen in backlog 001: `font: "Ubuntu"` gave Ubuntu Condensed). This is a known risk; `typst fonts --variants` shows such duplicates.
 - INV-FONT-1: PDF embeds all used fonts (engine behaviour; checked in integration test).
 
 ## Language
 
-- `language: bg` in `pgm.yml` is passed to the engine as `lang` so that Bulgarian letter forms (OpenType `locl`) are used when the font provides them. No PageMaster code is needed beyond passing it; documentation recommends suitable fonts.
+- `language: bg` in `pgm.yml` is passed to the engine as `lang` so that Bulgarian letter forms (OpenType `locl`) are used when the font provides them. No PageMaster code is needed beyond passing it; documentation recommends suitable fonts. Confirmed in backlog 001: `lang: "bg"` turns on the font's `cyrl/BGR` `locl` rules; whether the result looks Bulgarian depends only on the font.
+- Some fonts put Bulgarian forms in a stylistic set instead of `locl` (FreeSerif `ss01`, IBM Plex Sans `ss06`). Decision (D-15): not in v1. `pgm` passes only `lang`; styles cannot set `stylistic-set` or other OpenType features, so such fonts give Russian forms. Documentation recommends fonts with Bulgarian forms in `locl` (Source Serif 4, Source Sans 3).
 - Hyphenation off (FW-01), straight quotes (FW-02).
 
 ## Locale files

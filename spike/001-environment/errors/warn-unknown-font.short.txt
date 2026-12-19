@@ -1,0 +1,4 @@
+$ typst compile --diagnostic-format short font-path.typ out/warn.pdf
+font-path.typ:10:12: warning: unknown font family: pgmnosuchfont
+font-path.typ:12:12: warning: unknown font family: pgmnosuchfont
+[exit 0]

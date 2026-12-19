@@ -1,0 +1,3 @@
+$ typst compile --root errors/src --diagnostic-format short errors/src/err-unknown-var.typ out/err-unknown-var.pdf
+errors/src/err-unknown-var.typ:4:7: error: unknown variable: pm-undefined-style
+[exit 1]
