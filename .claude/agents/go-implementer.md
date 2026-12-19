@@ -14,4 +14,5 @@ Rules:
 - Make the existing tests pass; do not weaken or delete tests. If a test is wrong, report it instead.
 - Respect package boundaries and the invariants listed in the task. Stages are pure functions; no global state.
 - No new dependency without saying why in your report.
+- If the task needs an error code that does not exist yet, name it `E-<AREA>-<NAME>` (warnings `W-...`). For config errors add a row to the "Config error codes" table in `docs/design/04-config-and-styles.md`; for other areas use the table or section of the design doc that owns the behaviour. Mention each new code in your report. Do not ask the owner about code names.
 - Finish with `go vet ./... && go test ./...` and report the result.
