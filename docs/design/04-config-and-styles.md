@@ -40,7 +40,7 @@ styles:
     underline: false
     align: justify              # left | center | right | justify
     spacing: { before_same: 0pt, before_other: 0pt, after_same: 6pt, after_other: 6pt }
-    line_gap: 0.65em            # extra space between lines inside a paragraph (also above a text block after a text block, see Spacing model)
+    line_gap: 0em               # clear space between line boxes inside a paragraph; 0 = lines touch; never negative; never added at a block boundary (see Spacing model)
     tab_size: 1.5em
     keep_with_next: false
     keep_together: false
@@ -51,6 +51,10 @@ styles:
     align: left
     keep_with_next: true
     spacing: { before_other: 18pt, after_other: 8pt }
+  code:
+    kind: box
+    based_on: body
+    padding: 2pt                # base default for code and every box style that contains text (see Spacing model)
   titlepage:
     kind: box
     based_on: body
@@ -90,27 +94,21 @@ For adjacent sibling blocks A then B in one flow:
 ```text
 rel   = same   if A.style == B.style   (style NAME identity, not property equality)
         other  otherwise
-gap   = A.spacing.after_<rel> + B.spacing.before_<rel>
-space = gap + B.line_gap   if A and B are both text blocks
-        gap                otherwise
+space = A.spacing.after_<rel> + B.spacing.before_<rel>
 ```
 
-`space` is the length of the one weak vertical space emitted at the boundary (INV-STY-6). A configured gap is extra space on top of normal line spacing, as in word processors (D-18): with gap 0, the first line of B follows the last line of A at B's normal line spacing, like the next line of a paragraph.
+`space` is the length of the one weak vertical space emitted at the boundary (INV-STY-6). It is the plain sum at every boundary, whatever the kinds of A and B (D-18). There is no hidden or automatic spacing rule: no `line_gap` is added at a boundary, and whether a block is a text block or not does not matter for spacing. With `space` 0, the bottom edge of A touches the top edge of B.
 
-Text and non-text blocks (decided by the block kind in the Document IR, not by the style):
-
-| Text blocks (first and last edge is a line of text) | Non-text blocks |
-|---|---|
-| paragraph (including paragraphs in a fenced-div paragraph style), heading, list item, block quote | figure, image, table, display equation, code block, box (`kind: box` styles, including the title page), and any other block not listed as text |
-
-- A text block is a block that `pgm` sets as a Typst paragraph (`par`) in a `kind: paragraph` style. Every block not in the text column is non-text. A boundary gets `B.line_gap` only when **both** sides are text blocks; if either side is non-text, `space` is the plain sum `gap`.
-- Whose `line_gap`: always the `line_gap` of B (the block below the boundary), as resolved to `pt` for B's own font size (INV-CFG-3). Reason: in Typst the leading of a paragraph is the space above each of its lines after the first, and the space above B's first line is the same kind of space; using B's value makes the pitch from A's last line to B's first line follow B's own line spacing, independent of A. Evidence: with gap 0 and native spacing zero, two Libertinus 11pt paragraphs are 7.238pt apart baseline to baseline, while lines inside one paragraph are 14.388pt apart (7.238pt + `line_gap` 0.65em = 7.15pt); adding `B.line_gap` makes the two equal (backlog 003, `spike/003-layout/out/s03-zero.values.txt`).
-- INV-STY-4: Missing component = 0. Negative values are config errors (`E-CFG-NEGATIVE`).
+- Text edges: `pgm.typ` sets `set text(top-edge: "ascender", bottom-edge: "descender")` once for the whole document, so each line box of text runs from the font's ascender to its descender instead of the Typst defaults (`cap-height` / `baseline`). Reason: with the default edges, ascenders and accents of B and descenders of A cross the boundary at gap 0. Evidence (backlog 039, all 49 ordered pairs of paragraph, figure, table, display equation, code, bordered box and borderless box at gap 0, 11pt): with default edges 48 of 49 pairs overlap; with the new edges, borders inside the block and `code` padding 2pt, 0 of 49 overlap in Libertinus Serif and in Noto Serif (`spike/039-text-edges/out/summary.txt`, `spike/039-text-edges/out/pairs.json`).
+- `line_gap` is the clear space between the line boxes of one paragraph: 0 means the lines touch. With the text edges above it is emitted as `par(leading: line_gap)` (in `pt`, INV-CFG-3), so the baseline pitch inside a paragraph is ascender + descender + `line_gap`. It is never negative (INV-STY-4) and never added at a block boundary; the `before`/`after` values never include it. Default: `0em`. Evidence (backlog 039, 11pt): the pitch of the old default (Typst default edges, `0.65em`) with Libertinus Serif is 14.388pt; with the new edges Libertinus Serif needs `line_gap` 0.168em (1.848pt) for the same pitch, Noto Serif would need -0.054em (-0.594pt), which is not allowed; with `line_gap` 0 Noto Serif lines are 14.982pt apart (`spike/039-text-edges/out/pitch-serif.values.txt`, `spike/039-text-edges/out/pitch-noto.values.txt`). Consequence: with `space` 0 the first line of B is one `line_gap` closer to the last line of A than two lines inside a paragraph; set `after`/`before` to get more space between blocks.
+- Borders are drawn inside the block: the whole stroke lies within the block's frame, so a border never spills into a neighbour. Reason: Typst centres a stroke on the frame edge, so a centred border sticks out by half its width (0.4 to 0.5pt measured) into the neighbour. Evidence: backlog 039, serif with new edges, 34 of 49 pairs overlap with centred strokes and 7 with strokes inside, all 7 with B = code (`spike/039-text-edges/out/summary.txt`, `pairs-serif-new-centred`, `pairs-serif-new-inside`).
+- Base padding of text boxes: in the base `styles.yml`, the `code` style and every box style that contains text have a visible default `padding` of 2pt. Reason: the code font may draw glyphs above its ascender (DejaVu Sans Mono `É` 1.48 to 1.58pt); the padding is visible space inside the box, not a hidden gap. Evidence: backlog 039, the 7 code overlaps go to 0 with padding 2pt in Libertinus Serif and Noto Serif; 3pt gives no further change (`spike/039-text-edges/out/summary.txt`, `pairs-*-new-inside-pad2`, `pairs-*-new-inside-pad3`).
+- Known limitation: a font whose glyphs reach above its ascender can overlap the block above at a 0pt gap. Example: DejaVu Sans Mono as body text, where `É`, `Å`, `й`, `б` rise about 1.85pt above the ascender at 11pt (backlog 039, `spike/039-text-edges/out/pitch-mono.values.txt`: ascender − ink = −1.853pt; 14 of 49 pairs overlap with padding 2pt, `spike/039-text-edges/out/summary.txt`). For such a font, set `before` of that style to at least 2pt. Automatic detection and a warning are future work (FW-16).
+- INV-STY-4: Missing component = 0. Negative values are config errors (`E-CFG-NEGATIVE`); this includes `line_gap`.
 - INV-STY-5: The first block of a flow (document, box, list item, cell, page, column start) gets no leading gap. Gaps at a page/column break are dropped (weak spacing). Verified in backlog 003 (S0.3, `spike/003-layout/out/s03-zero.checks.txt`): `v(gap, weak: true)` is dropped at the start of the document, at the start of a container, after `pagebreak()` and `colbreak()`, and at natural page and column breaks; the next block starts at the top of the new page or column. No extra handling is needed.
-- INV-STY-6: Gaps are computed once in Go and emitted as explicit weak vertical space: **exactly one** `v(space, weak: true)` per boundary, with `space` already summed (including `B.line_gap` for a text-to-text boundary). `style.Gap(a, b)` is the single Go function that computes `space`; it takes both blocks (style and whether the block is a text block) and nothing else adds `line_gap` at a boundary. Never emit a second `v` at the same boundary: two adjacent weak `v`s collapse to the maximum (4pt + 18pt gives 18pt), and a weak `v` next to a normal `v` adds. Native Typst spacing is set to zero in `pgm.typ` with `set block(spacing: 0pt)`, `set par(spacing: 0pt)`, and `show <elem>: set block(spacing: 0pt)` for `heading` and `quote` (and for every other element `pgm` renders natively). `set block` alone is not enough: the built-in show-set rules leave 28.05pt on headings and 46.2pt on block quotes. Custom show rules set `above`/`below` of their own blocks to 0. An explicit weak `v` replaces an element's own spacing. Reason: Typst collapses adjacent spacing by maximum, we require the sum. Evidence: backlog 003 (S0.3, `spike/003-layout/out/s03-zeroshow.checks.txt`, `s03-native.checks.txt`).
-- `line_gap` is added at a boundary only between two text blocks, and then exactly once (B's value). It is never added next to a non-text block, and the `before`/`after` values themselves never include it. Text edges stay at the Typst defaults (`top-edge: "cap-height"`, `bottom-edge: "baseline"`), so `line_gap` inside a paragraph keeps its configured meaning.
-- Example: `body.after_other=4pt` then `h1.before_other=18pt` gives `gap` = 22pt. Both are text blocks, so `space` = 22pt + `h1.line_gap`; with `line_gap: 0.65em` inherited from `body` and `h1` at 16pt that is 22pt + 10.4pt = 32.4pt. The same `body` paragraph followed by a figure with `figure.before_other=18pt` gives `space` = 22pt.
+- INV-STY-6: Gaps are computed once in Go and emitted as explicit weak vertical space: **exactly one** `v(space, weak: true)` per boundary, with `space` already summed. `style.Gap(a, b)` is the single Go function that computes `space`; it returns the plain sum `A.after_<rel> + B.before_<rel>` from the resolved styles of both blocks, and nothing else adds space at a boundary. Never emit a second `v` at the same boundary: two adjacent weak `v`s collapse to the maximum (4pt + 18pt gives 18pt), and a weak `v` next to a normal `v` adds. Native Typst spacing is set to zero in `pgm.typ` with `set block(spacing: 0pt)`, `set par(spacing: 0pt)`, and `show <elem>: set block(spacing: 0pt)` for `heading` and `quote` (and for every other element `pgm` renders natively). `set block` alone is not enough: the built-in show-set rules leave 28.05pt on headings and 46.2pt on block quotes. Custom show rules set `above`/`below` of their own blocks to 0. An explicit weak `v` replaces an element's own spacing. Reason: Typst collapses adjacent spacing by maximum, we require the sum. Evidence: backlog 003 (S0.3, `spike/003-layout/out/s03-zeroshow.checks.txt`, `s03-native.checks.txt`).
+- Example: `body.after_other=4pt` then `h1.before_other=18pt` gives `space` = 22pt. The same `body` paragraph followed by a figure with `figure.before_other=18pt` also gives `space` = 22pt.
 
 ## Config validation checklist
 
-Unknown key; wrong type; bad unit/colour; negative spacing; missing `body`; parent cycle; margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse.
+Unknown key; wrong type; bad unit/colour; negative spacing or `line_gap`; missing `body`; parent cycle; margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse.
