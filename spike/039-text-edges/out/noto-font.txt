@@ -1,0 +1,3 @@
+Noto Serif from /snap/kf6-core24/current/usr/share/fonts/truetype/noto (only NotoSerif-*.ttf linked)
+9d7583b7dc9e812afd32a14280c5cac3160012efe50c8d08938f4fea266ff67f  /snap/kf6-core24/current/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf
+Noto Serif Regular fontversion=131334

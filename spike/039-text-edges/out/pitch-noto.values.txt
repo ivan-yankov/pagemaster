@@ -1,0 +1,25 @@
+metric cap-height (Noto Serif 11pt) = 7.854
+metric ascender = 11.759
+metric descender = 3.223
+metric ascender + descender = 14.982
+ink above baseline 'fgjpqy' = 8.47
+ink below baseline 'fgjpqy' = 2.64
+ink above baseline 'ÉÅ' = 10.241
+ink below baseline 'ÉÅ' = 0
+ink above baseline 'рдуцщ' = 6.006
+ink below baseline 'рдуцщ' = 2.64
+ink above baseline 'бвйф' = 8.415
+ink below baseline 'бвйф' = 2.651
+ink above baseline 'fgjpqy ÉÅ рдуцщ бвйф' = 10.241
+ink below baseline 'fgjpqy ÉÅ рдуцщ бвйф' = 2.651
+margin ascender - ink above baseline (T) = 1.518
+margin descender - ink below baseline (T) = 0.572
+pitch in paragraph, default edges, leading 0.65em = 15.004
+pitch in paragraph, new edges, leading 0.65em = 22.132
+pitch paragraph->paragraph gap 0, default edges = 7.854
+pitch paragraph->paragraph gap 0, new edges, leading 0.65em = 14.982
+leading with new edges for the default pitch (pt) = 0.022
+leading with new edges for the default pitch (em) = 0.002
+line_gap (new edges) for the target pitch 14.388pt (pt) = -0.594
+line_gap (new edges) for the target pitch 14.388pt (em at 11pt) = -0.054
+pitch in paragraph, new edges, leading = that line_gap = 14.388

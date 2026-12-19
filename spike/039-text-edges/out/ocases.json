@@ -1,0 +1,122 @@
+{
+ "O1": {
+  "default": {
+   "verdict": "OVERLAP",
+   "detail": "par p3|par p4: clearance -3.24pt"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "par p3|par p4: clearance +2.16pt"
+  }
+ },
+ "O2": {
+  "default": {
+   "verdict": "OVERLAP",
+   "detail": "blk|par: clearance -0.48pt; par|blk: clearance -2.64pt"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "blk|par: clearance +2.04pt; par|blk: touching (clearance 0 +-0.13pt)"
+  }
+ },
+ "O3": {
+  "default": {
+   "verdict": "OVERLAP",
+   "detail": "blk|block: clearance -0.48pt; block|blk: clearance -2.64pt"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "blk|block: clearance +2.04pt; block|blk: touching (clearance 0 +-0.13pt)"
+  }
+ },
+ "O4": {
+  "default": {
+   "verdict": "no overlap",
+   "detail": "blk|equation: touching (clearance 0 +-0.13pt); equation|blk: touching (clearance 0 +-0.13pt)"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "blk|equation: touching (clearance 0 +-0.13pt); equation|blk: touching (clearance 0 +-0.13pt)"
+  }
+ },
+ "O5": {
+  "default": {
+   "verdict": "no overlap",
+   "detail": "rect border|glyph f: clearance +4.40pt"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "rect border|glyph f: clearance +7.19pt"
+  }
+ },
+ "X1": {
+  "default": {
+   "verdict": "OVERLAP",
+   "detail": "blk|list: clearance +2.28pt; list|blk: touching (clearance 0 +-0.13pt)"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "blk|list: clearance +4.92pt; list|blk: clearance +2.52pt"
+  }
+ },
+ "X2": {
+  "default": {
+   "verdict": "OVERLAP",
+   "detail": "blk|raw: touching (clearance 0 +-0.13pt); raw|blk: clearance -0.24pt"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "blk|raw: touching (clearance 0 +-0.13pt); raw|blk: clearance +1.92pt"
+  }
+ },
+ "X3": {
+  "default": {
+   "verdict": "no overlap",
+   "detail": "box in|box in: touching (clearance 0 +-0.13pt)"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "box in|box in: touching (clearance 0 +-0.13pt)"
+  }
+ },
+ "X4": {
+  "default": {
+   "verdict": "no overlap",
+   "detail": "table in|table in: touching (clearance 0 +-0.13pt)"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "table in|table in: touching (clearance 0 +-0.13pt)"
+  }
+ },
+ "X5": {
+  "default": {
+   "verdict": "no overlap",
+   "detail": "par T|par T: clearance +2.64pt"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "par T|par T: clearance +8.04pt"
+  }
+ },
+ "X6": {
+  "default": {
+   "verdict": "no overlap",
+   "detail": "par T|par T: clearance +2.88pt"
+  },
+  "new": {
+   "verdict": "no overlap",
+   "detail": "par T|par T: clearance +5.52pt"
+  }
+ },
+ "X7": {
+  "default": {
+   "verdict": "OVERLAP",
+   "detail": "rect border|glyph f: clearance -1.50pt"
+  },
+  "new": {
+   "verdict": "OVERLAP",
+   "detail": "rect border|glyph f: clearance -4.01pt"
+  }
+ }
+}

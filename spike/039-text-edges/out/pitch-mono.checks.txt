@@ -1,0 +1,8 @@
+PASS ink of T above cap-height (default top edge too low): got true expect true
+PASS ink of T below baseline (default bottom edge too high): got true expect true
+PASS new edges, leading = line_gap for target: pitch = 14.388pt: got 14.388 expect 14.388
+PASS default pitch = cap-height + 0.65em: got 15.508 expect 15.507
+PASS new pitch = ascender + descender + 0.65em: got 18.15 expect 18.15
+PASS new edges with leading' give the default pitch: got 15.508 expect 15.508
+PASS new edges, gap 0: paragraph->paragraph pitch = ascender + descender: got 11 expect 11
+PASS new edges, leading': in-paragraph pitch - gap-0 pitch = leading': got 4.508 expect 4.507

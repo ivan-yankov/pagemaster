@@ -1,0 +1,18 @@
+# pt; O5, X7: A = glyph f vs inner edge of the rect border (A.ink_bottom-B.top: glyph below the inner bottom edge; A.bottom-B.ink_top: above the inner top edge)
+ok      O1                   par p3|par p4          gap=+0.000 A.ink_bottom-B.top=+0.01 A.bottom-B.ink_top=-2.17 clearance(B.ink_top-A.ink_bottom)=+2.16 collide_px=0
+ok      O2                   blk|par                gap=+0.000 A.ink_bottom-B.top=+0.05 A.bottom-B.ink_top=-2.09 clearance(B.ink_top-A.ink_bottom)=+2.04 collide_px=0
+ok      O2                   par|blk                gap=+0.000 A.ink_bottom-B.top=-0.01 A.bottom-B.ink_top=+0.01 clearance(B.ink_top-A.ink_bottom)=+0.00 collide_px=0
+ok      O3                   blk|block              gap=+0.000 A.ink_bottom-B.top=+0.05 A.bottom-B.ink_top=-2.09 clearance(B.ink_top-A.ink_bottom)=+2.04 collide_px=0
+ok      O3                   block|blk              gap=+0.000 A.ink_bottom-B.top=-0.13 A.bottom-B.ink_top=+0.01 clearance(B.ink_top-A.ink_bottom)=+0.12 collide_px=0
+ok      O4                   blk|equation           gap=+0.000 A.ink_bottom-B.top=+0.05 A.bottom-B.ink_top=+0.07 clearance(B.ink_top-A.ink_bottom)=-0.12 collide_px=0
+ok      O4                   equation|blk           gap=+0.000 A.ink_bottom-B.top=+0.02 A.bottom-B.ink_top=-0.02 clearance(B.ink_top-A.ink_bottom)=+0.00 collide_px=0
+ok      O5                   rect border|glyph f    gap=+0.000 A.ink_bottom-B.top=-7.19 A.bottom-B.ink_top=-6.55 clearance(B.ink_top-A.ink_bottom)=+7.19 collide_px=0
+ok      X1                   blk|list               gap=+0.000 A.ink_bottom-B.top=+0.05 A.bottom-B.ink_top=-4.97 clearance(B.ink_top-A.ink_bottom)=+4.92 collide_px=0
+ok      X1                   list|blk               gap=+0.000 A.ink_bottom-B.top=-2.54 A.bottom-B.ink_top=+0.02 clearance(B.ink_top-A.ink_bottom)=+2.52 collide_px=0
+ok      X2                   blk|raw                gap=+0.000 A.ink_bottom-B.top=+0.05 A.bottom-B.ink_top=+0.07 clearance(B.ink_top-A.ink_bottom)=-0.12 collide_px=0
+ok      X2                   raw|blk                gap=+0.000 A.ink_bottom-B.top=-1.91 A.bottom-B.ink_top=-0.01 clearance(B.ink_top-A.ink_bottom)=+1.92 collide_px=0
+ok      X3                   box in|box in          gap=+0.000 A.ink_bottom-B.top=+0.07 A.bottom-B.ink_top=+0.05 clearance(B.ink_top-A.ink_bottom)=-0.12 collide_px=0
+ok      X4                   table in|table in      gap=+0.000 A.ink_bottom-B.top=+0.03 A.bottom-B.ink_top=+0.09 clearance(B.ink_top-A.ink_bottom)=-0.12 collide_px=0
+ok      X5                   par T|par T            gap=+0.000 A.ink_bottom-B.top=-7.24 A.bottom-B.ink_top=-7.95 clearance(B.ink_top-A.ink_bottom)=+8.04 collide_px=0
+ok      X6                   par T|par T            gap=-0.000 A.ink_bottom-B.top=-7.38 A.bottom-B.ink_top=-5.29 clearance(B.ink_top-A.ink_bottom)=+5.52 collide_px=0
+OVERLAP X7                   rect border|glyph f    gap=+0.000 A.ink_bottom-B.top=+4.01 A.bottom-B.ink_top=-6.55 clearance(B.ink_top-A.ink_bottom)=-4.01 collide_px=72

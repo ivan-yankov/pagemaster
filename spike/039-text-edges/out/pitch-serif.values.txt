@@ -1,0 +1,25 @@
+metric cap-height (Libertinus Serif 11pt) = 7.238
+metric ascender = 9.834
+metric descender = 2.706
+metric ascender + descender = 12.54
+ink above baseline 'fgjpqy' = 7.678
+ink below baseline 'fgjpqy' = 2.618
+ink above baseline 'ÉÅ' = 9.02
+ink below baseline 'ÉÅ' = 0.022
+ink above baseline 'рдуцщ' = 4.862
+ink below baseline 'рдуцщ' = 2.574
+ink above baseline 'бвйф' = 7.722
+ink below baseline 'бвйф' = 2.574
+ink above baseline 'fgjpqy ÉÅ рдуцщ бвйф' = 9.02
+ink below baseline 'fgjpqy ÉÅ рдуцщ бвйф' = 2.618
+margin ascender - ink above baseline (T) = 0.814
+margin descender - ink below baseline (T) = 0.088
+pitch in paragraph, default edges, leading 0.65em = 14.388
+pitch in paragraph, new edges, leading 0.65em = 19.69
+pitch paragraph->paragraph gap 0, default edges = 7.238
+pitch paragraph->paragraph gap 0, new edges, leading 0.65em = 12.54
+leading with new edges for the default pitch (pt) = 1.848
+leading with new edges for the default pitch (em) = 0.168
+line_gap (new edges) for the target pitch 14.388pt (pt) = 1.848
+line_gap (new edges) for the target pitch 14.388pt (em at 11pt) = 0.168
+pitch in paragraph, new edges, leading = that line_gap = 14.388
