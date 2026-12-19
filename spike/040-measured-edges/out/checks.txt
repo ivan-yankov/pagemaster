@@ -1,0 +1,466 @@
+== edges
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 105.8 expect 105.8
+PASS frame at 9pt = (top + bottom) * 9pt: got 9.522 expect 9.522
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 117.2 expect 117.2
+PASS frame at 9pt = (top + bottom) * 9pt: got 10.548 expect 10.548
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 119.531 expect 119.531
+PASS frame at 9pt = (top + bottom) * 9pt: got 10.758 expect 10.758
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 121.826 expect 121.826
+PASS frame at 9pt = (top + bottom) * 9pt: got 10.964 expect 10.964
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 119.886 expect 119.886
+PASS frame at 9pt = (top + bottom) * 9pt: got 10.79 expect 10.79
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 117.5 expect 117.5
+PASS frame at 9pt = (top + bottom) * 9pt: got 10.575 expect 10.575
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 108.263 expect 108.263
+PASS frame at 9pt = (top + bottom) * 9pt: got 9.744 expect 9.744
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 111.3 expect 111.3
+PASS frame at 9pt = (top + bottom) * 9pt: got 10.017 expect 10.017
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 128.125 expect 128.125
+PASS frame at 9pt = (top + bottom) * 9pt: got 11.531 expect 11.531
+PASS sign: got 120 expect 120
+PASS frame at 100pt = bounds of probe: got 120.703 expect 120.703
+PASS frame at 9pt = (top + bottom) * 9pt: got 10.863 expect 10.863
+== lineheight-cardo.checks.txt
+PASS Cardo 9pt: 1 line, plain = probe: got 11.531 expect 11.531
+PASS Cardo 9pt: 2 lines, plain = probe: got 23.063 expect 23.063
+PASS Cardo 9pt: 1 line = (top + bottom) * size: got 11.531 expect 11.531
+PASS Cardo 9pt: pitch with leading 0.1em = pitch + 0.1em: got 12.431 expect 12.431
+PASS Cardo 11pt: 1 line, plain = probe: got 14.094 expect 14.094
+PASS Cardo 11pt: 2 lines, plain = probe: got 28.188 expect 28.188
+PASS Cardo 11pt: 1 line = (top + bottom) * size: got 14.094 expect 14.094
+PASS Cardo 11pt: pitch with leading 0.1em = pitch + 0.1em: got 15.194 expect 15.194
+PASS Cardo 14pt: 1 line, plain = probe: got 17.938 expect 17.938
+PASS Cardo 14pt: 2 lines, plain = probe: got 35.875 expect 35.875
+PASS Cardo 14pt: 1 line = (top + bottom) * size: got 17.938 expect 17.938
+PASS Cardo 14pt: pitch with leading 0.1em = pitch + 0.1em: got 19.338 expect 19.338
+PASS Cardo 24pt: 1 line, plain = probe: got 30.75 expect 30.75
+PASS Cardo 24pt: 2 lines, plain = probe: got 61.5 expect 61.5
+PASS Cardo 24pt: 1 line = (top + bottom) * size: got 30.75 expect 30.75
+PASS Cardo 24pt: pitch with leading 0.1em = pitch + 0.1em: got 33.15 expect 33.15
+== lineheight-crimson.checks.txt
+PASS Crimson Text 9pt: 1 line, plain = probe: got 9.744 expect 9.744
+PASS Crimson Text 9pt: 2 lines, plain = probe: got 19.487 expect 19.487
+PASS Crimson Text 9pt: 1 line = (top + bottom) * size: got 9.744 expect 9.744
+PASS Crimson Text 9pt: pitch with leading 0.1em = pitch + 0.1em: got 10.644 expect 10.644
+PASS Crimson Text 11pt: 1 line, plain = probe: got 11.909 expect 11.909
+PASS Crimson Text 11pt: 2 lines, plain = probe: got 23.818 expect 23.818
+PASS Crimson Text 11pt: 1 line = (top + bottom) * size: got 11.909 expect 11.909
+PASS Crimson Text 11pt: pitch with leading 0.1em = pitch + 0.1em: got 13.009 expect 13.009
+PASS Crimson Text 14pt: 1 line, plain = probe: got 15.157 expect 15.157
+PASS Crimson Text 14pt: 2 lines, plain = probe: got 30.314 expect 30.314
+PASS Crimson Text 14pt: 1 line = (top + bottom) * size: got 15.157 expect 15.157
+PASS Crimson Text 14pt: pitch with leading 0.1em = pitch + 0.1em: got 16.557 expect 16.557
+PASS Crimson Text 24pt: 1 line, plain = probe: got 25.983 expect 25.983
+PASS Crimson Text 24pt: 2 lines, plain = probe: got 51.966 expect 51.966
+PASS Crimson Text 24pt: 1 line = (top + bottom) * size: got 25.983 expect 25.983
+PASS Crimson Text 24pt: pitch with leading 0.1em = pitch + 0.1em: got 28.383 expect 28.383
+== lineheight-dejavumono.checks.txt
+PASS DejaVu Sans Mono 9pt: 1 line, plain = probe: got 10.758 expect 10.758
+PASS DejaVu Sans Mono 9pt: 2 lines, plain = probe: got 21.516 expect 21.516
+PASS DejaVu Sans Mono 9pt: 1 line = (top + bottom) * size: got 10.758 expect 10.758
+PASS DejaVu Sans Mono 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.658 expect 11.658
+PASS DejaVu Sans Mono 11pt: 1 line, plain = probe: got 13.148 expect 13.148
+PASS DejaVu Sans Mono 11pt: 2 lines, plain = probe: got 26.297 expect 26.297
+PASS DejaVu Sans Mono 11pt: 1 line = (top + bottom) * size: got 13.148 expect 13.148
+PASS DejaVu Sans Mono 11pt: pitch with leading 0.1em = pitch + 0.1em: got 14.248 expect 14.248
+PASS DejaVu Sans Mono 14pt: 1 line, plain = probe: got 16.734 expect 16.734
+PASS DejaVu Sans Mono 14pt: 2 lines, plain = probe: got 33.469 expect 33.469
+PASS DejaVu Sans Mono 14pt: 1 line = (top + bottom) * size: got 16.734 expect 16.734
+PASS DejaVu Sans Mono 14pt: pitch with leading 0.1em = pitch + 0.1em: got 18.134 expect 18.134
+PASS DejaVu Sans Mono 24pt: 1 line, plain = probe: got 28.688 expect 28.688
+PASS DejaVu Sans Mono 24pt: 2 lines, plain = probe: got 57.375 expect 57.375
+PASS DejaVu Sans Mono 24pt: 1 line = (top + bottom) * size: got 28.688 expect 28.688
+PASS DejaVu Sans Mono 24pt: pitch with leading 0.1em = pitch + 0.1em: got 31.088 expect 31.088
+== lineheight-dejavuserif.checks.txt
+PASS DejaVu Serif 9pt: 1 line, plain = probe: got 10.964 expect 10.964
+PASS DejaVu Serif 9pt: 2 lines, plain = probe: got 21.929 expect 21.929
+PASS DejaVu Serif 9pt: 1 line = (top + bottom) * size: got 10.964 expect 10.964
+PASS DejaVu Serif 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.864 expect 11.864
+PASS DejaVu Serif 11pt: 1 line, plain = probe: got 13.401 expect 13.401
+PASS DejaVu Serif 11pt: 2 lines, plain = probe: got 26.802 expect 26.802
+PASS DejaVu Serif 11pt: 1 line = (top + bottom) * size: got 13.401 expect 13.401
+PASS DejaVu Serif 11pt: pitch with leading 0.1em = pitch + 0.1em: got 14.501 expect 14.501
+PASS DejaVu Serif 14pt: 1 line, plain = probe: got 17.056 expect 17.056
+PASS DejaVu Serif 14pt: 2 lines, plain = probe: got 34.111 expect 34.111
+PASS DejaVu Serif 14pt: 1 line = (top + bottom) * size: got 17.056 expect 17.056
+PASS DejaVu Serif 14pt: pitch with leading 0.1em = pitch + 0.1em: got 18.456 expect 18.456
+PASS DejaVu Serif 24pt: 1 line, plain = probe: got 29.238 expect 29.238
+PASS DejaVu Serif 24pt: 2 lines, plain = probe: got 58.477 expect 58.477
+PASS DejaVu Serif 24pt: 1 line = (top + bottom) * size: got 29.238 expect 29.238
+PASS DejaVu Serif 24pt: pitch with leading 0.1em = pitch + 0.1em: got 31.638 expect 31.638
+== lineheight-fira.checks.txt
+PASS Fira Sans 9pt: 1 line, plain = probe: got 10.575 expect 10.575
+PASS Fira Sans 9pt: 2 lines, plain = probe: got 21.15 expect 21.15
+PASS Fira Sans 9pt: 1 line = (top + bottom) * size: got 10.575 expect 10.575
+PASS Fira Sans 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.475 expect 11.475
+PASS Fira Sans 11pt: 1 line, plain = probe: got 12.925 expect 12.925
+PASS Fira Sans 11pt: 2 lines, plain = probe: got 25.85 expect 25.85
+PASS Fira Sans 11pt: 1 line = (top + bottom) * size: got 12.925 expect 12.925
+PASS Fira Sans 11pt: pitch with leading 0.1em = pitch + 0.1em: got 14.025 expect 14.025
+PASS Fira Sans 14pt: 1 line, plain = probe: got 16.45 expect 16.45
+PASS Fira Sans 14pt: 2 lines, plain = probe: got 32.9 expect 32.9
+PASS Fira Sans 14pt: 1 line = (top + bottom) * size: got 16.45 expect 16.45
+PASS Fira Sans 14pt: pitch with leading 0.1em = pitch + 0.1em: got 17.85 expect 17.85
+PASS Fira Sans 24pt: 1 line, plain = probe: got 28.2 expect 28.2
+PASS Fira Sans 24pt: 2 lines, plain = probe: got 56.4 expect 56.4
+PASS Fira Sans 24pt: 1 line = (top + bottom) * size: got 28.2 expect 28.2
+PASS Fira Sans 24pt: pitch with leading 0.1em = pitch + 0.1em: got 30.6 expect 30.6
+== lineheight-freeserif.checks.txt
+PASS FreeSerif 9pt: 1 line, plain = probe: got 10.017 expect 10.017
+PASS FreeSerif 9pt: 2 lines, plain = probe: got 20.034 expect 20.034
+PASS FreeSerif 9pt: 1 line = (top + bottom) * size: got 10.017 expect 10.017
+PASS FreeSerif 9pt: pitch with leading 0.1em = pitch + 0.1em: got 10.917 expect 10.917
+PASS FreeSerif 11pt: 1 line, plain = probe: got 12.243 expect 12.243
+PASS FreeSerif 11pt: 2 lines, plain = probe: got 24.486 expect 24.486
+PASS FreeSerif 11pt: 1 line = (top + bottom) * size: got 12.243 expect 12.243
+PASS FreeSerif 11pt: pitch with leading 0.1em = pitch + 0.1em: got 13.343 expect 13.343
+PASS FreeSerif 14pt: 1 line, plain = probe: got 15.582 expect 15.582
+PASS FreeSerif 14pt: 2 lines, plain = probe: got 31.164 expect 31.164
+PASS FreeSerif 14pt: 1 line = (top + bottom) * size: got 15.582 expect 15.582
+PASS FreeSerif 14pt: pitch with leading 0.1em = pitch + 0.1em: got 16.982 expect 16.982
+PASS FreeSerif 24pt: 1 line, plain = probe: got 26.712 expect 26.712
+PASS FreeSerif 24pt: 2 lines, plain = probe: got 53.424 expect 53.424
+PASS FreeSerif 24pt: 1 line = (top + bottom) * size: got 26.712 expect 26.712
+PASS FreeSerif 24pt: pitch with leading 0.1em = pitch + 0.1em: got 29.112 expect 29.112
+== lineheight-gelasio.checks.txt
+PASS Gelasio 9pt: 1 line, plain = probe: got 10.863 expect 10.863
+PASS Gelasio 9pt: 2 lines, plain = probe: got 21.727 expect 21.727
+PASS Gelasio 9pt: 1 line = (top + bottom) * size: got 10.863 expect 10.863
+PASS Gelasio 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.763 expect 11.763
+PASS Gelasio 11pt: 1 line, plain = probe: got 13.277 expect 13.277
+PASS Gelasio 11pt: 2 lines, plain = probe: got 26.555 expect 26.555
+PASS Gelasio 11pt: 1 line = (top + bottom) * size: got 13.277 expect 13.277
+PASS Gelasio 11pt: pitch with leading 0.1em = pitch + 0.1em: got 14.377 expect 14.377
+PASS Gelasio 14pt: 1 line, plain = probe: got 16.898 expect 16.898
+PASS Gelasio 14pt: 2 lines, plain = probe: got 33.797 expect 33.797
+PASS Gelasio 14pt: 1 line = (top + bottom) * size: got 16.898 expect 16.898
+PASS Gelasio 14pt: pitch with leading 0.1em = pitch + 0.1em: got 18.298 expect 18.298
+PASS Gelasio 24pt: 1 line, plain = probe: got 28.969 expect 28.969
+PASS Gelasio 24pt: 2 lines, plain = probe: got 57.938 expect 57.938
+PASS Gelasio 24pt: 1 line = (top + bottom) * size: got 28.969 expect 28.969
+PASS Gelasio 24pt: pitch with leading 0.1em = pitch + 0.1em: got 31.369 expect 31.369
+== lineheight-inter.checks.txt
+PASS Inter 9pt: 1 line, plain = probe: got 10.79 expect 10.79
+PASS Inter 9pt: 2 lines, plain = probe: got 21.58 expect 21.58
+PASS Inter 9pt: 1 line = (top + bottom) * size: got 10.79 expect 10.79
+PASS Inter 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.69 expect 11.69
+PASS Inter 11pt: 1 line, plain = probe: got 13.188 expect 13.188
+PASS Inter 11pt: 2 lines, plain = probe: got 26.375 expect 26.375
+PASS Inter 11pt: 1 line = (top + bottom) * size: got 13.188 expect 13.187
+PASS Inter 11pt: pitch with leading 0.1em = pitch + 0.1em: got 14.287 expect 14.288
+PASS Inter 14pt: 1 line, plain = probe: got 16.784 expect 16.784
+PASS Inter 14pt: 2 lines, plain = probe: got 33.568 expect 33.568
+PASS Inter 14pt: 1 line = (top + bottom) * size: got 16.784 expect 16.784
+PASS Inter 14pt: pitch with leading 0.1em = pitch + 0.1em: got 18.184 expect 18.184
+PASS Inter 24pt: 1 line, plain = probe: got 28.773 expect 28.773
+PASS Inter 24pt: 2 lines, plain = probe: got 57.545 expect 57.545
+PASS Inter 24pt: 1 line = (top + bottom) * size: got 28.773 expect 28.773
+PASS Inter 24pt: pitch with leading 0.1em = pitch + 0.1em: got 31.173 expect 31.173
+== lineheight-libertinus.checks.txt
+PASS Libertinus Serif 9pt: 1 line, plain = probe: got 9.522 expect 9.522
+PASS Libertinus Serif 9pt: 2 lines, plain = probe: got 19.044 expect 19.044
+PASS Libertinus Serif 9pt: 1 line = (top + bottom) * size: got 9.522 expect 9.522
+PASS Libertinus Serif 9pt: pitch with leading 0.1em = pitch + 0.1em: got 10.422 expect 10.422
+PASS Libertinus Serif 11pt: 1 line, plain = probe: got 11.638 expect 11.638
+PASS Libertinus Serif 11pt: 2 lines, plain = probe: got 23.276 expect 23.276
+PASS Libertinus Serif 11pt: 1 line = (top + bottom) * size: got 11.638 expect 11.638
+PASS Libertinus Serif 11pt: pitch with leading 0.1em = pitch + 0.1em: got 12.738 expect 12.738
+PASS Libertinus Serif 14pt: 1 line, plain = probe: got 14.812 expect 14.812
+PASS Libertinus Serif 14pt: 2 lines, plain = probe: got 29.624 expect 29.624
+PASS Libertinus Serif 14pt: 1 line = (top + bottom) * size: got 14.812 expect 14.812
+PASS Libertinus Serif 14pt: pitch with leading 0.1em = pitch + 0.1em: got 16.212 expect 16.212
+PASS Libertinus Serif 24pt: 1 line, plain = probe: got 25.392 expect 25.392
+PASS Libertinus Serif 24pt: 2 lines, plain = probe: got 50.784 expect 50.784
+PASS Libertinus Serif 24pt: 1 line = (top + bottom) * size: got 25.392 expect 25.392
+PASS Libertinus Serif 24pt: pitch with leading 0.1em = pitch + 0.1em: got 27.792 expect 27.792
+== lineheight-noto.checks.txt
+PASS Noto Serif 9pt: 1 line, plain = probe: got 10.548 expect 10.548
+PASS Noto Serif 9pt: 2 lines, plain = probe: got 21.096 expect 21.096
+PASS Noto Serif 9pt: 1 line = (top + bottom) * size: got 10.548 expect 10.548
+PASS Noto Serif 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.448 expect 11.448
+PASS Noto Serif 11pt: 1 line, plain = probe: got 12.892 expect 12.892
+PASS Noto Serif 11pt: 2 lines, plain = probe: got 25.784 expect 25.784
+PASS Noto Serif 11pt: 1 line = (top + bottom) * size: got 12.892 expect 12.892
+PASS Noto Serif 11pt: pitch with leading 0.1em = pitch + 0.1em: got 13.992 expect 13.992
+PASS Noto Serif 14pt: 1 line, plain = probe: got 16.408 expect 16.408
+PASS Noto Serif 14pt: 2 lines, plain = probe: got 32.816 expect 32.816
+PASS Noto Serif 14pt: 1 line = (top + bottom) * size: got 16.408 expect 16.408
+PASS Noto Serif 14pt: pitch with leading 0.1em = pitch + 0.1em: got 17.808 expect 17.808
+PASS Noto Serif 24pt: 1 line, plain = probe: got 28.128 expect 28.128
+PASS Noto Serif 24pt: 2 lines, plain = probe: got 56.256 expect 56.256
+PASS Noto Serif 24pt: 1 line = (top + bottom) * size: got 28.128 expect 28.128
+PASS Noto Serif 24pt: pitch with leading 0.1em = pitch + 0.1em: got 30.528 expect 30.528
+== ink analysis
+PASS gap 0 pairs-libertinus-9pt-measured: 49 pages
+PASS no wrap pairs-libertinus-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-libertinus-11pt-measured: 49 pages
+PASS no wrap pairs-libertinus-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-libertinus-14pt-measured: 49 pages
+PASS no wrap pairs-libertinus-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-libertinus-24pt-measured: 49 pages
+PASS no wrap pairs-libertinus-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-libertinus-11pt-new: 49 pages
+PASS no wrap pairs-libertinus-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-libertinus: 2 pages
+PASS no wrap outside-ink-libertinus: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-9pt-measured: 49 pages
+PASS no wrap pairs-noto-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-11pt-measured: 49 pages
+PASS no wrap pairs-noto-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-14pt-measured: 49 pages
+PASS no wrap pairs-noto-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-24pt-measured: 49 pages
+PASS no wrap pairs-noto-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-11pt-new: 49 pages
+PASS no wrap pairs-noto-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-noto: 2 pages
+PASS no wrap outside-ink-noto: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-9pt-measured: 49 pages
+PASS no wrap pairs-dejavumono-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-11pt-measured: 49 pages
+PASS no wrap pairs-dejavumono-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-14pt-measured: 49 pages
+PASS no wrap pairs-dejavumono-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-24pt-measured: 49 pages
+PASS no wrap pairs-dejavumono-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-11pt-new: 49 pages
+PASS no wrap pairs-dejavumono-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-dejavumono: 2 pages
+PASS no wrap outside-ink-dejavumono: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-9pt-measured: 49 pages
+PASS no wrap pairs-dejavuserif-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-11pt-measured: 49 pages
+PASS no wrap pairs-dejavuserif-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-14pt-measured: 49 pages
+PASS no wrap pairs-dejavuserif-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-24pt-measured: 49 pages
+PASS no wrap pairs-dejavuserif-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-11pt-new: 49 pages
+PASS no wrap pairs-dejavuserif-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-dejavuserif: 2 pages
+PASS no wrap outside-ink-dejavuserif: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-9pt-measured: 49 pages
+PASS no wrap pairs-inter-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-11pt-measured: 49 pages
+PASS no wrap pairs-inter-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-14pt-measured: 49 pages
+PASS no wrap pairs-inter-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-24pt-measured: 49 pages
+PASS no wrap pairs-inter-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-11pt-new: 49 pages
+PASS no wrap pairs-inter-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-inter: 2 pages
+PASS no wrap outside-ink-inter: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-9pt-measured: 49 pages
+PASS no wrap pairs-fira-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-11pt-measured: 49 pages
+PASS no wrap pairs-fira-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-14pt-measured: 49 pages
+PASS no wrap pairs-fira-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-24pt-measured: 49 pages
+PASS no wrap pairs-fira-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-11pt-new: 49 pages
+PASS no wrap pairs-fira-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-fira: 2 pages
+PASS no wrap outside-ink-fira: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-9pt-measured: 49 pages
+PASS no wrap pairs-crimson-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-11pt-measured: 49 pages
+PASS no wrap pairs-crimson-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-14pt-measured: 49 pages
+PASS no wrap pairs-crimson-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-24pt-measured: 49 pages
+PASS no wrap pairs-crimson-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-11pt-new: 49 pages
+PASS no wrap pairs-crimson-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-crimson: 2 pages
+PASS no wrap outside-ink-crimson: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-9pt-measured: 49 pages
+PASS no wrap pairs-freeserif-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-11pt-measured: 49 pages
+PASS no wrap pairs-freeserif-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-14pt-measured: 49 pages
+PASS no wrap pairs-freeserif-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-24pt-measured: 49 pages
+PASS no wrap pairs-freeserif-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-11pt-new: 49 pages
+PASS no wrap pairs-freeserif-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-freeserif: 2 pages
+PASS no wrap outside-ink-freeserif: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-9pt-measured: 49 pages
+PASS no wrap pairs-cardo-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-11pt-measured: 49 pages
+PASS no wrap pairs-cardo-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-14pt-measured: 49 pages
+PASS no wrap pairs-cardo-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-24pt-measured: 49 pages
+PASS no wrap pairs-cardo-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-11pt-new: 49 pages
+PASS no wrap pairs-cardo-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-cardo: 2 pages
+PASS no wrap outside-ink-cardo: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-9pt-measured: 49 pages
+PASS no wrap pairs-gelasio-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-11pt-measured: 49 pages
+PASS no wrap pairs-gelasio-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-14pt-measured: 49 pages
+PASS no wrap pairs-gelasio-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-24pt-measured: 49 pages
+PASS no wrap pairs-gelasio-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-11pt-new: 49 pages
+PASS no wrap pairs-gelasio-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-gelasio: 2 pages
+PASS no wrap outside-ink-gelasio: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-9pt-codebody-pad0: 49 pages
+PASS no wrap residual-crimson-9pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-9pt-codebody-pad2: 49 pages
+PASS no wrap residual-crimson-9pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-9pt-signwrong: 49 pages
+PASS no wrap residual-crimson-9pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-11pt-codebody-pad0: 49 pages
+PASS no wrap residual-crimson-11pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-11pt-codebody-pad2: 49 pages
+PASS no wrap residual-crimson-11pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-11pt-signwrong: 49 pages
+PASS no wrap residual-crimson-11pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-24pt-codebody-pad0: 49 pages
+PASS no wrap residual-crimson-24pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-24pt-codebody-pad2: 49 pages
+PASS no wrap residual-crimson-24pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-24pt-signwrong: 49 pages
+PASS no wrap residual-crimson-24pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-9pt-codebody-pad0: 49 pages
+PASS no wrap residual-freeserif-9pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-9pt-codebody-pad2: 49 pages
+PASS no wrap residual-freeserif-9pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-9pt-signwrong: 49 pages
+PASS no wrap residual-freeserif-9pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-11pt-codebody-pad0: 49 pages
+PASS no wrap residual-freeserif-11pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-11pt-codebody-pad2: 49 pages
+PASS no wrap residual-freeserif-11pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-11pt-signwrong: 49 pages
+PASS no wrap residual-freeserif-11pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-24pt-codebody-pad0: 49 pages
+PASS no wrap residual-freeserif-24pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-24pt-codebody-pad2: 49 pages
+PASS no wrap residual-freeserif-24pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-24pt-signwrong: 49 pages
+PASS no wrap residual-freeserif-24pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 control-libertinus-11pt-wrap84mm: 49 pages
+PASS control control-libertinus-11pt-wrap84mm: the no-wrap check detects wrapping in 84 of 98 blocks (e.g. paragraph>paragraph/paragraph h=30.426 h-nowrap=11.638)
+== Diagnostics: none expected
+PASS analyse.stderr empty
+PASS contact-sheet.stderr empty
+PASS control-libertinus-11pt-wrap84mm.stderr empty
+PASS edges.stderr empty
+PASS evidence.stderr empty
+PASS lineheight-cardo.stderr empty
+PASS lineheight-crimson.stderr empty
+PASS lineheight-dejavumono.stderr empty
+PASS lineheight-dejavuserif.stderr empty
+PASS lineheight-fira.stderr empty
+PASS lineheight-freeserif.stderr empty
+PASS lineheight-gelasio.stderr empty
+PASS lineheight-inter.stderr empty
+PASS lineheight-libertinus.stderr empty
+PASS lineheight-noto.stderr empty
+PASS outside-cardo.stderr empty
+PASS outside-crimson.stderr empty
+PASS outside-dejavumono.stderr empty
+PASS outside-dejavuserif.stderr empty
+PASS outside-fira.stderr empty
+PASS outside-freeserif.stderr empty
+PASS outside-gelasio.stderr empty
+PASS outside-ink-cardo.stderr empty
+PASS outside-ink-crimson.stderr empty
+PASS outside-ink-dejavumono.stderr empty
+PASS outside-ink-dejavuserif.stderr empty
+PASS outside-ink-fira.stderr empty
+PASS outside-ink-freeserif.stderr empty
+PASS outside-ink-gelasio.stderr empty
+PASS outside-ink-inter.stderr empty
+PASS outside-ink-libertinus.stderr empty
+PASS outside-ink-noto.stderr empty
+PASS outside-inter.stderr empty
+PASS outside-libertinus.stderr empty
+PASS outside-noto.stderr empty
+PASS pairs-cardo-11pt-measured.stderr empty
+PASS pairs-cardo-11pt-new.stderr empty
+PASS pairs-cardo-14pt-measured.stderr empty
+PASS pairs-cardo-24pt-measured.stderr empty
+PASS pairs-cardo-9pt-measured.stderr empty
+PASS pairs-crimson-11pt-measured.stderr empty
+PASS pairs-crimson-11pt-new.stderr empty
+PASS pairs-crimson-14pt-measured.stderr empty
+PASS pairs-crimson-24pt-measured.stderr empty
+PASS pairs-crimson-9pt-measured.stderr empty
+PASS pairs-dejavumono-11pt-measured.stderr empty
+PASS pairs-dejavumono-11pt-new.stderr empty
+PASS pairs-dejavumono-14pt-measured.stderr empty
+PASS pairs-dejavumono-24pt-measured.stderr empty
+PASS pairs-dejavumono-9pt-measured.stderr empty
+PASS pairs-dejavuserif-11pt-measured.stderr empty
+PASS pairs-dejavuserif-11pt-new.stderr empty
+PASS pairs-dejavuserif-14pt-measured.stderr empty
+PASS pairs-dejavuserif-24pt-measured.stderr empty
+PASS pairs-dejavuserif-9pt-measured.stderr empty
+PASS pairs-fira-11pt-measured.stderr empty
+PASS pairs-fira-11pt-new.stderr empty
+PASS pairs-fira-14pt-measured.stderr empty
+PASS pairs-fira-24pt-measured.stderr empty
+PASS pairs-fira-9pt-measured.stderr empty
+PASS pairs-freeserif-11pt-measured.stderr empty
+PASS pairs-freeserif-11pt-new.stderr empty
+PASS pairs-freeserif-14pt-measured.stderr empty
+PASS pairs-freeserif-24pt-measured.stderr empty
+PASS pairs-freeserif-9pt-measured.stderr empty
+PASS pairs-gelasio-11pt-measured.stderr empty
+PASS pairs-gelasio-11pt-new.stderr empty
+PASS pairs-gelasio-14pt-measured.stderr empty
+PASS pairs-gelasio-24pt-measured.stderr empty
+PASS pairs-gelasio-9pt-measured.stderr empty
+PASS pairs-inter-11pt-measured.stderr empty
+PASS pairs-inter-11pt-new.stderr empty
+PASS pairs-inter-14pt-measured.stderr empty
+PASS pairs-inter-24pt-measured.stderr empty
+PASS pairs-inter-9pt-measured.stderr empty
+PASS pairs-libertinus-11pt-measured.stderr empty
+PASS pairs-libertinus-11pt-new.stderr empty
+PASS pairs-libertinus-14pt-measured.stderr empty
+PASS pairs-libertinus-24pt-measured.stderr empty
+PASS pairs-libertinus-9pt-measured.stderr empty
+PASS pairs-noto-11pt-measured.stderr empty
+PASS pairs-noto-11pt-new.stderr empty
+PASS pairs-noto-14pt-measured.stderr empty
+PASS pairs-noto-24pt-measured.stderr empty
+PASS pairs-noto-9pt-measured.stderr empty
+PASS residual-crimson-11pt-codebody-pad0.stderr empty
+PASS residual-crimson-11pt-codebody-pad2.stderr empty
+PASS residual-crimson-11pt-signwrong.stderr empty
+PASS residual-crimson-24pt-codebody-pad0.stderr empty
+PASS residual-crimson-24pt-codebody-pad2.stderr empty
+PASS residual-crimson-24pt-signwrong.stderr empty
+PASS residual-crimson-9pt-codebody-pad0.stderr empty
+PASS residual-crimson-9pt-codebody-pad2.stderr empty
+PASS residual-crimson-9pt-signwrong.stderr empty
+PASS residual-freeserif-11pt-codebody-pad0.stderr empty
+PASS residual-freeserif-11pt-codebody-pad2.stderr empty
+PASS residual-freeserif-11pt-signwrong.stderr empty
+PASS residual-freeserif-24pt-codebody-pad0.stderr empty
+PASS residual-freeserif-24pt-codebody-pad2.stderr empty
+PASS residual-freeserif-24pt-signwrong.stderr empty
+PASS residual-freeserif-9pt-codebody-pad0.stderr empty
+PASS residual-freeserif-9pt-codebody-pad2.stderr empty
+PASS residual-freeserif-9pt-signwrong.stderr empty
+PASS exactly one PNG in out/ (contact-sheet.png)
+FAILS=0

@@ -1,0 +1,1455 @@
+{
+ "families": {
+  "libertinus": "Libertinus Serif",
+  "noto": "Noto Serif",
+  "dejavumono": "DejaVu Sans Mono",
+  "dejavuserif": "DejaVu Serif",
+  "inter": "Inter",
+  "fira": "Fira Sans",
+  "crimson": "Crimson Text",
+  "freeserif": "FreeSerif",
+  "cardo": "Cardo",
+  "gelasio": "Gelasio"
+ },
+ "sizes": [
+  9.0,
+  11.0,
+  14.0,
+  24.0
+ ],
+ "table": {
+  "libertinus": {
+   "9-measured": {
+    "name": "pairs-libertinus-9pt-measured",
+    "size": 9.0,
+    "max": 0.081,
+    "pair": "paragraph>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 1,
+     "pair": "paragraph>paragraph",
+     "boundary": 32.199,
+     "cross_a": 0.081,
+     "cross_b": 0.039,
+     "intrusion": 0.081,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-libertinus-11pt-measured",
+    "size": 11.0,
+    "max": 0.075,
+    "pair": "box>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 42.315,
+     "cross_a": 0.045,
+     "cross_b": 0.075,
+     "intrusion": 0.075,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-libertinus-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 30,
+     "pair": "code>figure",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-libertinus-24pt-measured",
+    "size": 24.0,
+    "max": 0.091,
+    "pair": "box>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 56.069,
+     "cross_a": 0.091,
+     "cross_b": 0.029,
+     "intrusion": 0.091,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-libertinus-11pt-new",
+    "size": 11.0,
+    "max": 0.103,
+    "pair": "box>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 43.217,
+     "cross_a": 0.103,
+     "cross_b": -0.823,
+     "intrusion": 0.103,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-libertinus",
+    "size": 11.0,
+    "max": 2.765,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 2,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 34.315,
+     "cross_a": 2.765,
+     "cross_b": -0.005,
+     "intrusion": 2.765,
+     "overlap": true,
+     "gap": 0.0
+    }
+   }
+  },
+  "noto": {
+   "9-measured": {
+    "name": "pairs-noto-9pt-measured",
+    "size": 9.0,
+    "max": 0.105,
+    "pair": "paragraph>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 1,
+     "pair": "paragraph>paragraph",
+     "boundary": 33.225,
+     "cross_a": 0.015,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-noto-11pt-measured",
+    "size": 11.0,
+    "max": 0.071,
+    "pair": "paragraph>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 1,
+     "pair": "paragraph>paragraph",
+     "boundary": 35.569,
+     "cross_a": 0.071,
+     "cross_b": 0.049,
+     "intrusion": 0.071,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-noto-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 29,
+     "pair": "code>paragraph",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-noto-24pt-measured",
+    "size": 24.0,
+    "max": 0.088,
+    "pair": "equation>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 22,
+     "pair": "equation>paragraph",
+     "boundary": 53.848,
+     "cross_a": 0.032,
+     "cross_b": 0.088,
+     "intrusion": 0.088,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-noto-11pt-new",
+    "size": 11.0,
+    "max": 0.099,
+    "pair": "paragraph>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 2,
+     "pair": "paragraph>figure",
+     "boundary": 37.659,
+     "cross_a": -0.579,
+     "cross_b": 0.099,
+     "intrusion": 0.099,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-noto",
+    "size": 11.0,
+    "max": 2.831,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 2,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 35.569,
+     "cross_a": 2.831,
+     "cross_b": 0.049,
+     "intrusion": 2.831,
+     "overlap": true,
+     "gap": 0.0
+    }
+   }
+  },
+  "dejavumono": {
+   "9-measured": {
+    "name": "pairs-dejavumono-9pt-measured",
+    "size": 9.0,
+    "max": 0.085,
+    "pair": "box>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 41.435,
+     "cross_a": 0.085,
+     "cross_b": 0.035,
+     "intrusion": 0.085,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-dejavumono-11pt-measured",
+    "size": 11.0,
+    "max": 0.094,
+    "pair": "box>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 43.826,
+     "cross_a": 0.094,
+     "cross_b": 0.026,
+     "intrusion": 0.094,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-dejavumono-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 29,
+     "pair": "code>paragraph",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-dejavumono-24pt-measured",
+    "size": 24.0,
+    "max": 0.088,
+    "pair": "equation>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 22,
+     "pair": "equation>paragraph",
+     "boundary": 53.848,
+     "cross_a": 0.032,
+     "cross_b": 0.088,
+     "intrusion": 0.088,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-dejavumono-11pt-new",
+    "size": 11.0,
+    "max": 2.524,
+    "pair": "equation>paragraph",
+    "side": "B above",
+    "overlaps": 14,
+    "n": 49,
+    "worst": {
+     "page": 22,
+     "pair": "equation>paragraph",
+     "boundary": 36.964,
+     "cross_a": -0.004,
+     "cross_b": 2.524,
+     "intrusion": 2.524,
+     "overlap": true,
+     "gap": -0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-dejavumono",
+    "size": 11.0,
+    "max": 1.494,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 1,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 35.826,
+     "cross_a": 1.494,
+     "cross_b": 0.066,
+     "intrusion": 1.494,
+     "overlap": true,
+     "gap": 0.0
+    }
+   }
+  },
+  "dejavuserif": {
+   "9-measured": {
+    "name": "pairs-dejavuserif-9pt-measured",
+    "size": 9.0,
+    "max": 0.078,
+    "pair": "paragraph>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 1,
+     "pair": "paragraph>paragraph",
+     "boundary": 33.642,
+     "cross_a": 0.078,
+     "cross_b": 0.042,
+     "intrusion": 0.078,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-dejavuserif-11pt-measured",
+    "size": 11.0,
+    "max": 0.095,
+    "pair": "figure>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 65.905,
+     "cross_a": 0.095,
+     "cross_b": 0.025,
+     "intrusion": 0.095,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-dejavuserif-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 29,
+     "pair": "code>paragraph",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-dejavuserif-24pt-measured",
+    "size": 24.0,
+    "max": 0.088,
+    "pair": "equation>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 22,
+     "pair": "equation>paragraph",
+     "boundary": 53.848,
+     "cross_a": 0.032,
+     "cross_b": 0.088,
+     "intrusion": 0.088,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-dejavuserif-11pt-new",
+    "size": 11.0,
+    "max": 2.677,
+    "pair": "box>paragraph",
+    "side": "B above",
+    "overlaps": 14,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 41.677,
+     "cross_a": 0.083,
+     "cross_b": 2.677,
+     "intrusion": 2.677,
+     "overlap": true,
+     "gap": 0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-dejavuserif",
+    "size": 11.0,
+    "max": 1.482,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 2,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 36.078,
+     "cross_a": 1.482,
+     "cross_b": 0.078,
+     "intrusion": 1.482,
+     "overlap": true,
+     "gap": -0.0
+    }
+   }
+  },
+  "inter": {
+   "9-measured": {
+    "name": "pairs-inter-9pt-measured",
+    "size": 9.0,
+    "max": 0.074,
+    "pair": "figure>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 61.994,
+     "cross_a": 0.046,
+     "cross_b": 0.074,
+     "intrusion": 0.074,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-inter-11pt-measured",
+    "size": 11.0,
+    "max": 0.105,
+    "pair": "paragraph>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 2,
+     "pair": "paragraph>figure",
+     "boundary": 35.865,
+     "cross_a": 0.015,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-inter-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 30,
+     "pair": "code>figure",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-inter-24pt-measured",
+    "size": 24.0,
+    "max": 0.09,
+    "pair": "paragraph>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 1,
+     "pair": "paragraph>paragraph",
+     "boundary": 51.45,
+     "cross_a": 0.03,
+     "cross_b": 0.09,
+     "intrusion": 0.09,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-inter-11pt-new",
+    "size": 11.0,
+    "max": 0.244,
+    "pair": "equation>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 22,
+     "pair": "equation>paragraph",
+     "boundary": 36.964,
+     "cross_a": -0.004,
+     "cross_b": 0.244,
+     "intrusion": 0.244,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-inter",
+    "size": 11.0,
+    "max": 3.015,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 2,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 35.865,
+     "cross_a": 3.015,
+     "cross_b": -0.015,
+     "intrusion": 3.015,
+     "overlap": true,
+     "gap": -0.0
+    }
+   }
+  },
+  "fira": {
+   "9-measured": {
+    "name": "pairs-fira-9pt-measured",
+    "size": 9.0,
+    "max": 0.099,
+    "pair": "figure>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 61.779,
+     "cross_a": 0.021,
+     "cross_b": 0.099,
+     "intrusion": 0.099,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-fira-11pt-measured",
+    "size": 11.0,
+    "max": 0.091,
+    "pair": "figure>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 65.429,
+     "cross_a": 0.091,
+     "cross_b": 0.029,
+     "intrusion": 0.091,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-fira-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 30,
+     "pair": "code>figure",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-fira-24pt-measured",
+    "size": 24.0,
+    "max": 0.088,
+    "pair": "equation>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 22,
+     "pair": "equation>paragraph",
+     "boundary": 53.848,
+     "cross_a": 0.032,
+     "cross_b": 0.088,
+     "intrusion": 0.088,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-fira-11pt-new",
+    "size": 11.0,
+    "max": 0.364,
+    "pair": "equation>paragraph",
+    "side": "B above",
+    "overlaps": 14,
+    "n": 49,
+    "worst": {
+     "page": 22,
+     "pair": "equation>paragraph",
+     "boundary": 36.964,
+     "cross_a": -0.004,
+     "cross_b": 0.364,
+     "intrusion": 0.364,
+     "overlap": true,
+     "gap": -0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-fira",
+    "size": 11.0,
+    "max": 3.038,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 2,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 35.602,
+     "cross_a": 3.038,
+     "cross_b": 0.082,
+     "intrusion": 3.038,
+     "overlap": true,
+     "gap": 0.0
+    }
+   }
+  },
+  "crimson": {
+   "9-measured": {
+    "name": "pairs-crimson-9pt-measured",
+    "size": 9.0,
+    "max": 0.101,
+    "pair": "box>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 37,
+     "pair": "box>figure",
+     "boundary": 40.421,
+     "cross_a": 0.019,
+     "cross_b": 0.101,
+     "intrusion": 0.101,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-crimson-11pt-measured",
+    "size": 11.0,
+    "max": 0.094,
+    "pair": "paragraph>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 1,
+     "pair": "paragraph>paragraph",
+     "boundary": 34.586,
+     "cross_a": 0.094,
+     "cross_b": 0.026,
+     "intrusion": 0.094,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-crimson-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 30,
+     "pair": "code>figure",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-crimson-24pt-measured",
+    "size": 24.0,
+    "max": 0.1,
+    "pair": "box>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 56.66,
+     "cross_a": 0.1,
+     "cross_b": 0.02,
+     "intrusion": 0.1,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-crimson-11pt-new",
+    "size": 11.0,
+    "max": 0.105,
+    "pair": "table>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 15,
+     "pair": "table>paragraph",
+     "boundary": 47.775,
+     "cross_a": 0.105,
+     "cross_b": -1.065,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-crimson",
+    "size": 11.0,
+    "max": 2.854,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 2,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 34.586,
+     "cross_a": 2.854,
+     "cross_b": 0.026,
+     "intrusion": 2.854,
+     "overlap": true,
+     "gap": -0.0
+    }
+   }
+  },
+  "freeserif": {
+   "9-measured": {
+    "name": "pairs-freeserif-9pt-measured",
+    "size": 9.0,
+    "max": 0.099,
+    "pair": "figure>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 61.221,
+     "cross_a": 0.099,
+     "cross_b": 0.021,
+     "intrusion": 0.099,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-freeserif-11pt-measured",
+    "size": 11.0,
+    "max": 0.08,
+    "pair": "box>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 42.92,
+     "cross_a": 0.04,
+     "cross_b": 0.08,
+     "intrusion": 0.08,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-freeserif-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 30,
+     "pair": "code>figure",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-freeserif-24pt-measured",
+    "size": 24.0,
+    "max": 0.091,
+    "pair": "box>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 57.389,
+     "cross_a": 0.091,
+     "cross_b": 0.029,
+     "intrusion": 0.091,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-freeserif-11pt-new",
+    "size": 11.0,
+    "max": 1.117,
+    "pair": "box>paragraph",
+    "side": "B above",
+    "overlaps": 24,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 41.677,
+     "cross_a": 0.083,
+     "cross_b": 1.117,
+     "intrusion": 1.117,
+     "overlap": true,
+     "gap": 0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-freeserif",
+    "size": 11.0,
+    "max": 0.96,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 1,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 34.92,
+     "cross_a": 0.96,
+     "cross_b": 0.0,
+     "intrusion": 0.96,
+     "overlap": true,
+     "gap": -0.0
+    }
+   }
+  },
+  "cardo": {
+   "9-measured": {
+    "name": "pairs-cardo-9pt-measured",
+    "size": 9.0,
+    "max": 0.096,
+    "pair": "figure>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 62.736,
+     "cross_a": 0.024,
+     "cross_b": 0.096,
+     "intrusion": 0.096,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-cardo-11pt-measured",
+    "size": 11.0,
+    "max": 0.069,
+    "pair": "paragraph>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 1,
+     "pair": "paragraph>paragraph",
+     "boundary": 36.771,
+     "cross_a": 0.069,
+     "cross_b": 0.051,
+     "intrusion": 0.069,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-cardo-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 30,
+     "pair": "code>figure",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-cardo-24pt-measured",
+    "size": 24.0,
+    "max": 0.096,
+    "pair": "figure>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 91.704,
+     "cross_a": 0.096,
+     "cross_b": 0.024,
+     "intrusion": 0.096,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-cardo-11pt-new",
+    "size": 11.0,
+    "max": 0.091,
+    "pair": "box>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 37,
+     "pair": "box>figure",
+     "boundary": 45.571,
+     "cross_a": 0.029,
+     "cross_b": 0.091,
+     "intrusion": 0.091,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-cardo",
+    "size": 11.0,
+    "max": 1.989,
+    "pair": "outside>probe",
+    "side": "A below",
+    "overlaps": 2,
+    "n": 2,
+    "worst": {
+     "page": 2,
+     "pair": "outside>probe",
+     "boundary": 36.771,
+     "cross_a": 1.989,
+     "cross_b": 0.051,
+     "intrusion": 1.989,
+     "overlap": true,
+     "gap": -0.0
+    }
+   }
+  },
+  "gelasio": {
+   "9-measured": {
+    "name": "pairs-gelasio-9pt-measured",
+    "size": 9.0,
+    "max": 0.1,
+    "pair": "box>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 36,
+     "pair": "box>paragraph",
+     "boundary": 41.54,
+     "cross_a": 0.1,
+     "cross_b": 0.02,
+     "intrusion": 0.1,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-measured": {
+    "name": "pairs-gelasio-11pt-measured",
+    "size": 11.0,
+    "max": 0.098,
+    "pair": "figure>paragraph",
+    "side": "A below",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 65.782,
+     "cross_a": 0.098,
+     "cross_b": 0.022,
+     "intrusion": 0.098,
+     "overlap": false,
+     "gap": -0.0
+    }
+   },
+   "14-measured": {
+    "name": "pairs-gelasio-14pt-measured",
+    "size": 14.0,
+    "max": 0.105,
+    "pair": "code>figure",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 30,
+     "pair": "code>figure",
+     "boundary": 40.065,
+     "cross_a": -1.905,
+     "cross_b": 0.105,
+     "intrusion": 0.105,
+     "overlap": false,
+     "gap": -0.001
+    }
+   },
+   "24-measured": {
+    "name": "pairs-gelasio-24pt-measured",
+    "size": 24.0,
+    "max": 0.088,
+    "pair": "equation>paragraph",
+    "side": "B above",
+    "overlaps": 0,
+    "n": 49,
+    "worst": {
+     "page": 22,
+     "pair": "equation>paragraph",
+     "boundary": 53.848,
+     "cross_a": 0.032,
+     "cross_b": 0.088,
+     "intrusion": 0.088,
+     "overlap": false,
+     "gap": 0.0
+    }
+   },
+   "11-new": {
+    "name": "pairs-gelasio-11pt-new",
+    "size": 11.0,
+    "max": 0.589,
+    "pair": "figure>paragraph",
+    "side": "B above",
+    "overlaps": 14,
+    "n": 49,
+    "worst": {
+     "page": 8,
+     "pair": "figure>paragraph",
+     "boundary": 66.469,
+     "cross_a": -1.189,
+     "cross_b": 0.589,
+     "intrusion": 0.589,
+     "overlap": true,
+     "gap": 0.0
+    }
+   },
+   "outside-ink": {
+    "name": "outside-ink-gelasio",
+    "size": 11.0,
+    "max": 3.315,
+    "pair": "probe>outside",
+    "side": "B above",
+    "overlaps": 2,
+    "n": 2,
+    "worst": {
+     "page": 1,
+     "pair": "probe>outside",
+     "boundary": 35.955,
+     "cross_a": 0.045,
+     "cross_b": 3.315,
+     "intrusion": 3.315,
+     "overlap": true,
+     "gap": 0.0
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "key": "libertinus",
+   "file": "crop-libertinus.png",
+   "size": 14.0,
+   "pair": "code>figure",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "noto",
+   "file": "crop-noto.png",
+   "size": 14.0,
+   "pair": "code>paragraph",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "dejavumono",
+   "file": "crop-dejavumono.png",
+   "size": 14.0,
+   "pair": "code>paragraph",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "dejavuserif",
+   "file": "crop-dejavuserif.png",
+   "size": 14.0,
+   "pair": "code>paragraph",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "inter",
+   "file": "crop-inter.png",
+   "size": 14.0,
+   "pair": "code>figure",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "fira",
+   "file": "crop-fira.png",
+   "size": 14.0,
+   "pair": "code>figure",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "crimson",
+   "file": "crop-crimson.png",
+   "size": 14.0,
+   "pair": "code>figure",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "freeserif",
+   "file": "crop-freeserif.png",
+   "size": 14.0,
+   "pair": "code>figure",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "cardo",
+   "file": "crop-cardo.png",
+   "size": 14.0,
+   "pair": "code>figure",
+   "max": 0.105,
+   "side": "B above"
+  },
+  {
+   "key": "gelasio",
+   "file": "crop-gelasio.png",
+   "size": 14.0,
+   "pair": "code>figure",
+   "max": 0.105,
+   "side": "B above"
+  }
+ ],
+ "reference": {
+  "key": "dejavuserif",
+  "file": "crop-reference.png",
+  "size": 11.0,
+  "pair": "box>paragraph",
+  "max": 2.677,
+  "side": "B above"
+ },
+ "limit": 0.25,
+ "residual": [
+  {
+   "name": "residual-crimson-9pt-codebody-pad0",
+   "key": "crimson",
+   "size": 9.0,
+   "inputs": "rawedges=body,codepad=0pt",
+   "max": 1.006,
+   "pair": "equation>code",
+   "side": "B above",
+   "overlaps": 7
+  },
+  {
+   "name": "residual-crimson-9pt-codebody-pad2",
+   "key": "crimson",
+   "size": 9.0,
+   "inputs": "rawedges=body",
+   "max": 0.101,
+   "pair": "box>figure",
+   "side": "B above",
+   "overlaps": 0
+  },
+  {
+   "name": "residual-crimson-9pt-signwrong",
+   "key": "crimson",
+   "size": 9.0,
+   "inputs": "bottomsign=wrong",
+   "max": 2.205,
+   "pair": "paragraph>paragraph",
+   "side": "A below",
+   "overlaps": 21
+  },
+  {
+   "name": "residual-crimson-11pt-codebody-pad0",
+   "key": "crimson",
+   "size": 11.0,
+   "inputs": "rawedges=body,codepad=0pt",
+   "max": 1.244,
+   "pair": "code>code",
+   "side": "B above",
+   "overlaps": 7
+  },
+  {
+   "name": "residual-crimson-11pt-codebody-pad2",
+   "key": "crimson",
+   "size": 11.0,
+   "inputs": "rawedges=body",
+   "max": 0.094,
+   "pair": "paragraph>paragraph",
+   "side": "A below",
+   "overlaps": 0
+  },
+  {
+   "name": "residual-crimson-11pt-signwrong",
+   "key": "crimson",
+   "size": 11.0,
+   "inputs": "bottomsign=wrong",
+   "max": 2.668,
+   "pair": "paragraph>paragraph",
+   "side": "A below",
+   "overlaps": 21
+  },
+  {
+   "name": "residual-crimson-24pt-codebody-pad0",
+   "key": "crimson",
+   "size": 24.0,
+   "inputs": "rawedges=body,codepad=0pt",
+   "max": 2.608,
+   "pair": "equation>code",
+   "side": "B above",
+   "overlaps": 7
+  },
+  {
+   "name": "residual-crimson-24pt-codebody-pad2",
+   "key": "crimson",
+   "size": 24.0,
+   "inputs": "rawedges=body",
+   "max": 0.62,
+   "pair": "box>code",
+   "side": "B above",
+   "overlaps": 7
+  },
+  {
+   "name": "residual-crimson-24pt-signwrong",
+   "key": "crimson",
+   "size": 24.0,
+   "inputs": "bottomsign=wrong",
+   "max": 5.678,
+   "pair": "figure>paragraph",
+   "side": "A below",
+   "overlaps": 35
+  },
+  {
+   "name": "residual-freeserif-9pt-codebody-pad0",
+   "key": "freeserif",
+   "size": 9.0,
+   "inputs": "rawedges=body,codepad=0pt",
+   "max": 0.691,
+   "pair": "code>code",
+   "side": "B above",
+   "overlaps": 7
+  },
+  {
+   "name": "residual-freeserif-9pt-codebody-pad2",
+   "key": "freeserif",
+   "size": 9.0,
+   "inputs": "rawedges=body",
+   "max": 0.099,
+   "pair": "figure>paragraph",
+   "side": "A below",
+   "overlaps": 0
+  },
+  {
+   "name": "residual-freeserif-9pt-signwrong",
+   "key": "freeserif",
+   "size": 9.0,
+   "inputs": "bottomsign=wrong",
+   "max": 2.061,
+   "pair": "figure>paragraph",
+   "side": "A below",
+   "overlaps": 21
+  },
+  {
+   "name": "residual-freeserif-11pt-codebody-pad0",
+   "key": "freeserif",
+   "size": 11.0,
+   "inputs": "rawedges=body,codepad=0pt",
+   "max": 0.844,
+   "pair": "equation>code",
+   "side": "B above",
+   "overlaps": 7
+  },
+  {
+   "name": "residual-freeserif-11pt-codebody-pad2",
+   "key": "freeserif",
+   "size": 11.0,
+   "inputs": "rawedges=body",
+   "max": 0.08,
+   "pair": "box>paragraph",
+   "side": "B above",
+   "overlaps": 0
+  },
+  {
+   "name": "residual-freeserif-11pt-signwrong",
+   "key": "freeserif",
+   "size": 11.0,
+   "inputs": "bottomsign=wrong",
+   "max": 2.451,
+   "pair": "figure>paragraph",
+   "side": "A below",
+   "overlaps": 21
+  },
+  {
+   "name": "residual-freeserif-24pt-codebody-pad0",
+   "key": "freeserif",
+   "size": 24.0,
+   "inputs": "rawedges=body,codepad=0pt",
+   "max": 1.709,
+   "pair": "box>code",
+   "side": "B above",
+   "overlaps": 7
+  },
+  {
+   "name": "residual-freeserif-24pt-codebody-pad2",
+   "key": "freeserif",
+   "size": 24.0,
+   "inputs": "rawedges=body",
+   "max": 0.091,
+   "pair": "box>paragraph",
+   "side": "A below",
+   "overlaps": 0
+  },
+  {
+   "name": "residual-freeserif-24pt-signwrong",
+   "key": "freeserif",
+   "size": 24.0,
+   "inputs": "bottomsign=wrong",
+   "max": 5.286,
+   "pair": "figure>paragraph",
+   "side": "A below",
+   "overlaps": 28
+  }
+ ]
+}

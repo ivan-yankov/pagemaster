@@ -1,0 +1,362 @@
+[
+  {
+    "family": "Cardo",
+    "size": 11,
+    "top": 0.96875,
+    "bottom": 0.3125,
+    "pitch-measured": 14.09375,
+    "pitch-doc04": 14.89404296875,
+    "pitch-old": 14.723242187500002
+  },
+  {
+    "family": "Cardo",
+    "size": 14,
+    "top": 0.96875,
+    "bottom": 0.3125,
+    "pitch-measured": 17.9375,
+    "pitch-doc04": 18.9560546875,
+    "pitch-old": 18.738671874999998
+  },
+  {
+    "family": "Cardo",
+    "size": 24,
+    "top": 0.96875,
+    "bottom": 0.3125,
+    "pitch-measured": 30.75,
+    "pitch-doc04": 32.49609375,
+    "pitch-old": 32.1234375
+  },
+  {
+    "family": "Cardo",
+    "size": 9,
+    "top": 0.96875,
+    "bottom": 0.3125,
+    "pitch-measured": 11.53125,
+    "pitch-doc04": 12.18603515625,
+    "pitch-old": 12.046289062499998
+  },
+  {
+    "family": "Crimson Text",
+    "size": 11,
+    "top": 0.8486328125,
+    "bottom": 0.234,
+    "pitch-measured": 11.908960937500002,
+    "pitch-doc04": 14.2978515625,
+    "pitch-old": 14.196875000000002
+  },
+  {
+    "family": "Crimson Text",
+    "size": 14,
+    "top": 0.8486328125,
+    "bottom": 0.234,
+    "pitch-measured": 15.156859375000002,
+    "pitch-doc04": 18.197265625,
+    "pitch-old": 18.068749999999998
+  },
+  {
+    "family": "Crimson Text",
+    "size": 24,
+    "top": 0.8486328125,
+    "bottom": 0.234,
+    "pitch-measured": 25.9831875,
+    "pitch-doc04": 31.1953125,
+    "pitch-old": 30.974999999999998
+  },
+  {
+    "family": "Crimson Text",
+    "size": 9,
+    "top": 0.8486328125,
+    "bottom": 0.234,
+    "pitch-measured": 9.7436953125,
+    "pitch-doc04": 11.6982421875,
+    "pitch-old": 11.615624999999998
+  },
+  {
+    "family": "DejaVu Sans Mono",
+    "size": 11,
+    "top": 0.98046875,
+    "bottom": 0.21484375,
+    "pitch-measured": 13.1484375,
+    "pitch-doc04": 11,
+    "pitch-old": 15.507421875000002
+  },
+  {
+    "family": "DejaVu Sans Mono",
+    "size": 14,
+    "top": 0.98046875,
+    "bottom": 0.21484375,
+    "pitch-measured": 16.734375,
+    "pitch-doc04": 14,
+    "pitch-old": 19.736718749999998
+  },
+  {
+    "family": "DejaVu Sans Mono",
+    "size": 24,
+    "top": 0.98046875,
+    "bottom": 0.21484375,
+    "pitch-measured": 28.6875,
+    "pitch-doc04": 24,
+    "pitch-old": 33.834375
+  },
+  {
+    "family": "DejaVu Sans Mono",
+    "size": 9,
+    "top": 0.98046875,
+    "bottom": 0.21484375,
+    "pitch-measured": 10.7578125,
+    "pitch-doc04": 9,
+    "pitch-old": 12.687890624999998
+  },
+  {
+    "family": "DejaVu Serif",
+    "size": 11,
+    "top": 0.99609375,
+    "bottom": 0.22216796875,
+    "pitch-measured": 13.40087890625,
+    "pitch-doc04": 11,
+    "pitch-old": 15.507421875000002
+  },
+  {
+    "family": "DejaVu Serif",
+    "size": 14,
+    "top": 0.99609375,
+    "bottom": 0.22216796875,
+    "pitch-measured": 17.0556640625,
+    "pitch-doc04": 14,
+    "pitch-old": 19.736718749999998
+  },
+  {
+    "family": "DejaVu Serif",
+    "size": 24,
+    "top": 0.99609375,
+    "bottom": 0.22216796875,
+    "pitch-measured": 29.23828125,
+    "pitch-doc04": 24,
+    "pitch-old": 33.834375
+  },
+  {
+    "family": "DejaVu Serif",
+    "size": 9,
+    "top": 0.99609375,
+    "bottom": 0.22216796875,
+    "pitch-measured": 10.96435546875,
+    "pitch-doc04": 9,
+    "pitch-old": 12.687890624999998
+  },
+  {
+    "family": "Fira Sans",
+    "size": 11,
+    "top": 0.962,
+    "bottom": 0.213,
+    "pitch-measured": 12.924999999999999,
+    "pitch-doc04": 13.200000000000001,
+    "pitch-old": 14.729000000000001
+  },
+  {
+    "family": "Fira Sans",
+    "size": 14,
+    "top": 0.962,
+    "bottom": 0.213,
+    "pitch-measured": 16.45,
+    "pitch-doc04": 16.8,
+    "pitch-old": 18.746000000000002
+  },
+  {
+    "family": "Fira Sans",
+    "size": 24,
+    "top": 0.962,
+    "bottom": 0.213,
+    "pitch-measured": 28.199999999999996,
+    "pitch-doc04": 28.800000000000004,
+    "pitch-old": 32.135999999999996
+  },
+  {
+    "family": "Fira Sans",
+    "size": 9,
+    "top": 0.962,
+    "bottom": 0.213,
+    "pitch-measured": 10.575000000000001,
+    "pitch-doc04": 10.8,
+    "pitch-old": 12.050999999999998
+  },
+  {
+    "family": "FreeSerif",
+    "size": 11,
+    "top": 0.895,
+    "bottom": 0.218,
+    "pitch-measured": 12.243,
+    "pitch-doc04": 11.000000000000002,
+    "pitch-old": 14.431999999999999
+  },
+  {
+    "family": "FreeSerif",
+    "size": 14,
+    "top": 0.895,
+    "bottom": 0.218,
+    "pitch-measured": 15.582,
+    "pitch-doc04": 14,
+    "pitch-old": 18.368
+  },
+  {
+    "family": "FreeSerif",
+    "size": 24,
+    "top": 0.895,
+    "bottom": 0.218,
+    "pitch-measured": 26.712,
+    "pitch-doc04": 24,
+    "pitch-old": 31.488000000000003
+  },
+  {
+    "family": "FreeSerif",
+    "size": 9,
+    "top": 0.895,
+    "bottom": 0.218,
+    "pitch-measured": 10.017000000000001,
+    "pitch-doc04": 9,
+    "pitch-old": 11.808
+  },
+  {
+    "family": "Gelasio",
+    "size": 11,
+    "top": 0.97265625,
+    "bottom": 0.234375,
+    "pitch-measured": 13.27734375,
+    "pitch-doc04": 13.96484375,
+    "pitch-old": 14.771582031250002
+  },
+  {
+    "family": "Gelasio",
+    "size": 14,
+    "top": 0.97265625,
+    "bottom": 0.234375,
+    "pitch-measured": 16.8984375,
+    "pitch-doc04": 17.7734375,
+    "pitch-old": 18.800195312499998
+  },
+  {
+    "family": "Gelasio",
+    "size": 24,
+    "top": 0.97265625,
+    "bottom": 0.234375,
+    "pitch-measured": 28.96875,
+    "pitch-doc04": 30.46875,
+    "pitch-old": 32.22890625
+  },
+  {
+    "family": "Gelasio",
+    "size": 9,
+    "top": 0.97265625,
+    "bottom": 0.234375,
+    "pitch-measured": 10.86328125,
+    "pitch-doc04": 11.42578125,
+    "pitch-old": 12.085839843749998
+  },
+  {
+    "family": "Inter",
+    "size": 11,
+    "top": 0.9829545454545454,
+    "bottom": 0.2159090909090909,
+    "pitch-measured": 13.1875,
+    "pitch-doc04": 13.3125,
+    "pitch-old": 15.150000000000002
+  },
+  {
+    "family": "Inter",
+    "size": 14,
+    "top": 0.9829545454545454,
+    "bottom": 0.2159090909090909,
+    "pitch-measured": 16.78409090909091,
+    "pitch-doc04": 16.94318181818182,
+    "pitch-old": 19.28181818181819
+  },
+  {
+    "family": "Inter",
+    "size": 24,
+    "top": 0.9829545454545454,
+    "bottom": 0.2159090909090909,
+    "pitch-measured": 28.772727272727273,
+    "pitch-doc04": 29.045454545454543,
+    "pitch-old": 33.054545454545455
+  },
+  {
+    "family": "Inter",
+    "size": 9,
+    "top": 0.9829545454545454,
+    "bottom": 0.2159090909090909,
+    "pitch-measured": 10.789772727272728,
+    "pitch-doc04": 10.892045454545455,
+    "pitch-old": 12.395454545454548
+  },
+  {
+    "family": "Libertinus Serif",
+    "size": 11,
+    "top": 0.82,
+    "bottom": 0.238,
+    "pitch-measured": 11.637999999999998,
+    "pitch-doc04": 12.540000000000001,
+    "pitch-old": 14.387999999999998
+  },
+  {
+    "family": "Libertinus Serif",
+    "size": 14,
+    "top": 0.82,
+    "bottom": 0.238,
+    "pitch-measured": 14.811999999999998,
+    "pitch-doc04": 15.959999999999999,
+    "pitch-old": 18.311999999999998
+  },
+  {
+    "family": "Libertinus Serif",
+    "size": 24,
+    "top": 0.82,
+    "bottom": 0.238,
+    "pitch-measured": 25.391999999999996,
+    "pitch-doc04": 27.360000000000003,
+    "pitch-old": 31.392000000000003
+  },
+  {
+    "family": "Libertinus Serif",
+    "size": 9,
+    "top": 0.82,
+    "bottom": 0.238,
+    "pitch-measured": 9.521999999999998,
+    "pitch-doc04": 10.26,
+    "pitch-old": 11.771999999999998
+  },
+  {
+    "family": "Noto Serif",
+    "size": 11,
+    "top": 0.931,
+    "bottom": 0.241,
+    "pitch-measured": 12.892,
+    "pitch-doc04": 14.982,
+    "pitch-old": 15.003999999999998
+  },
+  {
+    "family": "Noto Serif",
+    "size": 14,
+    "top": 0.931,
+    "bottom": 0.241,
+    "pitch-measured": 16.407999999999998,
+    "pitch-doc04": 19.068,
+    "pitch-old": 19.096
+  },
+  {
+    "family": "Noto Serif",
+    "size": 24,
+    "top": 0.931,
+    "bottom": 0.241,
+    "pitch-measured": 28.128000000000004,
+    "pitch-doc04": 32.688,
+    "pitch-old": 32.736
+  },
+  {
+    "family": "Noto Serif",
+    "size": 9,
+    "top": 0.931,
+    "bottom": 0.241,
+    "pitch-measured": 10.548,
+    "pitch-doc04": 12.258000000000001,
+    "pitch-old": 12.276000000000002
+  }
+]

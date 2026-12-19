@@ -126,4 +126,4 @@ Status values: `todo`, `doing`, `done`.
 | # | Task | Depends on | Status |
 |---|---|---|---|
 | 039 | [Spike: ascender/descender text edges against block overlaps](backlog/039-spike-ascender-descender-text-edges.md) | 002, 003 | done |
-| 040 | [Spike: constant measured text edges per font](backlog/040-spike-measured-font-text-edges.md) | 039 | todo |
+| 040 | [Spike: constant measured text edges per font](backlog/040-spike-measured-font-text-edges.md) | 039 | done |

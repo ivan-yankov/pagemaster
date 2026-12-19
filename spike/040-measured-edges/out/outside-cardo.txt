@@ -1,0 +1,18 @@
+# Cardo: measured top 0.96875em, bottom 0.3125em
+# characters tested (outside the probe skipped): 2020; overshooting by > 0.0005em: 15
+# char | code points | top em | bottom em | over top em | over bottom em | over at 11pt (pt) | glyph source
+⇶ | U+21F6 | 0.99 | 0.49 | +0.0212 | +0.1775 | 1.95 | fallback (not in font file)
+⁀ | U+2040 | 1.0181 | 0.0 | +0.0493 | -0.3125 | 0.54 | in font
+⋚ | U+22DA | 0.857 | 0.357 | -0.1118 | +0.0445 | 0.49 | fallback (not in font file)
+⋛ | U+22DB | 0.857 | 0.357 | -0.1118 | +0.0445 | 0.49 | fallback (not in font file)
+҉ | U+489 | 0.853 | 0.353 | -0.1158 | +0.0405 | 0.45 | fallback (not in font file)
+Ǻ | U+1FA | 0.9902 | 0.0 | +0.0215 | -0.3125 | 0.24 | in font
+Ǻ | U+41 U+30A U+301 | 0.9902 | 0.0 | +0.0215 | -0.3125 | 0.24 | in font
+Ắ | U+1EAE | 0.9897 | 0.0 | +0.0210 | -0.3125 | 0.23 | in font
+ĺ | U+13A | 0.9883 | 0.0 | +0.0195 | -0.3125 | 0.21 | in font
+Ǖ | U+1D5 | 0.9883 | 0.0132 | +0.0195 | -0.2993 | 0.21 | in font
+Ȫ | U+22A | 0.9883 | 0.0132 | +0.0195 | -0.2993 | 0.21 | in font
+Ḯ | U+1E2E | 0.9883 | 0.0 | +0.0195 | -0.3125 | 0.21 | in font
+Ṓ | U+1E52 | 0.9883 | 0.0132 | +0.0195 | -0.2993 | 0.21 | in font
+Ḗ | U+1E16 | 0.9878 | 0.0 | +0.0190 | -0.3125 | 0.21 | in font
+ĥ | U+125 | 0.9873 | 0.0 | +0.0186 | -0.3125 | 0.20 | in font

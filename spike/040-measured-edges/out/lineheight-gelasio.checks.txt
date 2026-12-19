@@ -1,0 +1,16 @@
+PASS Gelasio 9pt: 1 line, plain = probe: got 10.863 expect 10.863
+PASS Gelasio 9pt: 2 lines, plain = probe: got 21.727 expect 21.727
+PASS Gelasio 9pt: 1 line = (top + bottom) * size: got 10.863 expect 10.863
+PASS Gelasio 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.763 expect 11.763
+PASS Gelasio 11pt: 1 line, plain = probe: got 13.277 expect 13.277
+PASS Gelasio 11pt: 2 lines, plain = probe: got 26.555 expect 26.555
+PASS Gelasio 11pt: 1 line = (top + bottom) * size: got 13.277 expect 13.277
+PASS Gelasio 11pt: pitch with leading 0.1em = pitch + 0.1em: got 14.377 expect 14.377
+PASS Gelasio 14pt: 1 line, plain = probe: got 16.898 expect 16.898
+PASS Gelasio 14pt: 2 lines, plain = probe: got 33.797 expect 33.797
+PASS Gelasio 14pt: 1 line = (top + bottom) * size: got 16.898 expect 16.898
+PASS Gelasio 14pt: pitch with leading 0.1em = pitch + 0.1em: got 18.298 expect 18.298
+PASS Gelasio 24pt: 1 line, plain = probe: got 28.969 expect 28.969
+PASS Gelasio 24pt: 2 lines, plain = probe: got 57.938 expect 57.938
+PASS Gelasio 24pt: 1 line = (top + bottom) * size: got 28.969 expect 28.969
+PASS Gelasio 24pt: pitch with leading 0.1em = pitch + 0.1em: got 31.369 expect 31.369

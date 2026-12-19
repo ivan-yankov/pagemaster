@@ -1,0 +1,159 @@
+== ink analysis
+PASS gap 0 pairs-libertinus-9pt-measured: 49 pages
+PASS no wrap pairs-libertinus-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-libertinus-11pt-measured: 49 pages
+PASS no wrap pairs-libertinus-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-libertinus-14pt-measured: 49 pages
+PASS no wrap pairs-libertinus-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-libertinus-24pt-measured: 49 pages
+PASS no wrap pairs-libertinus-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-libertinus-11pt-new: 49 pages
+PASS no wrap pairs-libertinus-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-libertinus: 2 pages
+PASS no wrap outside-ink-libertinus: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-9pt-measured: 49 pages
+PASS no wrap pairs-noto-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-11pt-measured: 49 pages
+PASS no wrap pairs-noto-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-14pt-measured: 49 pages
+PASS no wrap pairs-noto-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-24pt-measured: 49 pages
+PASS no wrap pairs-noto-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-noto-11pt-new: 49 pages
+PASS no wrap pairs-noto-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-noto: 2 pages
+PASS no wrap outside-ink-noto: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-9pt-measured: 49 pages
+PASS no wrap pairs-dejavumono-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-11pt-measured: 49 pages
+PASS no wrap pairs-dejavumono-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-14pt-measured: 49 pages
+PASS no wrap pairs-dejavumono-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-24pt-measured: 49 pages
+PASS no wrap pairs-dejavumono-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavumono-11pt-new: 49 pages
+PASS no wrap pairs-dejavumono-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-dejavumono: 2 pages
+PASS no wrap outside-ink-dejavumono: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-9pt-measured: 49 pages
+PASS no wrap pairs-dejavuserif-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-11pt-measured: 49 pages
+PASS no wrap pairs-dejavuserif-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-14pt-measured: 49 pages
+PASS no wrap pairs-dejavuserif-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-24pt-measured: 49 pages
+PASS no wrap pairs-dejavuserif-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-dejavuserif-11pt-new: 49 pages
+PASS no wrap pairs-dejavuserif-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-dejavuserif: 2 pages
+PASS no wrap outside-ink-dejavuserif: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-9pt-measured: 49 pages
+PASS no wrap pairs-inter-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-11pt-measured: 49 pages
+PASS no wrap pairs-inter-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-14pt-measured: 49 pages
+PASS no wrap pairs-inter-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-24pt-measured: 49 pages
+PASS no wrap pairs-inter-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-inter-11pt-new: 49 pages
+PASS no wrap pairs-inter-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-inter: 2 pages
+PASS no wrap outside-ink-inter: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-9pt-measured: 49 pages
+PASS no wrap pairs-fira-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-11pt-measured: 49 pages
+PASS no wrap pairs-fira-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-14pt-measured: 49 pages
+PASS no wrap pairs-fira-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-24pt-measured: 49 pages
+PASS no wrap pairs-fira-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-fira-11pt-new: 49 pages
+PASS no wrap pairs-fira-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-fira: 2 pages
+PASS no wrap outside-ink-fira: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-9pt-measured: 49 pages
+PASS no wrap pairs-crimson-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-11pt-measured: 49 pages
+PASS no wrap pairs-crimson-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-14pt-measured: 49 pages
+PASS no wrap pairs-crimson-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-24pt-measured: 49 pages
+PASS no wrap pairs-crimson-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-crimson-11pt-new: 49 pages
+PASS no wrap pairs-crimson-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-crimson: 2 pages
+PASS no wrap outside-ink-crimson: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-9pt-measured: 49 pages
+PASS no wrap pairs-freeserif-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-11pt-measured: 49 pages
+PASS no wrap pairs-freeserif-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-14pt-measured: 49 pages
+PASS no wrap pairs-freeserif-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-24pt-measured: 49 pages
+PASS no wrap pairs-freeserif-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-freeserif-11pt-new: 49 pages
+PASS no wrap pairs-freeserif-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-freeserif: 2 pages
+PASS no wrap outside-ink-freeserif: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-9pt-measured: 49 pages
+PASS no wrap pairs-cardo-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-11pt-measured: 49 pages
+PASS no wrap pairs-cardo-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-14pt-measured: 49 pages
+PASS no wrap pairs-cardo-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-24pt-measured: 49 pages
+PASS no wrap pairs-cardo-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-cardo-11pt-new: 49 pages
+PASS no wrap pairs-cardo-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-cardo: 2 pages
+PASS no wrap outside-ink-cardo: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-9pt-measured: 49 pages
+PASS no wrap pairs-gelasio-9pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-11pt-measured: 49 pages
+PASS no wrap pairs-gelasio-11pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-14pt-measured: 49 pages
+PASS no wrap pairs-gelasio-14pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-24pt-measured: 49 pages
+PASS no wrap pairs-gelasio-24pt-measured: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 pairs-gelasio-11pt-new: 49 pages
+PASS no wrap pairs-gelasio-11pt-new: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 outside-ink-gelasio: 2 pages
+PASS no wrap outside-ink-gelasio: 4 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-9pt-codebody-pad0: 49 pages
+PASS no wrap residual-crimson-9pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-9pt-codebody-pad2: 49 pages
+PASS no wrap residual-crimson-9pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-9pt-signwrong: 49 pages
+PASS no wrap residual-crimson-9pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-11pt-codebody-pad0: 49 pages
+PASS no wrap residual-crimson-11pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-11pt-codebody-pad2: 49 pages
+PASS no wrap residual-crimson-11pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-11pt-signwrong: 49 pages
+PASS no wrap residual-crimson-11pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-24pt-codebody-pad0: 49 pages
+PASS no wrap residual-crimson-24pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-24pt-codebody-pad2: 49 pages
+PASS no wrap residual-crimson-24pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-crimson-24pt-signwrong: 49 pages
+PASS no wrap residual-crimson-24pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-9pt-codebody-pad0: 49 pages
+PASS no wrap residual-freeserif-9pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-9pt-codebody-pad2: 49 pages
+PASS no wrap residual-freeserif-9pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-9pt-signwrong: 49 pages
+PASS no wrap residual-freeserif-9pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-11pt-codebody-pad0: 49 pages
+PASS no wrap residual-freeserif-11pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-11pt-codebody-pad2: 49 pages
+PASS no wrap residual-freeserif-11pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-11pt-signwrong: 49 pages
+PASS no wrap residual-freeserif-11pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-24pt-codebody-pad0: 49 pages
+PASS no wrap residual-freeserif-24pt-codebody-pad0: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-24pt-codebody-pad2: 49 pages
+PASS no wrap residual-freeserif-24pt-codebody-pad2: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 residual-freeserif-24pt-signwrong: 49 pages
+PASS no wrap residual-freeserif-24pt-signwrong: 98 blocks, height at content width = height at 30000pt
+PASS gap 0 control-libertinus-11pt-wrap84mm: 49 pages
+PASS control control-libertinus-11pt-wrap84mm: the no-wrap check detects wrapping in 84 of 98 blocks (e.g. paragraph>paragraph/paragraph h=30.426 h-nowrap=11.638)

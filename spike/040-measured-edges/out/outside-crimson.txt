@@ -1,0 +1,111 @@
+# Crimson Text: measured top 0.84863em, bottom 0.234em
+# characters tested (outside the probe skipped): 2020; overshooting by > 0.0005em: 108
+# char | code points | top em | bottom em | over top em | over bottom em | over at 11pt (pt) | glyph source
+⇶ | U+21F6 | 0.99 | 0.49 | +0.1414 | +0.2560 | 2.82 | fallback (not in font file)
+Ṥ | U+1E64 | 1.0137 | 0.0098 | +0.1650 | -0.2242 | 1.82 | in font
+Ṧ | U+1E66 | 0.9883 | 0.0098 | +0.1396 | -0.2242 | 1.54 | in font
+Ǚ | U+1D9 | 0.9834 | 0.0 | +0.1348 | -0.2340 | 1.48 | in font
+Ǘ | U+1D7 | 0.9785 | 0.0 | +0.1299 | -0.2340 | 1.43 | in font
+Ǜ | U+1DB | 0.9785 | 0.0 | +0.1299 | -0.2340 | 1.43 | in font
+Ḯ | U+1E2E | 0.9785 | 0.0029 | +0.1299 | -0.2311 | 1.43 | in font
+⋚ | U+22DA | 0.857 | 0.357 | +0.0084 | +0.1230 | 1.35 | fallback (not in font file)
+⋛ | U+22DB | 0.857 | 0.357 | +0.0084 | +0.1230 | 1.35 | fallback (not in font file)
+҉ | U+489 | 0.853 | 0.353 | +0.0044 | +0.1190 | 1.31 | fallback (not in font file)
+Ṏ | U+1E4E | 0.9482 | 0.0234 | +0.0996 | -0.2106 | 1.10 | in font
+∯ | U+222F | 0.805 | 0.306 | -0.0436 | +0.0720 | 0.79 | fallback (not in font file)
+∰ | U+2230 | 0.805 | 0.306 | -0.0436 | +0.0720 | 0.79 | fallback (not in font file)
+∱ | U+2231 | 0.805 | 0.306 | -0.0436 | +0.0720 | 0.79 | fallback (not in font file)
+∲ | U+2232 | 0.805 | 0.306 | -0.0436 | +0.0720 | 0.79 | fallback (not in font file)
+∳ | U+2233 | 0.805 | 0.306 | -0.0436 | +0.0720 | 0.79 | fallback (not in font file)
+Ẫ | U+1EAA | 0.9199 | 0.0029 | +0.0713 | -0.2311 | 0.78 | in font
+Ễ | U+1EC4 | 0.9199 | 0.0039 | +0.0713 | -0.2301 | 0.78 | in font
+Ỗ | U+1ED6 | 0.9199 | 0.0234 | +0.0713 | -0.2106 | 0.78 | in font
+҈ | U+488 | 0.802 | 0.302 | -0.0466 | +0.0680 | 0.75 | fallback (not in font file)
+Ẳ | U+1EB2 | 0.9082 | 0.0029 | +0.0596 | -0.2311 | 0.66 | in font
+Ҋ | U+48A | 0.906 | 0.177 | +0.0574 | -0.0570 | 0.63 | fallback (not in font file)
+≨ | U+2268 | 0.724 | 0.287 | -0.1246 | +0.0530 | 0.58 | fallback (not in font file)
+≩ | U+2269 | 0.724 | 0.287 | -0.1246 | +0.0530 | 0.58 | fallback (not in font file)
+ĺ | U+13A | 0.9014 | 0.0029 | +0.0527 | -0.2311 | 0.58 | in font
+⋁ | U+22C1 | 0.781 | 0.285 | -0.0676 | +0.0510 | 0.56 | fallback (not in font file)
+⋀ | U+22C0 | 0.785 | 0.281 | -0.0636 | +0.0470 | 0.52 | fallback (not in font file)
+Ẩ | U+1EA8 | 0.8945 | 0.0029 | +0.0459 | -0.2311 | 0.50 | in font
+Ể | U+1EC2 | 0.8945 | 0.0039 | +0.0459 | -0.2301 | 0.50 | in font
+Ổ | U+1ED4 | 0.8945 | 0.0234 | +0.0459 | -0.2106 | 0.50 | in font
+ϥ | U+3E5 | 0.444 | 0.279 | -0.4046 | +0.0450 | 0.49 | fallback (not in font file)
+≸ | U+2278 | 0.776 | 0.276 | -0.0726 | +0.0420 | 0.46 | fallback (not in font file)
+≹ | U+2279 | 0.776 | 0.276 | -0.0726 | +0.0420 | 0.46 | fallback (not in font file)
+⋃ | U+22C3 | 0.75 | 0.272 | -0.0986 | +0.0380 | 0.42 | fallback (not in font file)
+Ů | U+16E | 0.8857 | 0.0 | +0.0371 | -0.2340 | 0.41 | in font
+Ẵ | U+1EB4 | 0.8848 | 0.0029 | +0.0361 | -0.2311 | 0.40 | in font
+≬ | U+226C | 0.77 | 0.27 | -0.0786 | +0.0360 | 0.40 | fallback (not in font file)
+Ấ | U+1EA4 | 0.8799 | 0.0029 | +0.0313 | -0.2311 | 0.34 | in font
+Ế | U+1EBE | 0.8799 | 0.0039 | +0.0313 | -0.2301 | 0.34 | in font
+Ố | U+1ED0 | 0.8799 | 0.0234 | +0.0313 | -0.2106 | 0.34 | in font
+Ϗ | U+3CF | 0.683 | 0.262 | -0.1656 | +0.0280 | 0.31 | fallback (not in font file)
+ǻ | U+1FB | 0.875 | 0.0068 | +0.0264 | -0.2272 | 0.29 | in font
+ϼ | U+3FC | 0.446 | 0.26 | -0.4026 | +0.0260 | 0.29 | fallback (not in font file)
+ḱ | U+1E31 | 0.874 | 0.0029 | +0.0254 | -0.2311 | 0.28 | in font
+ẛ | U+1E9B | 0.874 | 0.002 | +0.0254 | -0.2320 | 0.28 | fallback (not in font file)
+Ầ | U+1EA6 | 0.874 | 0.0029 | +0.0254 | -0.2311 | 0.28 | in font
+Ề | U+1EC0 | 0.874 | 0.0039 | +0.0254 | -0.2301 | 0.28 | in font
+Ồ | U+1ED2 | 0.874 | 0.0234 | +0.0254 | -0.2106 | 0.28 | in font
+Ằ | U+1EB0 | 0.8711 | 0.0029 | +0.0225 | -0.2311 | 0.25 | in font
+Ắ | U+1EAE | 0.8701 | 0.0029 | +0.0215 | -0.2311 | 0.24 | in font
+⋨ | U+22E8 | 0.682 | 0.254 | -0.1666 | +0.0200 | 0.22 | fallback (not in font file)
+⋩ | U+22E9 | 0.682 | 0.254 | -0.1666 | +0.0200 | 0.22 | fallback (not in font file)
+⁅ | U+2045 | 0.751 | 0.252 | -0.0976 | +0.0180 | 0.20 | fallback (not in font file)
+⅀ | U+2140 | 0.751 | 0.252 | -0.0976 | +0.0180 | 0.20 | fallback (not in font file)
+₥ | U+20A5 | 0.75 | 0.25 | -0.0986 | +0.0160 | 0.18 | fallback (not in font file)
+⇇ | U+21C7 | 0.75 | 0.25 | -0.0986 | +0.0160 | 0.18 | fallback (not in font file)
+⇉ | U+21C9 | 0.75 | 0.25 | -0.0986 | +0.0160 | 0.18 | fallback (not in font file)
+⋂ | U+22C2 | 0.772 | 0.25 | -0.0766 | +0.0160 | 0.18 | fallback (not in font file)
+⋕ | U+22D5 | 0.75 | 0.25 | -0.0986 | +0.0160 | 0.18 | fallback (not in font file)
+⁆ | U+2046 | 0.751 | 0.249 | -0.0976 | +0.0150 | 0.16 | fallback (not in font file)
+Ő | U+150 | 0.8623 | 0.0234 | +0.0137 | -0.2106 | 0.15 | in font
+Ű | U+170 | 0.8623 | 0.0 | +0.0137 | -0.2340 | 0.15 | in font
+≶ | U+2276 | 0.745 | 0.245 | -0.1036 | +0.0110 | 0.12 | fallback (not in font file)
+≷ | U+2277 | 0.745 | 0.245 | -0.1036 | +0.0110 | 0.12 | fallback (not in font file)
+‖ | U+2016 | 0.858 | 0.204 | +0.0094 | -0.0300 | 0.10 | fallback (not in font file)
+⋦ | U+22E6 | 0.676 | 0.241 | -0.1726 | +0.0070 | 0.08 | fallback (not in font file)
+ǥ | U+1E5 | 0.462 | 0.238 | -0.3866 | +0.0040 | 0.04 | fallback (not in font file)
+ͺ | U+37A | 0.0 | 0.238 | -0.8486 | +0.0040 | 0.04 | fallback (not in font file)
+ή | U+3AE | 0.681 | 0.238 | -0.1676 | +0.0040 | 0.04 | fallback (not in font file)
+β | U+3B2 | 0.698 | 0.238 | -0.1506 | +0.0040 | 0.04 | fallback (not in font file)
+η | U+3B7 | 0.442 | 0.238 | -0.4066 | +0.0040 | 0.04 | fallback (not in font file)
+ρ | U+3C1 | 0.439 | 0.238 | -0.4096 | +0.0040 | 0.04 | fallback (not in font file)
+φ | U+3C6 | 0.439 | 0.238 | -0.4096 | +0.0040 | 0.04 | fallback (not in font file)
+ψ | U+3C8 | 0.655 | 0.238 | -0.1936 | +0.0040 | 0.04 | fallback (not in font file)
+ϕ | U+3D5 | 0.698 | 0.238 | -0.1506 | +0.0040 | 0.04 | fallback (not in font file)
+ϸ | U+3F8 | 0.698 | 0.238 | -0.1506 | +0.0040 | 0.04 | fallback (not in font file)
+ἠ | U+1F20 | 0.697 | 0.238 | -0.1516 | +0.0040 | 0.04 | fallback (not in font file)
+ἡ | U+1F21 | 0.699 | 0.238 | -0.1496 | +0.0040 | 0.04 | fallback (not in font file)
+ἢ | U+1F22 | 0.702 | 0.238 | -0.1466 | +0.0040 | 0.04 | fallback (not in font file)
+ἣ | U+1F23 | 0.699 | 0.238 | -0.1496 | +0.0040 | 0.04 | fallback (not in font file)
+ἤ | U+1F24 | 0.701 | 0.238 | -0.1476 | +0.0040 | 0.04 | fallback (not in font file)
+ἥ | U+1F25 | 0.697 | 0.238 | -0.1516 | +0.0040 | 0.04 | fallback (not in font file)
+ἦ | U+1F26 | 0.776 | 0.238 | -0.0726 | +0.0040 | 0.04 | fallback (not in font file)
+ἧ | U+1F27 | 0.775 | 0.238 | -0.0736 | +0.0040 | 0.04 | fallback (not in font file)
+ὴ | U+1F74 | 0.683 | 0.238 | -0.1656 | +0.0040 | 0.04 | fallback (not in font file)
+ή | U+1F75 | 0.681 | 0.238 | -0.1676 | +0.0040 | 0.04 | fallback (not in font file)
+ᾐ | U+1F90 | 0.697 | 0.238 | -0.1516 | +0.0040 | 0.04 | fallback (not in font file)
+ᾑ | U+1F91 | 0.699 | 0.238 | -0.1496 | +0.0040 | 0.04 | fallback (not in font file)
+ᾒ | U+1F92 | 0.702 | 0.238 | -0.1466 | +0.0040 | 0.04 | fallback (not in font file)
+ᾓ | U+1F93 | 0.699 | 0.238 | -0.1496 | +0.0040 | 0.04 | fallback (not in font file)
+ᾔ | U+1F94 | 0.701 | 0.238 | -0.1476 | +0.0040 | 0.04 | fallback (not in font file)
+ᾕ | U+1F95 | 0.697 | 0.238 | -0.1516 | +0.0040 | 0.04 | fallback (not in font file)
+ᾖ | U+1F96 | 0.776 | 0.238 | -0.0726 | +0.0040 | 0.04 | fallback (not in font file)
+ᾗ | U+1F97 | 0.775 | 0.238 | -0.0736 | +0.0040 | 0.04 | fallback (not in font file)
+ῂ | U+1FC2 | 0.683 | 0.238 | -0.1656 | +0.0040 | 0.04 | fallback (not in font file)
+ῃ | U+1FC3 | 0.442 | 0.238 | -0.4066 | +0.0040 | 0.04 | fallback (not in font file)
+ῄ | U+1FC4 | 0.681 | 0.238 | -0.1676 | +0.0040 | 0.04 | fallback (not in font file)
+ῆ | U+1FC6 | 0.642 | 0.238 | -0.2066 | +0.0040 | 0.04 | fallback (not in font file)
+ῇ | U+1FC7 | 0.642 | 0.238 | -0.2066 | +0.0040 | 0.04 | fallback (not in font file)
+ῤ | U+1FE4 | 0.704 | 0.238 | -0.1446 | +0.0040 | 0.04 | fallback (not in font file)
+ῥ | U+1FE5 | 0.689 | 0.238 | -0.1596 | +0.0040 | 0.04 | fallback (not in font file)
+ƍ | U+18D | 0.439 | 0.235 | -0.4096 | +0.0010 | 0.01 | fallback (not in font file)
+ǯ | U+1EF | 0.643 | 0.235 | -0.2056 | +0.0010 | 0.01 | fallback (not in font file)
+γ | U+3B3 | 0.442 | 0.235 | -0.4066 | +0.0010 | 0.01 | fallback (not in font file)
+χ | U+3C7 | 0.439 | 0.235 | -0.4096 | +0.0010 | 0.01 | fallback (not in font file)
+ϱ | U+3F1 | 0.439 | 0.235 | -0.4096 | +0.0010 | 0.01 | fallback (not in font file)
+ӡ | U+4E1 | 0.442 | 0.235 | -0.4066 | +0.0010 | 0.01 | fallback (not in font file)
+↕ | U+2195 | 0.766 | 0.235 | -0.0826 | +0.0010 | 0.01 | fallback (not in font file)

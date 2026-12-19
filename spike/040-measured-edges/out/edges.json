@@ -1,0 +1,912 @@
+[
+  {
+    "key": "libertinus",
+    "values": [
+      {
+        "name": "family",
+        "value": "Libertinus Serif"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.82
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.238
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.82em, bottom-edge: -0.238em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.894
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.246
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": -0.074
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.008
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "É 0.82"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "g 0.238"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "É 0.82",
+          "g 0.238"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 105.8,
+        "expect": 105.8,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 9.522,
+        "expect": 9.522,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "noto",
+    "values": [
+      {
+        "name": "family",
+        "value": "Noto Serif"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.931
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.241
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.931em, bottom-edge: -0.241em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 1.069
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.293
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": -0.138
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.052
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "É 0.931"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "ф 0.241"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "É 0.82",
+          "ф 0.234"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 117.2,
+        "expect": 117.2,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 10.548,
+        "expect": 10.548,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "dejavumono",
+    "values": [
+      {
+        "name": "family",
+        "value": "DejaVu Sans Mono"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.98047
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.21484
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.98047em, bottom-edge: -0.21484em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.75977
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.24023
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": 0.2207
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.02539
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "ΐ 0.98047"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "g 0.21484"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "ΐ 0.784",
+          "g 0.238"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 119.531,
+        "expect": 119.531,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 10.758,
+        "expect": 10.758,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "dejavuserif",
+    "values": [
+      {
+        "name": "family",
+        "value": "DejaVu Serif"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.99609
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.22217
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.99609em, bottom-edge: -0.22217em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.75977
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.24023
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": 0.23633
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.01807
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "ΐ 0.99609"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "g 0.22217"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "ΐ 0.784",
+          "g 0.238"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 121.826,
+        "expect": 121.826,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 10.964,
+        "expect": 10.964,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "inter",
+    "values": [
+      {
+        "name": "family",
+        "value": "Inter"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.98295
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.21591
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.98295em, bottom-edge: -0.21591em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.96875
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.24148
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": 0.0142
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.02557
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "Å 0.98295"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "g 0.21591"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "Å 0.799",
+          "g 0.238"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 119.886,
+        "expect": 119.886,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 10.79,
+        "expect": 10.79,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "fira",
+    "values": [
+      {
+        "name": "family",
+        "value": "Fira Sans"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.962
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.213
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.962em, bottom-edge: -0.213em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.935
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.265
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": 0.027
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.052
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "Å 0.962"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "ф 0.213"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "Å 0.799",
+          "ф 0.234"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 117.5,
+        "expect": 117.5,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 10.575,
+        "expect": 10.575,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "crimson",
+    "values": [
+      {
+        "name": "family",
+        "value": "Crimson Text"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.84863
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.234
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.84863em, bottom-edge: -0.234em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.94922
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.35059
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": -0.10059
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.11659
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "Ż 0.84863"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "ф 0.234"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "Ż 0.802",
+          "ф 0.234"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 108.263,
+        "expect": 108.263,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 9.744,
+        "expect": 9.744,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "freeserif",
+    "values": [
+      {
+        "name": "family",
+        "value": "FreeSerif"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.895
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.218
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.895em, bottom-edge: -0.218em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.8
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.2
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": 0.095
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": 0.018
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "Å 0.895"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "g 0.218"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "Å 0.799",
+          "g 0.238"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 111.3,
+        "expect": 111.3,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 10.017,
+        "expect": 10.017,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "cardo",
+    "values": [
+      {
+        "name": "family",
+        "value": "Cardo"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.96875
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.3125
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.96875em, bottom-edge: -0.3125em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.99023
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.36377
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": -0.02148
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.05127
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "Å 0.96875"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "j 0.3125"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "Å 0.799",
+          "j 0.223"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 128.125,
+        "expect": 128.125,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 11.531,
+        "expect": 11.531,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "key": "gelasio",
+    "values": [
+      {
+        "name": "family",
+        "value": "Gelasio"
+      },
+      {
+        "name": "probe",
+        "value": "ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ"
+      },
+      {
+        "name": "probe-codepoints",
+        "value": "U+C9 U+C5 U+D6 U+143 U+17B U+419 U+401 U+431 U+432 U+439 U+444 U+66 U+67 U+6A U+70 U+71 U+79 U+440 U+434 U+443 U+446 U+449 U+30 U+31 U+32 U+33 U+34 U+35 U+36 U+37 U+38 U+39 U+28 U+29 U+5B U+5D U+7B U+7D U+386 U+388 U+389 U+38A U+38C U+38E U+38F U+390 U+3B0"
+      },
+      {
+        "name": "top-edge (em)",
+        "value": 0.97266
+      },
+      {
+        "name": "bottom-edge (em, depth below baseline)",
+        "value": 0.23438
+      },
+      {
+        "name": "set text",
+        "value": "top-edge: 0.97266em, bottom-edge: -0.23438em"
+      },
+      {
+        "name": "typst ascender (em)",
+        "value": 0.92773
+      },
+      {
+        "name": "typst descender (em)",
+        "value": 0.3418
+      },
+      {
+        "name": "measured top - ascender (em)",
+        "value": 0.04492
+      },
+      {
+        "name": "measured bottom - descender (em)",
+        "value": -0.10742
+      },
+      {
+        "name": "code font (DejaVu Sans Mono) top/bottom (em)",
+        "value": [
+          0.98047,
+          0.21484
+        ]
+      },
+      {
+        "name": "probe char setting the top",
+        "value": "É 0.97266"
+      },
+      {
+        "name": "probe char setting the bottom",
+        "value": "g 0.23438"
+      },
+      {
+        "name": "probe chars setting top/bottom, in Libertinus Serif (top, bottom em)",
+        "value": [
+          "É 0.82",
+          "g 0.238"
+        ]
+      },
+      {
+        "name": "code font char setting the top",
+        "value": "ΐ 0.98047"
+      }
+    ],
+    "checks": [
+      {
+        "name": "sign",
+        "got": 120,
+        "expect": 120,
+        "pass": true
+      },
+      {
+        "name": "frame at 100pt = bounds of probe",
+        "got": 120.703,
+        "expect": 120.703,
+        "pass": true
+      },
+      {
+        "name": "frame at 9pt = (top + bottom) * 9pt",
+        "got": 10.863,
+        "expect": 10.863,
+        "pass": true
+      }
+    ]
+  }
+]

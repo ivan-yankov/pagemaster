@@ -1,0 +1,16 @@
+PASS Fira Sans 9pt: 1 line, plain = probe: got 10.575 expect 10.575
+PASS Fira Sans 9pt: 2 lines, plain = probe: got 21.15 expect 21.15
+PASS Fira Sans 9pt: 1 line = (top + bottom) * size: got 10.575 expect 10.575
+PASS Fira Sans 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.475 expect 11.475
+PASS Fira Sans 11pt: 1 line, plain = probe: got 12.925 expect 12.925
+PASS Fira Sans 11pt: 2 lines, plain = probe: got 25.85 expect 25.85
+PASS Fira Sans 11pt: 1 line = (top + bottom) * size: got 12.925 expect 12.925
+PASS Fira Sans 11pt: pitch with leading 0.1em = pitch + 0.1em: got 14.025 expect 14.025
+PASS Fira Sans 14pt: 1 line, plain = probe: got 16.45 expect 16.45
+PASS Fira Sans 14pt: 2 lines, plain = probe: got 32.9 expect 32.9
+PASS Fira Sans 14pt: 1 line = (top + bottom) * size: got 16.45 expect 16.45
+PASS Fira Sans 14pt: pitch with leading 0.1em = pitch + 0.1em: got 17.85 expect 17.85
+PASS Fira Sans 24pt: 1 line, plain = probe: got 28.2 expect 28.2
+PASS Fira Sans 24pt: 2 lines, plain = probe: got 56.4 expect 56.4
+PASS Fira Sans 24pt: 1 line = (top + bottom) * size: got 28.2 expect 28.2
+PASS Fira Sans 24pt: pitch with leading 0.1em = pitch + 0.1em: got 30.6 expect 30.6

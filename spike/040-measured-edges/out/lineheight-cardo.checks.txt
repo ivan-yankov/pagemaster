@@ -1,0 +1,16 @@
+PASS Cardo 9pt: 1 line, plain = probe: got 11.531 expect 11.531
+PASS Cardo 9pt: 2 lines, plain = probe: got 23.063 expect 23.063
+PASS Cardo 9pt: 1 line = (top + bottom) * size: got 11.531 expect 11.531
+PASS Cardo 9pt: pitch with leading 0.1em = pitch + 0.1em: got 12.431 expect 12.431
+PASS Cardo 11pt: 1 line, plain = probe: got 14.094 expect 14.094
+PASS Cardo 11pt: 2 lines, plain = probe: got 28.188 expect 28.188
+PASS Cardo 11pt: 1 line = (top + bottom) * size: got 14.094 expect 14.094
+PASS Cardo 11pt: pitch with leading 0.1em = pitch + 0.1em: got 15.194 expect 15.194
+PASS Cardo 14pt: 1 line, plain = probe: got 17.938 expect 17.938
+PASS Cardo 14pt: 2 lines, plain = probe: got 35.875 expect 35.875
+PASS Cardo 14pt: 1 line = (top + bottom) * size: got 17.938 expect 17.938
+PASS Cardo 14pt: pitch with leading 0.1em = pitch + 0.1em: got 19.338 expect 19.338
+PASS Cardo 24pt: 1 line, plain = probe: got 30.75 expect 30.75
+PASS Cardo 24pt: 2 lines, plain = probe: got 61.5 expect 61.5
+PASS Cardo 24pt: 1 line = (top + bottom) * size: got 30.75 expect 30.75
+PASS Cardo 24pt: pitch with leading 0.1em = pitch + 0.1em: got 33.15 expect 33.15

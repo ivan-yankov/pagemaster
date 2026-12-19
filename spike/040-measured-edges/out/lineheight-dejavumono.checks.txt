@@ -1,0 +1,16 @@
+PASS DejaVu Sans Mono 9pt: 1 line, plain = probe: got 10.758 expect 10.758
+PASS DejaVu Sans Mono 9pt: 2 lines, plain = probe: got 21.516 expect 21.516
+PASS DejaVu Sans Mono 9pt: 1 line = (top + bottom) * size: got 10.758 expect 10.758
+PASS DejaVu Sans Mono 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.658 expect 11.658
+PASS DejaVu Sans Mono 11pt: 1 line, plain = probe: got 13.148 expect 13.148
+PASS DejaVu Sans Mono 11pt: 2 lines, plain = probe: got 26.297 expect 26.297
+PASS DejaVu Sans Mono 11pt: 1 line = (top + bottom) * size: got 13.148 expect 13.148
+PASS DejaVu Sans Mono 11pt: pitch with leading 0.1em = pitch + 0.1em: got 14.248 expect 14.248
+PASS DejaVu Sans Mono 14pt: 1 line, plain = probe: got 16.734 expect 16.734
+PASS DejaVu Sans Mono 14pt: 2 lines, plain = probe: got 33.469 expect 33.469
+PASS DejaVu Sans Mono 14pt: 1 line = (top + bottom) * size: got 16.734 expect 16.734
+PASS DejaVu Sans Mono 14pt: pitch with leading 0.1em = pitch + 0.1em: got 18.134 expect 18.134
+PASS DejaVu Sans Mono 24pt: 1 line, plain = probe: got 28.688 expect 28.688
+PASS DejaVu Sans Mono 24pt: 2 lines, plain = probe: got 57.375 expect 57.375
+PASS DejaVu Sans Mono 24pt: 1 line = (top + bottom) * size: got 28.688 expect 28.688
+PASS DejaVu Sans Mono 24pt: pitch with leading 0.1em = pitch + 0.1em: got 31.088 expect 31.088

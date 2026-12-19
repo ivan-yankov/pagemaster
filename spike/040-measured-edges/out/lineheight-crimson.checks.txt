@@ -1,0 +1,16 @@
+PASS Crimson Text 9pt: 1 line, plain = probe: got 9.744 expect 9.744
+PASS Crimson Text 9pt: 2 lines, plain = probe: got 19.487 expect 19.487
+PASS Crimson Text 9pt: 1 line = (top + bottom) * size: got 9.744 expect 9.744
+PASS Crimson Text 9pt: pitch with leading 0.1em = pitch + 0.1em: got 10.644 expect 10.644
+PASS Crimson Text 11pt: 1 line, plain = probe: got 11.909 expect 11.909
+PASS Crimson Text 11pt: 2 lines, plain = probe: got 23.818 expect 23.818
+PASS Crimson Text 11pt: 1 line = (top + bottom) * size: got 11.909 expect 11.909
+PASS Crimson Text 11pt: pitch with leading 0.1em = pitch + 0.1em: got 13.009 expect 13.009
+PASS Crimson Text 14pt: 1 line, plain = probe: got 15.157 expect 15.157
+PASS Crimson Text 14pt: 2 lines, plain = probe: got 30.314 expect 30.314
+PASS Crimson Text 14pt: 1 line = (top + bottom) * size: got 15.157 expect 15.157
+PASS Crimson Text 14pt: pitch with leading 0.1em = pitch + 0.1em: got 16.557 expect 16.557
+PASS Crimson Text 24pt: 1 line, plain = probe: got 25.983 expect 25.983
+PASS Crimson Text 24pt: 2 lines, plain = probe: got 51.966 expect 51.966
+PASS Crimson Text 24pt: 1 line = (top + bottom) * size: got 25.983 expect 25.983
+PASS Crimson Text 24pt: pitch with leading 0.1em = pitch + 0.1em: got 28.383 expect 28.383

@@ -1,0 +1,16 @@
+PASS Noto Serif 9pt: 1 line, plain = probe: got 10.548 expect 10.548
+PASS Noto Serif 9pt: 2 lines, plain = probe: got 21.096 expect 21.096
+PASS Noto Serif 9pt: 1 line = (top + bottom) * size: got 10.548 expect 10.548
+PASS Noto Serif 9pt: pitch with leading 0.1em = pitch + 0.1em: got 11.448 expect 11.448
+PASS Noto Serif 11pt: 1 line, plain = probe: got 12.892 expect 12.892
+PASS Noto Serif 11pt: 2 lines, plain = probe: got 25.784 expect 25.784
+PASS Noto Serif 11pt: 1 line = (top + bottom) * size: got 12.892 expect 12.892
+PASS Noto Serif 11pt: pitch with leading 0.1em = pitch + 0.1em: got 13.992 expect 13.992
+PASS Noto Serif 14pt: 1 line, plain = probe: got 16.408 expect 16.408
+PASS Noto Serif 14pt: 2 lines, plain = probe: got 32.816 expect 32.816
+PASS Noto Serif 14pt: 1 line = (top + bottom) * size: got 16.408 expect 16.408
+PASS Noto Serif 14pt: pitch with leading 0.1em = pitch + 0.1em: got 17.808 expect 17.808
+PASS Noto Serif 24pt: 1 line, plain = probe: got 28.128 expect 28.128
+PASS Noto Serif 24pt: 2 lines, plain = probe: got 56.256 expect 56.256
+PASS Noto Serif 24pt: 1 line = (top + bottom) * size: got 28.128 expect 28.128
+PASS Noto Serif 24pt: pitch with leading 0.1em = pitch + 0.1em: got 30.528 expect 30.528

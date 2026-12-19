@@ -1,0 +1,42 @@
+== Crimson Text (/home/ivan-yankov/.cache/pagemaster-spike040-fonts/CrimsonText-Regular.ttf, unitsPerEm 1024)
+measured (Typst, e0): top 0.84863em set by Ż 0.84863, bottom 0.234em set by ф 0.234
+code font DejaVu Sans Mono (Typst, e0): top 0.98047em set by ΐ 0.98047
+  font file glyph É U+00C9: Eacute outline yMin -0.0039em yMax 0.8418em
+  font file glyph Å U+00C5: Aring outline yMin -0.0029em yMax 0.8184em
+  font file glyph Ż U+017B: Zdotaccent outline yMin 0.0000em yMax 0.8486em
+  font file glyph g U+0067: g outline yMin -0.2217em yMax 0.4219em
+  font file glyph j U+006A: j outline yMin -0.2256em yMax 0.6279em
+  font file glyph p U+0070: p outline yMin -0.2207em yMax 0.4258em
+  font file glyph q U+0071: q outline yMin -0.2217em yMax 0.4297em
+  font file glyph y U+0079: y outline yMin -0.2217em yMax 0.4238em
+  font file glyph ф U+0444: not in the font file (drawn by the embedded fallback font, see e0 'in Libertinus Serif')
+  9pt: codebody pad0 predicted (code top 0.98047em - body top 0.84863em) x 0.8 x 9pt = 0.95pt, measured 1.006pt (equation>code)
+  9pt: codebody pad2 predicted 0.95 - 2 = -1.05pt, measured 0.101pt (box>figure)
+  9pt: signwrong predicted bottom 0.234em x 9pt = 2.11pt, measured 2.205pt (paragraph>paragraph)
+  11pt: codebody pad0 predicted (code top 0.98047em - body top 0.84863em) x 0.8 x 11pt = 1.16pt, measured 1.244pt (code>code)
+  11pt: codebody pad2 predicted 1.16 - 2 = -0.84pt, measured 0.094pt (paragraph>paragraph)
+  11pt: signwrong predicted bottom 0.234em x 11pt = 2.57pt, measured 2.668pt (paragraph>paragraph)
+  24pt: codebody pad0 predicted (code top 0.98047em - body top 0.84863em) x 0.8 x 24pt = 2.53pt, measured 2.608pt (equation>code)
+  24pt: codebody pad2 predicted 2.53 - 2 = 0.53pt, measured 0.62pt (box>code)
+  24pt: signwrong predicted bottom 0.234em x 24pt = 5.62pt, measured 5.678pt (figure>paragraph)
+== FreeSerif (/usr/share/fonts/truetype/freefont/FreeSerif.ttf, unitsPerEm 1000)
+measured (Typst, e0): top 0.895em set by Å 0.895, bottom 0.218em set by g 0.218
+code font DejaVu Sans Mono (Typst, e0): top 0.98047em set by ΐ 0.98047
+  font file glyph É U+00C9: Eacute outline yMin 0.0000em yMax 0.8900em
+  font file glyph Å U+00C5: Aring outline yMin 0.0000em yMax 0.8950em
+  font file glyph Ż U+017B: Zdotaccent outline yMin 0.0000em yMax 0.8350em
+  font file glyph g U+0067: g outline yMin -0.2180em yMax 0.4600em
+  font file glyph j U+006A: j outline yMin -0.2180em yMax 0.6830em
+  font file glyph p U+0070: p outline yMin -0.2170em yMax 0.4600em
+  font file glyph q U+0071: q outline yMin -0.2170em yMax 0.4610em
+  font file glyph y U+0079: y outline yMin -0.2180em yMax 0.4500em
+  font file glyph ф U+0444: fert outline yMin -0.2150em yMax 0.6830em
+  9pt: codebody pad0 predicted (code top 0.98047em - body top 0.895em) x 0.8 x 9pt = 0.62pt, measured 0.691pt (code>code)
+  9pt: codebody pad2 predicted 0.62 - 2 = -1.38pt, measured 0.099pt (figure>paragraph)
+  9pt: signwrong predicted bottom 0.218em x 9pt = 1.96pt, measured 2.061pt (figure>paragraph)
+  11pt: codebody pad0 predicted (code top 0.98047em - body top 0.895em) x 0.8 x 11pt = 0.75pt, measured 0.844pt (equation>code)
+  11pt: codebody pad2 predicted 0.75 - 2 = -1.25pt, measured 0.08pt (box>paragraph)
+  11pt: signwrong predicted bottom 0.218em x 11pt = 2.40pt, measured 2.451pt (figure>paragraph)
+  24pt: codebody pad0 predicted (code top 0.98047em - body top 0.895em) x 0.8 x 24pt = 1.64pt, measured 1.709pt (box>code)
+  24pt: codebody pad2 predicted 1.64 - 2 = -0.36pt, measured 0.091pt (box>paragraph)
+  24pt: signwrong predicted bottom 0.218em x 24pt = 5.23pt, measured 5.286pt (figure>paragraph)

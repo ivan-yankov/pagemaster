@@ -1,0 +1,16 @@
+PASS Libertinus Serif 9pt: 1 line, plain = probe: got 9.522 expect 9.522
+PASS Libertinus Serif 9pt: 2 lines, plain = probe: got 19.044 expect 19.044
+PASS Libertinus Serif 9pt: 1 line = (top + bottom) * size: got 9.522 expect 9.522
+PASS Libertinus Serif 9pt: pitch with leading 0.1em = pitch + 0.1em: got 10.422 expect 10.422
+PASS Libertinus Serif 11pt: 1 line, plain = probe: got 11.638 expect 11.638
+PASS Libertinus Serif 11pt: 2 lines, plain = probe: got 23.276 expect 23.276
+PASS Libertinus Serif 11pt: 1 line = (top + bottom) * size: got 11.638 expect 11.638
+PASS Libertinus Serif 11pt: pitch with leading 0.1em = pitch + 0.1em: got 12.738 expect 12.738
+PASS Libertinus Serif 14pt: 1 line, plain = probe: got 14.812 expect 14.812
+PASS Libertinus Serif 14pt: 2 lines, plain = probe: got 29.624 expect 29.624
+PASS Libertinus Serif 14pt: 1 line = (top + bottom) * size: got 14.812 expect 14.812
+PASS Libertinus Serif 14pt: pitch with leading 0.1em = pitch + 0.1em: got 16.212 expect 16.212
+PASS Libertinus Serif 24pt: 1 line, plain = probe: got 25.392 expect 25.392
+PASS Libertinus Serif 24pt: 2 lines, plain = probe: got 50.784 expect 50.784
+PASS Libertinus Serif 24pt: 1 line = (top + bottom) * size: got 25.392 expect 25.392
+PASS Libertinus Serif 24pt: pitch with leading 0.1em = pitch + 0.1em: got 27.792 expect 27.792

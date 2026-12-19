@@ -1,0 +1,16 @@
+PASS FreeSerif 9pt: 1 line, plain = probe: got 10.017 expect 10.017
+PASS FreeSerif 9pt: 2 lines, plain = probe: got 20.034 expect 20.034
+PASS FreeSerif 9pt: 1 line = (top + bottom) * size: got 10.017 expect 10.017
+PASS FreeSerif 9pt: pitch with leading 0.1em = pitch + 0.1em: got 10.917 expect 10.917
+PASS FreeSerif 11pt: 1 line, plain = probe: got 12.243 expect 12.243
+PASS FreeSerif 11pt: 2 lines, plain = probe: got 24.486 expect 24.486
+PASS FreeSerif 11pt: 1 line = (top + bottom) * size: got 12.243 expect 12.243
+PASS FreeSerif 11pt: pitch with leading 0.1em = pitch + 0.1em: got 13.343 expect 13.343
+PASS FreeSerif 14pt: 1 line, plain = probe: got 15.582 expect 15.582
+PASS FreeSerif 14pt: 2 lines, plain = probe: got 31.164 expect 31.164
+PASS FreeSerif 14pt: 1 line = (top + bottom) * size: got 15.582 expect 15.582
+PASS FreeSerif 14pt: pitch with leading 0.1em = pitch + 0.1em: got 16.982 expect 16.982
+PASS FreeSerif 24pt: 1 line, plain = probe: got 26.712 expect 26.712
+PASS FreeSerif 24pt: 2 lines, plain = probe: got 53.424 expect 53.424
+PASS FreeSerif 24pt: 1 line = (top + bottom) * size: got 26.712 expect 26.712
+PASS FreeSerif 24pt: pitch with leading 0.1em = pitch + 0.1em: got 29.112 expect 29.112

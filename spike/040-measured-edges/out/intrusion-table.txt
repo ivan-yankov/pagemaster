@@ -1,0 +1,14 @@
+# max intrusion (pt) over the 49 ordered pairs at gap 0, measured edges; '*' = overlap (> 0.25pt);
+# in brackets: number of overlapping pairs; last columns: doc 04 edges (ascender/descender) at 11pt, and
+# the e6 ink check with the worst characters outside the probe (11pt)
+font                         9pt          11pt          14pt          24pt     asc/desc 11pt    outside 11pt
+Libertinus Serif        0.08 (0)      0.07 (0)      0.10 (0)      0.09 (0)        0.10 (0)        2.77*
+Noto Serif              0.10 (0)      0.07 (0)      0.10 (0)      0.09 (0)        0.10 (0)        2.83*
+DejaVu Sans Mono        0.09 (0)      0.09 (0)      0.10 (0)      0.09 (0)        2.52*(14)        1.49*
+DejaVu Serif            0.08 (0)      0.10 (0)      0.10 (0)      0.09 (0)        2.68*(14)        1.48*
+Inter                   0.07 (0)      0.10 (0)      0.10 (0)      0.09 (0)        0.24 (0)        3.02*
+Fira Sans               0.10 (0)      0.09 (0)      0.10 (0)      0.09 (0)        0.36*(14)        3.04*
+Crimson Text            0.10 (0)      0.09 (0)      0.10 (0)      0.10 (0)        0.10 (0)        2.85*
+FreeSerif               0.10 (0)      0.08 (0)      0.10 (0)      0.09 (0)        1.12*(24)        0.96*
+Cardo                   0.10 (0)      0.07 (0)      0.10 (0)      0.10 (0)        0.09 (0)        1.99*
+Gelasio                 0.10 (0)      0.10 (0)      0.10 (0)      0.09 (0)        0.59*(14)        3.31*

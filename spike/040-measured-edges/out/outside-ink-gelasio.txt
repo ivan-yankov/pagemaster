@@ -1,0 +1,3 @@
+# pt; cross_a = ink of A below the top of B, cross_b = ink of B above the top of B; intrusion = max(0, cross_a, cross_b); OVERLAP when > 0.25pt
+OVERLAP probe>outside        gap=+0.000 cross_a=+0.04 cross_b=+3.31 intrusion=3.31
+OVERLAP outside>probe        gap=+0.000 cross_a=+2.81 cross_b=+0.07 intrusion=2.81

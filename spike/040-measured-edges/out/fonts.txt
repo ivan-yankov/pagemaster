@@ -1,0 +1,20 @@
+# key | family | file | source | sha256 | fc-scan
+libertinus | Libertinus Serif | (embedded in typst 0.15.1) | typst binary | - | -
+dejavumono | DejaVu Sans Mono | (embedded in typst 0.15.1) | typst binary | - | -
+noto | Noto Serif | /snap/kf6-core24/current/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf | local file (snap kf6-core24 when found there) | 9d7583b7dc9e812afd32a14280c5cac3160012efe50c8d08938f4fea266ff67f | Noto Serif Regular fontversion=131334; 
+dejavuserif | DejaVu Serif | /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf | local file (Ubuntu package fonts-dejavu-core) | 3731a19f2b50d86d81dd1a1effcd81492ed1fa44f6ea904792dd98fdae9b3dfe | DejaVu Serif Book fontversion=155320; 
+freeserif | FreeSerif | /usr/share/fonts/truetype/freefont/FreeSerif.ttf | local file (Ubuntu package fonts-freefont-ttf) | 94e0d02a27b8923b5695349dea45d4c4ba6367e9c3df29eff368f6a57896a065 | FreeSerif нормален fontversion=27015662; 
+inter | Inter | /opt/idea/jbr/lib/fonts/Inter-Regular.otf | local file (copy bundled with the JetBrains runtime, Inter 3.019 static OTF) | a7e791e8f5a0fb02b65663f7fca73e1d1ca9543f772ad480cbd76f4e3fe3f8cc | Inter Regular fontversion=197853; 
+crimson | Crimson Text | /home/ivan-yankov/.cache/pagemaster-spike040-fonts/CrimsonText-Regular.ttf | google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9 ofl/crimsontext/CrimsonText-Regular.ttf (OFL-1.1) | 48e6c5d5ad1d01599d374ecb817e15890d1feb3b8a3a88e527d44c90389e1f06 | Crimson Text Regular fontversion=72090; 
+cardo | Cardo | /home/ivan-yankov/.cache/pagemaster-spike040-fonts/Cardo-Regular.ttf | google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9 ofl/cardo/Cardo-Regular.ttf (OFL-1.1) | bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261 | Cardo Regular fontversion=68492; 
+gelasio | Gelasio | /home/ivan-yankov/.cache/pagemaster-spike040-fonts/Gelasio[wght].ttf | google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9 ofl/gelasio/Gelasio%5Bwght%5D.ttf (OFL-1.1) | 4daecea457258c9ebeb8bc99ed3fd24353618bfad3ea4b93fa0b5d0468fc04e4 | Gelasio Regular fontversion=66060; Gelasio Medium fontversion=66060; Gelasio SemiBold fontversion=66060; Gelasio Bold fontversion=66060; Gelasio  fontversion=66060; 
+fira | Fira Sans | /home/ivan-yankov/.cache/pagemaster-spike040-fonts/FiraSans-Regular.ttf | google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9 ofl/firasans/FiraSans-Regular.ttf (OFL-1.1) | c29556a2719bf613ef3d5e070e40d903a8965d9c081beca1375dc1e6e0f93c23 | Fira Sans Regular fontversion=275447; 
+== typst fonts per key (what each run sees)
+noto: DejaVu Sans Mono,Libertinus Serif,New Computer Modern,New Computer Modern Math,Noto Serif,
+dejavuserif: DejaVu Sans Mono,DejaVu Serif,Libertinus Serif,New Computer Modern,New Computer Modern Math,
+inter: DejaVu Sans Mono,Inter,Libertinus Serif,New Computer Modern,New Computer Modern Math,
+fira: DejaVu Sans Mono,Fira Sans,Libertinus Serif,New Computer Modern,New Computer Modern Math,
+crimson: Crimson Text,DejaVu Sans Mono,Libertinus Serif,New Computer Modern,New Computer Modern Math,
+freeserif: DejaVu Sans Mono,FreeSerif,Libertinus Serif,New Computer Modern,New Computer Modern Math,
+cardo: Cardo,DejaVu Sans Mono,Libertinus Serif,New Computer Modern,New Computer Modern Math,
+gelasio: DejaVu Sans Mono,Gelasio,Libertinus Serif,New Computer Modern,New Computer Modern Math,
