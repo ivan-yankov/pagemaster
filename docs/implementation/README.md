@@ -70,7 +70,7 @@ Status values: `todo`, `doing`, `done`.
 | 006 | [Config schema and strict loading](backlog/006-config-schema-and-loading.md) | 005 | todo |
 | 007 | [Built-in assets, defaults, template merge, locales](backlog/007-builtin-assets-defaults-and-locales.md) | 006 | todo |
 | 008 | [Style flattening and validation](backlog/008-style-flattening.md) | 007 | todo |
-| 009 | [Spacing gap resolver](backlog/009-spacing-gap-resolver.md) | 008 | todo |
+| 009 | [Spacing gap resolver](backlog/009-spacing-gap-resolver.md) | 008, 039 | todo |
 | 010 | [Project discovery and `pgm check` (config)](backlog/010-project-discovery-and-check-command.md) | 007, 009 | todo |
 
 ### C. Source front end (pure Go)
@@ -94,7 +94,7 @@ Status values: `todo`, `doing`, `done`.
 |---|---|---|---|
 | 021 | [Typst runner](backlog/021-typst-runner.md) | 005, 001 | todo |
 | 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007 | todo |
-| 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009 | todo |
+| 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009, 039 | todo |
 | 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003 | todo |
 | 025 | [Lists and offsets](backlog/025-lists-and-offsets.md) | 024, 020, 003 | todo |
 | 026 | [Equations, figures, tables, appendices, references](backlog/026-equations-figures-tables-appendices-refs.md) | 024, 020, 016, 017 | todo |
@@ -125,3 +125,4 @@ Status values: `todo`, `doing`, `done`.
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
+| 039 | [Spike: ascender/descender text edges against block overlaps](backlog/039-spike-ascender-descender-text-edges.md) | 002, 003 | todo |

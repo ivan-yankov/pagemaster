@@ -1,6 +1,6 @@
 # 009. Spacing gap resolver
 
-**Depends on:** 008  
+**Depends on:** 008, 039  
 **Read (design docs):** `docs/design/04-config-and-styles.md`  
 **Agents:** test-writer -> go-implementer -> design-reviewer
 
