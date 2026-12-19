@@ -92,7 +92,7 @@ Text under second point.
 | ID | Requirement | Pri |
 |---|---|---|
 | R-STY-1 | Style properties: font, size, text colour, background colour, bold/italic/underline, horizontal alignment (left, center, right, justify), vertical alignment (top, center, bottom), spacing, tab size. | MUST |
-| R-STY-2 | Spacing between adjacent paragraphs is the SUM of the first paragraph's "after" and the second's "before". Each is defined separately for "same style neighbour" and "other style neighbour". Missing value = 0. Plus line spacing inside a paragraph. | MUST |
+| R-STY-2 | Spacing between adjacent blocks (paragraphs, headings, figures, tables, equations, boxes) is the SUM of the first block's "after" and the second's "before". Each is defined separately for "same style neighbour" and "other style neighbour". Missing value = 0. Spacing between lines inside a paragraph is a separate style property (`line_gap`) and is never added to the spacing between blocks. | MUST |
 | R-STY-3 | Negative spacing values are forbidden. | MUST |
 | R-STY-4 | Single inheritance: `based_on: <style>`; unspecified properties are taken from the parent. No multiple inheritance, no contextual cascade. | MUST |
 | R-STY-5 | No ad-hoc overrides of font/colour/etc. on top of a style at this stage; only whole styles. | MUST |

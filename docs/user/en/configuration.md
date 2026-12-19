@@ -48,7 +48,7 @@ _Example (verified by building):_
 
 ## Spacing between paragraphs
 
-<!-- TODO(037): The rule "after of the first + before of the second"; same/other neighbour; no negative values; the spacing is extra space on top of normal line spacing between text blocks, plain sum next to figures, tables, equations, boxes; numeric example (22pt + line spacing). -->
+<!-- TODO(037): The rule "after of the first + before of the second"; same/other neighbour; no negative values; the spacing is always the plain sum, for every pair of blocks (text, figures, tables, equations, boxes), nothing is added; `line_gap` is a separate property: the clear space between line boxes inside a paragraph, never negative, never added to the spacing between blocks; numeric example (4pt + 18pt = 22pt). -->
 
 _Example (verified by building):_
 

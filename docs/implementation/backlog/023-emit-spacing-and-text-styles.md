@@ -20,6 +20,7 @@ Apply style properties and emit computed gaps.
 - [ ] Every style property of a sample style appears in the generated output
 - [ ] Integration: PDF builds with several styles (skipped without Typst)
 - [ ] No overlap at 0pt gap in Libertinus Serif and Noto Serif.
+- [ ] At the default configuration no two adjacent blocks touch or overlap.
 
 ## Invariants covered
 
