@@ -18,7 +18,7 @@ Title page and boxes with valign; abstract; table cell styles.
 
 - [ ] Title page content centred vertically when `valign: center`
 - [ ] Title page does not consume page 1 unless configured
-- [ ] `valign` on a paragraph style is rejected (config test)
+- [ ] `valign` on a paragraph style is rejected with `E-CFG-VALIGN` (config test)
 - [ ] Box padding and border appear in output
 
 ## Invariants covered

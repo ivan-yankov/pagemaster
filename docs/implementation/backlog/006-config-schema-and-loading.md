@@ -21,8 +21,8 @@ Defaults, merging, template (task 007).
 ## Acceptance (each item is a test or a verifiable result)
 
 - [ ] Valid fixtures load into the typed structs
-- [ ] Unknown key is an error with `file:line:col`, code and a did-you-mean hint
-- [ ] Bad type, bad unit, bad colour give distinct error codes
+- [ ] Unknown key is an error with `file:line:col`, code `E-CFG-UNKNOWN-KEY` and a did-you-mean hint
+- [ ] Bad type, bad unit, bad colour give distinct error codes (`E-CFG-TYPE`, `E-CFG-UNIT`, `E-CFG-COLOR`)
 - [ ] Lengths and colours parse into typed values
 - [ ] All errors of one file are reported together
 

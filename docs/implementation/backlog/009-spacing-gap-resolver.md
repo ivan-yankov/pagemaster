@@ -18,8 +18,8 @@ Pure function computing the gap between adjacent blocks.
 - [ ] `body(after_other=4pt)` then `h1(before_other=18pt)` gives exactly 22pt; `body(after_other=4pt)` then `figure(before_other=18pt)` also gives exactly 22pt (plain sum, D-18)
 - [ ] A non-zero `line_gap` on A or B does not change the result of `style.Gap(a, b)`
 - [ ] Same style uses `*_same`, different style uses `*_other`; identity is by style name, not property equality
-- [ ] Missing values count as 0; negative values are rejected by config validation (test at config level)
-- [ ] A negative `line_gap` is rejected by config validation (test at config level)
+- [ ] Missing values count as 0; negative values are rejected by config validation with `E-CFG-NEGATIVE` (test at config level)
+- [ ] A negative `line_gap` is rejected by config validation with `E-CFG-NEGATIVE` (test at config level)
 - [ ] First element of a sequence has no leading gap
 - [ ] With the base template, style.Gap is greater than 0pt for every ordered pair of built-in styles (table-driven test over all pairs).
 

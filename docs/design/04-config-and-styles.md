@@ -11,7 +11,7 @@
 
 Merge precedence (low to high): built-in `base` template, selected template, project files. Merge is by key (maps merge, lists replace).
 
-- INV-CFG-1: YAML is parsed strictly; unknown keys are errors with a "did you mean" hint.
+- INV-CFG-1: YAML is parsed strictly; unknown keys are errors (`E-CFG-UNKNOWN-KEY`) with a "did you mean" hint.
 - INV-CFG-2: After `config.Resolve`, every property of every style has a concrete value (full defaults); later stages never handle "unset".
 - INV-CFG-3: Lengths use units `pt mm cm in em`. `em` is relative to the style's own font size; lengths outside styles (`layout`, `numbering`) are relative to the `body` font size. `config.Resolve` converts every length to absolute `pt`; the emitter never writes `em` (D-17, doc 05 INV-NUM-6). Colours are `#rrggbb` or `#rrggbbaa`.
 
@@ -87,7 +87,7 @@ styles:
 
 - INV-STY-1: Single inheritance via `based_on`. The root style (`body`) has no parent and is required.
 - INV-STY-2: Flattening is per property; `spacing` fields inherit individually.
-- INV-STY-3: Cycles, unknown parents, or `valign` on a non-box/non-cell style are errors.
+- INV-STY-3: Cycles or unknown parents (`E-CFG-PARENT`), or `valign` on a non-box/non-cell style (`E-CFG-VALIGN`) are errors.
 - No contextual cascade, no multiple parents, no per-paragraph overrides (R-STY-4, R-STY-5).
 
 ## Spacing model (normative)
@@ -105,7 +105,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 - Base defaults: in the base template, for every ordered pair of built-in styles (A, B), `A.after_<rel> + B.before_<rel>` is greater than 0pt, with `rel` chosen by the same/other rule above for that pair, so no two adjacent blocks touch or overlap at the default configuration. Individual `before` or `after` values may be 0pt. At a configured `space` of 0pt, touching with zero clearance is acceptable; overlapping is not (D-21).
 - Text edges: the line box of text runs between two constant edges measured per font family, not the Typst defaults (`cap-height` / `baseline`) and not `ascender` / `descender`. For every font family used by a style, including the font of `code` and inline code, `pgm.typ` measures the probe string (the built-in probe followed by `text.edge_probe_extra`, see the next bullet) with `measure()` at 100pt twice: `top` = height with `top-edge: "bounds"`, `bottom-edge: "baseline"`; `bottom` = height with `top-edge: "baseline"`, `bottom-edge: "bounds"`; both divided by 100pt (em ratios, normal font fallback on, D-16). It then sets `set text(top-edge: <top>em, bottom-edge: -<bottom>em)` for text in that family; both lengths are measured upwards from the baseline, so the bottom edge is the negated depth. Edges are never shared between families: the code style uses the edges of its own font, not those of the body font. Because the edges are constants, line height is the same for any content of a line in a given font and size. No font file is parsed in Go. Reason: with the default edges, ascenders and accents of B and descenders of A cross the boundary at gap 0 (backlog 039: 48 of 49 pairs overlap, `spike/039-text-edges/out/summary.txt`); with `ascender`/`descender` 5 of 10 fonts still overlap (DejaVu Sans Mono, DejaVu Serif, FreeSerif, Gelasio, Fira Sans at 11pt, backlog 040). Evidence (backlog 040, all 49 ordered pairs of paragraph, figure, table, display equation, code, bordered box and borderless box at gap 0, 10 fonts, 9/11/14/24pt, borders inside, `code` padding 2pt): 0 of 1960 pairs overlap, max intrusion 0.105pt (one anti-aliased pixel row) (`spike/040-measured-edges/out/intrusion-table.txt`); line height with and without tall glyphs is identical, 160 of 160 checks PASS (`spike/040-measured-edges/out/lineheight-<font>.checks.txt`). Code text with the body font's edges overlaps by up to 2.6pt (Crimson Text, `spike/040-measured-edges/out/residual.txt`).
 - Probe string: the characters the edges are measured from. It is the built-in probe followed by the characters of `text.edge_probe_extra`. The built-in probe lives in `assets/typst/pgm.typ` and is never replaced: `ÉÅÖŃŻ ЙЁ бвйф fgjpqy рдуцщ 0123456789 ()[]{} ΆΈΉΊΌΎΏ ΐΰ` (Latin and Cyrillic capitals with diacritics, descender letters, digits, brackets, monotonic Greek with accents). The same probe is used for every font family.
-- `text.edge_probe_extra` (pgm.yml, string, default `""`): append-only. Its characters are appended to the built-in probe; no value removes or replaces a built-in character. The empty default is valid and means the built-in probe alone. Whitespace in the value is ignored. Users add characters, e.g. for Vietnamese or symbols; adding characters can only make the edges larger. A non-string value is a wrong-type config error (Config validation checklist).
+- `text.edge_probe_extra` (pgm.yml, string, default `""`): append-only. Its characters are appended to the built-in probe; no value removes or replaces a built-in character. The empty default is valid and means the built-in probe alone. Whitespace in the value is ignored. Users add characters, e.g. for Vietnamese or symbols; adding characters can only make the edges larger. A non-string value is a wrong-type config error (`E-CFG-TYPE`, Config validation checklist).
 - `line_gap` is the clear space between the line boxes of one paragraph: 0 means the lines touch. With the text edges above it is emitted as `par(leading: line_gap)` (in `pt`, INV-CFG-3), so the baseline pitch inside a paragraph is (`top` + `bottom`) × font size + `line_gap`. It is never negative (INV-STY-4) and never added at a block boundary; the `before`/`after` values never include it. Base default: `0.19em` (2.09pt at 11pt), to be tuned visually in backlog 023. Evidence (backlog 040, 11pt, `spike/040-measured-edges/out/lineheight-<font>.values.txt`): with Noto Serif (base body font) `0.19em` gives a pitch of 14.982pt, within 0.02pt of the old Typst look (default edges, `0.65em`). The value that keeps the same pitch differs per family (about 0.01em to 0.22em); users of another body font set `line_gap` themselves. Consequence: with `space` 0 the first line of B is one `line_gap` closer to the last line of A than two lines inside a paragraph; set `after`/`before` to get more space between blocks.
 - Borders are drawn inside the block: the whole stroke lies within the block's frame, so a border never spills into a neighbour. Reason: Typst centres a stroke on the frame edge, so a centred border sticks out by half its width (0.4 to 0.5pt measured) into the neighbour. Evidence: backlog 039, serif with new edges, 34 of 49 pairs overlap with centred strokes and 7 with strokes inside, all 7 with B = code (`spike/039-text-edges/out/summary.txt`, `pairs-serif-new-centred`, `pairs-serif-new-inside`).
 - Base padding of box styles: in the base `styles.yml`, every box style with a border or a background, including `code`, has a visible default `padding` of at least 2pt. Exception: `titlepage` (default `padding: 0pt`), because it has no visible neighbour. Reason: the padding is visible space between the border or background and the text inside the box, not a hidden gap. It is a visual rule: with the measured text edges (the code font has its own edges) the text no longer needs it to stay inside the box. The overlap-free result of backlog 040 was measured with `code` padding 2pt (`spike/040-measured-edges/out/intrusion-table.txt`).
@@ -117,4 +117,16 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key; wrong type (including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit/colour; negative spacing or `line_gap`; missing `body`; parent cycle; margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse.
+Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`).
+
+### Config error codes
+
+| Code | Meaning |
+|---|---|
+| `E-CFG-UNKNOWN-KEY` | unknown key |
+| `E-CFG-TYPE` | wrong value type |
+| `E-CFG-UNIT` | invalid length unit |
+| `E-CFG-COLOR` | invalid colour |
+| `E-CFG-NEGATIVE` | negative spacing or `line_gap` |
+| `E-CFG-PARENT` | unknown or cyclic `based_on` |
+| `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |

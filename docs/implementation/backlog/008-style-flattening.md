@@ -15,8 +15,8 @@ Resolve `based_on` into flat styles per property.
 ## Acceptance (each item is a test or a verifiable result)
 
 - [ ] Child inherits every unspecified property; spacing fields inherit individually
-- [ ] Cycle, unknown parent, missing `body` are errors
-- [ ] `valign` on a non-box, non-cell style is an error
+- [ ] Cycle, unknown parent (`E-CFG-PARENT`), missing `body` are errors
+- [ ] `valign` on a non-box, non-cell style is an error (`E-CFG-VALIGN`)
 - [ ] Deep chains (4 levels) resolve correctly
 
 ## Invariants covered

@@ -8,19 +8,21 @@
 - No usable font at all is an error: Typst exits 0 and writes a PDF without text, so `pgm` must not report success.
 - PageMaster does not bundle fonts. Users put font files in the project `fonts/` directory. Recommended open-licensed families (backlog 001, S0.1):
 
-  | Family | Licence | Bulgarian forms (`locl` for `cyrl/BGR`) |
-  |---|---|---|
-  | Source Serif 4 | OFL-1.1 | reported (`locl`, also `ss01`); not yet verified locally |
-  | Source Sans 3 | OFL-1.1 | reported (since 3.006R); not yet verified locally |
-  | IBM Plex Sans/Serif/Mono | OFL-1.1 | reported (Plex Sans also `ss06`); not yet verified locally. If Plex Sans has Bulgarian forms only in `ss06`, v1 does not use them (D-15) |
-  | DejaVu Serif/Sans/Mono | Bitstream Vera licence + public domain | none: Russian forms |
-  | Liberation Serif/Sans/Mono | OFL-1.1 (2.x) | none: Russian forms |
-  | Noto Serif/Sans/Sans Mono | OFL-1.1 | not confirmed; Russian forms in the tested Noto Sans Mono |
-  | PT Serif | OFL-1.1 | not confirmed |
+  | Family | Licence | Bulgarian forms (`locl` for `cyrl/BGR`) | Status |
+  |---|---|---|---|
+  | Source Serif 4 | OFL-1.1 | reported (`locl`, also `ss01`); not yet verified locally | candidate |
+  | Source Sans 3 | OFL-1.1 | reported (since 3.006R); not yet verified locally | candidate |
+  | IBM Plex Sans/Serif/Mono | OFL-1.1 | reported (Plex Sans also `ss06`); not yet verified locally. If Plex Sans has Bulgarian forms only in `ss06`, v1 does not use them (D-15) | candidate |
+  | DejaVu Serif/Sans/Mono | Bitstream Vera licence + public domain | none: Russian forms | verified: DejaVu Serif, DejaVu Sans Mono; candidate: DejaVu Sans |
+  | Liberation Serif/Sans/Mono | OFL-1.1 (2.x) | none: Russian forms | candidate |
+  | Noto Serif/Sans/Sans Mono | OFL-1.1 | not confirmed; Russian forms in the tested Noto Sans Mono | verified: Noto Serif; candidate: Noto Sans, Noto Sans Mono |
+  | PT Serif | OFL-1.1 | not confirmed | candidate |
+
+  A candidate becomes verified after it passes the zero-gap matrix of spike 040; edges are measured for any font automatically, verification only confirms it.
 
   Typst's default font, Libertinus Serif, has no Bulgarian forms. The three "reported" families must be checked by eye before user documentation recommends them for Bulgarian forms.
 
-  The table is a list of candidates. A font is added to it only after it passes the zero-gap matrix of backlog 040 (`spike/040-measured-edges/run.sh`: no overlap at a 0pt gap at 9, 11, 14 and 24pt). This is a manual check, not part of `go test`.
+  The zero-gap matrix of backlog 040 is `spike/040-measured-edges/run.sh` (no overlap at a 0pt gap at 9, 11, 14 and 24pt). It is a manual check, not part of `go test`.
 - Monospace and proportional fonts both work because offsets are lengths (INV-NUM-6).
 - Text edges are per font family (D-18, doc 04 Spacing model): `pgm.typ` measures the probe string (its built-in probe, never replaced, followed by the user's `text.edge_probe_extra`, default `""`; doc 04) in each family used by a style, including the code font, and sets constant top and bottom edges for that family. The code style never uses the body font's edges. The measurement runs with normal font fallback (D-16), so characters of the probe that a family lacks are measured in the fallback font that will draw them. Backlog 040 found no overlap at a 0pt gap within the probe for Libertinus Serif, Noto Serif, DejaVu Sans Mono, DejaVu Serif, Inter, Fira Sans, Crimson Text, FreeSerif, Cardo and Gelasio at 9, 11, 14 and 24pt (`spike/040-measured-edges/out/intrusion-table.txt`).
 - Platform notes (Windows best effort):
