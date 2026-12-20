@@ -80,7 +80,7 @@ Status values: `todo`, `doing`, `done`.
 |---|---|---|---|
 | 011 | [Document IR and label table](backlog/011-ir-and-label-table.md) | 005 | done |
 | 012 | [Markdown core blocks](backlog/012-markdown-core-blocks.md) | 011 | done |
-| 013 | [Attributes and labels](backlog/013-attributes-and-labels.md) | 012 | todo |
+| 013 | [Attributes and labels](backlog/013-attributes-and-labels.md) | 012 | done |
 | 014 | [Fenced divs](backlog/014-fenced-divs.md) | 013 | todo |
 | 015 | [Block directives](backlog/015-block-directives.md) | 013 | todo |
 | 016 | [Math capture](backlog/016-math-capture.md) | 013 | todo |

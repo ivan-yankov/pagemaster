@@ -38,11 +38,11 @@ YAML block at the top of the first content file: `title`, `subtitle`, `author` (
 
 ## Attributes
 
-Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). Attributes attach to the **same-line** preceding element (heading, image, display math, table caption).
+Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption).
 
 ## Block directives
 
-A line consisting only of `{name args}` where `name` is a bare word (letters only) is a directive. Disambiguation from attributes: attribute sets start with `#`, `.`, `-` or contain `=`; directives start with a word.
+A line consisting only of `{name args}` where `name` is a bare word (letters only) is a directive. Disambiguation from attributes: a `{...}` whose items are all `#id`, `.class`, `key=value` or `-` is an attribute set (see Attributes); a `{...}` whose first item is a bare word is a directive, and its later items (the args) may be `key=value` pairs or bare words, as in `{pages format=roman start=1}`.
 
 | Directive | Meaning |
 |---|---|

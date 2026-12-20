@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
 
@@ -551,6 +552,82 @@ func TestINV_SRC_8(t *testing.T) {
 				}
 				return true
 			})
+		})
+	}
+}
+
+// INV-SRC-6. Labels are unique per document; a repeat is
+// E-SRC-LABEL-DUPLICATE reported at the repeat and naming the first
+// definition (doc 03, Labels). Acceptance (task 013): duplicate label is
+// reported with both positions. Labels are global across content files, so
+// a table shared by two parses also catches the repeat.
+func TestINV_SRC_6(t *testing.T) {
+	tests := []struct {
+		name  string
+		files []struct{ name, src string }
+		first ir.Pos // where the label stays defined
+		dup   ir.Pos // where the error is reported
+	}{
+		{
+			name: "same file",
+			files: []struct{ name, src string }{
+				{"a.md", "# One {#sec:x}\n\nText.\n\n## Two {#sec:x}\n"},
+			},
+			first: ir.Pos{File: "a.md", Line: 1, Col: 1},
+			dup:   ir.Pos{File: "a.md", Line: 5, Col: 1},
+		},
+		{
+			name: "indented repeat",
+			files: []struct{ name, src string }{
+				{"a.md", "  # One {#sec:x .a}\n\n\t### Two {#sec:x -}\n"},
+			},
+			first: ir.Pos{File: "a.md", Line: 1, Col: 3},
+			dup:   ir.Pos{File: "a.md", Line: 3, Col: 2},
+		},
+		{
+			name: "across files",
+			files: []struct{ name, src string }{
+				{"ch1.md", "# One {#sec:x}\n"},
+				{"ch2.md", "Text.\n\n# Two {#sec:x}\n"},
+			},
+			first: ir.Pos{File: "ch1.md", Line: 1, Col: 1},
+			dup:   ir.Pos{File: "ch2.md", Line: 3, Col: 1},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			labels := ir.NewLabels()
+			var errs []*config.Error
+			for _, f := range tc.files {
+				doc, err := ParseWithLabels([]byte(f.src), f.name, labels)
+				if doc == nil {
+					t.Fatalf("%s: nil document (err %v)", f.name, err)
+				}
+				errs = append(errs, srcErrors(t, err)...)
+			}
+			if len(errs) != 1 {
+				t.Fatalf("got %d errors %v, want 1 %s (INV-SRC-6)", len(errs), errs, ir.CodeLabelDuplicate)
+			}
+			e := errs[0]
+			if e.Code != ir.CodeLabelDuplicate {
+				t.Errorf("code = %q, want %q", e.Code, ir.CodeLabelDuplicate)
+			}
+			if e.File != tc.dup.File || e.Line != tc.dup.Line || e.Col != tc.dup.Col {
+				t.Errorf("error at %s:%d:%d, want %s (the repeat)", e.File, e.Line, e.Col, tc.dup)
+			}
+			if !strings.Contains(e.Error(), tc.first.String()) {
+				t.Errorf("error %q does not name the first definition %s", e.Error(), tc.first)
+			}
+			if !strings.Contains(e.Error(), "sec:x") {
+				t.Errorf("error %q does not name the label", e.Error())
+			}
+			if e.Hint == "" {
+				t.Errorf("error %q has no hint", e.Error())
+			}
+			l, ok := labels.Lookup("sec:x")
+			if !ok || l.Pos != tc.first {
+				t.Errorf("label sec:x = %v (ok %v), want first definition at %s", l.Pos, ok, tc.first)
+			}
 		})
 	}
 }

@@ -18,14 +18,21 @@ import (
 // Parse parses one content file. file is the name used in every node
 // position. Positions are 1-based lines and 1-based byte columns; a block
 // starts at its first non-whitespace character (doc 03, Dialect rules).
+// Attribute sets are attached and their labels registered in a fresh label
+// table; use ParseWithLabels to share one table across content files.
 func Parse(src []byte, file string) (*ir.Document, error) {
+	return ParseWithLabels(src, file, ir.NewLabels())
+}
+
+// parse builds the IR of one content file without registering labels.
+func parse(src []byte, file string) *ir.Document {
 	st := &state{blockPos: map[ast.Node]int{}}
 	p := newParser(st)
 	root := p.Parse(text.NewReader(src))
-	c := &converter{src: src, file: file, lines: lineStarts(src), st: st}
+	c := &converter{src: src, file: file, lines: lineStarts(src), st: st, stop: -1}
 	doc := &ir.Document{Pos: ir.Pos{File: file, Line: 1, Col: 1}}
 	doc.Children = c.blocks(root)
-	return doc, nil
+	return doc
 }
 
 // state is filled by the block parser wrappers during one parse.
@@ -259,6 +266,10 @@ type converter struct {
 	file  string
 	lines []int // byte offset of the start of each line
 	st    *state
+	// stop, when not negative, is the byte offset where inline text is
+	// cut: the start of a trailing attribute set and the whitespace
+	// before it.
+	stop int
 }
 
 // lineStarts returns the byte offset of the start of every line.
@@ -325,7 +336,14 @@ func (c *converter) block(n ast.Node) ir.Node {
 			// the underline.
 			off = n.Lines().At(0).Start
 		}
-		return &ir.Heading{Pos: c.pos(off), Level: n.Level, Children: c.inlines(n)}
+		h := &ir.Heading{Pos: c.pos(off), Level: n.Level}
+		if a, cut, ok := c.trailingAttrs(n); ok {
+			h.Attrs = a
+			c.stop = cut
+		}
+		h.Children = c.inlines(n)
+		c.stop = -1
+		return h
 	case *ast.List:
 		l := &ir.List{Pos: c.pos(c.blockPos(n)), Ordered: n.IsOrdered(), Children: c.blocks(n)}
 		if l.Ordered {
@@ -402,9 +420,22 @@ func (c *converter) inlines(n ast.Node) []ir.Node {
 }
 
 func (c *converter) inline(n ast.Node) []ir.Node {
+	// Any inline node that starts inside the trailing attribute set
+	// belongs to it, not to the content; text that spans its start is cut
+	// below.
+	if c.stop >= 0 && c.inlineStart(n) >= c.stop {
+		return nil
+	}
 	switch n := n.(type) {
 	case *ast.Text:
-		v := literal(n.Segment.Value(c.src))
+		seg := n.Segment
+		if c.stop >= 0 && seg.Stop > c.stop {
+			if seg.Start >= c.stop {
+				return nil
+			}
+			seg = seg.WithStop(c.stop)
+		}
+		v := literal(seg.Value(c.src))
 		if n.SoftLineBreak() || n.HardLineBreak() {
 			v += "\n"
 		}
