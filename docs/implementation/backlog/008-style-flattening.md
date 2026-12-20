@@ -18,6 +18,9 @@ Resolve `based_on` into flat styles per property.
 
 - [ ] Child inherits every unspecified property; spacing fields inherit individually
 - [ ] Cycle, unknown parent (`E-CFG-PARENT`), missing `body` are errors
+- [ ] A new style without `based_on` is rejected with `E-CFG-PARENT`
+- [ ] A project override of a built-in style without `based_on` is accepted (key comes from the base template)
+- [ ] `body` with `based_on` is rejected
 - [ ] `valign` on a non-box, non-cell style is an error (`E-CFG-VALIGN`)
 - [ ] Deep chains (4 levels) resolve correctly
 - [ ] After `Resolve`, every property of every style (built-in and user, all layer combinations) is set (`TestINV_CFG_2`)
@@ -26,10 +29,6 @@ Resolve `based_on` into flat styles per property.
 ## Invariants covered
 
 INV-CFG-2, INV-CFG-3, INV-STY-1, INV-STY-2, INV-STY-3
-
-## Notes
-
-- Open question for the owner: Is a non-`body` style without `based_on` an error (`E-CFG-PARENT`) or implicitly based on `body`? Decide before 008.
 
 ## Done when
 

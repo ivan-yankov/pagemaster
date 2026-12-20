@@ -85,9 +85,9 @@ styles:
 
 ## Inheritance
 
-- INV-STY-1: Single inheritance via `based_on`. The root style (`body`) has no parent and is required.
+- INV-STY-1: Single inheritance via `based_on`. The root style (`body`) has no parent and is required; `body` must not declare `based_on` (`E-CFG-PARENT`). Every style except `body` must declare `based_on`; a style without it is an error (`E-CFG-PARENT`, message: the style needs `based_on`). There is no implicit parent. The check runs on the merged styles (base template, selected template, project files), so a project that only overrides properties of a built-in style does not repeat `based_on`: the key comes from the base template (D-25).
 - INV-STY-2: Flattening is per property; `spacing` fields inherit individually.
-- INV-STY-3: Cycles or unknown parents (`E-CFG-PARENT`), or `valign` on a non-box/non-cell style (`E-CFG-VALIGN`) are errors.
+- INV-STY-3: A missing `based_on` on a non-root style, `based_on` on `body`, cycles or unknown parents (`E-CFG-PARENT`), or `valign` on a non-box/non-cell style (`E-CFG-VALIGN`) are errors.
 - No contextual cascade, no multiple parents, no per-paragraph overrides (R-STY-4, R-STY-5).
 - Layers are merged first; flattening then runs on the merged styles. Only `body` must be complete in base (D-24).
 
@@ -118,7 +118,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`).
+Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`).
 
 ### Config error codes
 
@@ -129,7 +129,7 @@ Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-str
 | `E-CFG-UNIT` | invalid length unit |
 | `E-CFG-COLOR` | invalid colour |
 | `E-CFG-NEGATIVE` | negative spacing or `line_gap` |
-| `E-CFG-PARENT` | unknown or cyclic `based_on` |
+| `E-CFG-PARENT` | missing `based_on` on a style other than `body`, `based_on` on `body`, or unknown or cyclic `based_on` |
 | `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |
 | `E-CFG-VALUE` | invalid value from a fixed set |
 | `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
