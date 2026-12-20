@@ -8,6 +8,7 @@ Run backlog task number $ARGUMENTS. Follow these steps in order and do not skip 
 1. Validate the argument. It must be a three-digit number and exactly one file `docs/implementation/backlog/$ARGUMENTS-*.md` must exist. Otherwise stop and say what is wrong.
 2. Read `docs/implementation/README.md`.
    - If the task status is `done`, stop and ask whether to redo it.
+   - If the task status is `doing`, this is a RESUME of interrupted work. Do not start over. Before step 3 run `git status --short` and `git diff --stat`, run the tests, and read which acceptance boxes are ticked. Continue from the first agent in the task's Agents line whose output is missing or failing. Do not rewrite or delete tests or code that already pass. Say in one line what already exists and where you continue.
    - For every task in its "Depends on" line, check that the status is `done`. If any is not, list them and stop.
 3. Set this task's status to `doing` in the table of `docs/implementation/README.md`.
 4. Read the task file and ONLY the design docs it lists. Do not read other design docs.
