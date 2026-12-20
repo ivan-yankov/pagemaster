@@ -1,0 +1,5 @@
+# Task 009, INV-STY-4: a negative line_gap is E-CFG-NEGATIVE.
+styles:
+  aside:
+    based_on: body
+    line_gap: -1pt

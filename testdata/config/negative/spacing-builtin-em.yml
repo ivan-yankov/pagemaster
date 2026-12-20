@@ -1,0 +1,5 @@
+# Task 009, INV-STY-4: a negative value in em on a built-in style is
+# E-CFG-NEGATIVE as well; the unit does not matter.
+styles:
+  h1:
+    spacing: { before_other: -0.5em }

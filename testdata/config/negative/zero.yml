@@ -1,0 +1,7 @@
+# Task 009, INV-STY-4: zero is not negative. Every spacing field and
+# line_gap may be 0 (touching at a 0pt gap is allowed, D-21).
+styles:
+  aside:
+    based_on: body
+    spacing: { before_same: 0pt, before_other: 0mm, after_same: 0em, after_other: 0in }
+    line_gap: 0pt

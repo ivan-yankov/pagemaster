@@ -1,0 +1,5 @@
+# Task 009, INV-STY-4: a negative spacing.after_other is E-CFG-NEGATIVE.
+styles:
+  aside:
+    based_on: body
+    spacing: { after_other: -1pt }

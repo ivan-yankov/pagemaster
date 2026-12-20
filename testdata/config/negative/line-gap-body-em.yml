@@ -1,0 +1,4 @@
+# Task 009, INV-STY-4: a negative line_gap in em on the root style.
+styles:
+  body:
+    line_gap: -0.1em

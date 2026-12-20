@@ -1,0 +1,5 @@
+# Task 009, INV-STY-4: a negative spacing.before_same is E-CFG-NEGATIVE.
+styles:
+  aside:
+    based_on: body
+    spacing: { before_same: -1pt }

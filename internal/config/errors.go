@@ -17,6 +17,7 @@ const (
 	CodeParent       = "E-CFG-PARENT"
 	CodeValign       = "E-CFG-VALIGN"
 	CodeBox          = "E-CFG-BOX"
+	CodeNegative     = "E-CFG-NEGATIVE"
 	CodeSyntax       = "E-CFG-SYNTAX"
 	CodeRead         = "E-CFG-READ"
 )

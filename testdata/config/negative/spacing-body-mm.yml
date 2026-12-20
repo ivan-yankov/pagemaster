@@ -1,0 +1,4 @@
+# Task 009, INV-STY-4: a negative value on the root style, in mm.
+styles:
+  body:
+    spacing: { after_same: -2mm }

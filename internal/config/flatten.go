@@ -29,7 +29,8 @@ var cellStyles = map[string]bool{"table_cell": true, "table_header": true}
 // or padding on a style that is not a box is E-CFG-BOX, valign on a style
 // that is neither a box nor a table cell style is E-CFG-VALIGN. Finally a
 // box style missing a box property is E-CFG-BOX, one error per style
-// (INV-STY-9).
+// (INV-STY-9). A negative spacing value or line_gap is E-CFG-NEGATIVE
+// (INV-STY-4).
 func flattenStyles(styles map[string]*Style) (map[string]*Style, error) {
 	names := make([]string, 0, len(styles))
 	for name := range styles {
@@ -37,7 +38,7 @@ func flattenStyles(styles map[string]*Style) (map[string]*Style, error) {
 	}
 	sort.Strings(names)
 
-	if errs := checkParents(styles, names); len(errs) > 0 {
+	if errs := append(checkParents(styles, names), checkNegative(styles)...); len(errs) > 0 {
 		return nil, errs
 	}
 

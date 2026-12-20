@@ -179,6 +179,10 @@ func (d *decoder) length(n *yaml.Node, dst reflect.Value, path string) {
 			"use one of the units pt, mm, cm, in, em, e.g. 11pt")
 		return
 	}
+	if style, key, ok := nonNegativeKey(path); ok && l.Value < 0 {
+		d.add(n, CodeNegative, negativeMessage(style, key, n.Value), negativeHint)
+		return
+	}
 	dst.Set(reflect.ValueOf(&l))
 }
 
