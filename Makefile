@@ -1,7 +1,9 @@
 .PHONY: build test vet golden-update
 
+VERSION ?= dev
+
 build:
-	go build -o bin/pgm ./cmd/pgm
+	go build -ldflags "-X main.version=$(VERSION)" -o bin/pgm ./cmd/pgm
 
 test:
 	go test ./...

@@ -20,11 +20,11 @@ Subcommands other than `version`.
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] `go build ./...` and `go vet ./...` pass
-- [ ] `pgm version` prints tool version and pinned Typst version
-- [ ] Unknown command prints usage and exits with code 2; no command prints usage
-- [ ] CI file runs vet and tests on Linux and macOS
-- [ ] Dispatcher has table-driven unit tests
+- [x] `go build ./...` and `go vet ./...` pass
+- [x] `pgm version` prints tool version and pinned Typst version
+- [x] Unknown command prints usage and exits with code 2; no command prints usage
+- [x] CI file runs vet and tests on Linux and macOS
+- [x] Dispatcher has table-driven unit tests
 
 ## Invariants covered
 

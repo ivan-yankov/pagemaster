@@ -66,7 +66,7 @@ Status values: `todo`, `doing`, `done`.
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| 005 | [Repository bootstrap and CLI shell](backlog/005-repo-bootstrap-and-cli-shell.md) | 001 | todo |
+| 005 | [Repository bootstrap and CLI shell](backlog/005-repo-bootstrap-and-cli-shell.md) | 001 | done |
 | 006 | [Config schema and strict loading](backlog/006-config-schema-and-loading.md) | 005 | todo |
 | 007 | [Built-in assets, defaults, template merge, locales](backlog/007-builtin-assets-defaults-and-locales.md) | 006 | todo |
 | 008 | [Style flattening and validation](backlog/008-style-flattening.md) | 007 | todo |
