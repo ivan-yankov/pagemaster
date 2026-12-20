@@ -1,0 +1,6 @@
+# Project turns the built-in box style code into a paragraph style. Base
+# declares border, padding and valign on code and INV-STY-8 runs on the
+# merged styles, so this is E-CFG-BOX (border, padding) and E-CFG-VALIGN.
+styles:
+  code:
+    kind: paragraph

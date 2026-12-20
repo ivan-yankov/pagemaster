@@ -1,0 +1,8 @@
+# A new box style based on body that sets every box property itself.
+styles:
+  note:
+    kind: box
+    based_on: body
+    border: { width: 1pt }
+    padding: 3pt
+    valign: top

@@ -70,7 +70,7 @@ Status values: `todo`, `doing`, `done`.
 | 005 | [Repository bootstrap and CLI shell](backlog/005-repo-bootstrap-and-cli-shell.md) | 001 | done |
 | 006 | [Config schema and strict loading](backlog/006-config-schema-and-loading.md) | 005 | done |
 | 007 | [Built-in assets, defaults, template merge, locales](backlog/007-builtin-assets-defaults-and-locales.md) | 006 | done |
-| 008 | [Style flattening and validation](backlog/008-style-flattening.md) | 007 | todo |
+| 008 | [Style flattening and validation](backlog/008-style-flattening.md) | 007 | done |
 | 009 | [Spacing gap resolver](backlog/009-spacing-gap-resolver.md) | 008, 039, 040 | todo |
 | 010 | [Project discovery and `pgm check` (config)](backlog/010-project-discovery-and-check-command.md) | 007, 009 | todo |
 

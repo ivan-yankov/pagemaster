@@ -1,0 +1,26 @@
+# Self-contained style set for flattenStyles (task 008, INV-STY-2).
+# body is complete; child and grandchild set a few fields of font and
+# spacing, so every other field must come from the parent chain.
+styles:
+  body:
+    kind: paragraph
+    font: { family: "Root Serif", size: 10pt, color: "#112233", background: "#ffffff" }
+    bold: false
+    italic: false
+    underline: false
+    align: justify
+    spacing: { before_same: 1pt, before_other: 2pt, after_same: 3pt, after_other: 4pt }
+    line_gap: 0.2em
+    tab_size: 2em
+    keep_with_next: false
+    keep_together: false
+  child:
+    based_on: body
+    font: { size: 14pt }
+    bold: true
+    spacing: { before_other: 12pt }
+  grandchild:
+    based_on: child
+    font: { family: "Grand Sans" }
+    align: left
+    spacing: { after_same: 7pt }

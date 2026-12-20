@@ -1,0 +1,7 @@
+# padding declared on a style that resolves to paragraph although its
+# parent code is a box (INV-STY-8: checked where declared).
+styles:
+  p:
+    kind: paragraph
+    based_on: code
+    padding: 1pt

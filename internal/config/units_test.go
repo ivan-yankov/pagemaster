@@ -1,11 +1,17 @@
 package config
 
-import "testing"
+import (
+	"fmt"
+	"math"
+	"reflect"
+	"testing"
+)
 
-// TestINV_CFG_3 covers the parsing half of INV-CFG-3 and the acceptance item
-// "lengths and colours parse into typed values": lengths use the units
-// pt mm cm in em, colours are #rrggbb or #rrggbbaa. Conversion of em to
-// absolute pt is done by config.Resolve and is tested with it (task 007+).
+// TestINV_CFG_3 covers INV-CFG-3. Parsing (task 006): lengths use the units
+// pt mm cm in em, colours are #rrggbb or #rrggbbaa. Conversion (task 008,
+// D-17): after config.Resolve every length is absolute pt; em in a style is
+// relative to that style's own flattened font size, em in layout to the
+// body font size.
 func TestINV_CFG_3(t *testing.T) {
 	t.Run("lengths", func(t *testing.T) {
 		tests := []struct {
@@ -100,4 +106,114 @@ func TestINV_CFG_3(t *testing.T) {
 			})
 		}
 	})
+
+	t.Run("conversion", testLengthConversion)
+}
+
+// testLengthConversion resolves testdata/config/flatten/units-*.yml (body
+// 10pt; big 20pt; small 8pt based on big; panel based on code) and checks
+// the converted values, then walks the whole result for any non-pt length.
+func testLengthConversion(t *testing.T) {
+	project := Layer{
+		Styles: flattenStyleFixture(t, "units-styles.yml"),
+	}
+	layout, err := LoadLayout(fixture("flatten", "units-layout.yml"))
+	if err != nil {
+		t.Fatalf("LoadLayout: %v", err)
+	}
+	project.Layout = layout
+	r := mustResolve(t, Layer{}, project)
+
+	const mm = 72 / 25.4
+	style := func(name string) *Style {
+		t.Helper()
+		s := r.Styles[name]
+		if s == nil {
+			t.Fatalf("style %q missing after Resolve", name)
+		}
+		return s
+	}
+	tests := []struct {
+		name string
+		got  func() *Length
+		want float64
+	}{
+		// em in a style: its own flattened font size.
+		{"body.line_gap 0.2em at 10pt", func() *Length { return style("body").LineGap }, 2},
+		{"body.tab_size 1.5em at 10pt", func() *Length { return style("body").TabSize }, 15},
+		{"big.line_gap inherited 0.2em at 20pt", func() *Length { return style("big").LineGap }, 4},
+		{"big.tab_size inherited 1.5em at 20pt", func() *Length { return style("big").TabSize }, 30},
+		{"big.spacing.before_other 0.5em at 20pt", func() *Length { return style("big").Spacing.BeforeOther }, 10},
+		{"small.spacing.before_other inherited 0.5em at 8pt", func() *Length { return style("small").Spacing.BeforeOther }, 4},
+		{"small.line_gap inherited 0.2em at 8pt", func() *Length { return style("small").LineGap }, 1.6},
+		// Absolute units.
+		{"big.spacing.after_same 1cm", func() *Length { return style("big").Spacing.AfterSame }, 10 * mm},
+		{"small.spacing.after_same inherited 1cm", func() *Length { return style("small").Spacing.AfterSame }, 10 * mm},
+		{"panel.padding 1mm", func() *Length { return style("panel").Padding }, mm},
+		{"panel.border.width 0.1in", func() *Length { return style("panel").Border.Width }, 7.2},
+		{"big.font.size 20pt", func() *Length { return style("big").Font.Size }, 20},
+		// em in layout: the body font size.
+		{"margins.top 2em at body 10pt", func() *Length { return r.Layout.Margins.Top }, 20},
+		{"margins.left 10mm", func() *Length { return r.Layout.Margins.Left }, 10 * mm},
+		{"margins.right 1in", func() *Length { return r.Layout.Margins.Right }, 72},
+		{"page.width 210mm from base", func() *Length { return r.Layout.Page.Width }, 210 * mm},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			// A nil group (for example spacing of an unflattened style)
+			// is reported as unset, not as a panic.
+			defer func() {
+				if recover() != nil {
+					t.Error("length is unset (its group is nil)")
+				}
+			}()
+			got := tc.got()
+			if got == nil {
+				t.Fatal("length is unset")
+			}
+			if got.Unit != UnitPt || math.Abs(got.Value-tc.want) > 1e-9 {
+				t.Errorf("got %g%s, want %gpt", got.Value, got.Unit, tc.want)
+			}
+		})
+	}
+
+	t.Run("no length left in another unit", func(t *testing.T) {
+		for _, p := range nonPtLengths(reflect.ValueOf(r).Elem(), "") {
+			t.Errorf("length not converted to pt: %s", p)
+		}
+	})
+}
+
+// nonPtLengths walks v and returns the paths of every set Length whose unit
+// is not pt.
+func nonPtLengths(v reflect.Value, path string) []string {
+	switch v.Kind() {
+	case reflect.Pointer:
+		if v.IsNil() {
+			return nil
+		}
+		return nonPtLengths(v.Elem(), path)
+	case reflect.Map:
+		var out []string
+		iter := v.MapRange()
+		for iter.Next() {
+			out = append(out, nonPtLengths(iter.Value(), path+"."+iter.Key().String())...)
+		}
+		return out
+	case reflect.Struct:
+		if l, ok := v.Interface().(Length); ok {
+			if l.Unit != UnitPt {
+				return []string{fmt.Sprintf("%s = %g%s", path, l.Value, l.Unit)}
+			}
+			return nil
+		}
+		var out []string
+		for i := 0; i < v.NumField(); i++ {
+			if v.Type().Field(i).IsExported() {
+				out = append(out, nonPtLengths(v.Field(i), path+"."+v.Type().Field(i).Name)...)
+			}
+		}
+		return out
+	}
+	return nil
 }

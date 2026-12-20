@@ -62,20 +62,35 @@ func decodeAsset[T any](path string) (*T, error) {
 // The result shares no memory with the inputs, and the inputs are not
 // mutated (INV-ARCH-2).
 //
-// Resolve only merges layers. Non-root styles keep exactly the properties
-// that some layer sets; style flattening (based_on) and length conversion
-// complete INV-CFG-2 in task 008 (D-24).
+// After the merge, styles are flattened along based_on and validated on the
+// merged result (D-24, D-25, INV-STY-1..3), so every style property is set
+// (INV-CFG-2). Then every length is converted to pt (INV-CFG-3): em in a
+// style is relative to its own flattened font size, em in the layout to the
+// body font size.
 func Resolve(template, project Layer) (*Resolved, error) {
 	base, err := Base()
 	if err != nil {
 		return nil, err
 	}
+	out := mergeLayers(base, template, project)
+	if out.Styles, err = flattenStyles(out.Styles); err != nil {
+		return nil, err
+	}
+	if err := convertLengths(out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// mergeLayers merges the layers in order, later layers over earlier ones.
+// It never fills a property that no layer sets (D-24).
+func mergeLayers(layers ...Layer) *Resolved {
 	out := &Resolved{
 		PGM:    &PGM{},
 		Layout: &Layout{},
 		Styles: map[string]*Style{},
 	}
-	for _, l := range []Layer{base, template, project} {
+	for _, l := range layers {
 		if l.PGM != nil {
 			merge(reflect.ValueOf(out.PGM).Elem(), reflect.ValueOf(l.PGM).Elem())
 		}
@@ -86,7 +101,7 @@ func Resolve(template, project Layer) (*Resolved, error) {
 			merge(reflect.ValueOf(&out.Styles).Elem(), reflect.ValueOf(l.Styles.Styles))
 		}
 	}
-	return out, nil
+	return out
 }
 
 // leafStructs are struct types merged as one value, not field by field.

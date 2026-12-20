@@ -1,0 +1,4 @@
+# A new style without based_on: there is no implicit parent (D-25).
+styles:
+  aside:
+    italic: true

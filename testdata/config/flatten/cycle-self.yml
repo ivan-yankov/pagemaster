@@ -1,0 +1,4 @@
+# A style that is its own parent.
+styles:
+  alpha:
+    based_on: alpha

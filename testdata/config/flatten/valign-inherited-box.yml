@@ -1,0 +1,5 @@
+# valign on a new style whose kind box is inherited from code.
+styles:
+  listing:
+    based_on: code
+    valign: bottom

@@ -1,0 +1,4 @@
+# valign on the built-in paragraph style quote.
+styles:
+  quote:
+    valign: top

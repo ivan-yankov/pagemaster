@@ -1,0 +1,5 @@
+# A new style whose parent does not exist in any layer.
+styles:
+  aside:
+    based_on: no_such_style
+    italic: true

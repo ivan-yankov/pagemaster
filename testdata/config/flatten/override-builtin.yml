@@ -1,0 +1,7 @@
+# Project overrides of built-in styles without based_on: the key comes from
+# the base template (D-25).
+styles:
+  h2:
+    italic: true
+  quote:
+    font: { size: 9pt }

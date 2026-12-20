@@ -1,0 +1,4 @@
+# Project changes valign of the built-in table cell style table_header.
+styles:
+  table_header:
+    valign: bottom

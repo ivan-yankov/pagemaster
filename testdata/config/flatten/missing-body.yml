@@ -1,0 +1,5 @@
+# No body style: the root style is required (INV-STY-1).
+styles:
+  h1:
+    based_on: body
+    bold: true

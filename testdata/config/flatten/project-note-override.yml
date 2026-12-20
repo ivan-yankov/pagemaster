@@ -1,0 +1,4 @@
+# Project layer: overrides the template's note without repeating based_on.
+styles:
+  note:
+    underline: true

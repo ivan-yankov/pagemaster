@@ -1,0 +1,5 @@
+# border declared on a paragraph style (INV-STY-8).
+styles:
+  p:
+    based_on: body
+    border: { width: 1pt }

@@ -12,7 +12,7 @@
 Merge precedence (low to high): built-in `base` template, selected template, project files. Merge is by key (maps merge, lists replace).
 
 - INV-CFG-1: YAML is parsed strictly; unknown keys are errors (`E-CFG-UNKNOWN-KEY`) with a "did you mean" hint.
-- INV-CFG-2: After `config.Resolve`, every property of every style has a concrete value (full defaults); later stages never handle "unset".
+- INV-CFG-2: After `config.Resolve`, every property that applies to a style has a concrete value. The common properties apply to every style. The box properties apply as stated under "Kind-specific properties". Properties that do not apply are unset, and later stages never read them.
 - INV-CFG-3: Lengths use units `pt mm cm in em`. `em` is relative to the style's own font size; lengths outside styles (`layout`, `numbering`) are relative to the `body` font size. `config.Resolve` converts every length to absolute `pt`; the emitter never writes `em` (D-17, doc 05 INV-NUM-6). Colours are `#rrggbb` or `#rrggbbaa`.
 
 ## pgm.yml (sketch)
@@ -57,6 +57,8 @@ styles:
   code:
     kind: box
     based_on: body
+    valign: top
+    border: { width: 0.5pt }
     padding: 2pt                # base default: at least 2pt for every box style with a border or background (see Spacing model)
   titlepage:
     kind: box
@@ -66,7 +68,7 @@ styles:
     padding: 0pt
 ```
 
-`kind` is `paragraph` (default) or `box`. Box adds `border`, `padding`, `valign`. Table cell styles may use `valign`. The built-in `code` style is a box style.
+`kind` is `paragraph` (default) or `box`. Which properties apply to which kind is stated under "Kind-specific properties" in Inheritance. The built-in `code` style is a box style.
 
 ### Built-in style names
 
@@ -89,7 +91,13 @@ styles:
 - INV-STY-2: Flattening is per property; `spacing` fields inherit individually.
 - INV-STY-3: A missing `based_on` on a non-root style, `based_on` on `body`, cycles or unknown parents (`E-CFG-PARENT`), or `valign` on a non-box/non-cell style (`E-CFG-VALIGN`) are errors.
 - No contextual cascade, no multiple parents, no per-paragraph overrides (R-STY-4, R-STY-5).
-- Layers are merged first; flattening then runs on the merged styles. Only `body` must be complete in base (D-24).
+- Layers are merged first; flattening then runs on the merged styles. Only `body` must be complete in base for the common properties (D-24); box properties come from the box styles that declare them (INV-STY-9, D-26).
+
+**Kind-specific properties.** `border.width`, `padding` and `valign` are box properties. `border.width` and `padding` apply only to styles whose resolved `kind` is `box`. `valign` applies to box styles and to the table cell styles `table_cell` and `table_header`.
+
+- INV-STY-7: Flattening copies every property from the parent's resolved style. It then clears each box property that does not apply to the child. A child therefore inherits only what its parent's resolved style contains: a paragraph style based on `code` has no `border`, `padding` or `valign`, and a box style based on that paragraph style does not get them from `code` (D-26).
+- INV-STY-8: A style that declares `border` or `padding` but does not resolve to `kind: box` is an error (`E-CFG-BOX`). A style that declares `valign` but is neither a box nor a table cell style is an error (`E-CFG-VALIGN`). Each check runs where the key is declared, not where it is inherited (D-26). Like INV-STY-1, the check runs on the merged styles (base template, selected template, project files): a key counts as declared on a style if any layer declares it for that style. A project therefore cannot turn a built-in box style into a paragraph style (e.g. `code: {kind: paragraph}`): base declares `border`, `padding` and `valign` on `code`, so this is `E-CFG-BOX` (and `E-CFG-VALIGN` for `valign`). Define a new paragraph style based on `code` instead; its inherited box properties are cleared (INV-STY-7).
+- INV-STY-9: There are no built-in box defaults. After flattening, a box style that has no value for `border.width`, `padding` or `valign` is an error (`E-CFG-BOX`, reported once per style in one error that lists all missing properties, on the box style itself, also when its parent's properties were cleared by INV-STY-7; hint: set them, or use `based_on: code` or `based_on: titlepage`). In the base template, `code` and `titlepage` set all three, and `table_cell` sets `valign: top` (D-26).
 
 ## Spacing model (normative)
 
@@ -118,7 +126,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`).
+Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`).
 
 ### Config error codes
 
@@ -131,6 +139,7 @@ Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-str
 | `E-CFG-NEGATIVE` | negative spacing or `line_gap` |
 | `E-CFG-PARENT` | missing `based_on` on a style other than `body`, `based_on` on `body`, or unknown or cyclic `based_on` |
 | `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |
+| `E-CFG-BOX` | `border` or `padding` on a style that is not a box, or a box style without `border.width`, `padding` or `valign` after flattening |
 | `E-CFG-VALUE` | invalid value from a fixed set |
 | `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
 | `E-CFG-SYNTAX` | the file is not valid YAML (position: line only) |

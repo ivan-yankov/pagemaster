@@ -1,0 +1,9 @@
+# Clearing propagates down the chain (INV-STY-7): b does not get code's box
+# properties through the paragraph style p, so b is an incomplete box.
+styles:
+  p:
+    kind: paragraph
+    based_on: code
+  b:
+    kind: box
+    based_on: p

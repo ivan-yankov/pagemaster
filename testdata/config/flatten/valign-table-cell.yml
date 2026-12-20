@@ -1,0 +1,6 @@
+# valign on the built-in table cell styles.
+styles:
+  table_cell:
+    valign: bottom
+  table_header:
+    valign: center

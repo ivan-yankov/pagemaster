@@ -1,0 +1,5 @@
+# Template layer: defines a new style with based_on.
+styles:
+  note:
+    based_on: body
+    italic: true

@@ -1,0 +1,4 @@
+# body is the root style and must not declare based_on, even itself.
+styles:
+  body:
+    based_on: body

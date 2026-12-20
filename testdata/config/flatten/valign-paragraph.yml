@@ -1,0 +1,5 @@
+# valign on a new paragraph style (kind inherited from body).
+styles:
+  aside:
+    based_on: body
+    valign: top

@@ -1,0 +1,6 @@
+# A new box style based on body with no box properties (INV-STY-9, D-26):
+# body has none, so note has no border.width, padding or valign.
+styles:
+  note:
+    kind: box
+    based_on: body

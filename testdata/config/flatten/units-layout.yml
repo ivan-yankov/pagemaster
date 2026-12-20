@@ -1,0 +1,5 @@
+# Layout lengths: em is relative to the body font size (10pt here).
+margins:
+  top: 2em
+  left: 10mm
+  right: 1in

@@ -1,0 +1,6 @@
+# A paragraph style based on the box style code (INV-STY-7): border,
+# padding and valign are cleared, the font is inherited.
+styles:
+  p:
+    kind: paragraph
+    based_on: code

@@ -89,8 +89,11 @@ func styleLeaves(s *Style) map[string]bool {
 // root style that are still nil. Nullable-by-design values are not "unset":
 //   - based_on: the root style has no parent (INV-STY-1);
 //   - font.background: nil means "no background" (schema.go);
-//   - border.*, padding, valign: box-only properties (doc 04, "kind"), so
-//     they are required only when kind is box.
+//   - border.*, padding, valign: box properties (doc 04, "Kind-specific
+//     properties"), so they are required only when kind is box.
+//
+// It is meant for body, which is never a table cell style. For any resolved
+// style use applicabilityViolations, which also knows the table cell styles.
 func unsetStyleFields(s *Style) []string {
 	isBox := s.Kind != nil && *s.Kind == "box"
 	optional := func(path string) bool {
@@ -110,6 +113,45 @@ func unsetStyleFields(s *Style) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// boxPropertyApplies reports whether the box property at path applies to
+// the resolved style name (doc 04, "Kind-specific properties"):
+// border.width and padding apply only when the resolved kind is box; valign
+// applies to box styles and to the table cell styles table_cell and
+// table_header. ok is false when path is not a box property.
+func boxPropertyApplies(name string, s *Style, path string) (applies, ok bool) {
+	isBox := s.Kind != nil && *s.Kind == "box"
+	switch {
+	case path == "padding", strings.HasPrefix(path, "border."):
+		return isBox, true
+	case path == "valign":
+		return isBox || name == "table_cell" || name == "table_header", true
+	}
+	return false, false
+}
+
+// applicabilityViolations checks INV-CFG-2 for one resolved style (D-26).
+// unset lists the applicable properties that are nil; extra lists the box
+// properties that do not apply to the style but are set. based_on and
+// font.background are nullable by design and never reported. Both lists are
+// sorted.
+func applicabilityViolations(name string, s *Style) (unset, extra []string) {
+	for path, set := range styleLeaves(s) {
+		if path == "based_on" || path == "font.background" {
+			continue
+		}
+		applies, isBoxProp := boxPropertyApplies(name, s, path)
+		switch {
+		case isBoxProp && !applies && set:
+			extra = append(extra, path)
+		case (!isBoxProp || applies) && !set:
+			unset = append(unset, path)
+		}
+	}
+	sort.Strings(unset)
+	sort.Strings(extra)
+	return unset, extra
 }
 
 // Acceptance 1(a): "body in base styles.yml defines every property".
@@ -167,20 +209,21 @@ func TestResolveBodyComplete(t *testing.T) {
 	}
 }
 
-// Acceptance 1(c): "Resolve never fills a non-root style from defaults".
-// After the merge a non-root style has exactly the properties that some
-// layer sets for it; every other property stays nil (D-24: only flattening,
-// task 008, fills them). Checked for user styles defined in one layer
-// (note in template, aside in project, each with based_on and one property)
-// and for the built-in h1, which base, template and project all touch.
-func TestResolveDoesNotFillNonRootStyles(t *testing.T) {
+// Acceptance 1(c) of task 007, reworded by D-24: "the merge never fills a
+// non-root style from defaults". After mergeLayers a non-root style has
+// exactly the properties that some layer sets for it; every other property
+// stays nil (only flattening, which runs later inside Resolve, fills them).
+// Checked for user styles defined in one layer (note in template, aside in
+// project, each with based_on and one property) and for the built-in h1,
+// which base, template and project all touch.
+func TestMergeDoesNotFillNonRootStyles(t *testing.T) {
 	base, err := Base()
 	if err != nil {
 		t.Fatalf("Base: %v", err)
 	}
 	template := loadLayer(t, "template-pgm.yml", "template-layout.yml", "template-styles.yml")
 	project := loadLayer(t, "project-pgm.yml", "project-layout.yml", "project-styles.yml")
-	r := mustResolve(t, template, project)
+	r := mergeLayers(base, template, project)
 
 	layerStyle := func(l Layer, name string) *Style {
 		if l.Styles == nil {
@@ -200,7 +243,7 @@ func TestResolveDoesNotFillNonRootStyles(t *testing.T) {
 			}
 			got := r.Styles[name]
 			if got == nil {
-				t.Fatalf("style %q missing after Resolve", name)
+				t.Fatalf("style %q missing after merge", name)
 			}
 			var filled, lost []string
 			for path, set := range styleLeaves(got) {
@@ -214,10 +257,10 @@ func TestResolveDoesNotFillNonRootStyles(t *testing.T) {
 			sort.Strings(filled)
 			sort.Strings(lost)
 			if len(filled) > 0 {
-				t.Errorf("Resolve filled properties no layer sets: %s", strings.Join(filled, ", "))
+				t.Errorf("merge filled properties no layer sets: %s", strings.Join(filled, ", "))
 			}
 			if len(lost) > 0 {
-				t.Errorf("Resolve dropped properties a layer sets: %s", strings.Join(lost, ", "))
+				t.Errorf("merge dropped properties a layer sets: %s", strings.Join(lost, ", "))
 			}
 		})
 	}
@@ -301,7 +344,7 @@ func TestResolveMergePrecedence(t *testing.T) {
 		{"body.spacing kept from base", val(style(got, "body").Spacing), val(style(base, "body").Spacing)},
 		{"h1.align kept from base", val(style(got, "h1").Align), val(style(base, "h1").Align)},
 		{"h1.keep_with_next kept from base", val(style(got, "h1").KeepWithNext), val(style(base, "h1").KeepWithNext)},
-		{"quote untouched", val(style(got, "quote").Kind), val(style(base, "quote").Kind)},
+		{"quote untouched", val(style(got, "quote").Italic), val(style(base, "quote").Italic)},
 		// Styles: new names from each layer are added, not replacing the map.
 		{"template style note added", val(style(got, "note").Italic), true},
 		{"project style aside added", val(style(got, "aside").Underline), true},

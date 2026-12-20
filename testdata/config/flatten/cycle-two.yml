@@ -1,0 +1,6 @@
+# Two new styles that are each other's parent.
+styles:
+  alpha:
+    based_on: beta
+  beta:
+    based_on: alpha

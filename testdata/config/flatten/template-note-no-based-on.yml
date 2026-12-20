@@ -1,0 +1,4 @@
+# Template layer: defines a new style without based_on.
+styles:
+  note:
+    italic: true

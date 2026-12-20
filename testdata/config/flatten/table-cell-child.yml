@@ -1,0 +1,5 @@
+# A new paragraph style based on table_cell that does not declare valign:
+# valign does not apply to x (not a table cell style), so it is cleared.
+styles:
+  x:
+    based_on: table_cell

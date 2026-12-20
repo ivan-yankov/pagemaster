@@ -1,8 +1,13 @@
 # Built-in base styles (doc 04, D-24). Always loaded first.
 #
-# body is the root style and defines every property. Every other style sets
-# only what differs from its parent (based_on); flattening fills the rest, so
-# a project change to body reaches every style that does not override it.
+# body is the root style and defines every common property. Every other
+# style sets only what differs from its parent (based_on); flattening fills
+# the rest, so a project change to body reaches every style that does not
+# override it.
+#
+# Box properties (border.width, padding, valign) have no built-in defaults
+# (doc 04 INV-STY-7..9, D-26): code and titlepage set all three, table_cell
+# sets valign (table_header inherits it).
 #
 # Spacing rule (doc 04, Spacing model): no style sets after_same or
 # after_other to 0pt, so for every ordered pair (A, B) of built-in styles
@@ -75,6 +80,7 @@ styles:
     based_on: body
     font: { size: 10pt }
     align: left
+    valign: top
   table_header:
     based_on: table_cell
     bold: true

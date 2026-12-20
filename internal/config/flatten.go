@@ -1,0 +1,314 @@
+package config
+
+import (
+	"fmt"
+	"reflect"
+	"sort"
+	"strings"
+)
+
+// rootStyle is the style without a parent (INV-STY-1).
+const rootStyle = "body"
+
+// mergedStylesFile is the file name used in errors about the merged styles.
+// The merged styles come from several layers, so no single file or position
+// can be given.
+const mergedStylesFile = "styles.yml"
+
+// cellStyles are the table cell styles that may use valign (doc 04, "kind").
+var cellStyles = map[string]bool{"table_cell": true, "table_header": true}
+
+// flattenStyles resolves based_on per property (INV-STY-1..3, D-24) and
+// returns new styles; the input is not mutated. Lengths are not converted.
+//
+// Parent errors (missing body, based_on on body, missing based_on, unknown
+// parent, cycle) are reported with E-CFG-PARENT. After a style is merged
+// over its parent, the box properties that do not apply to its resolved
+// kind are cleared before its children inherit (INV-STY-7). Declared box
+// properties are then checked where they are declared (INV-STY-8): border
+// or padding on a style that is not a box is E-CFG-BOX, valign on a style
+// that is neither a box nor a table cell style is E-CFG-VALIGN. Finally a
+// box style missing a box property is E-CFG-BOX, one error per style
+// (INV-STY-9).
+func flattenStyles(styles map[string]*Style) (map[string]*Style, error) {
+	names := make([]string, 0, len(styles))
+	for name := range styles {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
+	if errs := checkParents(styles, names); len(errs) > 0 {
+		return nil, errs
+	}
+
+	out := make(map[string]*Style, len(styles))
+	var flatten func(name string) *Style
+	flatten = func(name string) *Style {
+		if s, ok := out[name]; ok {
+			return s
+		}
+		decl := styles[name]
+		s := &Style{}
+		if decl.BasedOn != nil {
+			merge(reflect.ValueOf(s).Elem(), reflect.ValueOf(flatten(*decl.BasedOn)).Elem())
+		}
+		merge(reflect.ValueOf(s).Elem(), reflect.ValueOf(decl).Elem())
+		clearInapplicable(name, s)
+		out[name] = s
+		return s
+	}
+	for _, name := range names {
+		flatten(name)
+	}
+
+	var errs Errors
+	for _, name := range names {
+		errs = append(errs, checkBoxDeclarations(name, styles[name], out[name])...)
+	}
+	for _, name := range names {
+		if e := checkBoxComplete(name, out[name]); e != nil {
+			errs = append(errs, e)
+		}
+	}
+	if len(errs) > 0 {
+		return nil, errs
+	}
+	return out, nil
+}
+
+// isBox reports whether the flattened style s resolves to kind box.
+func isBox(s *Style) bool {
+	return s.Kind != nil && *s.Kind == "box"
+}
+
+// valignApplies reports whether valign applies to the flattened style
+// (doc 04, "Kind-specific properties").
+func valignApplies(name string, s *Style) bool {
+	return isBox(s) || cellStyles[name]
+}
+
+// clearInapplicable unsets the box properties that do not apply to the
+// flattened style s (INV-STY-7, D-26).
+func clearInapplicable(name string, s *Style) {
+	if !isBox(s) {
+		s.Border = nil
+		s.Padding = nil
+	}
+	if !valignApplies(name, s) {
+		s.Valign = nil
+	}
+}
+
+// checkBoxDeclarations checks the box properties that the merged style
+// decl declares against its flattened style flat (INV-STY-8).
+func checkBoxDeclarations(name string, decl, flat *Style) Errors {
+	var errs Errors
+	if !isBox(flat) {
+		var keys []string
+		if decl.Border != nil {
+			keys = append(keys, "border")
+		}
+		if decl.Padding != nil {
+			keys = append(keys, "padding")
+		}
+		if len(keys) > 0 {
+			errs = append(errs, &Error{
+				File: mergedStylesFile, Code: CodeBox,
+				Message: fmt.Sprintf("style %q sets %s, but it is not a box style", name, strings.Join(keys, " and ")),
+				Hint:    "use kind: box, or remove " + strings.Join(keys, " and "),
+			})
+		}
+	}
+	if decl.Valign != nil && !valignApplies(name, flat) {
+		errs = append(errs, &Error{
+			File: mergedStylesFile, Code: CodeValign,
+			Message: fmt.Sprintf("style %q sets valign, but it is neither a box style nor a table cell style", name),
+			Hint:    "use kind: box, or remove valign",
+		})
+	}
+	return errs
+}
+
+// checkBoxComplete returns one E-CFG-BOX error listing every box property
+// the flattened box style s lacks, or nil (INV-STY-9).
+func checkBoxComplete(name string, s *Style) *Error {
+	if !isBox(s) {
+		return nil
+	}
+	var missing []string
+	if s.Border == nil || s.Border.Width == nil {
+		missing = append(missing, "border.width")
+	}
+	if s.Padding == nil {
+		missing = append(missing, "padding")
+	}
+	if s.Valign == nil {
+		missing = append(missing, "valign")
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	return &Error{
+		File: mergedStylesFile, Code: CodeBox,
+		Message: fmt.Sprintf("box style %q has no %s", name, strings.Join(missing, ", ")),
+		Hint:    "set them, or use based_on: code or based_on: titlepage",
+	}
+}
+
+// checkParents validates the based_on graph of the merged styles
+// (INV-STY-1, INV-STY-3). names is the sorted list of style names.
+func checkParents(styles map[string]*Style, names []string) Errors {
+	var errs Errors
+	add := func(msg, hint string) {
+		errs = append(errs, &Error{File: mergedStylesFile, Code: CodeParent, Message: msg, Hint: hint})
+	}
+	if styles[rootStyle] == nil {
+		add(fmt.Sprintf("style %q is missing; it is the root style and is required", rootStyle), "")
+	} else if p := styles[rootStyle].BasedOn; p != nil {
+		add(fmt.Sprintf("style %q is the root style and must not declare based_on (found %q)", rootStyle, *p),
+			"remove based_on from "+rootStyle)
+	}
+	for _, name := range names {
+		if name == rootStyle {
+			continue
+		}
+		s := styles[name]
+		switch {
+		case s.BasedOn == nil:
+			add(fmt.Sprintf("style %q needs based_on", name),
+				fmt.Sprintf("add based_on: %s, or the name of another style", rootStyle))
+		case styles[*s.BasedOn] == nil:
+			add(fmt.Sprintf("style %q is based on unknown style %q", name, *s.BasedOn),
+				suggestStyle(*s.BasedOn, names))
+		}
+	}
+	if len(errs) > 0 {
+		return errs
+	}
+
+	// Every parent exists and only body has none, so each chain either
+	// reaches body or enters a cycle. Report each cycle once.
+	const (
+		unvisited = iota
+		visiting
+		done
+	)
+	state := make(map[string]int, len(names))
+	for _, start := range names {
+		var path []string
+		name := start
+		for state[name] == unvisited {
+			state[name] = visiting
+			path = append(path, name)
+			if name == rootStyle {
+				break
+			}
+			name = *styles[name].BasedOn
+		}
+		if state[name] == visiting && name != rootStyle {
+			i := indexOf(path, name)
+			cycle := append(append([]string(nil), path[i:]...), name)
+			add(fmt.Sprintf("style %q is part of a based_on cycle: %s", name, strings.Join(cycle, " -> ")),
+				"base one of these styles on "+rootStyle+" or another style outside the cycle")
+		}
+		for _, n := range path {
+			state[n] = done
+		}
+	}
+	return errs
+}
+
+func indexOf(list []string, s string) int {
+	for i, v := range list {
+		if v == s {
+			return i
+		}
+	}
+	return -1
+}
+
+// suggestStyle returns a "did you mean" hint for an unknown parent name.
+func suggestStyle(name string, names []string) string {
+	if s := suggest(name, names); s != "" {
+		return fmt.Sprintf("did you mean %q?", s)
+	}
+	return ""
+}
+
+// Conversion factors to pt (INV-CFG-3, D-17).
+var ptPerUnit = map[Unit]float64{
+	UnitPt: 1,
+	UnitMM: 72 / 25.4,
+	UnitCM: 720 / 25.4,
+	UnitIn: 72,
+}
+
+// convertLengths converts every length of the flattened styles and of the
+// layout to pt in place (INV-CFG-3). em in a style is relative to the
+// style's own flattened font size; em in the layout is relative to the body
+// font size. font.size itself may not be in em: it would be relative to
+// itself. r must be owned by the caller.
+func convertLengths(r *Resolved) error {
+	names := make([]string, 0, len(r.Styles))
+	for name := range r.Styles {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
+	var errs Errors
+	for _, name := range names {
+		s := r.Styles[name]
+		if s.Font == nil || s.Font.Size == nil {
+			// Unreachable after flattening: body defines font.size in base.
+			errs = append(errs, &Error{
+				File: mergedStylesFile, Code: CodeUnit,
+				Message: fmt.Sprintf("style %q has no font.size", name),
+			})
+			continue
+		}
+		if s.Font.Size.Unit == UnitEm {
+			errs = append(errs, &Error{
+				File: mergedStylesFile, Code: CodeUnit,
+				Message: fmt.Sprintf("style %q: font.size cannot be in em (em is relative to the font size itself)", name),
+				Hint:    "use pt, mm, cm or in, e.g. 11pt",
+			})
+			continue
+		}
+		*s.Font.Size = toPt(*s.Font.Size, 0)
+		convertIn(reflect.ValueOf(s).Elem(), s.Font.Size.Value)
+	}
+	if len(errs) > 0 {
+		return errs
+	}
+	if r.Layout != nil {
+		convertIn(reflect.ValueOf(r.Layout).Elem(), r.Styles[rootStyle].Font.Size.Value)
+	}
+	return nil
+}
+
+// convertIn converts every set Length reachable from v to pt, with em
+// relative to emPt.
+func convertIn(v reflect.Value, emPt float64) {
+	switch v.Kind() {
+	case reflect.Pointer:
+		if !v.IsNil() {
+			convertIn(v.Elem(), emPt)
+		}
+	case reflect.Struct:
+		if v.Type() == reflect.TypeFor[Length]() {
+			v.Set(reflect.ValueOf(toPt(v.Interface().(Length), emPt)))
+			return
+		}
+		for i := 0; i < v.NumField(); i++ {
+			convertIn(v.Field(i), emPt)
+		}
+	}
+}
+
+// toPt returns l in pt; em is relative to emPt.
+func toPt(l Length, emPt float64) Length {
+	if l.Unit == UnitEm {
+		return Length{Value: l.Value * emPt, Unit: UnitPt}
+	}
+	return Length{Value: l.Value * ptPerUnit[l.Unit], Unit: UnitPt}
+}

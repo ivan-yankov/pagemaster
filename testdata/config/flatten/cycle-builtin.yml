@@ -1,0 +1,5 @@
+# Project override that closes a cycle through built-in styles:
+# base has h3 -> h2 -> h1 -> body; this makes h1 -> h3.
+styles:
+  h1:
+    based_on: h3

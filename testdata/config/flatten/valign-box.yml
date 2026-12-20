@@ -1,0 +1,8 @@
+# valign on a new style that declares kind box itself.
+styles:
+  panel:
+    kind: box
+    based_on: body
+    valign: bottom
+    border: { width: 1pt }
+    padding: 3pt

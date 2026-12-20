@@ -1,0 +1,20 @@
+# Length conversion (INV-CFG-3, D-17). body is 10pt, so 1em = 10pt in body
+# and in layout; big is 20pt and small 8pt, so inherited em values convert
+# against each style's own flattened font size.
+styles:
+  body:
+    font: { size: 10pt }
+    line_gap: 0.2em
+    tab_size: 1.5em
+  big:
+    based_on: body
+    font: { size: 20pt }
+    spacing: { before_other: 0.5em, after_same: 1cm }
+  small:
+    based_on: big
+    font: { size: 8pt }
+  panel:
+    based_on: code
+    font: { size: 10pt }
+    padding: 1mm
+    border: { width: 0.1in }

@@ -1,0 +1,5 @@
+# A new box style that gets every box property from titlepage.
+styles:
+  note:
+    kind: box
+    based_on: titlepage

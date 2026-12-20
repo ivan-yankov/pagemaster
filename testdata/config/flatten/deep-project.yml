@@ -1,0 +1,12 @@
+# Project layer of the 4-level chain: changes body, adds l3 and l4.
+styles:
+  body:
+    font: { family: "Project Sans" }
+  l3:
+    based_on: l2
+    font: { size: 12pt }
+    align: center
+  l4:
+    based_on: l3
+    underline: true
+    spacing: { before_same: 1pt }
