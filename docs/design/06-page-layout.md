@@ -25,15 +25,19 @@ layout:
   toc: { depth: 3, leader: dots }
 ```
 
-Placeholders: `{page}`, `{pages}`, `{title}`, `{author}`, `{date}`, `{chapter}` (text of the current level-1 heading). Unknown placeholders are errors.
+Placeholders: `{page}`, `{pages}`, `{title}`, `{author}`, `{date}`, `{chapter}`. Unknown placeholders are errors.
+
+`{chapter}` (in v1, D-22) is the text of the first level-1 heading that starts on the current page; if no level-1 heading starts on the page, the text of the last level-1 heading before the page; empty before the first level-1 heading. The text is the heading text without footnotes and without the heading number. Implementation: after each level-1 heading the emitter writes `#metadata(<plain text without footnotes>)<pm-chapter>`, and the header queries `<pm-chapter>` with this rule. The header never renders `heading.body`: a copy of the body duplicates footnotes in the heading and shifts their numbers (backlog 004, S0.10). The rule "last level-1 heading before the top of the page" is wrong when a chapter starts on the page.
 
 - INV-PAGE-1: Page size and margins always come from the active layout; there is no per-page override other than `{layout name}`.
 - INV-PAGE-2: `{pagebreak}` always starts a new page, even on an empty page when explicit (no silent suppression).
 - INV-PAGE-3: `{pages format=... start=...}` starts a new page and restarts the counter; roman/arabic switch. Header/footer placeholders follow it.
 - INV-PAGE-4: The title page (`.titlepage`) has no header/footer and does not consume page number 1 unless `titlepage.counts: true`.
 - INV-PAGE-5: `valign` is honoured only for boxes, table cells and the title page (R-STY-6). The title page is a box whose height is the page body.
-- INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them.
-- INV-PAGE-7: `columns > 1` is allowed for the whole document or `.columns n=N` divs; figures and display equations span one column unless style says otherwise (spike item).
+- INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them. Mapping: `keep_with_next` -> `block(sticky: true)`, `keep_together` -> `block(breakable: false)`; both may be set on one block. Typst headings keep with the next block by default, so heading styles default to `keep_with_next: true`.
+- INV-PAGE-7: `columns > 1` is allowed for the whole document or `.columns n=N` divs. Figures and display equations span one column by default. Spanning all columns is possible only as a float at the top or bottom of the page (inside a `.columns` div: of that div), never in-flow at the source position: `figure(placement: top|bottom, scope: "parent")` for figures, `place(top|bottom, scope: "parent", float: true)` for display equations. Floats keep source-order numbers, so the visible order can differ from the numbering (Fig. 2 above Fig. 1 on a page).
+
+Open point (keep rules): a `keep_together` block taller than the page body cannot be honoured. Typst starts it on a new page and the part below the page bottom is lost, without any diagnostic (backlog 004, S0.6). This is a known limitation; whether and how `pgm` can warn about it is not decided.
 
 ## TOC, lists of figures and tables
 

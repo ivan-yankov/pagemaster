@@ -1,0 +1,1 @@
+no PDF/A or PDF/UA validator on PATH: conformance NOT validated

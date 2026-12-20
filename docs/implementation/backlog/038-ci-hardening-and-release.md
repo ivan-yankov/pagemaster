@@ -12,7 +12,7 @@ Reliable CI and releasable binaries.
 
 - CI matrix with pinned Typst for integration tests; optional Windows job allowed to fail
 - Release build for Linux and macOS (and Windows best effort)
-- `output.pdf_standard` option if spike task 004 allowed it
+- `output.pdf_standard` option (R-OUT-2, doc 04): `null` (default) or one of `a-2b`, `a-2u`, `a-3b`, `a-3u`, `a-4`, validated at config load and passed to Typst `--pdf-standard` (doc 08)
 - Final pass over `requirements.en.md`: each MUST item mapped to a test or example
 
 ## Acceptance (each item is a test or a verifiable result)
@@ -20,6 +20,8 @@ Reliable CI and releasable binaries.
 - [ ] CI green on Linux and macOS
 - [ ] A written checklist (in the task's Results) mapping every MUST requirement to the test or example that covers it
 - [ ] Release artifacts run `pgm version` and `pgm doctor` on a clean machine
+- [ ] Test: each allowed `output.pdf_standard` value (`null`, `a-2b`, `a-2u`, `a-3b`, `a-3u`, `a-4`) is accepted and reaches the Typst invocation (`--pdf-standard` only when not `null`)
+- [ ] Test: a value outside the list (e.g. `a-1a`, `ua-1`) is rejected with `E-CFG-VALUE`
 
 ## Done when
 

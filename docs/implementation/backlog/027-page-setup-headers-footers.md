@@ -10,7 +10,7 @@ Page size, margins, header and footer templates, page numbering sections, `{page
 
 ## Scope
 
-- Layout application in library; placeholders `{page} {pages} {title} {author} {date}` (`{chapter}` only if task 004 allows)
+- Layout application in library; placeholders `{page} {pages} {title} {author} {date} {chapter}` (`{chapter}` per D-22, doc 06)
 - `{pages format=... start=...}` sections
 - `{pagebreak}`
 

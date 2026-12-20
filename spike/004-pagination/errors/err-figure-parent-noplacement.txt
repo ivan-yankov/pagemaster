@@ -1,0 +1,2 @@
+err-figure-parent-noplacement.typ:5:1: error: parent-scoped placement is only available for floating figures
+[exit 1]

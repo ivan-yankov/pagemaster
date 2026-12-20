@@ -1,0 +1,2 @@
+err-place-parent-nofloat.typ:4:1: error: parent-scoped positioning is currently only available for floating placement
+[exit 1]

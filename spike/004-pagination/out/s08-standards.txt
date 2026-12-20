@@ -1,0 +1,41 @@
+default alt=0 exit=0 
+default alt=1 exit=0 
+1.4 alt=0 exit=0 
+1.4 alt=1 exit=0 
+1.5 alt=0 exit=0 
+1.5 alt=1 exit=0 
+1.6 alt=0 exit=0 
+1.6 alt=1 exit=0 
+1.7 alt=0 exit=0 
+1.7 alt=1 exit=0 
+2.0 alt=0 exit=0 
+2.0 alt=1 exit=0 
+a-1b alt=0 exit=0 
+a-1b alt=1 exit=0 
+a-1a alt=0 exit=1 s08-pdf.typ:20:59: error: PDF/A-1a error: missing alt text s08-pdf.typ:22:1: error: PDF/A-1a error: missing alt text s08-pdf.typ:29:1: error: PDF/A-1a error: missing alt text 
+a-1a alt=1 exit=0 
+a-2b alt=0 exit=0 
+a-2b alt=1 exit=0 
+a-2u alt=0 exit=0 
+a-2u alt=1 exit=0 
+a-2a alt=0 exit=1 s08-pdf.typ:20:59: error: PDF/A-2a error: missing alt text s08-pdf.typ:22:1: error: PDF/A-2a error: missing alt text s08-pdf.typ:29:1: error: PDF/A-2a error: missing alt text 
+a-2a alt=1 exit=0 
+a-3b alt=0 exit=0 
+a-3b alt=1 exit=0 
+a-3u alt=0 exit=0 
+a-3u alt=1 exit=0 
+a-3a alt=0 exit=1 s08-pdf.typ:20:59: error: PDF/A-3a error: missing alt text s08-pdf.typ:22:1: error: PDF/A-3a error: missing alt text s08-pdf.typ:29:1: error: PDF/A-3a error: missing alt text 
+a-3a alt=1 exit=0 
+a-4 alt=0 exit=0 
+a-4 alt=1 exit=0 
+a-4f alt=0 exit=0 
+a-4f alt=1 exit=0 
+a-4e alt=0 exit=0 
+a-4e alt=1 exit=0 
+ua-1 alt=0 exit=1 s08-pdf.typ:20:59: error: PDF/UA-1 error: missing alt text s08-pdf.typ:22:1: error: PDF/UA-1 error: missing alt text s08-pdf.typ:29:1: error: PDF/UA-1 error: missing alt text 
+ua-1 alt=1 exit=0 
+a-2a,ua-1 alt=0 exit=1 s08-pdf.typ:20:59: error: PDF/A-2a, PDF/UA-1 error: missing alt text s08-pdf.typ:22:1: error: PDF/A-2a, PDF/UA-1 error: missing alt text s08-pdf.typ:29:1: error: PDF/A-2a, PDF/UA-1 error: missing alt text 
+a-2a,ua-1 alt=1 exit=0 
+ua-1,2.0 alt=0 exit=1 error: PDF 2.0 is not compatible with PDF/UA-1 hint: PDF/UA-1 requires a version between PDF 1.4 and PDF 1.7 
+ua-1,2.0 alt=1 exit=1 error: PDF 2.0 is not compatible with PDF/UA-1 hint: PDF/UA-1 requires a version between PDF 1.4 and PDF 1.7 
+ua-1 alt=1 title=0 exit=1 error: PDF/UA-1 error: missing document title 

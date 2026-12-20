@@ -114,7 +114,7 @@ Text under second point.
 | ID | Requirement | Pri |
 |---|---|---|
 | R-OUT-1 | PDF that opens everywhere, fonts embedded. | MUST |
-| R-OUT-2 | PDF/A and tagged (accessible) PDF if the engine supports them (verified in spike task 004). | SHOULD |
+| R-OUT-2 | Optional PDF/A output: config `output.pdf_standard` is `null` (default, plain PDF) or one of `a-2b`, `a-2u`, `a-3b`, `a-3u`, `a-4`; any other value is a config error. The strict levels `a-1a`, `a-2a`, `a-3a` and the accessible level `ua-1` are future work (FW-10). | SHOULD |
 | R-OUT-3 | Other formats (DOCX, HTML): future work. | MAY |
 
 ## 9. Tooling and quality

@@ -1,0 +1,4 @@
+s06-keep.typ G oversize unbreakable: start page = 19
+s06-keep.typ G oversize unbreakable: end page = 19
+s06-keep.typ G oversize unbreakable: end y (pt, page height 300) = 366.7
+s06-keep.typ G following block page = 20

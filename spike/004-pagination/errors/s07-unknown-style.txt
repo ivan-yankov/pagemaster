@@ -1,0 +1,2 @@
+s07-bib.typ:22:33: error: unknown style: no-such-style
+[exit 1]

@@ -23,7 +23,7 @@ language: bg
 template: article          # built-in or ./templates/<name> inside the document project
 content: [chapters/01.md, chapters/02.md]
 bibliography: refs.bib
-output: { file: example.pdf, pdf_standard: null }   # reserved
+output: { file: example.pdf, pdf_standard: null }   # null (plain PDF) | a-2b | a-2u | a-3b | a-3u | a-4 (R-OUT-2)
 text:
   hyphenation: off
   smart_quotes: false
@@ -117,7 +117,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`).
+Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`).
 
 ### Config error codes
 
@@ -130,3 +130,4 @@ Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-str
 | `E-CFG-NEGATIVE` | negative spacing or `line_gap` |
 | `E-CFG-PARENT` | unknown or cyclic `based_on` |
 | `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |
+| `E-CFG-VALUE` | invalid value from a fixed set |

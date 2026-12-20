@@ -1,0 +1,11 @@
+s08-default-alt0.pdf: version=1.7 pdfaid=- pdfuaid=- Marked=True StructTreeRoot=yes Lang=bg OutputIntents=- DisplayDocTitle=- dc:title=Пробен документ
+  roles: /Caption=1 /Div=1 /Document=1 /Figure=1 /Formula=2 /H1=2 /L=1 /LBody=2 /LI=2 /Lbl=4 /Link=4 /Note=1 /P=2 /Span=3 /Strong=2 /TBody=1 /TD=4 /TH=2 /THead=1 /TR=3 /Table=1
+s08-notags.pdf: version=1.7 pdfaid=- pdfuaid=- Marked=False StructTreeRoot=no Lang=bg OutputIntents=- DisplayDocTitle=- dc:title=Пробен документ
+s08-a-2b-alt0.pdf: version=1.7 pdfaid=2B pdfuaid=- Marked=True StructTreeRoot=yes Lang=bg OutputIntents=/GTS_PDFA1 DisplayDocTitle=- dc:title=Пробен документ
+  roles: /Caption=1 /Div=1 /Document=1 /Figure=1 /Formula=2 /H1=2 /L=1 /LBody=2 /LI=2 /Lbl=4 /Link=4 /Note=1 /P=2 /Span=3 /Strong=2 /TBody=1 /TD=4 /TH=2 /THead=1 /TR=3 /Table=1
+s08-a-4-alt0.pdf: version=2.0 pdfaid=4 pdfuaid=- Marked=True StructTreeRoot=yes Lang=bg OutputIntents=/GTS_PDFA1 DisplayDocTitle=- dc:title=Пробен документ
+  roles: /Caption=1 /Div=1 /Document=1 /Figure=1 /Formula=2 /H1=2 /L=1 /LBody=2 /LI=2 /Lbl=4 /Link=4 /Note=1 /P=2 /Span=3 /Strong=2 /TBody=1 /TD=4 /TH=2 /THead=1 /TR=3 /Table=1
+s08-a-2a,ua-1-alt1.pdf: version=1.7 pdfaid=2A pdfuaid=1 Marked=True StructTreeRoot=yes Lang=bg OutputIntents=/GTS_PDFA1 DisplayDocTitle=True dc:title=Пробен документ
+  roles: /Caption=1 /Div=1 /Document=1 /Figure=1 /Formula=2 /H1=2 /L=1 /LBody=2 /LI=2 /Lbl=4 /Link=4 /Note=1 /P=2 /Span=3 /Strong=2 /TBody=1 /TD=4 /TH=2 /THead=1 /TR=3 /Table=1
+s08-ua-1-alt1.pdf: version=1.7 pdfaid=- pdfuaid=1 Marked=True StructTreeRoot=yes Lang=bg OutputIntents=- DisplayDocTitle=True dc:title=Пробен документ
+  roles: /Caption=1 /Div=1 /Document=1 /Figure=1 /Formula=2 /H1=2 /L=1 /LBody=2 /LI=2 /Lbl=4 /Link=4 /Note=1 /P=2 /Span=3 /Strong=2 /TBody=1 /TD=4 /TH=2 /THead=1 /TR=3 /Table=1

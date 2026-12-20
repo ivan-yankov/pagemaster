@@ -20,7 +20,9 @@
 ## Citations and bibliography
 
 - Input: BibTeX file(s) listed in `pgm.yml: bibliography`. Hayagriva/CSL-JSON are future work.
-- Style: a CSL style name or path (`bibliography_style`). Ship one or two at start (chosen in backlog task 030).
-- `[@key]` and `[@a; @b]` emit Typst citations. `{bibliography}` places the list (style `bibliography`, title from locale).
-- INV-REF-5: A citation key missing in the .bib is an error; an unused entry is a warning.
-- Cyrillic sorting and Bulgarian national style: verified in spike S0.7 (backlog 004); deferred improvements in FW-11.
+- Input format: classic BibTeX fields (`journal`, `address`, `school`, `month = jan`, TeX accents such as `{\"u}`) are read by Typst `bibliography()` (backlog 004, S0.7).
+- Style: a built-in Typst style name or a CSL file path (`bibliography_style`). An unknown name is a Typst error. Typst has no built-in Bulgarian national style. Ship one or two at start (chosen in backlog task 030).
+- Language: `pgm` sets `text(lang)` from the document language, because the bibliography sort order and the localized terms (title, "и", "и съавт.", "с.", "том") depend on it. With `lang: bg`, the built-in author-date styles `apa`, `chicago-author-date` and `iso-690-author-date` sort in Bulgarian letter order with Cyrillic before Latin; with `en` or `de`, Latin comes first. A custom CSL file that sorts on a name variable (`<key variable="author"/>`) does not get Bulgarian order even with `lang: bg`; sorting through a macro does (FW-11). Numeric styles such as `ieee` use citation order.
+- `[@key]` and `[@a; @b]` emit Typst citations; `[@a; @b]` becomes adjacent `cite` calls, which Typst groups per style. `{bibliography}` places the list (style `bibliography`, title from locale).
+- INV-REF-5: A citation key missing in the .bib is an error; an unused entry is a warning. Typst already rejects a missing key, but `pgm` reports it before rendering (R-TOOL-4). Typst is silent about unused entries, so `pgm` computes that warning itself.
+- Known Bulgarian locale defects in Typst 0.15.1 (backlog 004, S0.7), deferred to FW-11: "Doctoral dissertation" not translated; `ieee` month abbreviation "Яну"; `apa` prints "(2015,)" for inproceedings/misc; `chicago-author-date` leaves stray conference text; `iso-690` prints `\url{..}` from `howpublished` literally.

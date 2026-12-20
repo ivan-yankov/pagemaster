@@ -1,0 +1,59 @@
+PASS s06-keep compiles
+PASS s06-keep.typ A0 control: line stays on its page: got 1 expect 1
+PASS s06-keep.typ A0 control: next block moves on: got 2 expect 2
+PASS s06-keep.typ A1 sticky: line moves to next page: got 4 expect 4
+PASS s06-keep.typ A1 sticky: same page as next block: got 4 expect 4
+PASS s06-keep.typ B sticky + breakable next: line stays: got 5 expect 5
+PASS s06-keep.typ B next paragraph starts on the same page: got 5 expect 5
+PASS s06-keep.typ B next paragraph ends on the next page: got 6 expect 6
+PASS s06-keep.typ C1 heading default sticky: moves on: got 8 expect 8
+PASS s06-keep.typ C1 heading default sticky: moved off the filler page: got 8 expect 8
+PASS s06-keep.typ C2 heading sticky:false stays on its page: got 9 expect 9
+PASS s06-keep.typ C2 next block on next page: got 10 expect 10
+PASS s06-keep.typ D0 control: paragraph starts on the filler page: got 11 expect 11
+PASS s06-keep.typ D0 control: paragraph ends on the next page: got 12 expect 12
+PASS s06-keep.typ D1 keep_together: starts on next page: got 14 expect 14
+PASS s06-keep.typ D1 keep_together: ends on the same page: got 14 expect 14
+PASS s06-keep.typ E chain: heading with next block: got 16 expect 16
+PASS s06-keep.typ E chain: sticky line with next block: got 16 expect 16
+PASS s06-keep.typ E chain: all moved to the next page: got 16 expect 16
+PASS s06-keep.typ F sticky+unbreakable: start with next: got 18 expect 18
+PASS s06-keep.typ F sticky+unbreakable: not split: got 18 expect 18
+PASS s06-keep.typ F sticky+unbreakable: moved off the filler page: got 18 expect 18
+PASS s06-columns compiles
+PASS s06-columns.typ F1 figure in flow: got 170 expect 170
+PASS s06-columns.typ F3 figure placement top, scope parent: got 360 expect 360
+PASS s06-columns.typ E2 equation in parent float: got 360 expect 360
+PASS s06-columns.typ F4 figure in columns(): got 170 expect 170
+PASS s06-columns.typ F5 figure parent float in columns(): got 360 expect 360
+PASS E1 in-column equation (1): number right edge = column edge: 190
+PASS E2 parent-float equation (2): number right edge = page body edge: 380
+PASS E3 equation in columns() (3): number right edge = column edge: 190
+PASS err-figure-parent-noplacement rejected: err-figure-parent-noplacement.typ:5:1: error: parent-scoped placement is only available for floating figures
+PASS err-place-parent-nofloat rejected: err-place-parent-nofloat.typ:4:1: error: parent-scoped positioning is currently only available for floating placement
+PASS s07-ieee-bg bibliography order: Янков Adams Щерев Йовков Иречек Ангелова Müller Ъгълов Петров
+PASS s07-apa-bg bibliography order: Ангелова Иречек Йовков Петров Щерев Ъгълов Янков Adams Müller
+PASS s07-chicago-author-date-bg bibliography order: Ангелова Иречек Йовков Петров Щерев Ъгълов Янков Adams Müller
+PASS s07-iso-690-author-date-bg bibliography order: Ангелова Иречек Йовков Петров Щерев Ъгълов Янков Adams Müller
+PASS s07-gost-r-705-2008-numeric-bg bibliography order: Янков Adams Щерев Йовков Иречек Ангелова Müller Ъгълов Петров
+PASS s07-apa-en bibliography order: Adams Müller Ангелова Иречек Йовков Петров Щерев Ъгълов Янков
+PASS s07-apa-de bibliography order: Adams Müller Ангелова Иречек Йовков Петров Щерев Ъгълов Янков
+PASS s07-sort-by-author-bg bibliography order: Adams Müller Ангелова Иречек Йовков Петров Щерев Ъгълов Янков
+PASS s07-sort-by-author-macro-bg bibliography order: Ангелова Иречек Йовков Петров Щерев Ъгълов Янков Adams Müller
+PASS unused .bib entry is not listed and gives no diagnostic: 0:0
+PASS err-cite-missing rejected: err-cite-missing.typ:3:1: error: citation key `nosuchkey` is not present in the bibliography
+PASS PDF/A-2b produced without alt text
+PASS PDF/A-2a rejects missing alt text
+PASS PDF/A-2a + PDF/UA-1 produced with alt text
+PASS PDF/UA-1 requires document title
+PASS default output is tagged
+PASS --no-pdf-tags removes tags
+PASS PDF/A-2b identification + output intent
+PASS PDF/A-2a + UA-1 identification, tags, Lang
+PASS s10-first-on-page-heading-nofn0 (heading.body) footnote number consumed by the header: 2Бележка в заглавието
+PASS s10-first-on-page-heading-nofn1 (heading.body) footnote number consumed by the header: 2Бележка в заглавието
+PASS s10-last-before-heading-nofn0 page 5 (chapter 3 starts at the top) shows the previous chapter: HDR p5: Втора глава|
+PASS s10-first-on-page-meta-nofn0 headers: HDR p1: Първа глава| HDR p2: Първа глава| HDR p3: Втора глава| HDR p4: Втора глава| HDR p5: Трета глава| HDR p6: Четвърта глава| HDR p7: Шеста глава с бележка| HDR p8: Шеста глава с бележка| HDR p9: Седма глава| 
+PASS s10-first-on-page-meta-nofn0 footnote in heading keeps number 1: 1Бележка в заглавието
+PASS s10-chapter.typ pm-chapter metadata on the heading page: got 0 expect 0
+FAILS=0
