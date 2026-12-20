@@ -1,0 +1,204 @@
+// Package ir is the renderer-independent document tree produced by md.Parse
+// (doc 01, stage 3) and consumed by resolve and emit. Every node carries its
+// source position. The package holds no global mutable state.
+package ir
+
+import "fmt"
+
+// Pos is a 1-based source position.
+type Pos struct {
+	File string
+	Line int
+	Col  int
+}
+
+// String formats the position as "file:line:col" (doc 01, error policy).
+func (p Pos) String() string {
+	return fmt.Sprintf("%s:%d:%d", p.File, p.Line, p.Col)
+}
+
+// Node is any element of the document tree.
+type Node interface {
+	Position() Pos
+}
+
+// Attr is one key=value item of an attribute set (doc 03, Attributes).
+type Attr struct {
+	Key   string
+	Value string
+}
+
+// Attrs is a parsed attribute set `{#id .class key=value -}` (doc 03).
+// Pairs keep source order so output stays deterministic.
+type Attrs struct {
+	ID         string   // label from #id, for example "fig:plot"
+	Classes    []string // .class items in source order
+	Pairs      []Attr   // key=value items in source order
+	Unnumbered bool     // "-" item: suppress the number
+}
+
+// Document is the root: the concatenated blocks of all content files.
+type Document struct {
+	Pos      Pos
+	Children []Node
+}
+
+// Heading is an ATX heading; Level is 1..6. Attrs.ID holds its label.
+type Heading struct {
+	Pos      Pos
+	Level    int
+	Attrs    Attrs
+	Children []Node
+}
+
+// Paragraph is a block of inline content. Indent is set when the source line
+// starts with a single TAB (INV-SRC-2).
+type Paragraph struct {
+	Pos      Pos
+	Indent   bool
+	Children []Node
+}
+
+// Text is literal text; it is never interpreted as markup (INV-SRC-5).
+type Text struct {
+	Pos   Pos
+	Value string
+}
+
+// Emphasis is `*x*` (italic).
+type Emphasis struct {
+	Pos      Pos
+	Children []Node
+}
+
+// Strong is `**x**` (bold).
+type Strong struct {
+	Pos      Pos
+	Children []Node
+}
+
+// Underline is `__x__` in this dialect (doc 03).
+type Underline struct {
+	Pos      Pos
+	Children []Node
+}
+
+// List is a bullet or ordered list; its children are ListItem nodes. The
+// source delimiter is not kept (INV-SRC-4).
+type List struct {
+	Pos      Pos
+	Ordered  bool
+	Children []Node
+}
+
+// ListItem is one list item; nested lists are children (INV-SRC-3).
+type ListItem struct {
+	Pos      Pos
+	Children []Node
+}
+
+// MathInline is `$...$`; Source is the Typst math text, unaltered (INV-SRC-7).
+type MathInline struct {
+	Pos    Pos
+	Source string
+}
+
+// MathDisplay is `$$...$$`; Source is unaltered (INV-SRC-7).
+type MathDisplay struct {
+	Pos    Pos
+	Source string
+	Attrs  Attrs
+}
+
+// Figure is an image `![Caption](path){...}`. Caption may be nil.
+type Figure struct {
+	Pos     Pos
+	Path    string
+	Attrs   Attrs
+	Caption *Caption
+}
+
+// Table is a pipe table with an optional caption line `: Caption {...}`.
+// Caption may be nil. Attrs come from the caption line.
+type Table struct {
+	Pos     Pos
+	Attrs   Attrs
+	Caption *Caption
+}
+
+// Caption is the inline content of a figure or table caption.
+type Caption struct {
+	Pos      Pos
+	Children []Node
+}
+
+// Footnote is a footnote reference `[^id]` with its resolved body.
+type Footnote struct {
+	Pos      Pos
+	ID       string
+	Children []Node
+}
+
+// Citation is `[@a; @b]`; Keys are the bibliography keys in source order.
+type Citation struct {
+	Pos  Pos
+	Keys []string
+}
+
+// Ref is a cross-reference `{@kind:name}`; Label is "kind:name".
+type Ref struct {
+	Pos   Pos
+	Label string
+}
+
+// Div is a fenced div `::: {.class key=value}`.
+type Div struct {
+	Pos      Pos
+	Attrs    Attrs
+	Children []Node
+}
+
+// Directive is a block directive line `{name args}` (doc 03). Args are the
+// whitespace-separated items after the name, in source order.
+type Directive struct {
+	Pos  Pos
+	Name string
+	Args []string
+}
+
+// CodeBlock is a fenced code block; Lang is the info-string language.
+type CodeBlock struct {
+	Pos  Pos
+	Lang string
+	Text string
+}
+
+// RawTypst is a fenced block with info string `{=typst}` (escape hatch).
+type RawTypst struct {
+	Pos  Pos
+	Text string
+}
+
+// Position implementations.
+
+func (n *Document) Position() Pos    { return n.Pos }
+func (n *Heading) Position() Pos     { return n.Pos }
+func (n *Paragraph) Position() Pos   { return n.Pos }
+func (n *Text) Position() Pos        { return n.Pos }
+func (n *Emphasis) Position() Pos    { return n.Pos }
+func (n *Strong) Position() Pos      { return n.Pos }
+func (n *Underline) Position() Pos   { return n.Pos }
+func (n *List) Position() Pos        { return n.Pos }
+func (n *ListItem) Position() Pos    { return n.Pos }
+func (n *MathInline) Position() Pos  { return n.Pos }
+func (n *MathDisplay) Position() Pos { return n.Pos }
+func (n *Figure) Position() Pos      { return n.Pos }
+func (n *Table) Position() Pos       { return n.Pos }
+func (n *Caption) Position() Pos     { return n.Pos }
+func (n *Footnote) Position() Pos    { return n.Pos }
+func (n *Citation) Position() Pos    { return n.Pos }
+func (n *Ref) Position() Pos         { return n.Pos }
+func (n *Div) Position() Pos         { return n.Pos }
+func (n *Directive) Position() Pos   { return n.Pos }
+func (n *CodeBlock) Position() Pos   { return n.Pos }
+func (n *RawTypst) Position() Pos    { return n.Pos }

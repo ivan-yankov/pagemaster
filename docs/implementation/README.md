@@ -78,7 +78,7 @@ Status values: `todo`, `doing`, `done`.
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| 011 | [Document IR and label table](backlog/011-ir-and-label-table.md) | 005 | todo |
+| 011 | [Document IR and label table](backlog/011-ir-and-label-table.md) | 005 | done |
 | 012 | [Markdown core blocks](backlog/012-markdown-core-blocks.md) | 011 | todo |
 | 013 | [Attributes and labels](backlog/013-attributes-and-labels.md) | 012 | todo |
 | 014 | [Fenced divs](backlog/014-fenced-divs.md) | 013 | todo |

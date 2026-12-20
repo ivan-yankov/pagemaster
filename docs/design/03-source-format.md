@@ -67,6 +67,8 @@ The class names a style from `styles.yml`. A style of `kind: box` makes the div 
 
 Pattern `kind:name`, kinds: `sec`, `eq`, `fig`, `tbl`, `sch`, `app`, `lst`. Names: `[a-z0-9_-]+`. INV-SRC-6: labels are unique per document; duplicates are errors.
 
+Errors: a label that is not `kind:name` with a known kind and a valid name is `E-SRC-LABEL-SYNTAX`; a repeated label is `E-SRC-LABEL-DUPLICATE`, reported at the repeat and naming the first definition.
+
 ## Math capture rules
 
 - INV-SRC-7: Math spans are captured before emphasis parsing; content is never altered by Markdown rules.
