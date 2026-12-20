@@ -1,0 +1,3 @@
+# Project locale override (locales/bg.yml): changes one key only.
+names:
+  figure: "Фиг."

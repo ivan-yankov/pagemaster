@@ -1,0 +1,15 @@
+# Built-in English labels (doc 10, "Locale files"). A project
+# locales/en.yml overrides single keys.
+names:
+  chapter: "Chapter"
+  appendix: "Appendix"
+  figure: "Figure"
+  table: "Table"
+  scheme: "Scheme"
+  equation: "Equation"
+  contents: "Contents"
+  list_of_figures: "List of Figures"
+  list_of_tables: "List of Tables"
+  bibliography: "References"
+  abstract: "Abstract"
+  keywords: "Keywords"

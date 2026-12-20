@@ -41,6 +41,12 @@ func load[T any](path string) (*T, error) {
 			Hint:    "check that the file exists and is readable",
 		}}
 	}
+	return decodeBytes[T](path, data)
+}
+
+// decodeBytes strictly decodes data, read from path, into a new T. path is
+// used only in error positions; embedded files pass their asset path.
+func decodeBytes[T any](path string, data []byte) (*T, error) {
 	doc, cerr := parseSingleDocument(path, data)
 	if cerr != nil {
 		return nil, Errors{cerr}

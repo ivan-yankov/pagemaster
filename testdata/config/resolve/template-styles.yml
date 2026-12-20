@@ -1,0 +1,10 @@
+# Template layer for the merge precedence tests (task 007).
+styles:
+  body:
+    font: { family: "Template Serif", size: 10pt }
+    align: left
+  h1:
+    font: { size: 20pt }
+  note:
+    based_on: body
+    italic: true

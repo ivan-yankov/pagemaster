@@ -1,0 +1,3 @@
+# Project pgm.yml: replaces fonts.paths, keeps content from the template.
+title: "Project"
+fonts: { paths: [project-fonts] }

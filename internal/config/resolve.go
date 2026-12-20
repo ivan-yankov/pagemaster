@@ -1,0 +1,158 @@
+package config
+
+import (
+	"io/fs"
+	"reflect"
+
+	"github.com/ivan-yankov/pagemaster/assets"
+)
+
+// Layer is one merge layer: the decoded files of the base template, the
+// selected template, or the project. A nil part means the layer has no such
+// file.
+type Layer struct {
+	PGM    *PGM
+	Layout *Layout
+	Styles *Styles
+}
+
+// Resolved is the merged configuration. Every style property has a concrete
+// value (INV-CFG-2).
+type Resolved struct {
+	PGM    *PGM
+	Layout *Layout
+	Styles map[string]*Style
+}
+
+// Embedded paths of the base template (doc 02, "assets/").
+const (
+	baseLayoutPath = "templates/base/layout.yml"
+	baseStylesPath = "templates/base/styles.yml"
+)
+
+// Base returns the built-in base template decoded from the embedded assets.
+// The base template has no pgm.yml, so PGM is nil. Each call decodes the
+// files again; callers own the result.
+func Base() (Layer, error) {
+	layout, err := decodeAsset[Layout](baseLayoutPath)
+	if err != nil {
+		return Layer{}, err
+	}
+	styles, err := decodeAsset[Styles](baseStylesPath)
+	if err != nil {
+		return Layer{}, err
+	}
+	return Layer{Layout: layout, Styles: styles}, nil
+}
+
+// decodeAsset strictly decodes one embedded YAML file.
+func decodeAsset[T any](path string) (*T, error) {
+	data, err := fs.ReadFile(assets.FS, path)
+	if err != nil {
+		return nil, Errors{{
+			File: path, Code: CodeRead,
+			Message: "cannot read embedded file: " + err.Error(),
+		}}
+	}
+	return decodeBytes[T](path, data)
+}
+
+// Resolve merges base < template < project: maps merge by key, lists and
+// scalars of a higher layer replace those of a lower one (doc 04, "Files").
+// The result shares no memory with the inputs, and the inputs are not
+// mutated (INV-ARCH-2).
+//
+// Resolve only merges layers. Non-root styles keep exactly the properties
+// that some layer sets; style flattening (based_on) and length conversion
+// complete INV-CFG-2 in task 008 (D-24).
+func Resolve(template, project Layer) (*Resolved, error) {
+	base, err := Base()
+	if err != nil {
+		return nil, err
+	}
+	out := &Resolved{
+		PGM:    &PGM{},
+		Layout: &Layout{},
+		Styles: map[string]*Style{},
+	}
+	for _, l := range []Layer{base, template, project} {
+		if l.PGM != nil {
+			merge(reflect.ValueOf(out.PGM).Elem(), reflect.ValueOf(l.PGM).Elem())
+		}
+		if l.Layout != nil {
+			merge(reflect.ValueOf(out.Layout).Elem(), reflect.ValueOf(l.Layout).Elem())
+		}
+		if l.Styles != nil {
+			merge(reflect.ValueOf(&out.Styles).Elem(), reflect.ValueOf(l.Styles.Styles))
+		}
+	}
+	return out, nil
+}
+
+// leafStructs are struct types merged as one value, not field by field.
+var leafStructs = map[reflect.Type]bool{
+	reflect.TypeFor[Length](): true,
+	reflect.TypeFor[Color]():  true,
+}
+
+// merge copies the set values of src over dst. dst must be settable and
+// owned by the caller; src is only read and never aliased: every pointer,
+// slice and map stored into dst is a fresh copy.
+//
+//   - pointer to a schema struct: merged field by field (nested maps merge);
+//   - pointer to a leaf (string, bool, Length, Color): replaced when set;
+//   - slice: replaced when non-nil (lists replace);
+//   - map: merged by key, each value merged recursively.
+func merge(dst, src reflect.Value) {
+	switch src.Kind() {
+	case reflect.Pointer:
+		if src.IsNil() {
+			return
+		}
+		et := src.Type().Elem()
+		if et.Kind() == reflect.Struct && !leafStructs[et] {
+			if dst.IsNil() {
+				dst.Set(reflect.New(et))
+			}
+			merge(dst.Elem(), src.Elem())
+			return
+		}
+		v := reflect.New(et)
+		v.Elem().Set(src.Elem())
+		dst.Set(v)
+	case reflect.Struct:
+		for i := 0; i < src.NumField(); i++ {
+			merge(dst.Field(i), src.Field(i))
+		}
+	case reflect.Slice:
+		if src.IsNil() {
+			return
+		}
+		v := reflect.MakeSlice(src.Type(), src.Len(), src.Len())
+		reflect.Copy(v, src)
+		dst.Set(v)
+	case reflect.Map:
+		if src.IsNil() {
+			return
+		}
+		if dst.IsNil() {
+			dst.Set(reflect.MakeMap(src.Type()))
+		}
+		iter := src.MapRange()
+		for iter.Next() {
+			// Values already in dst are copies made by an earlier merge,
+			// so merging into them in place is safe.
+			v := reflect.New(src.Type().Elem()).Elem()
+			if cur := dst.MapIndex(iter.Key()); cur.IsValid() {
+				v.Set(cur)
+			}
+			merge(v, iter.Value())
+			if v.Kind() == reflect.Pointer && v.IsNil() {
+				continue // a null entry adds nothing
+			}
+			dst.SetMapIndex(iter.Key(), v)
+		}
+	default:
+		dst.Set(src)
+	}
+}

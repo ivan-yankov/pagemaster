@@ -1,0 +1,10 @@
+# Built-in base layout (doc 04). Always loaded first; templates and projects
+# override keys (maps merge, lists replace).
+page:
+  width: 210mm    # A4
+  height: 297mm
+margins:
+  top: 25mm
+  bottom: 25mm
+  left: 25mm
+  right: 25mm

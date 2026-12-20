@@ -47,3 +47,10 @@ func editDistance(a, b string) int {
 	}
 	return prev[len(rb)]
 }
+
+// Suggest returns the candidate closest to key by edit distance, or "" when
+// none is close enough to be a plausible typo. It is the did-you-mean logic of
+// config errors, exported for other strict loaders (i18n locale files).
+func Suggest(key string, candidates []string) string {
+	return suggest(key, candidates)
+}

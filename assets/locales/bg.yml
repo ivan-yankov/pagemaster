@@ -1,0 +1,15 @@
+# Built-in Bulgarian labels (doc 10, "Locale files"). A project
+# locales/bg.yml overrides single keys.
+names:
+  chapter: "Глава"
+  appendix: "Приложение"
+  figure: "Фигура"
+  table: "Таблица"
+  scheme: "Схема"
+  equation: "Формула"
+  contents: "Съдържание"
+  list_of_figures: "Списък на фигурите"
+  list_of_tables: "Списък на таблиците"
+  bibliography: "Литература"
+  abstract: "Резюме"
+  keywords: "Ключови думи"

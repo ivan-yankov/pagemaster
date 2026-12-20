@@ -1,0 +1,9 @@
+# Project layer for the merge precedence tests (task 007).
+styles:
+  body:
+    font: { size: 12pt }
+  h1:
+    bold: false
+  aside:
+    based_on: body
+    underline: true

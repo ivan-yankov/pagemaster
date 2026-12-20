@@ -1,0 +1,4 @@
+# Template-level pgm values, used only to check that lists replace.
+content: [a.md, b.md]
+output: { file: template.pdf }
+fonts: { paths: [template-fonts, shared-fonts] }

@@ -1,0 +1,135 @@
+# Built-in base styles (doc 04, D-24). Always loaded first.
+#
+# body is the root style and defines every property. Every other style sets
+# only what differs from its parent (based_on); flattening fills the rest, so
+# a project change to body reaches every style that does not override it.
+#
+# Spacing rule (doc 04, Spacing model): no style sets after_same or
+# after_other to 0pt, so for every ordered pair (A, B) of built-in styles
+# A.after_<rel> + B.before_<rel> > 0pt.
+#
+# Box padding rule: every box style with a border or a background has a
+# padding of at least 2pt; titlepage (no visible neighbour) has 0pt.
+styles:
+  body:
+    kind: paragraph
+    font: { family: "Noto Serif", size: 11pt, color: "#000000", background: null }
+    bold: false
+    italic: false
+    underline: false
+    align: justify
+    spacing: { before_same: 0pt, before_other: 0pt, after_same: 6pt, after_other: 6pt }
+    line_gap: 0.19em
+    tab_size: 1.5em
+    keep_with_next: false
+    keep_together: false
+
+  h1:
+    based_on: body
+    font: { size: 16pt }
+    bold: true
+    align: left
+    keep_with_next: true
+    spacing: { before_other: 18pt, after_other: 8pt }
+  h2:
+    based_on: h1
+    font: { size: 14pt }
+    spacing: { before_other: 14pt, after_other: 6pt }
+  h3:
+    based_on: h2
+    font: { size: 12pt }
+    spacing: { before_other: 12pt }
+  h4:
+    based_on: h3
+    font: { size: 11pt }
+  h5:
+    based_on: h4
+    italic: true
+  h6:
+    based_on: h5
+    bold: false
+
+  list_item:
+    based_on: body
+    spacing: { after_same: 2pt }
+
+  caption:
+    based_on: body
+    font: { size: 10pt }
+    align: center
+    spacing: { before_other: 4pt }
+  equation:
+    based_on: body
+    align: center
+    spacing: { before_other: 6pt }
+  figure:
+    based_on: body
+    align: center
+    keep_together: true
+    spacing: { before_other: 12pt, after_other: 12pt }
+  table:
+    based_on: body
+    align: center
+    spacing: { before_other: 12pt, after_other: 12pt }
+  table_cell:
+    based_on: body
+    font: { size: 10pt }
+    align: left
+  table_header:
+    based_on: table_cell
+    bold: true
+
+  code:
+    kind: box
+    based_on: body
+    font: { family: "DejaVu Sans Mono", size: 9pt }
+    align: left
+    valign: top
+    border: { width: 0.5pt }
+    padding: 2pt
+    spacing: { before_other: 6pt }
+  quote:
+    based_on: body
+    italic: true
+    spacing: { before_other: 6pt }
+  footnote:
+    based_on: body
+    font: { size: 9pt }
+    align: left
+    spacing: { after_same: 2pt, after_other: 2pt }
+
+  header:
+    based_on: body
+    font: { size: 9pt }
+    align: center
+  footer:
+    based_on: header
+
+  toc_title:
+    based_on: h1
+  toc_1:
+    based_on: body
+    bold: true
+    align: left
+    spacing: { after_same: 3pt }
+  toc_2:
+    based_on: toc_1
+    bold: false
+  toc_3:
+    based_on: toc_2
+
+  bibliography:
+    based_on: body
+    font: { size: 10pt }
+    align: left
+    spacing: { after_same: 3pt }
+  titlepage:
+    kind: box
+    based_on: body
+    valign: center
+    border: { width: 0pt }
+    padding: 0pt
+  abstract:
+    based_on: body
+    font: { size: 10pt }
+    spacing: { before_other: 12pt, after_other: 12pt }

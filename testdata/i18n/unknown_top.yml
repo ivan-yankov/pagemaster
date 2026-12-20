@@ -1,0 +1,5 @@
+# Project locale override with an unknown top-level key foo
+# (expected: E-CFG-UNKNOWN-KEY naming foo).
+foo: "bar"
+names:
+  figure: "Фиг."

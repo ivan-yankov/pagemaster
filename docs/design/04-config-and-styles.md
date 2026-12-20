@@ -89,6 +89,7 @@ styles:
 - INV-STY-2: Flattening is per property; `spacing` fields inherit individually.
 - INV-STY-3: Cycles or unknown parents (`E-CFG-PARENT`), or `valign` on a non-box/non-cell style (`E-CFG-VALIGN`) are errors.
 - No contextual cascade, no multiple parents, no per-paragraph overrides (R-STY-4, R-STY-5).
+- Layers are merged first; flattening then runs on the merged styles. Only `body` must be complete in base (D-24).
 
 ## Spacing model (normative)
 

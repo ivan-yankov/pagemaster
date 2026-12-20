@@ -1,0 +1,4 @@
+# Project locale override with a typo: names.figur is not a key of the
+# embedded locale (expected: E-CFG-UNKNOWN-KEY, hint names.figure).
+names:
+  figur: "Фиг."

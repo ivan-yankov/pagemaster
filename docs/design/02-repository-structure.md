@@ -23,8 +23,8 @@ pagemaster/
 ├── internal/                     all logic, not importable from outside
 │   ├── cli/                      subcommands, flags, diagnostics output, exit codes [005..]
 │   ├── project/                  finds the project, reads pgm.yml, orders content   [010]
-│   ├── config/                   schema, strict YAML loading, merge, validation     [006, 007]
-│   ├── style/                    style flattening (based_on), spacing Gap()          [008, 009]
+│   ├── config/                   schema, strict YAML loading, merge, style flattening (based_on), validation [006, 007, 008]
+│   ├── style/                    spacing Gap()                                       [009]
 │   ├── i18n/                     locale loading and key lookup                       [007]
 │   ├── ir/                       Document IR, source positions, label table          [011]
 │   ├── md/                       Markdown front end (goldmark + our extensions)      [012..018]

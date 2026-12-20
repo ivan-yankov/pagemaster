@@ -1,0 +1,3 @@
+# Project layer: overrides one margin that the template also sets.
+margins:
+  top: 25pt

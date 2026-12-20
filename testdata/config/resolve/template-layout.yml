@@ -1,0 +1,4 @@
+# Template layer: overrides two margins, leaves page to base.
+margins:
+  top: 30pt
+  left: 20pt
