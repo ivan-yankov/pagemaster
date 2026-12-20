@@ -20,6 +20,7 @@ Create document projects from embedded templates.
 - [ ] `--dry-run` lists files and writes nothing
 - [ ] Same arguments give byte-identical output
 - [ ] No file list is hard-coded in Go
+- [ ] `internal/config` exports a loader for the built-in template layer (`layout.yml`, `styles.yml`), and `pgm check` works with `template: article` and `template: book`
 
 ## Invariants covered
 

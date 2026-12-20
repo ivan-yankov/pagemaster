@@ -19,6 +19,7 @@ Pure logic for number formats, shared by checks, the emitter and golden expectat
 - [ ] Level k increment resets deeper counters
 - [ ] `reset_on: h1` and `never` behave as specified
 - [ ] Inside appendix mode the level-1 counter switches
+- [ ] Numbering lengths (indent_step, marker_min_width, gap, min_width) are validated and covered by TestINV_CFG_3.
 
 ## Invariants covered
 

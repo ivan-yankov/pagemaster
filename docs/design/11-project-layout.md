@@ -74,8 +74,14 @@ A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and
 
 - Built-in (embedded in the binary, see `assets/templates/`): `base` (always loaded first at build time), `article`, `book`.
 - Local templates: `<project>/templates/<name>/` (same structure); `pgm init <name>` can use a template found in the current directory's `templates/`.
+- Name resolution: a local `templates/<name>/` wins over a built-in template of the same name.
+- `template: base` is rejected: `base` is always loaded first and is not a selectable template (D-27).
 - `init` copies the template's `layout.yml` and `styles.yml` into the project so they are editable; at build time project files override the template (merge rules in doc 04).
 - INV-INIT-7: `scaffold/` is the single source of truth for what `init` creates; no file lists are hard-coded in Go.
+
+## Referenced paths
+
+Paths in `content` and `bibliography` (`pgm.yml`) may be relative (to the project directory) or absolute. In version 1 they are not restricted to the project directory: `../shared/intro.md` and `/abs/path/refs.bib` are accepted (D-28).
 
 ## Examples shipped in the code repository
 

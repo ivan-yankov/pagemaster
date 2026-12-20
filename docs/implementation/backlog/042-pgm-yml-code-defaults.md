@@ -22,6 +22,7 @@ After `config.Resolve`, every `text.*`, `fonts.*` and `output.*` property has a 
 - `internal/config/` (e.g. a new `defaults.go`): one Go definition of the pgm defaults for `text.*`, `fonts.*`, `output.*`, matching the doc 04 table entry by entry
 - `internal/config/resolve.go`: `Resolve` fills unset `text.*`, `fonts.*` and `output.*` properties from the code defaults; project values win (YAML `null` counts as not set, doc 04 merge rule)
 - `internal/config` tests (e.g. `defaults_test.go`, `resolve_test.go`)
+- `internal/config/schema.go`: add `name` and `author` to `config.PGM` to match doc 04 and INV-INIT-6 (task 010 follow-up)
 
 ## Out of scope
 
@@ -38,6 +39,7 @@ After `config.Resolve`, every `text.*`, `fonts.*` and `output.*` property has a 
 - [ ] A property set in the project overrides its default; unset siblings in the same section still get their defaults (e.g. only `text.smart_quotes` set)
 - [ ] A property set to YAML `null` in the project gets the default (doc 04 merge rule)
 - [ ] A test fails if a field of `Text`, `Fonts` or `Output` has no entry in the code defaults (reflection over the struct fields), so a new pgm property cannot be added without a default; a property whose documented default is "none" (e.g. `output.pdf_standard`, plain PDF) is listed explicitly
+- [ ] A `pgm.yml` with `name` and `author` loads without `E-CFG-UNKNOWN-KEY`
 - [ ] No base `pgm.yml` exists under `assets/templates/base/`
 - [ ] `go vet ./... && go test ./...` is green
 
