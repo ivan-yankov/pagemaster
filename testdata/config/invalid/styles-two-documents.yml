@@ -1,0 +1,7 @@
+styles:
+  body:
+    bold: true
+---
+styles:
+  body:
+    bold: false

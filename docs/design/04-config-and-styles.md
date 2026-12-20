@@ -25,7 +25,7 @@ content: [chapters/01.md, chapters/02.md]
 bibliography: refs.bib
 output: { file: example.pdf, pdf_standard: null }   # null (plain PDF) | a-2b | a-2u | a-3b | a-3u | a-4 (R-OUT-2)
 text:
-  hyphenation: off
+  hyphenation: false
   smart_quotes: false
   edge_probe_extra: ""     # default; characters appended to the built-in probe in pgm.typ; text edges are measured from the result per font family (see Spacing model)
 fonts: { paths: [fonts], ignore_system: false }
@@ -131,3 +131,6 @@ Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-str
 | `E-CFG-PARENT` | unknown or cyclic `based_on` |
 | `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |
 | `E-CFG-VALUE` | invalid value from a fixed set |
+| `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
+| `E-CFG-SYNTAX` | the file is not valid YAML (position: line only) |
+| `E-CFG-READ` | the config file cannot be read (no position) |

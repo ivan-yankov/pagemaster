@@ -1,0 +1,10 @@
+title: "Example"
+language: bg
+template: article
+content: [chapters/01.md, chapters/02.md]
+bibliography: refs.bib
+output: { file: example.pdf, pdf_standard: null }
+text:
+  smart_quotes: false
+  edge_probe_extra: ""
+fonts: { paths: [fonts], ignore_system: false }

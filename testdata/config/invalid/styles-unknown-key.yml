@@ -1,0 +1,5 @@
+styles:
+  body:
+    font: { family: "Noto Serif", sise: 11pt }
+    bolt: true
+    spacing: { before_same: 0pt, after_sam: 6pt }

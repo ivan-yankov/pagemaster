@@ -1,0 +1,5 @@
+styles:
+  body:
+    font:
+      color: #ff0000
+      background: #00ff00cc

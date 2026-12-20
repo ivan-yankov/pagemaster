@@ -1,0 +1,11 @@
+styles:
+  body:
+    font:
+      color: null
+      background: null  # no background
+  h1:
+    font:
+      color:
+      background: ~
+  h2:
+    font: { color: null, background: null }

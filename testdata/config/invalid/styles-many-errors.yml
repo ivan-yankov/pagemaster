@@ -1,0 +1,6 @@
+styles:
+  body:
+    font: { size: 11px, color: "red" }
+    italic: 3
+    colour: "#000000"
+    line_gap: 2qq

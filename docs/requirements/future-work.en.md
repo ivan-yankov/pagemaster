@@ -4,7 +4,7 @@ Everything below is deliberately NOT in v1. The architecture must not block any 
 
 | ID | Item | Hook already reserved |
 |---|---|---|
-| FW-01 | Syllable hyphenation | config `text.hyphenation: off` |
+| FW-01 | Syllable hyphenation | config `text.hyphenation: false` |
 | FW-02 | Typographic quotes (e.g. Bulgarian low-high quotes) | config `text.smart_quotes: false` |
 | FW-03 | Book print layout: odd/even pages, inner/outer margins, running head by chapter, chapters starting on odd pages | directive `{pagebreak odd}` reserved; margins schema allows `inner`/`outer` later |
 | FW-04 | Extended pagination: widows/orphans, long tables across pages with repeated header rows | style properties reserved by name |

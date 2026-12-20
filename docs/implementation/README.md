@@ -20,6 +20,7 @@ Slash commands live in `/.claude/commands/`. They hold the procedure, so you do 
 | `/task NNN` | runs task NNN: checks dependencies, sets `doing`, runs the task's agents in order, runs the tests, ticks verified acceptance boxes, sets `done` only if everything passes |
 | `/review NNN` | read-only review of task NNN by `design-reviewer` |
 | `/newtask <feature\|change\|bug> <text>` | adds a task with the next unique number through `backlog-manager` |
+| `/followups <milestone|range>` | collects and processes follow-ups. Do not execute it through doc-keeper, but do it manually. In such way there will be no another round of fixes. |
 
 Full owner guide (Bulgarian): `workflow.bg.md`.
 
@@ -67,7 +68,7 @@ Status values: `todo`, `doing`, `done`.
 | # | Task | Depends on | Status |
 |---|---|---|---|
 | 005 | [Repository bootstrap and CLI shell](backlog/005-repo-bootstrap-and-cli-shell.md) | 001 | done |
-| 006 | [Config schema and strict loading](backlog/006-config-schema-and-loading.md) | 005 | todo |
+| 006 | [Config schema and strict loading](backlog/006-config-schema-and-loading.md) | 005 | done |
 | 007 | [Built-in assets, defaults, template merge, locales](backlog/007-builtin-assets-defaults-and-locales.md) | 006 | todo |
 | 008 | [Style flattening and validation](backlog/008-style-flattening.md) | 007 | todo |
 | 009 | [Spacing gap resolver](backlog/009-spacing-gap-resolver.md) | 008, 039, 040 | todo |

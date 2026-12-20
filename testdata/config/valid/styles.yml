@@ -1,0 +1,34 @@
+styles:
+  body:
+    kind: paragraph
+    font: { family: "Noto Serif", size: 11pt, color: "#000000", background: null }
+    bold: false
+    italic: false
+    underline: false
+    align: justify
+    spacing: { before_same: 0pt, before_other: 0pt, after_same: 6pt, after_other: 6pt }
+    line_gap: 0.19em
+    tab_size: 1.5em
+    keep_with_next: false
+    keep_together: false
+  h1:
+    based_on: body
+    font: { size: 16pt }
+    bold: true
+    align: left
+    keep_with_next: true
+    spacing: { before_other: 18pt, after_other: 8pt }
+  code:
+    kind: box
+    based_on: body
+    padding: 2pt
+  titlepage:
+    kind: box
+    based_on: body
+    valign: center
+    border: { width: 0pt }
+    padding: 0pt
+  my_callout:
+    kind: box
+    based_on: body
+    font: { color: "#336699cc", background: "#FFEEDD" }
