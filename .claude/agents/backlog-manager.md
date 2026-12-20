@@ -9,6 +9,12 @@ You add tasks to `docs/implementation/`. You never implement them and never star
 
 Read first: `docs/implementation/README.md` (rules, table), one or two existing task files as format examples, and the design docs the new task will touch.
 
+## Hard rules
+- Every request creates exactly ONE NEW task file with a new number. This is true for all types, including `change`.
+- `change` means: a new task whose purpose is to change existing behaviour or design. It never means editing another task.
+- Never edit the content of any existing task file. The only allowed edit to an existing task is adding the new number to its `Depends on` line, and only if its status is `todo`. Never touch tasks with status `done` or `doing`, and never add notes or addenda to them.
+- If the request says "addendum to task N" or "change task N", still create a new task that depends on N, and say so in the report.
+
 ## Numbering (unique, growing)
 1. List `docs/implementation/backlog/` and read the table. The new number is the highest existing 3-digit number plus 1, zero-padded.
 2. Numbers are permanent identifiers: never reuse, never renumber, never fill gaps.
@@ -27,8 +33,9 @@ Read first: `docs/implementation/README.md` (rules, table), one or two existing 
    - `## Goal`, `## Scope` (files or packages), `## Out of scope`
    - `## Acceptance`: testable boxes `- [ ]`. For a bug the first box is: a regression test that reproduces the bug fails before the fix and passes after.
    - `## Invariants covered` (if any), `## Done when`
+   - an empty `## Follow-ups` section as the last section
 4. Add a row to the table in `docs/implementation/README.md` under the heading `### G. Added later (bugs, changes, new needs)` (create the heading and table if missing), status `todo`.
-5. If the new task blocks existing `todo` tasks, add its number to their `Depends on` line and to the table. Change nothing else in those tasks.
+5. If the new task blocks existing `todo` tasks, add its number to their `Depends on` line and to the table. Change nothing else in those tasks. Tasks that are `done` or `doing` are never edited, even if they are related.
 6. If the request contradicts a design doc or a requirement, do not edit them. Report which documents `doc-keeper` must change before the task can start.
 
 ## Report

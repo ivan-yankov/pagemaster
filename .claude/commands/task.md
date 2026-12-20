@@ -15,8 +15,13 @@ Run backlog task number $ARGUMENTS. Follow these steps in order and do not skip 
    Run the agents named in the task's "Agents" line, in that order. Call each one explicitly as a subagent and give it the task file path and the Scope. Run them one at a time: wait for each agent to finish and read its result before calling the next. Do not run agents in the background or in parallel. Do not do their work in the main session. Spike tasks use `spike-researcher` then `doc-keeper`.
 6. For tasks with Go code run `go vet ./... && go test ./...` and report the result. Tests that need Typst may be skipped; say so.
 7. Go through every box in the task's "Acceptance" list. Tick a box (`[x]`) only when you verified it with a command output or a file you can name. Leave other boxes `[ ]`.
-8. Set the status to `done` only if every box is ticked and, when `design-reviewer` is in the Agents line, it returned PASS. Otherwise leave `doing`.
-9. Do not commit. Do not start another task. Do not change files outside the task's Scope, except documentation changes made by `doc-keeper`.
+8. Findings. `design-reviewer` writes its own findings into the `## Follow-ups` section at the end of the task file (it records each as `- [ ] fix-now: ...` or `- [ ] later: ...`). If the task has no `design-reviewer`, you append the findings you have yourself in the same format. Then:
+   - Fix every `fix-now` line in ONE round only (tests first, then code, then re-run the tests). A line is `fix-now` when the code gives a wrong result without an error, when an acceptance item or invariant has no test, or when code and design docs, or two design docs, contradict each other. Fix the side that is wrong; documents go through `doc-keeper`; if it is unclear which side is wrong, ask the `architect` subagent. After fixing, change the line to `- [x] (fixed)`.
+   - Leave `later` lines unchecked. Do not fix them and do not create tasks.
+   - If a finding needs its own session or blocks a later task's acceptance, write it as `- [ ] new-task: ...` in Follow-ups and list it in the report so the owner can run `/newtask`.
+   - Anything new found during the fix round is appended as `- [ ] later: ...`; do not fix it.
+9. Set the status to `done` only if every box is ticked and no `fix-now` line is unchecked. Otherwise leave `doing`.
+10. Do not commit. Do not start another task. Do not change files outside the task's Scope, except documentation changes made by `doc-keeper`.
 
 Final report (short):
 - status set (`doing` or `done`)
@@ -24,3 +29,4 @@ Final report (short):
 - test result
 - reviewer verdict (if any)
 - unticked acceptance boxes and why
+- Follow-ups: read the `## Follow-ups` section back from the task file and quote it verbatim with the file path (write "none" if empty); list the `new-task` lines separately. Nothing may be left only in the chat.
