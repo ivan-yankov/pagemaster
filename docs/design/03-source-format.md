@@ -1,14 +1,19 @@
 # 03. Source format (Markdown dialect)
 
-Base: CommonMark via goldmark, plus extensions below. Implementation lives in `internal/md`.
+Base: CommonMark via goldmark, restricted as listed under "CommonMark constructs not in the dialect", plus the extensions below. Implementation lives in `internal/md`.
 
 ## Dialect rules
 
 - INV-SRC-1: Indented code blocks are disabled (a leading tab or spaces never makes code). Code is fenced only.
-- INV-SRC-2: Leading whitespace of a paragraph is not significant, except a single leading TAB, which means "first-line indent of one `tab_size`" (R-NUM-9 example). Tab is optional.
+- INV-SRC-2: Leading whitespace of a paragraph is not significant, except that a paragraph whose first source line has leading whitespace ending in a TAB gets the first-line-indent flag (one `tab_size`, R-NUM-9 example). Leading whitespace is counted from the line start, or from after the enclosing blockquote markers (`>` and one optional space). The same whitespace may also place the paragraph inside a list item (containment); both effects apply. The first paragraph of a list item that starts on the marker line never gets the flag: the whitespace after a list marker is a separator. Spaces alone never set the flag. Tab is optional.
 - INV-SRC-3: Whitespace indentation of list items and sub-points never changes rendered offsets (only nesting does, and nesting is read from structure).
-- INV-SRC-4: The list delimiter in source (`1.` vs `1)`) is ignored for rendering; configuration decides.
+- INV-SRC-4: The list marker character in source (`1.` vs `1)`, `-` vs `*` vs `+`) has no meaning. Two lists of the same kind (ordered or bullet) that are adjacent siblings, with no other block between them, are one list. The later items continue its numbering, and their typed numbers are ignored, exactly as within one list. An ordered list and a bullet list stay separate; configuration decides rendering.
 - INV-SRC-5: Text is never interpreted as Typst markup. Only math content and explicit raw Typst blocks reach Typst unescaped.
+- INV-SRC-8: Leading whitespace before a block marker (`-`, `*`, `+`, `N.`, `N)`, `#`, `>`, a code fence) is not significant: the marker opens its block at any indentation. Whitespace decides only containment (CommonMark: a line belongs to a list item when it is indented at least to the item's content column). A block other than a paragraph never gets the first-line-indent flag.
+
+### CommonMark constructs not in the dialect
+
+The following are not recognised; their source characters stay literal text (escaped, INV-SRC-5): thematic breaks (`---`, `***`; use `{pagebreak}` for structure), HTML blocks and inline HTML (use a `{=typst}` block), links `[t](url)` and `[t][ref]`, autolinks `<https://..>`, link reference definitions. Images `![..](..)` exist only as figures (backlog 017). Indented code blocks: see INV-SRC-1. Backslash escapes and entity references work as in CommonMark.
 
 ## Front matter
 
@@ -20,6 +25,7 @@ YAML block at the top of the first content file: `title`, `subtitle`, `author` (
 |---|---|---|
 | Headings | `#` to `######` | Numbers are generated, never typed. Optional label: `# Title {#sec:intro}` |
 | Emphasis | `*it*`, `**bold**`, `__underline__` | `__x__` is underline in this dialect (not bold) |
+| Inline code | `` `x` ``, ` `` x `` ` | verbatim text: no emphasis, math, attributes or escapes inside. Style: doc 04 |
 | Lists | `-`, `*`, `1.`, `1)` | nesting by structure |
 | Math | `$x$`, `$$ x $$` | Typst syntax, see doc 07 |
 | Figure | `![Caption](path){#fig:name width=60%}` | caption optional |
@@ -74,6 +80,7 @@ Errors: a label that is not `kind:name` with a known kind and a valid name is `E
 - INV-SRC-7: Math spans are captured before emphasis parsing; content is never altered by Markdown rules.
 - Opening `$` must not be followed by whitespace; closing `$` must not be preceded by whitespace nor followed by a digit; `\$` is a literal dollar.
 - `$$...$$` as a block: delimiters on their own lines or the whole formula on one line.
+- Inline code and math are both verbatim: whichever opens first, reading left to right, wins, so `` `$x$` `` is literal text and `$`x`$` is math.
 
 ## Multi-file content
 

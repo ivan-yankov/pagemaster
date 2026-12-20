@@ -72,12 +72,17 @@ func sampleTree() *Document {
 	code := &CodeBlock{Pos: p()}
 	raw := &RawTypst{Pos: p()}
 
-	doc.Children = []Node{h, para, list, md, fig, tbl, div, dir, code, raw}
+	bq := &Blockquote{Pos: p()}
+	bqPara := &Paragraph{Pos: p()}
+	bqPara.Children = []Node{&Text{Pos: p(), Value: "quoted"}, &Code{Pos: p(), Text: "x"}}
+	bq.Children = []Node{bqPara}
+
+	doc.Children = []Node{h, para, list, md, fig, tbl, div, dir, code, raw, bq}
 	return doc
 }
 
 // treeSize is the number of nodes in sampleTree.
-const treeSize = 39
+const treeSize = 43
 
 // visit walks root and records the type and line of every visited node.
 func visit(root Node, stop func(Node) bool) (types []string, lines []int) {
@@ -179,4 +184,20 @@ func seq(from, to int) []int {
 		out = append(out, i)
 	}
 	return out
+}
+
+// A typed nil pointer of any node type is ignored like a nil node: the
+// visitor is never called with it. Covers every type in allNodes, so a new
+// node type must also be known to the walker's nil check.
+func TestWalkIgnoresTypedNil(t *testing.T) {
+	for _, tc := range allNodes() {
+		t.Run(tc.name, func(t *testing.T) {
+			typedNil := reflect.Zero(reflect.TypeOf(tc.node)).Interface().(Node)
+			called := false
+			Walk(typedNil, func(Node) bool { called = true; return true })
+			if called {
+				t.Errorf("Walk visited a typed nil %T", typedNil)
+			}
+		})
+	}
 }

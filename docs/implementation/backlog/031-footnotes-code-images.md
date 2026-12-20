@@ -13,6 +13,7 @@ Footnotes, highlighted code blocks, images with width.
 - Footnote emission and `footnote` style
 - Code blocks with language highlighting in style `code`
 - Images: path resolution relative to the source file, `width` attribute
+- Emit `ir.Code` (inline code span) as inline raw text in the inline code style; decide whether that style is a new built-in text-only style or the text properties of `code`, and record it in doc 04
 
 ## Acceptance (each item is a test or a verifiable result)
 

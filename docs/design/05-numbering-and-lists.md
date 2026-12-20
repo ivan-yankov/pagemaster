@@ -73,7 +73,7 @@ text_x(k)   = marker_x(k) + max(marker_min_width, measured(marker) + gap)
 - INV-NUM-8: Within one list level, items use the same `text_x` (the maximum over the level's markers) so texts align; if a marker is wider than `marker_min_width` the whole level widens automatically. No warning is reported: the output stays correct (D-19). The emitter passes the strings of **all markers of that list level** on every item (Go knows them because it numbers list items); Typst measures them at the item, so no document-wide lookup is needed. The shared `text_x` applies to list levels only, not to headings (INV-NUM-7).
 - Note: `marker_x(k)` does not depend on the parent's `text_x`, so a level-2 marker can sit left of the level-1 text. This matches the requirements example.
 - List item whose body starts with a block (display equation, nested list, figure, code): there is no first line of text to hang the marker on. The marker is emitted alone on its own line, as its own paragraph at `marker_x` with the marker in the hanging box of width `text_x - marker_x`. The block follows below at the item's `text_x`. The boundary between the marker line (a list item, i.e. a text block) and the block gets the normal gap of doc 04. A nested list is the exception to the `text_x` position: its items keep their own `marker_x(k+1)` from the formula above, so the rule only adds the marker line above it.
-- INV-NUM-9: Body paragraphs after a numbered heading or item start at `base` of that scope; a leading TAB in the source adds one `tab_size` first-line indent. Without tab, no first-line indent.
+- INV-NUM-9: Body paragraphs after a numbered heading or item start at `base` of that scope; a leading TAB in the source adds one `tab_size` first-line indent. Without tab, no first-line indent. The flag is defined by INV-SRC-2 and applies equally to paragraphs inside a list item and after it.
 - INV-NUM-10: A heading of level <= scope level closes the scope.
 
 Heading example (A-01, schematic):
@@ -101,6 +101,7 @@ Verified in backlog 003 (S0.4, S0.5; `spike/003-layout/pm-layout.typ`, `out/s04-
 ## Ordered lists and `{continue}`
 
 - Source delimiter ignored (INV-SRC-4); start number from source is honoured (CommonMark) unless `{continue}`.
+- Adjacent lists merge as stated in INV-SRC-4.
 - `{continue}` on its own line before a list: the list continues the counter of the most recent ordered list at the same nesting depth within the same scope. Numbers typed in source are ignored.
 - INV-NUM-11: A heading of level <= scope level clears list history; `{continue}` with no predecessor is an error `E-NUM-CONTINUE`.
 - INV-NUM-12: Paragraphs, figures, equations or other blocks between two lists do not break continuation.

@@ -1,0 +1,532 @@
+// Package md parses the Markdown dialect of doc 03 into the IR (doc 01,
+// stage 3). It knows nothing about Typst. The package holds no global
+// mutable state: every Parse call builds its own goldmark parser.
+package md
+
+import (
+	"bytes"
+	"sort"
+
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
+
+	"github.com/ivan-yankov/pagemaster/internal/ir"
+)
+
+// Parse parses one content file. file is the name used in every node
+// position. Positions are 1-based lines and 1-based byte columns; a block
+// starts at its first non-whitespace character (doc 03, Dialect rules).
+func Parse(src []byte, file string) (*ir.Document, error) {
+	st := &state{blockPos: map[ast.Node]int{}}
+	p := newParser(st)
+	root := p.Parse(text.NewReader(src))
+	c := &converter{src: src, file: file, lines: lineStarts(src), st: st}
+	doc := &ir.Document{Pos: ir.Pos{File: file, Line: 1, Col: 1}}
+	doc.Children = c.blocks(root)
+	return doc, nil
+}
+
+// state is filled by the block parser wrappers during one parse.
+type state struct {
+	// blockPos is the byte offset of the first non-whitespace character
+	// of the line where a block was opened (its marker, `>` or fence).
+	blockPos map[ast.Node]int
+}
+
+// blockKind selects how a wrapped goldmark block parser treats leading
+// whitespace.
+type blockKind int
+
+const (
+	// kindPlain keeps goldmark's behaviour (setext headings).
+	kindPlain blockKind = iota
+	// kindIndented opens at any indentation; the wrapped parser already
+	// reads its marker at the block offset (ATX headings, paragraphs).
+	kindIndented
+	// kindFence is kindIndented plus a closing fence at any indentation.
+	kindFence
+	// kindList, kindListItem and kindQuote read their marker from the
+	// start of the line, so leading whitespace is skipped before them.
+	kindList
+	kindListItem
+	kindQuote
+)
+
+// newParser builds the goldmark parser of the dialect:
+//   - no indented code block parser (INV-SRC-1); paragraphs accept lines
+//     indented by four or more columns instead;
+//   - block markers open at any indentation (INV-SRC-8);
+//   - no HTML block, raw HTML, link or autolink parsers: those elements are
+//     not in the dialect, so their source stays literal text (doc 03,
+//     CommonMark constructs not in the dialect);
+//   - no thematic break parser (the line stays text);
+//   - no link reference definitions, which would silently drop lines;
+//   - code spans give ir.Code (doc 03, Elements: Inline code).
+func newParser(st *state) parser.Parser {
+	wrap := func(bp parser.BlockParser, prio int, kind blockKind) util.PrioritizedValue {
+		return util.Prioritized(&trackingParser{BlockParser: bp, st: st, kind: kind}, prio)
+	}
+	return parser.NewParser(
+		parser.WithBlockParsers(
+			wrap(parser.NewSetextHeadingParser(), 100, kindPlain),
+			wrap(parser.NewListParser(), 300, kindList),
+			wrap(parser.NewListItemParser(), 400, kindListItem),
+			wrap(parser.NewATXHeadingParser(), 600, kindIndented),
+			wrap(parser.NewFencedCodeBlockParser(), 700, kindFence),
+			wrap(parser.NewBlockquoteParser(), 800, kindQuote),
+			wrap(parser.NewParagraphParser(), 1000, kindIndented),
+		),
+		parser.WithInlineParsers(
+			util.Prioritized(parser.NewCodeSpanParser(), 100),
+			util.Prioritized(parser.NewEmphasisParser(), 500),
+		),
+	)
+}
+
+// trackingParser wraps a goldmark block parser. It records the source
+// offset of each opened block and lets block markers open at any
+// indentation (INV-SRC-8). Containment still follows CommonMark content
+// columns: a line belongs to a list item when it is indented at least to
+// the item's content column.
+type trackingParser struct {
+	parser.BlockParser
+	st   *state
+	kind blockKind
+}
+
+func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Context) (ast.Node, parser.State) {
+	line, seg := reader.PeekLine()
+	w, ws := util.IndentWidth(line, reader.LineOffset())
+	// line is seg.Padding spaces (the rest of a partly consumed tab)
+	// followed by source[seg.Start:].
+	off := seg.Start + ws - seg.Padding
+	if ws < seg.Padding {
+		off = seg.Start
+	}
+
+	var node ast.Node
+	var st parser.State
+	switch t.kind {
+	case kindList:
+		if _, ok := parent.(*ast.List); ok {
+			// A list is never the direct child of a list. goldmark's list
+			// parser keeps a "skip" flag that only this call clears, so
+			// it still runs; its result is dropped.
+			t.BlockParser.Open(parent, reader, pc)
+			return nil, parser.NoChildren
+		}
+		restore := skipIndent(reader, line, w, ws, true)
+		node, st = t.BlockParser.Open(parent, reader, pc)
+		// The list item parser reads the same marker next, from the
+		// original position, so it can add the skipped width.
+		restore()
+	case kindListItem, kindQuote:
+		restore := skipIndent(reader, line, w, ws, t.kind == kindListItem)
+		node, st = t.BlockParser.Open(parent, reader, pc)
+		if node == nil {
+			restore()
+		} else if li, ok := node.(*ast.ListItem); ok && restore != nil {
+			// Offset is the content column relative to the container;
+			// goldmark counted it from the marker.
+			li.Offset += w
+		}
+	default:
+		if pc.BlockOffset() < 0 && ws < len(line) && line[ws] != '\n' {
+			// goldmark compares the indent width in columns with the
+			// line length in bytes, so a short line after a tab ("\t# H")
+			// looks blank. The block offset is where its marker is.
+			pc.SetBlockOffset(ws)
+			pc.SetBlockIndent(w)
+		}
+		node, st = t.BlockParser.Open(parent, reader, pc)
+	}
+	if node != nil {
+		t.st.blockPos[node] = off
+	}
+	return node, st
+}
+
+// skipIndent advances reader past the leading whitespace of line when the
+// wrapped parser would reject it: more than three columns, or (for list
+// markers, whose goldmark parser accepts spaces only) any tab. It returns
+// a function that restores the reader, or nil when nothing was skipped.
+func skipIndent(reader text.Reader, line []byte, w, ws int, tabs bool) func() {
+	if ws >= len(line) || line[ws] == '\n' {
+		return func() {}
+	}
+	if w <= 3 && !(tabs && bytes.IndexByte(line[:ws], '\t') >= 0) {
+		return func() {}
+	}
+	l, seg := reader.Position()
+	reader.Advance(ws)
+	return func() {
+		reader.SetPosition(l, seg)
+		reader.Advance(0) // drops the line cached by PeekLine
+	}
+}
+
+func (t *trackingParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {
+	line, _ := reader.PeekLine()
+	if !util.IsBlank(line) {
+		w, ws := util.IndentWidth(line, reader.LineOffset())
+		switch t.kind {
+		case kindList, kindListItem:
+			list := node
+			if t.kind == kindListItem {
+				list = node.Parent()
+			}
+			last, _ := list.LastChild().(*ast.ListItem)
+			// goldmark only tests lines indented by up to three columns
+			// for a new item; an item opened at a deeper indentation has
+			// a content column beyond that.
+			if last != nil && last.ChildCount() > 0 && w > 3 && w < last.Offset {
+				if t.kind == kindListItem {
+					return parser.Close
+				}
+				l := list.(*ast.List)
+				if ordered, marker, ok := listMarker(line[ws:]); ok && l.CanContinue(marker, ordered) {
+					return parser.Continue | parser.HasChildren
+				}
+				return parser.Close
+			}
+		case kindQuote:
+			if w > 3 && line[ws] == '>' {
+				reader.Advance(ws)
+			}
+		case kindFence:
+			if w > 3 && t.closesFence(node, reader.Source(), line[ws:]) {
+				reader.AdvanceToEOL()
+				return parser.Close
+			}
+		}
+	}
+	return t.BlockParser.Continue(node, reader, pc)
+}
+
+// closesFence reports whether rest (a line without its leading whitespace)
+// closes the fenced code block node: a run of its fence character at least
+// as long as the opening run, followed by whitespace only.
+func (t *trackingParser) closesFence(node ast.Node, src, rest []byte) bool {
+	off, ok := t.st.blockPos[node]
+	if !ok || off >= len(src) {
+		return false
+	}
+	ch := src[off]
+	open := 0
+	for off+open < len(src) && src[off+open] == ch {
+		open++
+	}
+	n := 0
+	for n < len(rest) && rest[n] == ch {
+		n++
+	}
+	return n >= open && util.IsBlank(rest[n:])
+}
+
+// listMarker reports whether line starts with a list marker: `-`, `*` or
+// `+`, or one to nine digits followed by `.` or `)`; the marker must be
+// followed by whitespace or the end of the line.
+func listMarker(line []byte) (ordered bool, marker byte, ok bool) {
+	i := 0
+	switch {
+	case len(line) > 0 && (line[0] == '-' || line[0] == '*' || line[0] == '+'):
+		i = 1
+	default:
+		for i < len(line) && line[i] >= '0' && line[i] <= '9' {
+			i++
+		}
+		if i == 0 || i > 9 || i >= len(line) || (line[i] != '.' && line[i] != ')') {
+			return false, 0, false
+		}
+		i++
+		ordered = true
+	}
+	if i < len(line) && line[i] != ' ' && line[i] != '\t' && line[i] != '\n' && line[i] != '\r' {
+		return false, 0, false
+	}
+	return ordered, line[i-1], true
+}
+
+func (t *trackingParser) CanAcceptIndentedLine() bool {
+	return t.kind != kindPlain || t.BlockParser.CanAcceptIndentedLine()
+}
+
+// converter turns the goldmark tree into IR nodes.
+type converter struct {
+	src   []byte
+	file  string
+	lines []int // byte offset of the start of each line
+	st    *state
+}
+
+// lineStarts returns the byte offset of the start of every line.
+func lineStarts(src []byte) []int {
+	starts := []int{0}
+	for i, b := range src {
+		if b == '\n' {
+			starts = append(starts, i+1)
+		}
+	}
+	return starts
+}
+
+// pos converts a byte offset to a position.
+func (c *converter) pos(off int) ir.Pos {
+	if off < 0 {
+		off = 0
+	}
+	i := sort.Search(len(c.lines), func(i int) bool { return c.lines[i] > off }) - 1
+	return ir.Pos{File: c.file, Line: i + 1, Col: off - c.lines[i] + 1}
+}
+
+// blockPos returns the recorded start offset of a block node.
+func (c *converter) blockPos(n ast.Node) int {
+	if off, ok := c.st.blockPos[n]; ok {
+		return off
+	}
+	return n.Pos()
+}
+
+// blocks converts the block children of n.
+func (c *converter) blocks(n ast.Node) []ir.Node {
+	var out []ir.Node
+	for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
+		b := c.block(ch)
+		if b == nil {
+			continue
+		}
+		// Adjacent lists of the same kind are one list (INV-SRC-4); the
+		// first keeps its start number and position.
+		if l, ok := b.(*ir.List); ok && len(out) > 0 {
+			if prev, ok := out[len(out)-1].(*ir.List); ok && prev.Ordered == l.Ordered {
+				prev.Children = append(prev.Children, l.Children...)
+				continue
+			}
+		}
+		out = append(out, b)
+	}
+	return out
+}
+
+func (c *converter) block(n ast.Node) ir.Node {
+	switch n := n.(type) {
+	case *ast.Paragraph, *ast.TextBlock:
+		off := n.Pos()
+		if off < 0 {
+			off = c.blockPos(n)
+		}
+		return &ir.Paragraph{Pos: c.pos(off), Indent: c.indent(off), Children: c.inlines(n)}
+	case *ast.Heading:
+		off := c.blockPos(n)
+		if off < len(c.src) && c.src[off] != '#' && n.Lines().Len() > 0 {
+			// Setext heading: it starts at its first text line, not at
+			// the underline.
+			off = n.Lines().At(0).Start
+		}
+		return &ir.Heading{Pos: c.pos(off), Level: n.Level, Children: c.inlines(n)}
+	case *ast.List:
+		l := &ir.List{Pos: c.pos(c.blockPos(n)), Ordered: n.IsOrdered(), Children: c.blocks(n)}
+		if l.Ordered {
+			l.Start = n.Start
+		}
+		return l
+	case *ast.ListItem:
+		return &ir.ListItem{Pos: c.pos(c.blockPos(n)), Children: c.blocks(n)}
+	case *ast.Blockquote:
+		return &ir.Blockquote{Pos: c.pos(c.blockPos(n)), Children: c.blocks(n)}
+	case *ast.FencedCodeBlock:
+		var body []byte
+		lines := n.Lines()
+		for i := 0; i < lines.Len(); i++ {
+			seg := lines.At(i)
+			body = append(body, seg.Value(c.src)...)
+		}
+		return &ir.CodeBlock{Pos: c.pos(c.blockPos(n)), Lang: string(n.Language(c.src)), Text: string(body)}
+	}
+	// Every block parser of the dialect is handled above; an unknown
+	// block keeps its source lines as a paragraph so no text is lost.
+	return c.fallbackBlock(n)
+}
+
+// indent reports whether the paragraph whose first character is at off
+// gets the first-line-indent flag (INV-SRC-2): the whitespace before it,
+// counted from the line start or after the last blockquote marker and one
+// optional space, ends in a TAB. Any other character before it (a list
+// marker on the same line) means no flag.
+func (c *converter) indent(off int) bool {
+	if off <= 0 || off > len(c.src) {
+		return false
+	}
+	pre := c.src[bytes.LastIndexByte(c.src[:off], '\n')+1 : off]
+	if i := bytes.LastIndexByte(pre, '>'); i >= 0 {
+		pre = pre[i+1:]
+		if len(pre) > 0 && pre[0] == ' ' {
+			pre = pre[1:]
+		}
+	}
+	if len(pre) == 0 || pre[len(pre)-1] != '\t' {
+		return false
+	}
+	for _, b := range pre {
+		if b != ' ' && b != '\t' {
+			return false
+		}
+	}
+	return true
+}
+
+// fallbackBlock renders an unexpected block as a literal paragraph.
+func (c *converter) fallbackBlock(n ast.Node) ir.Node {
+	lines := n.Lines()
+	if lines.Len() == 0 {
+		return nil
+	}
+	start := lines.At(0).Start
+	var v []byte
+	for i := 0; i < lines.Len(); i++ {
+		seg := lines.At(i)
+		v = append(v, seg.Value(c.src)...)
+	}
+	return &ir.Paragraph{Pos: c.pos(start), Children: []ir.Node{&ir.Text{Pos: c.pos(start), Value: string(v)}}}
+}
+
+// inlines converts the inline children of n.
+func (c *converter) inlines(n ast.Node) []ir.Node {
+	var out []ir.Node
+	for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
+		out = append(out, c.inline(ch)...)
+	}
+	return out
+}
+
+func (c *converter) inline(n ast.Node) []ir.Node {
+	switch n := n.(type) {
+	case *ast.Text:
+		v := literal(n.Segment.Value(c.src))
+		if n.SoftLineBreak() || n.HardLineBreak() {
+			v += "\n"
+		}
+		return []ir.Node{&ir.Text{Pos: c.pos(n.Segment.Start), Value: v}}
+	case *ast.CodeSpan:
+		var v []byte
+		for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
+			if t, ok := ch.(*ast.Text); ok {
+				v = append(v, t.Segment.Value(c.src)...)
+			}
+		}
+		// CommonMark: line endings inside a code span become spaces.
+		v = bytes.ReplaceAll(v, []byte("\n"), []byte(" "))
+		return []ir.Node{&ir.Code{Pos: c.pos(c.inlineStart(n)), Text: string(v)}}
+	case *ast.Emphasis:
+		off := c.inlineStart(n)
+		p := c.pos(off)
+		kids := c.inlines(n)
+		switch {
+		case n.Level == 1:
+			return []ir.Node{&ir.Emphasis{Pos: p, Children: kids}}
+		case off < len(c.src) && c.src[off] == '_':
+			// `__x__` is underline in this dialect (doc 03, Elements).
+			return []ir.Node{&ir.Underline{Pos: p, Children: kids}}
+		default:
+			return []ir.Node{&ir.Strong{Pos: p, Children: kids}}
+		}
+	}
+	// No other inline parser is enabled; keep any content as is.
+	return c.inlines(n)
+}
+
+// literal applies the CommonMark text rules goldmark leaves to its
+// renderer: a backslash before ASCII punctuation is removed, and an entity
+// or numeric character reference is replaced by its character. One pass, so
+// an escaped `\&` or a decoded `&amp;` is never decoded again.
+func literal(v []byte) string {
+	out := make([]byte, 0, len(v))
+	for i := 0; i < len(v); i++ {
+		b := v[i]
+		if b == '\\' && i+1 < len(v) && util.IsPunct(v[i+1]) {
+			out = append(out, v[i+1])
+			i++
+			continue
+		}
+		if b == '&' {
+			if end := bytes.IndexByte(v[i:min(len(v), i+maxRefLen)], ';'); end > 1 {
+				ref := v[i : i+end+1]
+				if r := util.ResolveNumericReferences(util.ResolveEntityNames(ref)); !bytes.Equal(r, ref) {
+					out = append(out, r...)
+					i += end
+					continue
+				}
+			}
+		}
+		out = append(out, b)
+	}
+	return string(out)
+}
+
+// maxRefLen bounds the length of a character reference such as
+// "&CounterClockwiseContourIntegral;".
+const maxRefLen = 40
+
+// inlineStart returns the byte offset where an inline node starts. For
+// emphasis that is the opening delimiter, Level bytes before its content.
+func (c *converter) inlineStart(n ast.Node) int {
+	switch n := n.(type) {
+	case *ast.Text:
+		return n.Segment.Start
+	case *ast.Emphasis:
+		if f := n.FirstChild(); f != nil {
+			return c.inlineStart(f) - n.Level
+		}
+	case *ast.CodeSpan:
+		// Back from the content over the one stripped space, if any, and
+		// the opening backtick run.
+		if f, ok := n.FirstChild().(*ast.Text); ok {
+			i := f.Segment.Start
+			if i > 0 && c.src[i-1] != '`' {
+				i--
+			}
+			for i > 0 && c.src[i-1] == '`' {
+				i--
+			}
+			return i
+		}
+	}
+	if p := n.Pos(); p >= 0 {
+		return p
+	}
+	if prev := n.PreviousSibling(); prev != nil {
+		return c.inlineEnd(prev)
+	}
+	if parent := n.Parent(); parent != nil && parent.Pos() >= 0 {
+		return parent.Pos()
+	}
+	return 0
+}
+
+// inlineEnd returns the byte offset just after an inline node.
+func (c *converter) inlineEnd(n ast.Node) int {
+	switch n := n.(type) {
+	case *ast.Text:
+		return n.Segment.Stop
+	case *ast.Emphasis:
+		if l := n.LastChild(); l != nil {
+			return c.inlineEnd(l) + n.Level
+		}
+	case *ast.CodeSpan:
+		// Forward from the content over the stripped space and the
+		// closing backtick run.
+		if l, ok := n.LastChild().(*ast.Text); ok {
+			i := l.Segment.Stop
+			if i < len(c.src) && c.src[i] != '`' {
+				i++
+			}
+			for i < len(c.src) && c.src[i] == '`' {
+				i++
+			}
+			return i
+		}
+	}
+	return c.inlineStart(n)
+}

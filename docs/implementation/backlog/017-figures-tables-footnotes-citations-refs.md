@@ -13,6 +13,7 @@ Remaining inline and block syntax.
 - Image figures with attributes (width), pipe tables with column alignment and caption line `: Caption {#tbl:x}`
 - Footnotes `[^id]`, citations `[@a; @b]`, cross-references `{@label}`
 - Raw Typst fenced block with info string `{=typst}`
+- Re-enable goldmark link/image parsing only for `![Caption](path){attrs}` as a figure; links stay disabled; an image inside running text is an error (code named in doc 03)
 
 ## Acceptance (each item is a test or a verifiable result)
 

@@ -83,16 +83,33 @@ type Underline struct {
 	Children []Node
 }
 
+// Code is an inline code span (doc 03, Elements: Inline code). Text is the
+// verbatim span content after CommonMark code-span normalisation; no
+// emphasis, math, attributes or escapes are read inside it.
+type Code struct {
+	Pos  Pos
+	Text string
+}
+
 // List is a bullet or ordered list; its children are ListItem nodes. The
-// source delimiter is not kept (INV-SRC-4).
+// source delimiter is not kept (INV-SRC-4). Start is the start number of an
+// ordered list as typed in the source (doc 05, Ordered lists); it is 0 for
+// bullet lists.
 type List struct {
 	Pos      Pos
 	Ordered  bool
+	Start    int
 	Children []Node
 }
 
 // ListItem is one list item; nested lists are children (INV-SRC-3).
 type ListItem struct {
+	Pos      Pos
+	Children []Node
+}
+
+// Blockquote is a `>` block quote; its children are blocks.
+type Blockquote struct {
 	Pos      Pos
 	Children []Node
 }
@@ -188,8 +205,10 @@ func (n *Text) Position() Pos        { return n.Pos }
 func (n *Emphasis) Position() Pos    { return n.Pos }
 func (n *Strong) Position() Pos      { return n.Pos }
 func (n *Underline) Position() Pos   { return n.Pos }
+func (n *Code) Position() Pos        { return n.Pos }
 func (n *List) Position() Pos        { return n.Pos }
 func (n *ListItem) Position() Pos    { return n.Pos }
+func (n *Blockquote) Position() Pos  { return n.Pos }
 func (n *MathInline) Position() Pos  { return n.Pos }
 func (n *MathDisplay) Position() Pos { return n.Pos }
 func (n *Figure) Position() Pos      { return n.Pos }

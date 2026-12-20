@@ -31,6 +31,8 @@ func children(n Node) []Node {
 		return n.Children
 	case *ListItem:
 		return n.Children
+	case *Blockquote:
+		return n.Children
 	case *Caption:
 		return n.Children
 	case *Footnote:
@@ -72,6 +74,10 @@ func isNil(n Node) bool {
 	case *List:
 		return n == nil
 	case *ListItem:
+		return n == nil
+	case *Blockquote:
+		return n == nil
+	case *Code:
 		return n == nil
 	case *MathInline:
 		return n == nil

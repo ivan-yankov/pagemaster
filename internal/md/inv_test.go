@@ -1,0 +1,556 @@
+package md
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/ivan-yankov/pagemaster/internal/ir"
+)
+
+// Invariant tests for task 012 (doc 03, Dialect rules).
+
+// INV-SRC-1. Acceptance: leading spaces or a tab never create a code block.
+func TestINV_SRC_1(t *testing.T) {
+	tests := []struct {
+		name string
+		src  string
+		want string // expected dump without positions; "" checks only "no code"
+	}{
+		{"four spaces", "    code", lines(
+			"Document",
+			"  Paragraph",
+			"    Text \"code\"")},
+		{"eight spaces", "        code", lines(
+			"Document",
+			"  Paragraph",
+			"    Text \"code\"")},
+		{"one tab", "\tcode", lines(
+			"Document",
+			"  Paragraph indent",
+			"    Text \"code\"")},
+		{"two tabs", "\t\tcode", ""},
+		{"after paragraph", "para\n\n    code", lines(
+			"Document",
+			"  Paragraph",
+			"    Text \"para\"",
+			"  Paragraph",
+			"    Text \"code\"")},
+		{"two indented lines", "    x := 1\n    y := 2", ""},
+		{"inside list item", "- item\n\n        code", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"item\"",
+			"      Paragraph",
+			"        Text \"code\"")},
+		{"inside blockquote", ">     code", lines(
+			"Document",
+			"  Blockquote",
+			"    Paragraph",
+			"      Text \"code\"")},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := mustParse(t, tc.src, "t.md")
+			if n := countCode(doc); n != 0 {
+				t.Errorf("got %d code block(s), want 0 (INV-SRC-1)\n%s", n, dump(doc, false))
+			}
+			if tc.want == "" {
+				return
+			}
+			if got := dump(doc, false); got != tc.want {
+				t.Errorf("IR mismatch\ngot:\n%s\nwant:\n%s", got, tc.want)
+			}
+		})
+	}
+}
+
+// INV-SRC-2. Acceptance: a single leading TAB sets the first-line-indent
+// flag; spaces do not. Leading whitespace never reaches the text.
+func TestINV_SRC_2(t *testing.T) {
+	tests := []struct {
+		name   string
+		src    string
+		indent []bool // per top-level paragraph, in order
+	}{
+		{"no indent", "text", []bool{false}},
+		{"one space", " text", []bool{false}},
+		{"three spaces", "   text", []bool{false}},
+		{"four spaces", "    text", []bool{false}},
+		{"eight spaces", "        text", []bool{false}},
+		{"one tab", "\ttext", []bool{true}},
+		{"tab on second paragraph", "text\n\n\ttext", []bool{false, true}},
+		{"tab on first paragraph only", "\ttext\n\ntext", []bool{true, false}},
+		{"spaces then tab paragraph", "    text\n\n\ttext", []bool{false, true}},
+		// Leading whitespace ending in a TAB sets the flag (doc 03).
+		{"two tabs", "\t\ttext", []bool{true}},
+		{"space then tab", " \ttext", []bool{true}},
+		{"three spaces then tab", "   \ttext", []bool{true}},
+		{"tab then space", "\t text", []bool{false}},
+		{"two spaces", "  text", []bool{false}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := mustParse(t, tc.src, "t.md")
+			if len(doc.Children) != len(tc.indent) {
+				t.Fatalf("got %d top-level blocks, want %d\n%s", len(doc.Children), len(tc.indent), dump(doc, false))
+			}
+			for i, c := range doc.Children {
+				p, ok := c.(*ir.Paragraph)
+				if !ok {
+					t.Fatalf("block %d is %T, want *ir.Paragraph\n%s", i, c, dump(doc, false))
+				}
+				if p.Indent != tc.indent[i] {
+					t.Errorf("block %d: Indent = %v, want %v", i, p.Indent, tc.indent[i])
+				}
+				want := lines("Paragraph", "  Text \"text\"")
+				if p.Indent {
+					want = lines("Paragraph indent", "  Text \"text\"")
+				}
+				if got := dump(p, false); got != want {
+					t.Errorf("block %d: leading whitespace reached the IR\ngot:\n%s\nwant:\n%s", i, got, want)
+				}
+			}
+		})
+	}
+
+	// Containers. Whitespace is counted from the line start or after the
+	// blockquote marker (`>` and one optional space). It may place the
+	// paragraph inside a list item and also set the flag; the first
+	// paragraph of an item on the marker line never gets the flag.
+	nested := []struct {
+		name string
+		src  string
+		want string
+	}{
+		{"tab paragraph in list item", "- item\n\n\tText", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"item\"",
+			"      Paragraph indent",
+			"        Text \"Text\"")},
+		{"two tabs paragraph in list item", "- item\n\n\t\tText", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"item\"",
+			"      Paragraph indent",
+			"        Text \"Text\"")},
+		{"tab paragraph in ordered item", "1. item\n\n\tText", lines(
+			"Document",
+			"  List ordered start=1",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"item\"",
+			"      Paragraph indent",
+			"        Text \"Text\"")},
+		{"spaces paragraph in list item", "- item\n\n  Text", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"item\"",
+			"      Paragraph",
+			"        Text \"Text\"")},
+		{"tab after bullet marker", "-\tText", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"Text\"")},
+		{"tab after ordered marker", "1.\tText", lines(
+			"Document",
+			"  List ordered start=1",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"Text\"")},
+		{"tab in blockquote", "> \tx", lines(
+			"Document",
+			"  Blockquote",
+			"    Paragraph indent",
+			"      Text \"x\"")},
+		{"spaces in blockquote", ">   x", lines(
+			"Document",
+			"  Blockquote",
+			"    Paragraph",
+			"      Text \"x\"")},
+		{"tab on second blockquote paragraph", "> a\n>\n> \tb", lines(
+			"Document",
+			"  Blockquote",
+			"    Paragraph",
+			"      Text \"a\"",
+			"    Paragraph indent",
+			"      Text \"b\"")},
+	}
+	for _, tc := range nested {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := mustParse(t, tc.src, "t.md")
+			if got := dump(doc, false); got != tc.want {
+				t.Errorf("source: %q\ngot:\n%s\nwant:\n%s", tc.src, got, tc.want)
+			}
+		})
+	}
+}
+
+// INV-SRC-3. Acceptance: list nesting is read from structure; whitespace
+// indentation does not change the IR. Every variant in a group must give
+// the same tree (positions aside) as the stated expectation.
+func TestINV_SRC_3(t *testing.T) {
+	bulletTree := lines(
+		"Document",
+		"  List bullet",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"a\"",
+		"      List bullet",
+		"        ListItem",
+		"          Paragraph",
+		"            Text \"b\"",
+		"          List bullet",
+		"            ListItem",
+		"              Paragraph",
+		"                Text \"c\"",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"d\"")
+	orderedTree := lines(
+		"Document",
+		"  List ordered start=1",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"a\"",
+		"      List ordered start=1",
+		"        ListItem",
+		"          Paragraph",
+		"            Text \"b\"",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"c\"")
+	flatTree := lines(
+		"Document",
+		"  List bullet",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"a\"",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"b\"")
+	bodyTree := lines(
+		"Document",
+		"  List bullet",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"a\"",
+		"      Paragraph",
+		"        Text \"more\"",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"b\"")
+	tests := []struct {
+		name     string
+		want     string
+		variants map[string]string
+	}{
+		{"bullet nesting", bulletTree, map[string]string{
+			"two spaces":  "- a\n  - b\n    - c\n- d",
+			"four spaces": "- a\n    - b\n        - c\n- d",
+			"tabs":        "- a\n\t- b\n\t\t- c\n- d",
+		}},
+		{"ordered nesting", orderedTree, map[string]string{
+			"three spaces": "1. a\n   1. b\n2. c",
+			"four spaces":  "1. a\n    1. b\n2. c",
+			"tab":          "1. a\n\t1. b\n2. c",
+		}},
+		{"top-level indent", flatTree, map[string]string{
+			"none":         "- a\n- b",
+			"one space":    " - a\n - b",
+			"three spaces": "   - a\n   - b",
+			"four spaces":  "    - a\n    - b",
+			"eight spaces": "        - a\n        - b",
+			"tab":          "\t- a\n\t- b",
+			"mixed":        "\t- a\n- b",
+		}},
+		{"indented top level with nesting", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"      List bullet",
+			"        ListItem",
+			"          Paragraph",
+			"            Text \"b\""), map[string]string{
+			"none":        "- a\n  - b",
+			"tabs":        "\t- a\n\t\t- b",
+			"four spaces": "    - a\n        - b",
+		}},
+		{"item body paragraph", bodyTree, map[string]string{
+			"aligned":    "- a\n\n  more\n- b",
+			"six spaces": "- a\n\n      more\n- b",
+		}},
+	}
+	for _, tc := range tests {
+		for vname, src := range tc.variants {
+			t.Run(tc.name+"/"+vname, func(t *testing.T) {
+				doc := mustParse(t, src, "t.md")
+				if got := dump(doc, false); got != tc.want {
+					t.Errorf("IR depends on whitespace (INV-SRC-3)\nsource: %q\ngot:\n%s\nwant:\n%s", src, got, tc.want)
+				}
+			})
+		}
+	}
+}
+
+// INV-SRC-4. Acceptance: `1.` and `1)` give identical IR, positions
+// included. The start number is kept; the delimiter is not.
+func TestINV_SRC_4(t *testing.T) {
+	tests := []struct {
+		name  string
+		dot   string
+		paren string
+	}{
+		{"single item", "1. a", "1) a"},
+		{"two items", "1. a\n2. b", "1) a\n2) b"},
+		{"start five", "5. a\n6. b", "5) a\n6) b"},
+		{"nested", "1. a\n   1. b\n2. c", "1) a\n   1) b\n2) c"},
+		{"loose", "1. a\n\n2. b", "1) a\n\n2) b"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := mustParse(t, tc.dot, "t.md")
+			if l, ok := firstBlock(doc).(*ir.List); !ok || !l.Ordered {
+				t.Fatalf("%q: want an ordered list first\n%s", tc.dot, dump(doc, false))
+			}
+			a := dump(doc, true)
+			b := dump(mustParse(t, tc.paren, "t.md"), true)
+			if a != b {
+				t.Errorf("delimiter changed the IR (INV-SRC-4)\n`.` gives:\n%s\n`)` gives:\n%s", a, b)
+			}
+		})
+	}
+
+	// Adjacent sibling lists of the same kind are one list, whatever the
+	// marker characters; the later items continue the numbering of the
+	// first, so Start is the first list's start. Ordered and bullet lists
+	// stay separate, and so do lists with another block between them.
+	ordered2 := lines(
+		"Document",
+		"  List ordered start=1",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"a\"",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"b\"")
+	bullet2 := lines(
+		"Document",
+		"  List bullet",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"a\"",
+		"    ListItem",
+		"      Paragraph",
+		"        Text \"b\"")
+	merge := []struct {
+		name string
+		src  string
+		want string
+	}{
+		{"dot then paren", "1. a\n1) b", ordered2},
+		{"paren then dot", "1) a\n2. b", ordered2},
+		{"dot then paren loose", "1. a\n\n1) b", ordered2},
+		{"start kept from first list", "3. a\n1) b", lines(
+			"Document",
+			"  List ordered start=3",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"b\"")},
+		{"dash then star", "- a\n* b", bullet2},
+		{"dash then plus", "- a\n+ b", bullet2},
+		{"star then plus loose", "* a\n\n+ b", bullet2},
+		{"three bullet markers", "- a\n* b\n+ c", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"b\"",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"c\"")},
+		{"ordered then bullet", "1. a\n- b", lines(
+			"Document",
+			"  List ordered start=1",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"b\"")},
+		{"bullet then ordered", "- a\n1. b", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"  List ordered start=1",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"b\"")},
+		{"paragraph between", "1. a\n\np\n\n1) b", lines(
+			"Document",
+			"  List ordered start=1",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"  Paragraph",
+			"    Text \"p\"",
+			"  List ordered start=1",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"b\"")},
+		{"nested dot then paren", "1. a\n   1. b\n   1) c\n2. d", lines(
+			"Document",
+			"  List ordered start=1",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"      List ordered start=1",
+			"        ListItem",
+			"          Paragraph",
+			"            Text \"b\"",
+			"        ListItem",
+			"          Paragraph",
+			"            Text \"c\"",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"d\"")},
+		{"nested dash then star", "- a\n  - b\n  * c", lines(
+			"Document",
+			"  List bullet",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"      List bullet",
+			"        ListItem",
+			"          Paragraph",
+			"            Text \"b\"",
+			"        ListItem",
+			"          Paragraph",
+			"            Text \"c\"")},
+		{"both levels mixed", "1. a\n   - b\n   + c\n1) d", lines(
+			"Document",
+			"  List ordered start=1",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"a\"",
+			"      List bullet",
+			"        ListItem",
+			"          Paragraph",
+			"            Text \"b\"",
+			"        ListItem",
+			"          Paragraph",
+			"            Text \"c\"",
+			"    ListItem",
+			"      Paragraph",
+			"        Text \"d\"")},
+	}
+	for _, tc := range merge {
+		t.Run("merge/"+tc.name, func(t *testing.T) {
+			doc := mustParse(t, tc.src, "t.md")
+			if got := dump(doc, false); got != tc.want {
+				t.Errorf("adjacent lists (INV-SRC-4)\nsource: %q\ngot:\n%s\nwant:\n%s", tc.src, got, tc.want)
+			}
+		})
+	}
+
+	// The merged list keeps the position of its first marker; each item
+	// keeps its own.
+	t.Run("merge/positions", func(t *testing.T) {
+		doc := mustParse(t, "1. a\n1) b", "t.md")
+		want := lines(
+			"Document @t.md:1:1",
+			"  List ordered start=1 @t.md:1:1",
+			"    ListItem @t.md:1:1",
+			"      Paragraph @t.md:1:4",
+			"        Text \"a\" @t.md:1:4",
+			"    ListItem @t.md:2:1",
+			"      Paragraph @t.md:2:4",
+			"        Text \"b\" @t.md:2:4")
+		if got := dump(doc, true); got != want {
+			t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		}
+	})
+}
+
+// INV-SRC-8. Leading whitespace before a block marker is not significant:
+// the marker opens its block at any indentation, so the IR equals that of
+// the unindented source. A block other than a paragraph never gets the
+// first-line-indent flag, and no marker survives as paragraph text.
+func TestINV_SRC_8(t *testing.T) {
+	tests := []struct {
+		name string
+		src  string
+		ref  string // the same source without the leading whitespace
+	}{
+		{"tab bullet", "\t- a", "- a"},
+		{"four spaces bullets", "    - a\n    - b", "- a\n- b"},
+		{"eight spaces bullet", "        - a", "- a"},
+		{"tab star", "\t* a", "* a"},
+		{"tab ordered dot", "\t1. a", "1. a"},
+		{"tab ordered paren", "\t1) a", "1) a"},
+		{"four spaces ordered", "    3. a\n    4. b", "3. a\n4. b"},
+		{"tab heading", "\t# H", "# H"},
+		{"four spaces heading", "    # H", "# H"},
+		{"two tabs heading", "\t\t## H", "## H"},
+		{"tab blockquote", "\t> q", "> q"},
+		{"four spaces blockquote", "    > q", "> q"},
+		{"four spaces fence", "    ```\ncode\n    ```", "```\ncode\n```"},
+		{"tab fence with lang", "\t```go\nx\n\t```", "```go\nx\n```"},
+		{"tab tilde fence", "\t~~~\nx\n~~~", "~~~\nx\n~~~"},
+		{"after paragraph", "p\n\n\t- a", "p\n\n- a"},
+		{"heading after paragraph", "p\n\n    # H", "p\n\n# H"},
+		{"tab nested lists", "\t- a\n\t\t- b", "- a\n  - b"},
+		{"spaces nested lists", "    - a\n        - b\n    - c", "- a\n  - b\n- c"},
+		{"heading inside blockquote", ">     # H", "> # H"},
+		{"list inside blockquote", "> \t- x", "> - x"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := mustParse(t, tc.src, "t.md")
+			got := dump(doc, false)
+			want := dump(mustParse(t, tc.ref, "t.md"), false)
+			if got != want {
+				t.Errorf("leading whitespace changed the block (INV-SRC-8)\nsource: %q\ngot:\n%s\nwant (as %q):\n%s", tc.src, got, tc.ref, want)
+			}
+			// No marker character leaks into paragraph text, and no
+			// paragraph opened by a marker carries the flag.
+			ir.Walk(doc, func(n ir.Node) bool {
+				switch n := n.(type) {
+				case *ir.Paragraph:
+					if n.Indent {
+						t.Errorf("paragraph at %s has Indent; only plain paragraphs may", n.Pos)
+					}
+				case *ir.Text:
+					v := strings.TrimLeft(n.Value, " \t")
+					for _, m := range []string{"- ", "* ", "1. ", "1) ", "3. ", "#", "> ", "```", "~~~"} {
+						if strings.HasPrefix(v, m) {
+							t.Errorf("marker %q left as text %q at %s", m, n.Value, n.Pos)
+						}
+					}
+				}
+				return true
+			})
+		})
+	}
+}

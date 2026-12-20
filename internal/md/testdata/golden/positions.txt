@@ -1,0 +1,25 @@
+Document @positions.md:1:1
+  Heading level=1 @positions.md:1:1
+    Text "Title" @positions.md:1:3
+  Paragraph @positions.md:3:1
+    Text "First paragraph." @positions.md:3:1
+  Paragraph @positions.md:5:1
+    Text "Second " @positions.md:5:1
+    Emphasis @positions.md:5:8
+      Text "em" @positions.md:5:9
+    Text " paragraph." @positions.md:5:12
+  Paragraph indent @positions.md:7:2
+    Text "Indented paragraph." @positions.md:7:2
+  List bullet @positions.md:9:1
+    ListItem @positions.md:9:1
+      Paragraph @positions.md:9:3
+        Text "item one" @positions.md:9:3
+    ListItem @positions.md:10:1
+      Paragraph @positions.md:10:3
+        Text "item two" @positions.md:10:3
+  Blockquote @positions.md:12:1
+    Paragraph @positions.md:12:3
+      Text "quote" @positions.md:12:3
+  CodeBlock lang="go" text="x := 1\n" @positions.md:14:1
+  Paragraph @positions.md:18:4
+    Text "Three spaces." @positions.md:18:4
