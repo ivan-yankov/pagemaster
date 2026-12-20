@@ -1,6 +1,6 @@
 # 023. Spacing and text styles in output
 
-**Depends on:** 022, 009, 039, 040  
+**Depends on:** 022, 009, 039, 040, 042  
 **Read (design docs):** `docs/design/00-overview.md`, `docs/design/04-config-and-styles.md`, `docs/design/08-typst-backend.md`, `docs/design/10-fonts-and-i18n.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

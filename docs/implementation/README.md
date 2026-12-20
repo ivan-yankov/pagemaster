@@ -94,8 +94,8 @@ Status values: `todo`, `doing`, `done`.
 | # | Task | Depends on | Status |
 |---|---|---|---|
 | 021 | [Typst runner](backlog/021-typst-runner.md) | 005, 001 | todo |
-| 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007 | todo |
-| 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009, 039, 040 | todo |
+| 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007, 042 | todo |
+| 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009, 039, 040, 042 | todo |
 | 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003 | todo |
 | 025 | [Lists and offsets](backlog/025-lists-and-offsets.md) | 024, 020, 003 | todo |
 | 026 | [Equations, figures, tables, appendices, references](backlog/026-equations-figures-tables-appendices-refs.md) | 024, 020, 016, 017 | todo |
@@ -129,3 +129,4 @@ Status values: `todo`, `doing`, `done`.
 | 039 | [Spike: ascender/descender text edges against block overlaps](backlog/039-spike-ascender-descender-text-edges.md) | 002, 003 | done |
 | 040 | [Spike: constant measured text edges per font](backlog/040-spike-measured-font-text-edges.md) | 039 | done |
 | 041 | [Config and style validation cleanup](backlog/041-config-style-validation-cleanup.md) | 008, 009 | todo |
+| 042 | [pgm.yml defaults in code](backlog/042-pgm-yml-code-defaults.md) | 007, 008 | todo |
