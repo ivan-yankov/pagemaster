@@ -1,0 +1,6 @@
+styles:
+  h1:
+    font: { size: 18pt }
+  note:
+    based_on: body
+    italic: true

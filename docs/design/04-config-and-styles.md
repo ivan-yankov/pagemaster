@@ -4,7 +4,7 @@
 
 | File | Purpose |
 |---|---|
-| `pgm.yml` | project: title, language, content order, template, output, fonts |
+| `pgm.yml` | project: name, title, author, language, content order, template, output, fonts |
 | `layout.yml` | page, margins, headers/footers, numbering, offsets, TOC, refs |
 | `styles.yml` | text and box styles |
 | `locales/<lang>.yml` | optional overrides of localized labels (doc 10) |
@@ -18,7 +18,9 @@ Merge precedence (low to high): built-in `base` template, selected template, pro
 ## pgm.yml (sketch)
 
 ```yaml
+name: example              # project name, used for the output file and title (pgm init --name, doc 11)
 title: "Example"
+author: "A. Author"        # author in front matter (pgm init --author, doc 11)
 language: bg
 template: article          # built-in or ./templates/<name> inside the document project
 content: [chapters/01.md, chapters/02.md]
@@ -126,7 +128,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing referenced file; missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`).
+Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); negative spacing or `line_gap` (`E-CFG-NEGATIVE`); missing `body`; non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`).
 
 ### Config error codes
 
@@ -144,3 +146,12 @@ Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-str
 | `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
 | `E-CFG-SYNTAX` | the file is not valid YAML (position: line only) |
 | `E-CFG-READ` | the config file cannot be read (no position) |
+
+### Project error codes
+
+Reported when the project is located and `pgm.yml` is read (doc 11). Both are user errors (exit code 1, doc 09).
+
+| Code | Meaning |
+|---|---|
+| `E-PRJ-NO-CONFIG` | the project directory does not exist or has no `pgm.yml` (no position, like `E-CFG-READ`) |
+| `E-PRJ-MISSING-FILE` | a file named in `pgm.yml` (a `content` entry or `bibliography`) does not exist or is a directory; reported at the line:col of the `content:` or `bibliography:` key, one error per missing file, in content order |

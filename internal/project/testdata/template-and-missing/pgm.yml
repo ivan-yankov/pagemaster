@@ -1,0 +1,7 @@
+title: "Template and missing files"
+language: en
+template: nosuch
+content:
+  - main.md
+  - gone.md
+bibliography: nosuch.bib

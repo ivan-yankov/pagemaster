@@ -1,0 +1,1 @@
+pgm.yml:5:1: error E-PRJ-MISSING-FILE: bibliography file "nosuch.bib" does not exist (hint: create the file or fix the bibliography path)

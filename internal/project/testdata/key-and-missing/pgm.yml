@@ -1,0 +1,4 @@
+titel: "Typo"
+language: en
+template: article
+content: [main.md, gone.md]

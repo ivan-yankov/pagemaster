@@ -1,0 +1,6 @@
+title: "Грешки"
+language: bg
+template: book
+content:
+  - glava.md
+  - chapters/02.md

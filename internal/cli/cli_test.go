@@ -174,6 +174,13 @@ func TestINV_CLI_2(t *testing.T) {
 		{"unknown flag", []string{"--no-such-flag"}},
 		{"help", []string{"help"}},
 		{"-h", []string{"-h"}},
+		// pgm check (task 010): same project, same messages in the same order.
+		{"check valid", []string{"check", projectFixture("book")}},
+		{"check missing two", []string{"check", projectFixture("missing-two")}},
+		{"check multi errors", []string{"check", projectFixture("multi-errors")}},
+		{"check bad styles", []string{"check", projectFixture("bad-styles")}},
+		{"check no config", []string{"check", projectFixture("no-config")}},
+		{"check usage", []string{"check", "a", "b"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

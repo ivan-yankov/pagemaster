@@ -1,0 +1,4 @@
+title: "Multi errors"
+language: en
+template: article
+content: [main.md, missing.md]

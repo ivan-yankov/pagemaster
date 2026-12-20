@@ -1,0 +1,5 @@
+title: "Missing bibliography"
+language: en
+template: article
+content: [main.md]
+bibliography: nosuch.bib

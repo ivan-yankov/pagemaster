@@ -1,0 +1,11 @@
+# Book project used by project and check tests.
+title: "Book"
+language: bg
+template: book
+content:
+  - front/titlepage.md
+  - front/preface.md
+  - chapters/01-introduction.md
+  - chapters/02-methods.md
+  - appendices/a-supplement.md
+bibliography: refs.bib

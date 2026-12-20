@@ -38,6 +38,7 @@ type command struct {
 // Built per call so the table is never shared mutable state.
 func commands() []command {
 	return []command{
+		{name: "check", summary: "validate the project configuration and referenced files; no Typst needed", run: runCheck},
 		{name: "version", summary: "print the pgm version and the pinned Typst version", run: runVersion},
 		{name: "help", summary: "print this help", run: runHelp},
 	}

@@ -1,0 +1,6 @@
+title: "Missing content"
+language: en
+template: article
+content:
+  - chapters/01.md
+  - chapters/02.md

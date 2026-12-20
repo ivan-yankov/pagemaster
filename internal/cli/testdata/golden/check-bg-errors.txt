@@ -1,0 +1,2 @@
+pgm.yml:4:1: error E-PRJ-MISSING-FILE: content file "chapters/02.md" does not exist (hint: create the file or remove it from content)
+styles.yml:3:19: error E-CFG-UNIT: styles.h1.font.size: invalid length "2px": unit must be pt, mm, cm, in or em (hint: use one of the units pt, mm, cm, in, em, e.g. 11pt)

@@ -1,0 +1,8 @@
+# Two missing files; errors follow content order, not name order.
+title: "Missing two"
+language: en
+template: article
+content:
+  - z-missing.md
+  - present.md
+  - a-missing.md

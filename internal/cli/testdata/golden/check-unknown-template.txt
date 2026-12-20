@@ -1,0 +1,1 @@
+pgm.yml:3:1: error E-CFG-VALUE: unknown template "nosuch": not built in and not found under templates/ (hint: use one of: article, book)

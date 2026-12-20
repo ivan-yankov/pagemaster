@@ -1,0 +1,2 @@
+styles.yml:3:28: error E-CFG-NEGATIVE: style "h1": spacing.after_same must not be negative (found -2pt) (hint: use 0 or a positive length, e.g. 0pt)
+styles.yml:5:19: error E-CFG-UNIT: styles.h2.font.size: invalid length "12px": unit must be pt, mm, cm, in or em (hint: use one of the units pt, mm, cm, in, em, e.g. 11pt)

@@ -1,0 +1,3 @@
+layout.yml:2:3: error E-CFG-UNKNOWN-KEY: unknown key "widht" in page (hint: did you mean "width"?)
+pgm.yml:4:1: error E-PRJ-MISSING-FILE: content file "missing.md" does not exist (hint: create the file or remove it from content)
+styles.yml:3:15: error E-CFG-UNIT: styles.body.line_gap: invalid length "3px": unit must be pt, mm, cm, in or em (hint: use one of the units pt, mm, cm, in, em, e.g. 11pt)

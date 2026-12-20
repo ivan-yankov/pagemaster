@@ -1,0 +1,5 @@
+title: "Article"
+language: en
+template: article
+content: [article.md]
+bibliography: refs.bib

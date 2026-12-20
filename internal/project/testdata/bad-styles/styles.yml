@@ -1,0 +1,5 @@
+styles:
+  h1:
+    spacing: { after_same: -2pt }
+  h2:
+    font: { size: 12px }

@@ -1,0 +1,2 @@
+pgm.yml:5:1: error E-PRJ-MISSING-FILE: content file "z-missing.md" does not exist (hint: create the file or remove it from content)
+pgm.yml:5:1: error E-PRJ-MISSING-FILE: content file "a-missing.md" does not exist (hint: create the file or remove it from content)

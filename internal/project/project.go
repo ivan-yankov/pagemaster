@@ -1,0 +1,292 @@
+// Package project locates a document project and reads its pgm.yml: content
+// order, template, language and bibliography path (doc 01 stage 1, doc 11).
+package project
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+
+	"go.yaml.in/yaml/v3"
+
+	"github.com/ivan-yankov/pagemaster/internal/config"
+)
+
+// ConfigFile is the project file that marks a document project (doc 11).
+const ConfigFile = "pgm.yml"
+
+// Project error codes.
+const (
+	// CodeMissingFile: a file named in pgm.yml (content, bibliography) does
+	// not exist in the project.
+	CodeMissingFile = "E-PRJ-MISSING-FILE"
+	// CodeNoConfig: the directory has no pgm.yml.
+	CodeNoConfig = "E-PRJ-NO-CONFIG"
+)
+
+// LocalTemplatesDir is the directory of project-local templates (doc 11).
+const LocalTemplatesDir = "templates"
+
+// Project is a located document project. Paths in Content and
+// Bibliography are as written in pgm.yml, relative to Dir.
+type Project struct {
+	Dir          string
+	Config       *config.PGM
+	Content      []string
+	Template     string
+	Language     string
+	Bibliography string
+	// TemplateDir is the directory of a project-local template; it is empty
+	// for a built-in template or when no template is set.
+	TemplateDir string
+}
+
+// Load locates pgm.yml in dir, strictly decodes it and checks that the
+// template exists and that the content and bibliography files exist.
+// A non-nil error is always config.Errors, in a deterministic order.
+//
+// When the only errors are missing files, Load also returns the project,
+// so callers can go on validating the rest of the configuration.
+func Load(dir string) (*Project, error) {
+	path := filepath.Join(dir, ConfigFile)
+	if err := checkConfigPresent(dir, path); err != nil {
+		return nil, config.Errors{err}
+	}
+	pgm, decodeErr := config.LoadPGM(path)
+	keys, err := keyPositions(path)
+	if err != nil {
+		return nil, err
+	}
+	var errs config.Errors
+	if decodeErr != nil {
+		// Keep going with the keys that still have the right shape, so
+		// missing files are reported together with the decode errors
+		// (doc 01, error policy).
+		errs = append(errs, decodeErr.(config.Errors)...)
+		pgm = rawPGM(keys)
+	}
+
+	p := &Project{
+		Dir:     dir,
+		Config:  pgm,
+		Content: append([]string(nil), pgm.Content...),
+	}
+	if pgm.Template != nil {
+		p.Template = *pgm.Template
+	}
+	if pgm.Language != nil {
+		p.Language = *pgm.Language
+	}
+	if pgm.Bibliography != nil {
+		p.Bibliography = *pgm.Bibliography
+	}
+
+	fatal := decodeErr != nil
+	if p.Template != "" {
+		tdir, ok := findTemplate(dir, p.Template)
+		if !ok {
+			errs = append(errs, unknownTemplate(path, keys["template"].pos, p.Template, dir))
+			fatal = true
+		}
+		p.TemplateDir = tdir
+	}
+
+	for _, f := range p.Content {
+		if e := missingFile(dir, f); e != "" {
+			errs = append(errs, at(path, keys["content"].pos, CodeMissingFile,
+				fmt.Sprintf("content file %q %s", f, e),
+				"create the file or remove it from content"))
+		}
+	}
+	if p.Bibliography != "" {
+		if e := missingFile(dir, p.Bibliography); e != "" {
+			errs = append(errs, at(path, keys["bibliography"].pos, CodeMissingFile,
+				fmt.Sprintf("bibliography file %q %s", p.Bibliography, e),
+				"create the file or fix the bibliography path"))
+		}
+	}
+	errs = sortErrors(errs)
+	switch {
+	case fatal:
+		return nil, errs
+	case len(errs) > 0:
+		return p, errs
+	}
+	return p, nil
+}
+
+// sortErrors orders errors by line and column; errors at the same position
+// keep their order (content order for missing files). All errors of Load
+// are in pgm.yml.
+func sortErrors(errs config.Errors) config.Errors {
+	sort.SliceStable(errs, func(i, j int) bool {
+		a, b := errs[i], errs[j]
+		if a.Line != b.Line {
+			return a.Line < b.Line
+		}
+		return a.Col < b.Col
+	})
+	return errs
+}
+
+// rawPGM rebuilds the keys Load needs from the parsed pgm.yml when strict
+// decoding failed. A key whose value has the wrong shape is left unset;
+// strict decoding has already reported it.
+func rawPGM(keys map[string]entry) *config.PGM {
+	out := &config.PGM{}
+	scalar := func(name string) *string {
+		if e, ok := keys[name]; ok && e.value != nil && e.value.Kind == yaml.ScalarNode && e.value.Tag == "!!str" {
+			v := e.value.Value
+			return &v
+		}
+		return nil
+	}
+	out.Template = scalar("template")
+	out.Language = scalar("language")
+	out.Bibliography = scalar("bibliography")
+	if e, ok := keys["content"]; ok && e.value != nil && e.value.Kind == yaml.SequenceNode {
+		for _, item := range e.value.Content {
+			if item.Kind == yaml.ScalarNode && item.Tag == "!!str" {
+				out.Content = append(out.Content, item.Value)
+			}
+		}
+	}
+	return out
+}
+
+// checkConfigPresent reports a missing project directory or pgm.yml.
+func checkConfigPresent(dir, path string) *config.Error {
+	e := &config.Error{File: path, Code: CodeNoConfig}
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+		e.Message = "project directory does not exist"
+		e.Hint = "pass the directory that contains pgm.yml, or create a project with pgm init"
+		return e
+	}
+	if _, err := os.Stat(path); err != nil {
+		e.Message = "no pgm.yml in the project directory"
+		e.Hint = "run the command in a directory that contains pgm.yml, or create a project with pgm init"
+		return e
+	}
+	return nil
+}
+
+// pos is a 1-based position of a top-level key in pgm.yml.
+type pos struct{ line, col int }
+
+// entry is a top-level key of pgm.yml: its position and its value node.
+type entry struct {
+	pos   pos
+	value *yaml.Node
+}
+
+// keyPositions returns every top-level key of pgm.yml with its position and
+// value. A file that does not parse gives an empty map; its syntax error is
+// reported by strict decoding.
+func keyPositions(path string) (map[string]entry, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, config.Errors{{File: path, Code: config.CodeRead,
+			Message: fmt.Sprintf("cannot read config file: %v", err)}}
+	}
+	out := map[string]entry{}
+	var doc yaml.Node
+	if err := yaml.Unmarshal(data, &doc); err != nil || len(doc.Content) == 0 {
+		return out, nil
+	}
+	root := doc.Content[0]
+	if root.Kind != yaml.MappingNode {
+		return out, nil
+	}
+	for i := 0; i+1 < len(root.Content); i += 2 {
+		k := root.Content[i]
+		if _, dup := out[k.Value]; dup {
+			continue // the first one wins; strict decoding reports the duplicate
+		}
+		out[k.Value] = entry{pos{k.Line, k.Column}, root.Content[i+1]}
+	}
+	return out, nil
+}
+
+// at builds an error at position p of file.
+func at(file string, p pos, code, msg, hint string) *config.Error {
+	return &config.Error{File: file, Line: p.line, Col: p.col, Code: code, Message: msg, Hint: hint}
+}
+
+// missingFile returns why the project file rel cannot be used, or "" when it
+// is a regular file.
+func missingFile(dir, rel string) string {
+	st, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel)))
+	switch {
+	case err != nil:
+		return "does not exist"
+	case st.IsDir():
+		return "is a directory, not a file"
+	}
+	return ""
+}
+
+// findTemplate resolves a template name. A project-local template under
+// templates/<name>/ takes precedence over a built-in one of the same name;
+// the returned directory is empty for a built-in template.
+func findTemplate(dir, name string) (string, bool) {
+	if validName(name) {
+		local := filepath.Join(dir, LocalTemplatesDir, name)
+		if st, err := os.Stat(local); err == nil && st.IsDir() {
+			return local, true
+		}
+	}
+	for _, b := range BuiltinTemplates() {
+		if b == name {
+			return "", true
+		}
+	}
+	return "", false
+}
+
+// validName reports whether name is a single path element, so a template
+// name cannot point outside templates/.
+func validName(name string) bool {
+	return name != "." && name != ".." && !strings.ContainsAny(name, `/\`)
+}
+
+// BuiltinTemplates returns the names of the selectable built-in templates
+// (doc 11, "Templates"), sorted. The base template is always loaded first
+// and is not selectable. The names are fixed rather than read from the
+// embedded tree: go:embed drops directories that hold only dot files, so
+// a template without layout.yml or styles.yml yet would not be found.
+func BuiltinTemplates() []string {
+	return []string{"article", "book"}
+}
+
+// localTemplates returns the names of the templates under templates/ of
+// the project, sorted.
+func localTemplates(dir string) []string {
+	entries, err := os.ReadDir(filepath.Join(dir, LocalTemplatesDir))
+	if err != nil {
+		return nil
+	}
+	var names []string
+	for _, e := range entries {
+		if e.IsDir() {
+			names = append(names, e.Name())
+		}
+	}
+	sort.Strings(names)
+	return names
+}
+
+func unknownTemplate(path string, p pos, name, dir string) *config.Error {
+	known := append(BuiltinTemplates(), localTemplates(dir)...)
+	sort.Strings(known)
+	known = slices.Compact(known)
+	hint := "use one of: " + strings.Join(known, ", ")
+	if s := config.Suggest(name, known); s != "" {
+		hint = fmt.Sprintf("did you mean %q?", s)
+	}
+	return at(path, p, config.CodeValue,
+		fmt.Sprintf("unknown template %q: not built in and not found under %s/", name, LocalTemplatesDir),
+		hint)
+}

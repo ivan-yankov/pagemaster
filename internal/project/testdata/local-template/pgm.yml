@@ -1,0 +1,4 @@
+title: "Local template"
+language: en
+template: mytpl
+content: [main.md]

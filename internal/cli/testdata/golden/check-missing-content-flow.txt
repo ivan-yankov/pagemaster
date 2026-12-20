@@ -1,0 +1,1 @@
+pgm.yml:3:1: error E-PRJ-MISSING-FILE: content file "chapters/missing.md" does not exist (hint: create the file or remove it from content)
