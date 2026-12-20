@@ -33,4 +33,4 @@ All acceptance items pass, `go vet ./... && go test ./...` is green, `design-rev
 
 ## Follow-ups
 
-- [ ] later: internal/style/gap.go ptValue (Gap) adds Length.Value and ignores Length.Unit; a non-pt (unresolved, e.g. em) length would give a wrong result labelled pt without an error. Only resolved styles reach it today (INV-CFG-3), so consider a guard (panic or error on Unit != pt) or a doc note on the Gap contract.
+- [x] (code: reported) later: internal/style/gap.go ptValue (Gap) adds Length.Value and ignores Length.Unit; a non-pt (unresolved, e.g. em) length would give a wrong result labelled pt without an error. Only resolved styles reach it today (INV-CFG-3), so consider a guard (panic or error on Unit != pt) or a doc note on the Gap contract.
