@@ -2,7 +2,7 @@
 
 ## Fonts
 
-- Resolution order for the build: project `fonts/` (via `--font-path`), then system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires bundled fonts), then the fonts embedded in the pinned Typst binary (always on, D-14). Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
+- Resolution order for the build: the directories in `fonts.paths` (default: project `fonts/`) (via `--font-path`), then system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires bundled fonts), then the fonts embedded in the pinned Typst binary (always on, D-14). Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
 - Styles name font families; `font.fallback: [..]` list is supported. A family not found is a warning `W-FONT-MISSING` with the fallback actually used (from `pgm fonts`). Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm` maps that warning (doc 08).
 - Decision (D-16): `pgm.typ` never sets `fallback: false`. Reason: backlog 001 showed (`spike/001-environment/out/font-path-compile.log`) that with `fallback: false` text in a missing family is dropped silently with only a warning; with the default `fallback: true` the text is kept in another font and `pgm` reports `W-FONT-MISSING`.
 - No usable font at all is an error: Typst exits 0 and writes a PDF without text, so `pgm` must not report success.

@@ -70,7 +70,7 @@ my-book/
 
 ## Templates
 
-A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and `locales/`, plus a `scaffold/` directory listing the files and directories `init` creates for that type (path and content, with placeholders `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}`).
+A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and `locales/`, plus a `scaffold/` directory listing the files and directories `init` creates for that type (path and content, with placeholders `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}`). A template has no `pgm.yml` of its own: that file belongs to the project. A template that needs other `output`, `fonts` or `text` values in new projects sets them in `scaffold/pgm.yml`, which `init` writes into the project.
 
 - Built-in (embedded in the binary, see `assets/templates/`): `base` (always loaded first at build time), `article`, `book`.
 - Local templates: `<project>/templates/<name>/` (same structure); `pgm init <name>` can use a template found in the current directory's `templates/`.

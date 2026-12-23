@@ -1,0 +1,3 @@
+# An explicit empty list means no project fonts; it is not "unset".
+fonts:
+  paths: []

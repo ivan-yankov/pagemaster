@@ -43,7 +43,7 @@ docs/
 
 ## Generated files
 
-`build/` inside the project (git-ignored): `resolved.typ` (data), `body.typ`, `main.typ`, `sourcemap.json`, `<name>.pdf`. Never edited by hand.
+`build/` inside the project (git-ignored): `resolved.typ` (data), `body.typ`, `main.typ`, `sourcemap.json`, `<output.file>` (default `<name>.pdf`, doc 04). Never edited by hand.
 
 ## Invariants
 

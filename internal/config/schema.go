@@ -7,7 +7,9 @@ package config
 
 // PGM is the content of pgm.yml.
 type PGM struct {
+	Name         *string  `yaml:"name"`
 	Title        *string  `yaml:"title"`
+	Author       *string  `yaml:"author"`
 	Language     *string  `yaml:"language"`
 	Template     *string  `yaml:"template"`
 	Content      []string `yaml:"content"`

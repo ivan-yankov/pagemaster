@@ -9,29 +9,43 @@
 | `styles.yml` | text and box styles |
 | `locales/<lang>.yml` | optional overrides of localized labels (doc 10) |
 
-Merge precedence (low to high): built-in `base` template, selected template, project files. Merge is by key (maps merge, lists replace). A key set to YAML `null` counts as not set and adds nothing to the merge: the value from the lower layer stays. A higher layer therefore cannot reset a value that a lower layer sets back to none; for example, `font: { background: null }` in the project does not remove a `font.background` set by the template, and `output: { pdf_standard: null }` does not remove a `pdf_standard` set by the template.
+Merge precedence for `layout.yml` and `styles.yml` (low to high): built-in `base` template, selected template, project files. `pgm.yml` exists only in the project: templates have none (doc 11), and its values are laid over the code defaults (see "pgm.yml defaults"). Merge is by key (maps merge, lists replace). A key set to YAML `null` counts as not set and adds nothing to the merge: the value from the lower layer stays. A higher layer therefore cannot reset a value that a lower layer sets back to none; for example, `font: { background: null }` in the project does not remove a `font.background` set by the template. In `pgm.yml`, a `null` value gives the code default.
 
 - INV-CFG-1: YAML is parsed strictly; unknown keys are errors (`E-CFG-UNKNOWN-KEY`) with a "did you mean" hint.
-- INV-CFG-2: After `config.Resolve`, every property that applies to a style has a concrete value. The common properties apply to every style. The box properties apply as stated under "Kind-specific properties". Properties that do not apply are unset, and later stages never read them.
+- INV-CFG-2: After `config.Resolve`, every property that applies to a style has a concrete value. The common properties apply to every style. The box properties apply as stated under "Kind-specific properties". Properties that do not apply are unset, and later stages never read them. Every `text.*`, `fonts.*` and `output.*` property has the value set in the project's `pgm.yml`, otherwise its default from the table "pgm.yml defaults". The only property whose default is "none" is `output.pdf_standard`: unset means plain PDF, and this is a valid final value. Other `pgm.yml` keys (such as `name`, `title`) have no default and may be unset.
 - INV-CFG-3: Lengths use units `pt mm cm in em`. `em` is relative to the style's own font size; lengths outside styles (`layout`, `numbering`) are relative to the `body` font size. `font.size` itself cannot be given in `em`, because `em` is relative to the font size; an `em` value there is an error (`E-CFG-UNIT`). `config.Resolve` converts every length to absolute `pt`; the emitter never writes `em` (D-17, doc 05 INV-NUM-6). Colours are `#rrggbb` or `#rrggbbaa`.
 
 ## pgm.yml (sketch)
 
 ```yaml
-name: example              # project name, used for the output file and title (pgm init --name, doc 11)
+name: example              # project name, gives the default of output.file, used for the title (pgm init --name, doc 11)
 title: "Example"
 author: "A. Author"        # author in front matter (pgm init --author, doc 11)
 language: bg
 template: article          # built-in or ./templates/<name> inside the document project
 content: [chapters/01.md, chapters/02.md]
 bibliography: refs.bib
-output: { file: example.pdf, pdf_standard: null }   # null (plain PDF) | a-2b | a-2u | a-3b | a-3u | a-4 (R-OUT-2)
+output: { file: example.pdf, pdf_standard: null }   # file: name inside build/, may be omitted; pdf_standard: null (plain PDF) | a-2b | a-2u | a-3b | a-3u | a-4 (R-OUT-2)
 text:
   hyphenation: false
   smart_quotes: false
   edge_probe_extra: ""     # default; characters appended to the built-in probe in pgm.typ; text edges are measured from the result per font family (see Spacing model)
 fonts: { paths: [fonts], ignore_system: false }
 ```
+
+### pgm.yml defaults
+
+| Key | Type | Default | Note |
+|---|---|---|---|
+| `text.hyphenation` | boolean | `false` | only `false` is allowed in version 1 (D-07) |
+| `text.smart_quotes` | boolean | `false` | straight quotes (D-07) |
+| `text.edge_probe_extra` | string | `""` | the built-in probe alone (see Spacing model) |
+| `fonts.paths` | list of strings | `[fonts]` | directories passed as `--font-path`, relative to the project directory or absolute; a directory that does not exist adds no fonts and is not an error; `[]` means no project fonts |
+| `fonts.ignore_system` | boolean | `false` | system fonts are used (doc 10) |
+| `output.file` | string | `<name>.pdf`, or `document.pdf` when `name` is not set | file name inside `build/` |
+| `output.pdf_standard` | string or null | none (`null`) | plain PDF, no `--pdf-standard` flag (R-OUT-2) |
+
+The defaults are defined in Go (`internal/config`), not in a base `pgm.yml` (D-38). A value in the project's `pgm.yml` wins over its default. The default of `output.file` is computed from the project's `name`; an `output.file` set in the project wins over it. The value is used as written; no extension is added.
 
 ## Styles
 

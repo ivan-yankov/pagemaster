@@ -1,0 +1,3 @@
+name: example
+output:
+  file: custom.pdf

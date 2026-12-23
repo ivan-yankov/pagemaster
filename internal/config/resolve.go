@@ -9,15 +9,18 @@ import (
 
 // Layer is one merge layer: the decoded files of the base template, the
 // selected template, or the project. A nil part means the layer has no such
-// file.
+// file. Only the project layer has a pgm.yml (doc 04, "Files"); the merge does
+// not depend on this and treats all parts of every layer alike.
 type Layer struct {
 	PGM    *PGM
 	Layout *Layout
 	Styles *Styles
 }
 
-// Resolved is the merged configuration. Every style property has a concrete
-// value (INV-CFG-2).
+// Resolved is the merged configuration (INV-CFG-2). Every property that
+// applies to a style has a concrete value. In PGM, Text, Fonts and Output are
+// non-nil and all their properties are set, except that a nil
+// Output.PDFStandard means plain PDF; the other PGM keys may be unset.
 type Resolved struct {
 	PGM    *PGM
 	Layout *Layout
@@ -58,11 +61,17 @@ func decodeAsset[T any](path string) (*T, error) {
 }
 
 // Resolve merges base < template < project: maps merge by key, lists and
-// scalars of a higher layer replace those of a lower one (doc 04, "Files").
-// The result shares no memory with the inputs, and the inputs are not
-// mutated (INV-ARCH-2).
+// scalars of a higher layer replace those of a lower one. Doc 04, "Files",
+// defines this order for layout.yml and styles.yml; pgm.yml exists only in the
+// project, but a PGM part in any layer is merged by the same rules. The result
+// shares no memory with the inputs, and the inputs are not mutated
+// (INV-ARCH-2).
 //
-// After the merge, styles are flattened along based_on and validated on the
+// After the merge, the text, fonts and output properties of pgm.yml that no
+// layer sets get their code defaults (doc 04, "pgm.yml defaults"); an explicit
+// empty list counts as set.
+//
+// Then styles are flattened along based_on and validated on the
 // merged result (D-24, D-25, INV-STY-1..3), so every style property is set
 // (INV-CFG-2). Then every length is converted to pt (INV-CFG-3): em in a
 // style is relative to its own flattened font size, em in the layout to the
@@ -73,6 +82,7 @@ func Resolve(template, project Layer) (*Resolved, error) {
 		return nil, err
 	}
 	out := mergeLayers(base, template, project)
+	out.PGM = withPGMDefaults(out.PGM)
 	merged := out.Styles
 	if out.Styles, err = flattenStyles(merged); err != nil {
 		return nil, err

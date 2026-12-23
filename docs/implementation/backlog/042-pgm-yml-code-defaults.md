@@ -34,14 +34,14 @@ After `config.Resolve`, every `text.*`, `fonts.*` and `output.*` property has a 
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] Before the change, a test over a project with no `text`, `fonts` or `output` key fails because a property is nil after `Resolve`; after the change it passes
-- [ ] After `Resolve` of a project with no `text`, `fonts` or `output` key, every `text.*`, `fonts.*` and `output.*` property equals the value in the doc 04 defaults table (table-driven test, one row per table entry)
-- [ ] A property set in the project overrides its default; unset siblings in the same section still get their defaults (e.g. only `text.smart_quotes` set)
-- [ ] A property set to YAML `null` in the project gets the default (doc 04 merge rule)
-- [ ] A test fails if a field of `Text`, `Fonts` or `Output` has no entry in the code defaults (reflection over the struct fields), so a new pgm property cannot be added without a default; a property whose documented default is "none" (e.g. `output.pdf_standard`, plain PDF) is listed explicitly
-- [ ] A `pgm.yml` with `name` and `author` loads without `E-CFG-UNKNOWN-KEY`
-- [ ] No base `pgm.yml` exists under `assets/templates/base/`
-- [ ] `go vet ./... && go test ./...` is green
+- [x] Before the change, a test over a project with no `text`, `fonts` or `output` key fails because a property is nil after `Resolve`; after the change it passes
+- [x] After `Resolve` of a project with no `text`, `fonts` or `output` key, every `text.*`, `fonts.*` and `output.*` property equals the value in the doc 04 defaults table (table-driven test, one row per table entry)
+- [x] A property set in the project overrides its default; unset siblings in the same section still get their defaults (e.g. only `text.smart_quotes` set)
+- [x] A property set to YAML `null` in the project gets the default (doc 04 merge rule)
+- [x] A test fails if a field of `Text`, `Fonts` or `Output` has no entry in the code defaults (reflection over the struct fields), so a new pgm property cannot be added without a default; a property whose documented default is "none" (e.g. `output.pdf_standard`, plain PDF) is listed explicitly
+- [x] A `pgm.yml` with `name` and `author` loads without `E-CFG-UNKNOWN-KEY`
+- [x] No base `pgm.yml` exists under `assets/templates/base/`
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -52,3 +52,13 @@ INV-CFG-2 (extended to pgm properties if doc-keeper words it so)
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [x] (fixed) fix-now: doc 04 and doc 11 contradict each other on whether a template can have a `pgm.yml`. Doc 04 ("Files" and "pgm.yml defaults") lets the selected template set `name`, `output.*` and `fonts.*`; doc 11 "Templates" (line 73) lists only `layout.yml`, `styles.yml`, `fonts/`, `locales/`, `scaffold/`. The code follows both: `config.Resolve` merges a template PGM layer (tests in `defaults_test.go`), but `loadLayer`/`templateLayer` in `internal/cli/check.go` never read `templates/<name>/pgm.yml`, so such a file is ignored silently (checked: an unknown key in it gives exit 0). Decide which doc is right. If templates may have a `pgm.yml`, loading it is a separate code change outside the scope of 042
+- [ ] new-task: `name` and `output.file` are not validated, and task 022 writes the PDF to `build/<output.file>`; this blocks its acceptance "Generated files are written only under `build/`". Checked: `name: ""` gives `.pdf`, `name: ../../x` gives `../../x.pdf`, and `output.file` accepts `""`, `/tmp/x.pdf` and `main.typ` (would overwrite a generated file). Doc 04 says "file name inside `build/`" but has no rule or error code. Define it in doc 04 (empty value, path separators, `..`, absolute path, extension, names of generated files; also for the default computed from `name`), then implement it before or in 022
+- [ ] later: doc 11 "Templates" (line 73) allows a template `fonts/` directory, but no doc says how it reaches Typst: `fonts.paths` is relative to the project and defaults to the project's `fonts/` only (doc 04, doc 08, doc 10). Decide before 033/036: add it to the `--font-path` list, copy it in `init`, or remove it from doc 11
+- [ ] later: doc 11 line 13 says `--name` is "used for output file and title"; since D-38 `name` only gives the default of `output.file`. Align the wording with doc 04
+- [ ] later: D-38 (doc 00) does not say how it relates to D-26, whose reason is that "hidden Go defaults contradict 'every behaviour visible in configuration'". Not a contradiction (D-26 covers box properties; the D-38 defaults are listed in doc 04), but add one sentence to D-38
+- [ ] new-task: a `pgm.yml` directly in a local template (`templates/<name>/pgm.yml`) is ignored silently (`loadLayer` in `internal/cli/check.go`). Templates have none (doc 04, doc 11), so report an error that names the file, with the hint to move the values to the project's `pgm.yml`, or to the template's `scaffold/pgm.yml` for new projects. `doc-keeper` first defines the error code in doc 04 (suggested: `E-PRJ-TEMPLATE-CONFIG`, no position). Do it before or in 033
+- [ ] later: doc 11 line 17 says `--template` copies only styles and layout, so it is unclear whether `pgm init article --template foo` uses `scaffold/pgm.yml` of `foo` (line 73). Clarify before 033
+- [ ] later: D-38 (doc 00) says R-STY-7 limits templates to layout and styles, but R-STY-7 only says "built from the layout features above"; soften the citation
+- [ ] later: the comment of `TestResolveMergePrecedence` in `internal/config/resolve_test.go` cites doc 04, "Files", for base < template < project, and the test uses `template-pgm.yml`; say that the template PGM only exercises the general merge
