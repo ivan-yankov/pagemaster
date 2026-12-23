@@ -21,6 +21,7 @@ Numbered display equations, captioned figures and tables, appendices, cross-refe
 - [ ] References show the displayed number, enclosure included once
 - [ ] Labelled and unlabelled equations both numbered; only labelled ones referenceable
 - [ ] Appendix numbering and dependent counters
+- [ ] No element reset is emitted before an unnumbered level-1 heading
 
 ## Invariants covered
 

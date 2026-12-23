@@ -1,0 +1,9 @@
+layout:
+  indent_step: 20px
+numbering:
+  heading:
+    gap: 5
+    min_width: 1.2 em
+  list:
+    gap: 1.2EM
+    marker_min_width: wide

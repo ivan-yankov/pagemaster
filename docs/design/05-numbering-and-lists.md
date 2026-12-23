@@ -40,8 +40,8 @@ refs:
   figure:   "{name} {number}"
 ```
 
-- INV-NUM-1: A level-k heading increments counter k and resets counters k+1.. .
-- INV-NUM-2: `reset_on: h1` resets the element counter at each level-1 heading (and at each appendix start). `never` is document-global. Typst does not reset element counters at headings by itself (backlog 002, `spike/002-numbering/out/t2-noreset.txt`), so `pgm` emits the resets explicitly: before each level-1 heading and at the appendix start, one counter reset per element kind with `reset_on: h1` (doc 08).
+- INV-NUM-1: A numbered level-k heading increments counter k and resets counters k+1.. . An unnumbered heading (`{-}`), at any level, shows no number and changes no counter: neither the heading counters nor the element counters (INV-NUM-2), in the main part and inside an appendix. A numbered heading after it continues the current counters: after `# A`, `## A1` (1.1) and `# B {-}`, the next numbered level-2 heading is 1.2. INV-NUM-10 and INV-NUM-11 apply to unnumbered headings too.
+- INV-NUM-2: `reset_on: h1` resets the element counter at each numbered level-1 heading (and at each appendix start). An unnumbered level-1 heading does not reset it, because `{h1}` does not change and the numbers would repeat. `never` is document-global. Typst does not reset element counters at headings by itself (backlog 002, `spike/002-numbering/out/t2-noreset.txt`), so `pgm` emits the resets explicitly: before each numbered level-1 heading and at the appendix start, one counter reset per element kind with `reset_on: h1` (doc 08).
 - INV-NUM-3: Inside `{appendix}` the level-1 counter uses `numbering.appendix`; dependent patterns using `{h1}` show the appendix number in the number style of the `{n}` token of `numbering.appendix`. The style written in the `{h1}` token is ignored there: `{h1:roman}` shows `A` when the appendix pattern is `{n:alpha_upper}`.
 - INV-NUM-4: Enclosure characters belong to the pattern; the reference text uses the displayed number as is. This includes trailing literals: with heading pattern `{h1}.{h2}.` a reference reads `Section 1.1.` (known limitation, accepted; a separate reference number form is not supported).
 - INV-NUM-5: A display equation is numbered unless `{-}`; label optional.
@@ -56,6 +56,8 @@ layout:
 ```
 
 `em` in `layout` and `numbering` lengths (`indent_step`, `gap`, `min_width`, `marker_min_width`) is relative to the `body` font size. Go converts them to absolute `pt` before emitting (D-17, INV-CFG-3), because Typst resolves `em` against the local font size: `1.2em` inside a 16pt heading is 19.2pt, not 13.2pt (backlog 003, S0.5).
+
+`layout.indent_step`, `numbering.heading.gap`, `numbering.heading.min_width`, `numbering.list.gap` and `numbering.list.marker_min_width` must be 0 or greater. A negative value is an error `E-CFG-NEGATIVE` when the file is loaded (doc 04).
 
 ## Layout model (normative)
 

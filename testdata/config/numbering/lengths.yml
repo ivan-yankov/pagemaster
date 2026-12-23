@@ -1,0 +1,11 @@
+# Numbering lengths (doc 05, INV-CFG-3): em is relative to the body font size
+# (10pt in ../flatten/units-styles.yml), also for headings.
+layout:
+  indent_step: 1.2em
+numbering:
+  heading:
+    gap: 0.5em
+    min_width: 1cm
+  list:
+    gap: 0.25em
+    marker_min_width: 1.5em

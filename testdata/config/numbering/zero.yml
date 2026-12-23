@@ -1,0 +1,10 @@
+# Zero is valid for every numbering length (doc 05 shows min_width: 0pt).
+layout:
+  indent_step: 0pt
+numbering:
+  heading:
+    gap: 0em
+    min_width: 0pt
+  list:
+    gap: 0mm
+    marker_min_width: 0in

@@ -23,7 +23,7 @@ The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It 
 - INV-BE-4: Headings use Typst's native heading element with a numbering function built from patterns, so outline and references work natively. Show rules draw number + gap + title with hanging indent via measured width (doc 05). Details confirmed in backlog 002 (`spike/002-numbering/`):
   - Go pre-parses each pattern into data in `resolved.typ` (an array of parts: literal string or token with style); `pgm.typ` builds the numbering functions for headings, equations and figure kinds from that data. Typst calls them in the context of the target, so references and outline show the target's displayed number.
   - Labels are passed to library functions as label values and attached directly after the element inside the function. A label written after the call (`#pm-h1[..] <x>`) fails with `cannot reference sequence`, because the function returns a sequence.
-  - Element-counter resets (INV-NUM-2) are emitted as explicit `counter(...).update(0)` calls before each level-1 heading.
+  - Element-counter resets (INV-NUM-2) are emitted as explicit `counter(...).update(0)` calls before each numbered level-1 heading. An unnumbered heading is emitted with `numbering: none` and without resets; Typst does not step the heading counter for it (INV-NUM-1).
   - Appendix start = appendix state update, then `counter(heading).update(0)`, then the element-counter resets.
   - Appendix level-1 headings carry the locale appendix word as `supplement`, so references read `Appendix A`. The outline entry shows only `A Title` without the word; adding the word needs an `outline.entry` show rule (backlog 026).
   - Lists of figures/tables show `Figure 1.1 Caption` without `caption_sep`.

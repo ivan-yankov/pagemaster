@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -108,6 +109,117 @@ func TestINV_CFG_3(t *testing.T) {
 	})
 
 	t.Run("conversion", testLengthConversion)
+	t.Run("numbering lengths", testNumberingLengths)
+}
+
+// numberingLengthKeys are the layout.yml lengths of doc 05 and their value
+// position (line, column) in the testdata/config/numbering fixtures.
+var numberingLengthKeys = []struct {
+	key       string
+	line, col int
+	wantPt    float64 // value of lengths.yml at a 10pt body
+}{
+	{"layout.indent_step", 2, 16, 12},
+	{"numbering.heading.gap", 5, 10, 5},
+	{"numbering.heading.min_width", 6, 16, 720 / 25.4},
+	{"numbering.list.gap", 8, 10, 2.5},
+	{"numbering.list.marker_min_width", 9, 23, 15},
+}
+
+// testNumberingLengths covers the lengths of doc 05 (task 019): they are
+// known keys, are validated with a position, have a base default and are
+// converted to pt with em relative to the body font size (D-17).
+func testNumberingLengths(t *testing.T) {
+	resolve := func(t *testing.T, file string) *Resolved {
+		t.Helper()
+		layout, err := LoadLayout(fixture("numbering", file))
+		if err != nil {
+			t.Fatalf("LoadLayout: %v", err)
+		}
+		return mustResolve(t, Layer{}, Layer{Layout: layout, Styles: flattenStyleFixture(t, "units-styles.yml")})
+	}
+	check := func(t *testing.T, r *Resolved, key string, want float64) {
+		t.Helper()
+		got := lengthAt(reflect.ValueOf(r.Layout), key)
+		if got == nil {
+			t.Errorf("%s is unset", key)
+		} else if got.Unit != UnitPt || math.Abs(got.Value-want) > 1e-9 {
+			t.Errorf("%s = %g%s, want %gpt", key, got.Value, got.Unit, want)
+		}
+	}
+
+	t.Run("converted", func(t *testing.T) {
+		r := resolve(t, "lengths.yml")
+		for _, k := range numberingLengthKeys {
+			check(t, r, k.key, k.wantPt)
+		}
+	})
+	t.Run("zero accepted", func(t *testing.T) {
+		r := resolve(t, "zero.yml")
+		for _, k := range numberingLengthKeys {
+			check(t, r, k.key, 0)
+		}
+	})
+	t.Run("base default in pt", func(t *testing.T) {
+		r := mustResolve(t, Layer{}, Layer{})
+		for _, k := range numberingLengthKeys {
+			got := lengthAt(reflect.ValueOf(r.Layout), k.key)
+			if got == nil {
+				t.Errorf("%s has no default", k.key)
+			} else if got.Unit != UnitPt || got.Value < 0 {
+				t.Errorf("%s default = %g%s, want a non-negative pt length", k.key, got.Value, got.Unit)
+			}
+		}
+	})
+
+	for _, tc := range []struct{ name, file, code string }{
+		{"bad units", "bad-units.yml", CodeUnit},
+		{"negative", "negative.yml", CodeNegative},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := LoadLayout(fixture("numbering", tc.file))
+			list := errorList(t, err)
+			for _, k := range numberingLengthKeys {
+				e := findAt(list, k.line, k.col)
+				if e == nil {
+					t.Errorf("%s: no error at %d:%d; got:\n%v", k.key, k.line, k.col, err)
+					continue
+				}
+				if e.Code != tc.code || !strings.Contains(e.Message, k.key) {
+					t.Errorf("%s: got %v, want code %s naming the key", k.key, e, tc.code)
+				}
+			}
+			if len(list) != len(numberingLengthKeys) {
+				t.Errorf("got %d errors, want %d:\n%v", len(list), len(numberingLengthKeys), err)
+			}
+		})
+	}
+}
+
+// lengthAt returns the length at a dotted path of yaml keys, or nil when a
+// key is not in the schema or not set. Looking it up by key keeps the test
+// independent of the Go field names.
+func lengthAt(v reflect.Value, path string) *Length {
+	for _, key := range strings.Split(path, ".") {
+		if v.Kind() == reflect.Pointer {
+			v = v.Elem()
+		}
+		if v.Kind() != reflect.Struct {
+			return nil
+		}
+		field := -1
+		for i := 0; i < v.NumField(); i++ {
+			if v.Type().Field(i).Tag.Get("yaml") == key {
+				field = i
+			}
+		}
+		if field < 0 {
+			return nil
+		}
+		v = v.Field(field)
+	}
+	l, _ := v.Interface().(*Length)
+	return l
 }
 
 // testLengthConversion resolves testdata/config/flatten/units-*.yml (body

@@ -20,6 +20,7 @@ Numbered headings with hanging layout and `{toc}`.
 - [ ] Level-1 headings have no indent; deeper levels offset by `indent_step`
 - [ ] TOC entries show the same numbers as headings (integration test with text extraction when available)
 - [ ] TOC title comes from the locale file
+- [ ] An unnumbered heading shows no number and does not advance the counters
 
 ## Invariants covered
 

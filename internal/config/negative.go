@@ -16,6 +16,16 @@ var nonNegativeKeys = []string{
 	"line_gap",
 }
 
+// nonNegativeLayoutKeys are the layout.yml keys that must not be negative
+// (doc 05). No key path of pgm.yml or styles.yml equals one of them.
+var nonNegativeLayoutKeys = map[string]bool{
+	"layout.indent_step":              true,
+	"numbering.heading.gap":           true,
+	"numbering.heading.min_width":     true,
+	"numbering.list.gap":              true,
+	"numbering.list.marker_min_width": true,
+}
+
 const negativeHint = "use 0 or a positive length, e.g. 0pt"
 
 // stylesPrefix is the key path of the style map in styles.yml.

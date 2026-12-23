@@ -39,8 +39,10 @@ type Fonts struct {
 
 // Layout is the content of layout.yml.
 type Layout struct {
-	Page    *Page    `yaml:"page"`
-	Margins *Margins `yaml:"margins"`
+	Page      *Page      `yaml:"page"`
+	Margins   *Margins   `yaml:"margins"`
+	Layout    *Offsets   `yaml:"layout"`
+	Numbering *Numbering `yaml:"numbering"`
 }
 
 // Page is layout.yml `page`.
@@ -55,6 +57,30 @@ type Margins struct {
 	Bottom *Length `yaml:"bottom"`
 	Left   *Length `yaml:"left"`
 	Right  *Length `yaml:"right"`
+}
+
+// Offsets is layout.yml `layout` (doc 05, "Global offsets").
+type Offsets struct {
+	IndentStep *Length `yaml:"indent_step"`
+}
+
+// Numbering is layout.yml `numbering` (doc 05). It has only the lengths so
+// far; the patterns and reset rules are not in the schema yet.
+type Numbering struct {
+	Heading *HeadingNumbering `yaml:"heading"`
+	List    *ListNumbering    `yaml:"list"`
+}
+
+// HeadingNumbering is layout.yml `numbering.heading`.
+type HeadingNumbering struct {
+	Gap      *Length `yaml:"gap"`
+	MinWidth *Length `yaml:"min_width"`
+}
+
+// ListNumbering is layout.yml `numbering.list`.
+type ListNumbering struct {
+	Gap            *Length `yaml:"gap"`
+	MarkerMinWidth *Length `yaml:"marker_min_width"`
 }
 
 // Styles is the content of styles.yml. Keys are style names; user-defined

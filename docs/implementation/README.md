@@ -86,7 +86,7 @@ Status values: `todo`, `doing`, `done`.
 | 016 | [Math capture](backlog/016-math-capture.md) | 013 | done |
 | 017 | [Figures, tables, footnotes, citations, cross-references](backlog/017-figures-tables-footnotes-citations-refs.md) | 013, 016 | done |
 | 018 | [Front matter and multi-file content](backlog/018-front-matter-and-multifile.md) | 012, 010 | done |
-| 019 | [Numbering patterns and counters](backlog/019-numbering-patterns.md) | 006 | todo |
+| 019 | [Numbering patterns and counters](backlog/019-numbering-patterns.md) | 006 | done |
 | 020 | [Semantic checks and `pgm check` (document)](backlog/020-semantic-checks.md) | 017, 018, 019, 009 | todo |
 
 ### D. Typst backend

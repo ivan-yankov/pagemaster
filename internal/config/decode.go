@@ -183,6 +183,10 @@ func (d *decoder) length(n *yaml.Node, dst reflect.Value, path string) {
 		d.add(n, CodeNegative, negativeMessage(style, key, n.Value), negativeHint)
 		return
 	}
+	if nonNegativeLayoutKeys[path] && l.Value < 0 {
+		d.add(n, CodeNegative, fmt.Sprintf("%s must not be negative (found %s)", path, n.Value), negativeHint)
+		return
+	}
 	dst.Set(reflect.ValueOf(&l))
 }
 
