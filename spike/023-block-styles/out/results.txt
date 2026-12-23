@@ -1,0 +1,18 @@
+rule=on
+  one: page breaks between the kept blocks: 0
+  lines: page breaks between the kept blocks: 0
+  chain: page breaks between the kept blocks: 0
+  together: page breaks inside the block: 0
+  together: blocks moved to a new page: 58
+  together: moved blocks not at its top: 0
+  carry: lang and size seen in the block: ("bg", 10pt)
+  carry: measure() draws the block: true
+rule=off
+  one: page breaks between the kept blocks: 22
+  lines: page breaks between the kept blocks: 34
+  chain: page breaks between the kept blocks: 44
+  together: page breaks inside the block: 24
+  together: blocks moved to a new page: 34
+  together: moved blocks not at its top: 0
+  carry: lang and size seen in the block: ("bg", 10pt)
+  carry: measure() draws the block: true

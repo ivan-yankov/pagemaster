@@ -1,0 +1,7 @@
+# The example of doc 04, Spacing model: 4pt + 18pt = 22pt.
+styles:
+  body:
+    font: { family: "Libertinus Serif" }
+    spacing: { after_other: 4pt }
+  h1:
+    spacing: { before_other: 18pt }

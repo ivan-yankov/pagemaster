@@ -1,0 +1,5 @@
+name: spacing
+language: en
+template: article
+content: [main.md]
+fonts: { ignore_system: true }   # only the fonts embedded in Typst

@@ -11,6 +11,7 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 	"github.com/ivan-yankov/pagemaster/internal/resolve"
+	"github.com/ivan-yankov/pagemaster/internal/style"
 )
 
 // CodeUnsupported is the code of a node that cannot be emitted (INV-BE-8).
@@ -45,7 +46,7 @@ const mainTyp = `#import "pgm.typ": pm-setup
 //
 // The result of resolve.Check is not used yet: it has the list numbers.
 func Typst(doc *ir.Document, cfg *config.Resolved, _ *resolve.Result) (*Output, error) {
-	var b bodyWriter
+	b := bodyWriter{styles: cfg.Styles}
 	b.document(doc)
 	if len(b.errs) > 0 {
 		return nil, b.errs
@@ -72,6 +73,8 @@ func Typst(doc *ir.Document, cfg *config.Resolved, _ *resolve.Result) (*Output, 
 
 // bodyWriter writes body.typ and collects the source map and the errors.
 type bodyWriter struct {
+	styles    map[string]*config.Style
+	prev      string // style of the last block, "" at the start of the flow
 	out       strings.Builder
 	line      int // number of complete lines in out
 	sourceMap SourceMap
@@ -79,38 +82,57 @@ type bodyWriter struct {
 }
 
 func (b *bodyWriter) document(doc *ir.Document) {
-	b.write("#import \"pgm.typ\": pm-p\n")
+	b.write("#import \"pgm.typ\": pm-p, pm-heading\n")
 	for _, n := range doc.Children {
-		p, ok := n.(*ir.Paragraph)
-		if !ok || p.Indent {
+		switch n := n.(type) {
+		case *ir.Paragraph:
+			if n.Indent {
+				b.unsupported(n)
+				continue
+			}
+			b.block(paragraphStyle, n.Pos, fmt.Sprintf("#pm-p(%s)[%s]", quote(paragraphStyle), b.text(n.Children)))
+		case *ir.Heading:
+			// The library derives the style name from the level. The attributes
+			// print nothing; they are used from backlog 024 and 026 on.
+			b.block(fmt.Sprintf("h%d", n.Level), n.Pos, fmt.Sprintf("#pm-heading(%d)[%s]", n.Level, b.text(n.Children)))
+		default:
 			b.unsupported(n)
-			continue
 		}
-		b.paragraph(p)
 	}
 }
 
-func (b *bodyWriter) paragraph(p *ir.Paragraph) {
+// text returns the markup of inline content.
+func (b *bodyWriter) text(nodes []ir.Node) string {
 	// Text nodes are joined before escaping, because white space at the end
 	// of one and at the start of the next could form a blank line.
 	var text strings.Builder
-	for _, n := range p.Children {
+	for _, n := range nodes {
 		if t, ok := n.(*ir.Text); ok {
 			text.WriteString(t.Value)
 		} else {
 			b.unsupported(n)
 		}
 	}
-	b.block(p.Pos, fmt.Sprintf("#pm-p(%s)[%s]", quote(paragraphStyle), escape(text.String())))
+	return escape(text.String())
 }
 
-// block writes the code of one block after a blank line, and maps its lines to
-// pos (INV-BE-7).
-func (b *bodyWriter) block(pos ir.Pos, code string) {
+// block writes the code of one block of the named style after a blank line, and
+// maps its lines to pos (INV-BE-7). Between two blocks it first writes their gap
+// on a line of its own (INV-BE-3).
+func (b *bodyWriter) block(name string, pos ir.Pos, code string) {
+	if b.prev != "" {
+		gap := style.Gap(b.named(b.prev), b.named(name))
+		b.write(fmt.Sprintf("\n#v(%s, weak: true)\n", length(gap)))
+	}
+	b.prev = name
 	b.write("\n")
 	first := b.line + 1
 	b.write(code + "\n")
 	b.sourceMap.add(first, b.line, pos)
+}
+
+func (b *bodyWriter) named(name string) style.Named {
+	return style.Named{Name: name, Style: b.styles[name]}
 }
 
 func (b *bodyWriter) write(s string) {
@@ -129,8 +151,6 @@ func (b *bodyWriter) unsupported(n ir.Node) {
 // describe names a node in the words of the user documentation.
 func describe(n ir.Node) string {
 	switch n := n.(type) {
-	case *ir.Heading:
-		return "a heading"
 	case *ir.Paragraph:
 		if n.Indent {
 			return "a paragraph indented with a TAB"

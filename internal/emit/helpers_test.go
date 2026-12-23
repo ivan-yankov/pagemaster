@@ -57,8 +57,10 @@ func emitFiles(t *testing.T, files ...md.File) *Output {
 func emitContent(t *testing.T, c *md.Content, cfg *config.Resolved) *Output {
 	t.Helper()
 	for _, n := range c.Doc.Children {
-		if _, ok := n.(*ir.Paragraph); !ok {
-			t.Fatalf("%s: the test source has a %T; it must be plain paragraphs", n.Position(), n)
+		switch n.(type) {
+		case *ir.Paragraph, *ir.Heading:
+		default:
+			t.Fatalf("%s: the test source has a %T; it must be plain paragraphs and headings", n.Position(), n)
 		}
 	}
 	res, err := resolve.Check(c.Doc, c.Labels, nil, cfg)
@@ -113,10 +115,28 @@ func typstBin(t *testing.T) string {
 }
 
 // compile writes the generated files, with some of them replaced, and compiles
-// main.typ. A failed assertion in a replaced file fails the test.
-func compile(t *testing.T, bin string, out *Output, replace map[string]string) {
+// main.typ. A failed assertion in a replaced file fails the test. Only the fonts
+// in fontPaths and the ones embedded in Typst are used.
+func compile(t *testing.T, bin string, out *Output, replace map[string]string, fontPaths ...string) {
 	t.Helper()
-	root := t.TempDir()
+	_, err := typst.Compile(bin, typst.CompileOptions{
+		Root: writeBuild(t, out, replace), FontPaths: fontPaths, IgnoreSystemFonts: true,
+		Input: "build/main.typ", Output: "build/out.pdf",
+	})
+	var ce *typst.CompileError
+	if errors.As(err, &ce) {
+		t.Fatalf("Typst rejects the output:\n%s", ce.Stderr)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// writeBuild writes the generated files, with some of them replaced, to build/
+// in a new directory and returns that directory.
+func writeBuild(t *testing.T, out *Output, replace map[string]string) (root string) {
+	t.Helper()
+	root = t.TempDir()
 	write := func(name, data string) {
 		path := filepath.Join(root, "build", name)
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -132,16 +152,7 @@ func compile(t *testing.T, bin string, out *Output, replace map[string]string) {
 	for name, data := range replace {
 		write(name, data)
 	}
-	_, err := typst.Compile(bin, typst.CompileOptions{
-		Root: root, IgnoreSystemFonts: true, Input: "build/main.typ", Output: "build/out.pdf",
-	})
-	var ce *typst.CompileError
-	if errors.As(err, &ce) {
-		t.Fatalf("Typst rejects the output:\n%s", ce.Stderr)
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
+	return root
 }
 
 // probeLibrary replaces pgm.typ. Its pm-p records what Typst understood of a
@@ -156,6 +167,7 @@ const probeLibrary = `
   else { "<" + f + ">" }
 }
 #let pm-p(..args) = [#metadata(plain(args.pos().last()))<probe>]
+#let pm-heading = pm-p
 `
 
 // probeMain replaces main.typ and compares the paragraphs with want.json.

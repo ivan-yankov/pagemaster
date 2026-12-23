@@ -74,7 +74,11 @@ func TestNotEmittedYet(t *testing.T) {
 		name string
 		node ir.Node
 	}{
-		{"heading", &ir.Heading{Pos: outer, Level: 1, Children: []ir.Node{textNode(inner)}}},
+		{"fenced div", &ir.Div{Pos: outer, Children: []ir.Node{&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner)}}}}},
+		// The heading itself is emitted, so the node inside is reported.
+		{"emphasis in a heading", &ir.Heading{Pos: inner, Level: 1, Children: []ir.Node{
+			textNode(inner), &ir.Emphasis{Pos: outer, Children: []ir.Node{textNode(inner)}},
+		}}},
 		// Only the outermost node is reported.
 		{"blockquote with an unsupported node inside", &ir.Blockquote{Pos: outer, Children: children}},
 		{"list with an unsupported node inside", &ir.List{Pos: outer, Children: []ir.Node{&ir.ListItem{Pos: inner, Children: children}}}},

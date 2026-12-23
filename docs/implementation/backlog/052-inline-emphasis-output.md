@@ -33,7 +33,7 @@ Today `internal/md` parses the three forms to `ir.Emphasis`, `ir.Strong` and `ir
   - the hint (suggested: close the marker, or write a backslash before each character for literal text)
   - the IR after the error (suggested: the characters stay as literal text and reading continues, as for INV-SRC-9)
   - whether the rule becomes part of INV-SRC-9 or a new invariant
-- Doc 08, Emission rules: the Typst form of the three nodes, and the names of new library functions, if any. Also the effect inside a style that is already bold, italic or underlined (Typst's `emph` toggles italic, so italic text in an italic style becomes upright).
+- Doc 08, Emission rules: the Typst form of the three nodes (bold is already decided there: `text(weight: "bold")`, not `strong`), and the names of new library functions, if any. Also the effect inside a style that is already bold, italic or underlined (Typst's `emph` toggles italic, so italic text in an italic style becomes upright).
 - Doc 00: a decision log entry for the error rule, with the rejected alternatives.
 
 ## Scope

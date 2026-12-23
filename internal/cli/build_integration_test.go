@@ -63,10 +63,60 @@ func TestIntegrationReproducibleBuild(t *testing.T) {
 	}
 }
 
+// A document with several styles builds without a message and embeds the font of
+// each style. Only fonts embedded in Typst are used.
+func TestIntegrationSeveralStyles(t *testing.T) {
+	realTypst(t)
+	dir := newProject(t, map[string]string{
+		"pgm.yml": "language: bg\ncontent: [main.md]\nfonts: { ignore_system: true }\n",
+		"styles.yml": `styles:
+  body:
+    font: { family: "Libertinus Serif", color: "#202020" }
+    spacing: { after_other: 4pt }
+  h2:
+    font: { family: "DejaVu Sans Mono", background: "#ffeecc" }
+    underline: true
+  h3:
+    font: { family: "Libertinus Serif" }
+    bold: false
+    italic: true
+    align: center
+`,
+		"main.md": "# Глава\n\nПърви абзац.\n\nВтори абзац.\n\n## Раздел\n\nТрети абзац.\n\n### Точка\n\nКрай.\n",
+	})
+	if stderr := build(t, ExitOK, dir); stderr != "" {
+		t.Errorf("messages:\n%s", stderr)
+	}
+	path := filepath.Join(dir, "build", "document.pdf")
+	pdf, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, font := range []string{
+		"LibertinusSerif-Regular", "LibertinusSerif-Bold", "LibertinusSerif-Italic", "DejaVuSansMono-Bold",
+	} {
+		if !regexp.MustCompile(`/FontName/[A-Z]{6}\+` + font + `\b`).Match(pdf) {
+			t.Errorf("the PDF does not embed %s", font)
+		}
+	}
+
+	tool, err := exec.LookPath("pdftotext")
+	if err != nil {
+		t.Skip("pdftotext is not installed; the text of the PDF is not checked")
+	}
+	text, err := exec.Command(tool, "-enc", "UTF-8", path, "-").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "Глава Първи абзац. Втори абзац. Раздел Трети абзац. Точка Край."
+	if got := strings.Join(strings.Fields(string(text)), " "); !strings.HasPrefix(got, want) {
+		t.Errorf("text = %q, want %q", got, want)
+	}
+}
+
 // The real Typst reports a missing font family as a warning; the text is kept
 // in a fallback font (doc 10).
 func TestIntegrationMissingFont(t *testing.T) {
-	t.Skip("the font family of a style is applied from task 023 on")
 	realTypst(t)
 	dir := newProject(t, map[string]string{
 		"pgm.yml":    "language: bg\ncontent: [main.md]\nfonts: { ignore_system: true }\n",
@@ -111,7 +161,9 @@ exec '` + bin + `' "$@" --ignore-embedded-fonts
 		"pgm.yml": "language: bg\ncontent: [main.md]\nfonts: { ignore_system: true }\n",
 		"main.md": "текст\n",
 	})
-	wantOutput(t, build(t, ExitUser, "--typst-path", wrapper, dir), noFontMessage)
+	// Typst also warns about each family of the styles that it does not find.
+	const missing = `(?:.+: warning W-FONT-MISSING: .+\n)*`
+	wantOutput(t, build(t, ExitUser, "--typst-path", wrapper, dir), missing+noFontMessage+missing)
 	if isFile(filepath.Join(dir, "build", "document.pdf")) {
 		t.Error("there is a PDF")
 	}

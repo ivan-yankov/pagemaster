@@ -13,6 +13,7 @@ Numbered display equations, captioned figures and tables, appendices, cross-refe
 - Display equation centred, number at the right margin, optional label, `{-}`
 - Figure/table/scheme counters, captions with localized label and `caption_sep`
 - `{appendix}` switch; `{@label}` references using `refs.<kind>` formats
+- Heading labels attached to the native heading element (doc 08 INV-BE-4); 023 accepts them without emitting them
 
 ## Acceptance (each item is a test or a verifiable result)
 

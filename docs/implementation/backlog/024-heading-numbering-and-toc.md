@@ -8,6 +8,8 @@
 
 Numbered headings with hanging layout and `{toc}`.
 
+Until this task is done, a numbered heading prints no number (023), so no release may be made between 023 and 024.
+
 ## Scope
 
 - Native headings with numbering functions generated from patterns (or the fallback decided in task 002)

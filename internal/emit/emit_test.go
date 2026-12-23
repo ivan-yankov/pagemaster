@@ -184,7 +184,7 @@ func TestINV_BE_6(t *testing.T) {
 // block, also when the word is on a later line of the block (doc 08).
 func TestINV_BE_7(t *testing.T) {
 	out := emitFiles(t,
-		md.File{Name: "main.md", Src: []byte("---\ntitle: T\n---\n\nalfa text\nbravo = text\n\n\n\ndelta\n")},
+		md.File{Name: "main.md", Src: []byte("---\ntitle: T\n---\n\nalfa text\nbravo = text\n\n\n\ndelta\n\n# hotel\n")},
 		md.File{Name: "chapters/01.md", Src: []byte("golf\n\nkilo ]\n#x lima\nmike\n")},
 		md.File{Name: "chapters/02.md", Src: []byte("\n\ntango\n")},
 	)
@@ -192,7 +192,7 @@ func TestINV_BE_7(t *testing.T) {
 		file string
 		line int
 	}{
-		"alfa": {"main.md", 5}, "bravo": {"main.md", 5}, "delta": {"main.md", 10},
+		"alfa": {"main.md", 5}, "bravo": {"main.md", 5}, "delta": {"main.md", 10}, "hotel": {"main.md", 12},
 		"golf": {"chapters/01.md", 1}, "kilo": {"chapters/01.md", 3},
 		"lima": {"chapters/01.md", 3}, "mike": {"chapters/01.md", 3},
 		"tango": {"chapters/02.md", 3},
@@ -216,6 +216,23 @@ func TestINV_BE_7(t *testing.T) {
 		if !seen[word] {
 			t.Errorf("%s is not in body.typ", word)
 		}
+	}
+	// The line of a gap stands alone and has no position (doc 08).
+	gaps := 0
+	for i, line := range body {
+		if !anyV.MatchString(line) {
+			continue
+		}
+		gaps++
+		if !regexp.MustCompile(`^#` + weakV.String() + `$`).MatchString(line) {
+			t.Errorf("line %d of body.typ, %q, has more than the gap", i+1, line)
+		}
+		if pos, ok := out.SourceMap.Lookup(i + 1); ok {
+			t.Errorf("line %d of body.typ, %q, maps to %v, want no position", i+1, line, pos)
+		}
+	}
+	if gaps != 5 {
+		t.Errorf("%d lines with a gap, want 5 between 6 blocks", gaps)
 	}
 	for _, line := range []int{-1, 0, len(body) + 1} {
 		if pos, ok := out.SourceMap.Lookup(line); ok {

@@ -1,0 +1,3 @@
+styles:
+  body: { align: left, line_gap: 0pt, font: { size: 24pt, background: "#fff2cc" }, spacing: { before_same: 0pt, before_other: 0pt, after_same: 0pt, after_other: 0pt } }
+  h1: { italic: true, font: { size: 24pt, background: "#cfe2f3" }, spacing: { before_other: 0pt, after_other: 0pt } }

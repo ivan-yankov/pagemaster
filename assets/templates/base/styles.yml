@@ -24,7 +24,7 @@ styles:
     underline: false
     align: justify
     spacing: { before_same: 0pt, before_other: 0pt, after_same: 6pt, after_other: 6pt }
-    line_gap: 0.19em
+    line_gap: 0.17em
     tab_size: 1.5em
     keep_with_next: false
     keep_together: false

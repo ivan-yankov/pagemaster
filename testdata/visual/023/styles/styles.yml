@@ -1,0 +1,5 @@
+styles:
+  body: { font: { background: "#fff2cc" } }
+  h1: { align: center, underline: true, font: { size: 20pt, color: "#1f4e9e" } }
+  h2: { align: right, bold: false, italic: true, font: { color: "#b00020" } }
+  h3: { font: { family: "DejaVu Sans Mono", background: "#d9ead3" } }
