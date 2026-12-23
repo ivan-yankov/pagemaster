@@ -31,3 +31,12 @@ Final report (short):
 - reviewer verdict (if any)
 - unticked acceptance boxes and why
 - Follow-ups: read the `## Follow-ups` section back from the task file and quote it verbatim with the file path (write "none" if empty); list the `new-task` lines separately. Nothing may be left only in the chat.
+- Manual check card: if the task produces visible output (PDF, CLI output, error messages), add a section titled "Manual check card" with a table with exactly these columns:
+
+  | # | command to run | what I must see | file to open |
+  |---|---|---|---|
+
+  - "command to run" is exact and runs from the repo root; "what I must see" is concrete and one line; "file to open" is filled only if there is one.
+  - Max 5 rows. Only things a human must judge by eye; do not list what tests already check.
+  - The commands must already exist. If one is missing, create a script under `scripts/` (allowed even if outside the task's Scope) and run it once yourself to confirm that it works.
+  - If the task has nothing to check by eye, write "No manual check" instead of the table.
