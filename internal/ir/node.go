@@ -120,7 +120,8 @@ type MathInline struct {
 	Source string
 }
 
-// MathDisplay is `$$...$$`; Source is unaltered (INV-SRC-7).
+// MathDisplay is `$$...$$`; Source is the Typst math text, unaltered except
+// that whitespace next to the delimiters is trimmed (INV-SRC-7).
 type MathDisplay struct {
 	Pos    Pos
 	Source string

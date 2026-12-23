@@ -26,7 +26,7 @@ func Parse(src []byte, file string) (*ir.Document, error) {
 }
 
 // parse builds the IR of one content file without registering labels. It
-// returns the fenced div and directive errors with the document. One leading
+// returns the fenced div, directive and math errors with the document. One leading
 // byte order mark is ignored and not counted in positions (doc 03).
 func parse(src []byte, file string) (*ir.Document, config.Errors) {
 	src = bytes.TrimPrefix(src, []byte("\xEF\xBB\xBF"))
@@ -55,7 +55,7 @@ const (
 	kindPlain blockKind = iota
 	// kindIndented opens at any indentation; the wrapped parser already
 	// reads its marker at the block offset (ATX headings, divs,
-	// directives, paragraphs).
+	// directives, display math, paragraphs).
 	kindIndented
 	// kindFence is kindIndented plus a closing fence at any indentation.
 	kindFence
@@ -75,7 +75,8 @@ const (
 //     CommonMark constructs not in the dialect);
 //   - no thematic break parser (the line stays text);
 //   - no link reference definitions, which would silently drop lines;
-//   - code spans give ir.Code (doc 03, Elements: Inline code).
+//   - code spans give ir.Code (doc 03, Elements: Inline code);
+//   - math is captured before emphasis (INV-SRC-7).
 func newParser(st *state) parser.Parser {
 	wrap := func(bp parser.BlockParser, prio int, kind blockKind) util.PrioritizedValue {
 		return util.Prioritized(&trackingParser{BlockParser: bp, st: st, kind: kind}, prio)
@@ -90,10 +91,12 @@ func newParser(st *state) parser.Parser {
 			wrap(parser.NewBlockquoteParser(), 800, kindQuote),
 			wrap(divParser{}, 900, kindIndented),
 			wrap(directiveParser{}, 950, kindIndented),
+			wrap(mathDisplayParser{}, 960, kindIndented),
 			wrap(parser.NewParagraphParser(), 1000, kindIndented),
 		),
 		parser.WithInlineParsers(
 			util.Prioritized(parser.NewCodeSpanParser(), 100),
+			util.Prioritized(mathInlineParser{}, 200),
 			util.Prioritized(parser.NewEmphasisParser(), 500),
 		),
 	)
@@ -369,6 +372,8 @@ func (c *converter) block(n ast.Node) ir.Node {
 		return nil
 	case *directiveNode:
 		return c.directive(n)
+	case *mathDisplayNode:
+		return c.mathDisplay(n)
 	case *ast.FencedCodeBlock:
 		var body []byte
 		lines := n.Lines()
@@ -465,6 +470,8 @@ func (c *converter) inline(n ast.Node) []ir.Node {
 		// CommonMark: line endings inside a code span become spaces.
 		v = bytes.ReplaceAll(v, []byte("\n"), []byte(" "))
 		return []ir.Node{&ir.Code{Pos: c.pos(c.inlineStart(n)), Text: string(v)}}
+	case *mathInlineNode:
+		return []ir.Node{&ir.MathInline{Pos: c.pos(n.start), Source: string(n.body)}}
 	case *ast.Emphasis:
 		off := c.inlineStart(n)
 		p := c.pos(off)
@@ -521,6 +528,8 @@ func (c *converter) inlineStart(n ast.Node) int {
 	switch n := n.(type) {
 	case *ast.Text:
 		return n.Segment.Start
+	case *mathInlineNode:
+		return n.start
 	case *ast.Emphasis:
 		if f := n.FirstChild(); f != nil {
 			return c.inlineStart(f) - n.Level
@@ -556,6 +565,8 @@ func (c *converter) inlineEnd(n ast.Node) int {
 	switch n := n.(type) {
 	case *ast.Text:
 		return n.Segment.Stop
+	case *mathInlineNode:
+		return n.stop
 	case *ast.Emphasis:
 		if l := n.LastChild(); l != nil {
 			return c.inlineEnd(l) + n.Level

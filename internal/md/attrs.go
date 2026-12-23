@@ -61,21 +61,30 @@ func ParseAttrs(s string) (a ir.Attrs, ok bool) {
 // global across content files (doc 03, Multi-file content). Every label
 // defined by an attribute set is added to labels at the position of the
 // element that carries it. Label errors (E-SRC-LABEL-SYNTAX,
-// E-SRC-LABEL-DUPLICATE), fenced div errors (E-SRC-DIV-*) and directive
-// errors (E-SRC-DIRECTIVE) are collected in source order and returned
-// together as config.Errors; the document is still returned.
+// E-SRC-LABEL-DUPLICATE), fenced div errors (E-SRC-DIV-*), directive
+// errors (E-SRC-DIRECTIVE) and math errors (E-SRC-MATH-*) are collected in
+// source order and returned together as config.Errors; the document is still returned.
 func ParseWithLabels(src []byte, file string, labels *ir.Labels) (*ir.Document, error) {
 	doc, errs := parse(src, file)
 	ir.Walk(doc, func(n ir.Node) bool {
-		if h, ok := n.(*ir.Heading); ok && h.Attrs.ID != "" {
-			if err := labels.Add(h.Attrs.ID, h.Pos); err != nil {
-				var ce *config.Error
-				if errors.As(err, &ce) {
-					errs = append(errs, ce)
-				} else {
-					errs = append(errs, &config.Error{File: h.Pos.File, Line: h.Pos.Line,
-						Col: h.Pos.Col, Code: ir.CodeLabelSyntax, Message: err.Error()})
-				}
+		var id string
+		switch n := n.(type) {
+		case *ir.Heading:
+			id = n.Attrs.ID
+		case *ir.MathDisplay:
+			id = n.Attrs.ID
+		}
+		if id == "" {
+			return true
+		}
+		if err := labels.Add(id, n.Position()); err != nil {
+			var ce *config.Error
+			if errors.As(err, &ce) {
+				errs = append(errs, ce)
+			} else {
+				p := n.Position()
+				errs = append(errs, &config.Error{File: p.File, Line: p.Line,
+					Col: p.Col, Code: ir.CodeLabelSyntax, Message: err.Error()})
 			}
 		}
 		return true
@@ -95,7 +104,7 @@ func ParseWithLabels(src []byte, file string, labels *ir.Labels) (*ir.Document, 
 // the byte offset where the element's own content ends (the set and the
 // whitespace before it are cut). ok is false when the line does not end in
 // a well-formed set, when its `{` is backslash-escaped, or when it lies
-// inside a code span; the source then stays literal text.
+// inside a code span or inline math; the source then stays literal text.
 func (c *converter) trailingAttrs(n ast.Node) (a ir.Attrs, cut int, ok bool) {
 	lines := n.Lines()
 	if lines.Len() == 0 {
@@ -125,7 +134,7 @@ func (c *converter) trailingAttrs(n ast.Node) (a ir.Attrs, cut int, ok bool) {
 		return ir.Attrs{}, 0, false
 	}
 	brace := seg.Start + open
-	if c.inCodeSpan(n, brace) {
+	if c.inVerbatim(n, brace) {
 		return ir.Attrs{}, 0, false
 	}
 	cut = open
@@ -135,17 +144,18 @@ func (c *converter) trailingAttrs(n ast.Node) (a ir.Attrs, cut int, ok bool) {
 	return a, seg.Start + cut, true
 }
 
-// inCodeSpan reports whether byte offset off lies inside a code span among
-// the inline descendants of n.
-func (c *converter) inCodeSpan(n ast.Node, off int) bool {
+// inVerbatim reports whether byte offset off lies inside a code span or
+// inline math among the inline descendants of n.
+func (c *converter) inVerbatim(n ast.Node, off int) bool {
 	for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
-		if _, ok := ch.(*ast.CodeSpan); ok {
+		switch ch.(type) {
+		case *ast.CodeSpan, *mathInlineNode:
 			if off >= c.inlineStart(ch) && off < c.inlineEnd(ch) {
 				return true
 			}
 			continue
 		}
-		if c.inCodeSpan(ch, off) {
+		if c.inVerbatim(ch, off) {
 			return true
 		}
 	}

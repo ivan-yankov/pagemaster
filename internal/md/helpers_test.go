@@ -82,6 +82,10 @@ func label(n ir.Node) string {
 		return fmt.Sprintf("CodeBlock lang=%q text=%q", n.Lang, n.Text)
 	case *ir.Directive:
 		return fmt.Sprintf("Directive %s %q", n.Name, n.Args)
+	case *ir.MathInline:
+		return fmt.Sprintf("MathInline %q", n.Source)
+	case *ir.MathDisplay:
+		return fmt.Sprintf("MathDisplay %s %q", fmtAttrs(n.Attrs), n.Source)
 	}
 	return fmt.Sprintf("%T", n)
 }

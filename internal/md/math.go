@@ -1,0 +1,207 @@
+package md
+
+import (
+	"bytes"
+	"fmt"
+
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
+
+	"github.com/ivan-yankov/pagemaster/internal/ir"
+)
+
+// Math error codes (doc 03, Math capture rules).
+const (
+	CodeMathUnclosed = "E-SRC-MATH-UNCLOSED"
+	CodeMathSyntax   = "E-SRC-MATH-SYNTAX"
+)
+
+// mathSpace is the whitespace of the math capture rules. Other Unicode
+// spaces are content.
+const mathSpace = " \t\r\n"
+
+var (
+	kindMathDisplay = ast.NewNodeKind("MathDisplay")
+	kindMathInline  = ast.NewNodeKind("MathInline")
+)
+
+// unescapedDollar returns the index of the first `$` in b that is not
+// escaped by a backslash, or -1.
+func unescapedDollar(b []byte) int {
+	for i := 0; i < len(b); i++ {
+		switch b[i] {
+		case '\\':
+			i++
+		case '$':
+			return i
+		}
+	}
+	return -1
+}
+
+// mathDisplayNode is a display formula in the goldmark tree. It keeps its
+// text itself, not as source segments, so goldmark never reads it as inline
+// content.
+type mathDisplayNode struct {
+	ast.BaseBlock
+	// body is the text between the delimiters, without container markers
+	// and container indentation.
+	body []byte
+	// rest is what follows the closing delimiter on its line, without
+	// surrounding whitespace.
+	rest string
+	// closed is set when the closing delimiter is read.
+	closed bool
+	// single is set when body has an unescaped `$`.
+	single bool
+}
+
+func (n *mathDisplayNode) Kind() ast.NodeKind { return kindMathDisplay }
+
+func (n *mathDisplayNode) Dump(source []byte, level int) {
+	ast.DumpHelper(n, source, level, map[string]string{"Body": string(n.body), "Rest": n.rest}, nil)
+}
+
+// read adds one line, or the part of it after the opening delimiter, to the
+// formula, up to the closing delimiter.
+func (n *mathDisplayNode) read(line []byte) {
+	for i := 0; ; {
+		j := unescapedDollar(line[i:])
+		if j < 0 {
+			n.body = append(n.body, line...)
+			return
+		}
+		i += j + 1
+		if i < len(line) && line[i] == '$' {
+			n.body = append(n.body, line[:i-1]...)
+			n.rest = string(bytes.Trim(line[i+1:], mathSpace))
+			n.closed = true
+			return
+		}
+		n.single = true
+	}
+}
+
+// mathDisplayParser is the block parser of display math. Any line that
+// starts with `$$` opens a formula; faults are reported at conversion.
+type mathDisplayParser struct{}
+
+func (mathDisplayParser) Trigger() []byte { return []byte{'$'} }
+
+func (mathDisplayParser) Open(_ ast.Node, reader text.Reader, pc parser.Context) (ast.Node, parser.State) {
+	line, _ := reader.PeekLine()
+	pos := pc.BlockOffset()
+	if pos < 0 || !bytes.HasPrefix(line[pos:], []byte("$$")) {
+		return nil, parser.NoChildren
+	}
+	n := &mathDisplayNode{}
+	n.read(line[pos+2:])
+	return n, parser.NoChildren
+}
+
+func (mathDisplayParser) Continue(node ast.Node, reader text.Reader, _ parser.Context) parser.State {
+	n := node.(*mathDisplayNode)
+	line, _ := reader.PeekLine()
+	if n.closed || util.IsBlank(line) {
+		return parser.Close
+	}
+	n.read(line)
+	// goldmark tries to open a block on what is left of a closing line.
+	reader.AdvanceToEOL()
+	if n.closed {
+		return parser.Close
+	}
+	return parser.Continue | parser.NoChildren
+}
+
+func (mathDisplayParser) Close(ast.Node, text.Reader, parser.Context) {}
+
+func (mathDisplayParser) CanInterruptParagraph() bool { return true }
+
+func (mathDisplayParser) CanAcceptIndentedLine() bool { return true }
+
+// mathDisplay converts a display formula and reports at most one math
+// error. Text after the formula that is not one attribute set is dropped as
+// a whole.
+func (c *converter) mathDisplay(n *mathDisplayNode) ir.Node {
+	m := &ir.MathDisplay{Pos: c.pos(c.blockPos(n)), Source: string(bytes.Trim(n.body, mathSpace))}
+	attrsOK := true
+	if n.rest != "" {
+		m.Attrs, attrsOK = ParseAttrs(n.rest)
+	}
+	switch {
+	case !n.closed:
+		c.addError(m.Pos, CodeMathUnclosed, "display math is never closed",
+			`add "$$" after the formula, before any blank line and in the same list item, blockquote or div`)
+	case n.single:
+		c.addError(m.Pos, CodeMathSyntax, `single "$" inside display math`,
+			`write "\$" for a dollar sign, or remove the "$"`)
+	case m.Source == "":
+		c.addError(m.Pos, CodeMathSyntax, "display math is empty",
+			`write the formula between "$$" and "$$", or remove both`)
+	case !attrsOK:
+		c.addError(m.Pos, CodeMathSyntax, fmt.Sprintf("unexpected %q after display math", n.rest),
+			`only one attribute set may follow, for example "$$ x $$ {#eq:name}"; put other text on the next line`)
+	}
+	return m
+}
+
+// mathInlineNode is an inline formula in the goldmark tree. start and stop
+// are the source offsets of the formula with its delimiters.
+type mathInlineNode struct {
+	ast.BaseInline
+	body        []byte
+	start, stop int
+}
+
+func (n *mathInlineNode) Kind() ast.NodeKind { return kindMathInline }
+
+func (n *mathInlineNode) Dump(source []byte, level int) {
+	ast.DumpHelper(n, source, level, map[string]string{"Body": string(n.body)}, nil)
+}
+
+// mathInlineParser is the inline parser of `$...$`. goldmark does not call
+// it for an escaped `$`.
+type mathInlineParser struct{}
+
+func (mathInlineParser) Trigger() []byte { return []byte{'$'} }
+
+// Parse returns nil when the `$` is literal text; goldmark then restores
+// the reader and goes on after it.
+func (mathInlineParser) Parse(_ ast.Node, block text.Reader, _ parser.Context) ast.Node {
+	line, seg := block.PeekLine()
+	run := len(line) - len(bytes.TrimLeft(line, "$"))
+	if run > 1 {
+		// The run is consumed as one text, so its last `$` cannot open.
+		block.Advance(run)
+		return ast.NewTextSegment(seg.WithStop(seg.Start + run))
+	}
+	if len(line) == 1 || isMathSpace(line[1]) {
+		return nil
+	}
+	n := &mathInlineNode{start: seg.Start}
+	block.Advance(1)
+	for {
+		line, seg = block.PeekLine()
+		if line == nil {
+			return nil
+		}
+		i := unescapedDollar(line)
+		if i < 0 {
+			n.body = append(n.body, line...)
+			block.AdvanceLine()
+			continue
+		}
+		n.body = append(n.body, line[:i]...)
+		if isMathSpace(n.body[len(n.body)-1]) || i+1 < len(line) && line[i+1] >= '0' && line[i+1] <= '9' {
+			return nil
+		}
+		n.stop = seg.Start + i + 1
+		block.Advance(i + 1)
+		return n
+	}
+}
+
+func isMathSpace(b byte) bool { return bytes.IndexByte([]byte(mathSpace), b) >= 0 }

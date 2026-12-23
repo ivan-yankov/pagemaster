@@ -5,7 +5,8 @@
 - Syntax is Typst math, passed through unchanged except for the wrapper (D-02). There is no converter in v1: `internal/emit/math.go` is the single place where math text is handled, so a LaTeX converter (FW-06) is added there.
 - `$x$` (no inner leading/trailing space rule from doc 03) emits Typst inline math.
 - `$$ x $$` emits a block equation in style `equation`, centred, numbered via `numbering.equation`.
-- `$$ x $$ {#eq:name}` adds a label. `$$ x $$ {-}` is unnumbered. `{-#...}` is not valid.
+- `$$ x $$ {#eq:name}` adds a label. `$$ x $$ {-}` is unnumbered. `{-#...}` is not valid (`E-SRC-MATH-SYNTAX`); write `{#eq:name -}`.
+- A label on display math must have kind `eq`. Another known kind is a kind mismatch, reported by `resolve` (INV-REF-3).
 - INV-REF-1: An unlabelled display formula is numbered but cannot be referenced.
 - INV-REF-2: The number is placed at the right margin, vertically centred on the formula.
 - Documentation must include a short Typst-vs-LaTeX math cheat sheet (user guide).
