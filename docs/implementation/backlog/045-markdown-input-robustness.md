@@ -80,23 +80,23 @@ Do not normalise CRLF for the whole source: math and raw Typst keep their line e
 
 Regression tests; each fails before the fix and passes after:
 
-- [ ] (a) `"    - # H\r\n    -\r\n    y\r\n"` does not panic and gives the same tree and positions as with LF
-- [ ] (a) `` "`a\r\nb`" `` gives Code text `a b`
-- [ ] (a) `` "\t```\n\tx\n\t```\n" `` gives CodeBlock text `x\n`
-- [ ] (b) `"T\n---"` and `"T\n==="` give one paragraph with both lines as text, and no heading
-- [ ] (b) `"* * *"` and `"- - -"` give one paragraph with that literal text, and no list
-- [ ] (c) An unclosed `/*` and an unclosed `"`, each in inline and in display math, give the doc 03 error at the doc 03 position
-- [ ] (c) The hint for `$$ "a$b" $$` does not suggest `\$` inside the string and gives the form from doc 03
+- [x] (a) `"    - # H\r\n    -\r\n    y\r\n"` does not panic and gives the same tree and positions as with LF
+- [x] (a) `` "`a\r\nb`" `` gives Code text `a b`
+- [x] (a) `` "\t```\n\tx\n\t```\n" `` gives CodeBlock text `x\n`
+- [x] (b) `"T\n---"` and `"T\n==="` give one paragraph with both lines as text, and no heading
+- [x] (b) `"* * *"` and `"- - -"` give one paragraph with that literal text, and no list
+- [x] (c) An unclosed `/*` and an unclosed `"`, each in inline and in display math, give the doc 03 error at the doc 03 position
+- [x] (c) The hint for `$$ "a$b" $$` does not suggest `\$` inside the string and gives the form from doc 03
 
 Further cases:
 
-- [ ] CRLF gives the same tree and positions as LF for: an empty item after a blank line (`-\r\n`), an empty item after an item that ends with a closed div (the second input in the Follow-ups of task 014), and inline code with a line end next to a backtick. A lone CR inside inline code is kept
-- [ ] Fence stripping as doc 03 says: a TAB-indented fence with deeper, less indented and space-indented content, and a TAB-indented fence in a list item and in a div. Raw Typst blocks give the same text as before
-- [ ] `---` and `===` after a footnote definition: after `[^1]: a` the line is text of the footnote's paragraph, as for any paragraph; after an empty definition (`[^1]:`) and after `[^1]: - x` it is a separate paragraph. No case gives a heading
-- [ ] `* * *` and `- - -` after a paragraph line, after a list item, directly after a list marker and in a blockquote are as doc 03 says. `- - a` and `* a` are still lists
-- [ ] Math without the new error: closed strings and comments, `\"` outside a string, `/*` inside a string, `"` inside a comment. An unclosed `/*` or `"` together with another math fault gives one error
-- [ ] The comments that call these cases open are updated (`TestDisabledConstructs`, `kindPlain`)
-- [ ] `go vet ./... && go test ./...` is green
+- [x] CRLF gives the same tree and positions as LF for: an empty item after a blank line (`-\r\n`), an empty item after an item that ends with a closed div (the second input in the Follow-ups of task 014), and inline code with a line end next to a backtick. A lone CR inside inline code is kept
+- [x] Fence stripping as doc 03 says: a TAB-indented fence with deeper, less indented and space-indented content, and a TAB-indented fence in a list item and in a div. Raw Typst blocks give the same text as before
+- [x] `---` and `===` after a footnote definition: after `[^1]: a` the line is text of the footnote's paragraph, as for any paragraph; after an empty definition (`[^1]:`) and after `[^1]: - x` it is a separate paragraph. No case gives a heading
+- [x] `* * *` and `- - -` after a paragraph line, after a list item, directly after a list marker and in a blockquote are as doc 03 says. `- - a` and `* a` are still lists
+- [x] Math without the new error: closed strings and comments, `\"` outside a string, `/*` inside a string, `"` inside a comment. An unclosed `/*` or `"` together with another math fault gives one error
+- [x] The comments that call these cases open are updated (`TestDisabledConstructs`, `kindPlain`)
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -107,3 +107,9 @@ INV-SRC-7, INV-SRC-8
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [x] (fixed) fix-now: `internal/md/math.go` `unclosedDelimiter` does not read an unmatched `*/` as one token, but doc 03 (Math capture rules) says comments are read as in Typst 0.15.1, which does. `$a *//* b$` gives no error although Typst sees an unclosed `/*` (pgm reads `*` and a `//` comment); `$a */* b$` gives `E-SRC-MATH-DELIMITER` for a comment that Typst does not see. Impact is small, because Typst itself rejects every unmatched `*/`. Skip both characters of `*/`, state it in doc 03 and add both inputs to `TestINV_SRC_7_Delimiters`
+- [x] (fixed) fix-now: doc 03 (Math capture rules) says strings and comments are read as in Typst 0.15.1, but `internal/md/math.go` `unclosedDelimiter` also applies the math rules inside embedded markup `#[...]` and raw text, where Typst has no strings. `$#[5" pipe]$` and ``$#`"`.text$`` compile in Typst 0.15.1 and were accepted before this task; now they give `E-SRC-MATH-DELIMITER`. Suggested: keep the code, state the limit in doc 03 (in markup write `\"`), and add a test that pins it
+- [ ] later: doc 03 names only `===` and `---` lines as setext underlines, but CommonMark also takes a single `=` or `-`. The code is right (`T\n-` and `T\n=` are one paragraph; `-` also follows from the empty item rule of INV-SRC-8) and `TestSetextIsText` pins it; say "one or more `=` or `-`" in CommonMark constructs not in the dialect
+- [ ] later: a line of many nested `- ` or `* ` markers takes about four times as long as before (20 KB, 10,000 levels: 2.6 s against 0.7 s). It was quadratic before too; `listReader.PeekLine` and `listMarker` in `internal/md/parse.go` now scan the rest of the line at every level. Not a problem for real documents; the `spacedMarkers` result could be kept per line
+- [ ] later: no test pins the text of an ordinary code block that is still open at the end of a file without a final newline: "```\nx" now gives `x`, before this task `x\n` (always with `E-SRC-CODE-UNCLOSED`). The new text is as in the source and as raw Typst already did; adding the newline back in `internal/md/fences.go` `converter.fenced` breaks no test. Add a case to `TestFencedCodeUnclosed`

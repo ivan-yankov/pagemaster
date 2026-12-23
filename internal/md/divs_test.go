@@ -668,24 +668,11 @@ func TestDivCRLF(t *testing.T) {
 			[]string{codeDivUnopened + "@2:1", codeDivUnopened + "@4:3"}},
 		{"invalid opening fence", "::: note\nx\n:::\n", docOf(node("Div {}", x)), at(codeDivSyntax, "1:1")},
 	}
-	checkMathErrors(t, tests)
-	for _, tc := range tests {
-		t.Run(tc.name+" with CRLF", func(t *testing.T) {
-			src := strings.ReplaceAll(tc.src, "\n", "\r\n")
-			lfDoc, _, lfErrs := parseLabels(t, tc.src, "t.md")
-			doc, _, errs := parseLabels(t, src, "t.md")
-			if got, want := dumpDivs(doc, true), dumpDivs(lfDoc, true); got != want {
-				t.Errorf("source: %q\ngot:\n%s\nwant:\n%s", src, got, want)
-			}
-			if got, want := fmt.Sprint(errs), fmt.Sprint(lfErrs); got != want {
-				t.Errorf("source: %q\nerrors = %s, want %s", src, got, want)
-			}
-		})
-	}
+	checkCRLF(t, tests)
 }
 
-// A line of `-` or `=` directly after a fence has no text to underline, so
-// it is paragraph text and makes no heading.
+// A line of `-` or `=` directly after a fence is paragraph text, as anywhere
+// else (doc 03, CommonMark constructs not in the dialect).
 func TestDivUnderlineAfterFence(t *testing.T) {
 	for _, u := range []string{"---", "==="} {
 		checkDivs(t, []divCase{

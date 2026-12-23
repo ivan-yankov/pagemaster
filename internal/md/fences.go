@@ -28,8 +28,8 @@ type fence struct {
 	indent int    // columns before the opening fence, inside its container
 	info   string // trimmed info string
 	closed bool
-	// body is the content of a raw Typst block. goldmark's own lines keep
-	// a fence indentation that is a tab.
+	// body is the content without container markers and indentation.
+	// goldmark's own lines keep a fence indentation that is a tab.
 	body []byte
 }
 
@@ -56,8 +56,20 @@ func (f *fence) closedBy(rest []byte) bool {
 	return n >= f.length && util.IsBlank(rest[n:])
 }
 
-// read adds the current line to a raw block, without the indentation of the
-// opening fence.
+// next reads one line after the opening fence: the closing fence or content.
+func (f *fence) next(line []byte, reader text.Reader) parser.State {
+	if f.closedBy(bytes.TrimLeft(line, " \t")) {
+		f.closed = true
+		reader.AdvanceToEOL()
+		return parser.Close
+	}
+	f.read(reader)
+	reader.AdvanceToEOL()
+	return parser.Continue | parser.NoChildren
+}
+
+// read adds the current line to the content, without the indentation of the
+// opening fence (INV-SRC-8).
 func (f *fence) read(reader text.Reader) {
 	line, _ := reader.PeekLine()
 	pos, padding := indentPosition(line, reader.LineOffset(), f.indent)
@@ -77,10 +89,9 @@ func indentPosition(line []byte, column, width int) (pos, padding int) {
 }
 
 // skipItemIndent consumes the indentation of list item li on a blank line of
-// a raw block. goldmark would drop the whole line except its line feed.
+// a fenced block. goldmark would drop the whole line except its line feed.
 func (t *trackingParser) skipItemIndent(li *ast.ListItem, line []byte, reader text.Reader, pc parser.Context) bool {
-	f := t.st.fences[pc.LastOpenedBlock().Node]
-	if f == nil || !f.raw() {
+	if t.st.fences[pc.LastOpenedBlock().Node] == nil {
 		return false
 	}
 	reader.AdvanceAndSetPadding(indentPosition(line, reader.LineOffset(), li.Offset))
@@ -107,11 +118,5 @@ func (c *converter) fenced(n *ast.FencedCodeBlock) ir.Node {
 		c.addError(pos, CodeCodeUnclosed, "fenced code block is never closed",
 			"add a closing fence after its content, in the same list item, blockquote or div")
 	}
-	var body []byte
-	lines := n.Lines()
-	for i := 0; i < lines.Len(); i++ {
-		seg := lines.At(i)
-		body = append(body, seg.Value(c.src)...)
-	}
-	return &ir.CodeBlock{Pos: pos, Lang: lang, Text: string(body)}
+	return &ir.CodeBlock{Pos: pos, Lang: lang, Text: string(f.body)}
 }

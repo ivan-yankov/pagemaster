@@ -15,6 +15,7 @@ import (
 // mustParse parses src as file name and fails the test on error.
 func mustParse(t *testing.T, src, name string) *ir.Document {
 	t.Helper()
+	defer failOnPanic(t, src)
 	doc, err := Parse([]byte(src), name)
 	if err != nil {
 		t.Fatalf("Parse(%q) returned error: %v", src, err)
@@ -23,6 +24,38 @@ func mustParse(t *testing.T, src, name string) *ir.Document {
 		t.Fatalf("Parse(%q) returned nil document", src)
 	}
 	return doc
+}
+
+// failOnPanic, when deferred, turns a panic of the parser into a failure of
+// the current test, so the other cases still run.
+func failOnPanic(t *testing.T, src string) {
+	t.Helper()
+	if r := recover(); r != nil {
+		t.Fatalf("source: %q\nthe parser panicked: %v", src, r)
+	}
+}
+
+// checkCRLF runs checkMathErrors on every case, and checks that the source
+// with CRLF line ends gives the same tree, positions and errors.
+func checkCRLF(t *testing.T, tests []mathErrCase) {
+	t.Helper()
+	checkMathErrors(t, tests)
+	for _, tc := range tests {
+		t.Run(tc.name+" with CRLF", func(t *testing.T) {
+			src := strings.ReplaceAll(tc.src, "\n", "\r\n")
+			lfDoc, _, lfErrs := parseLabels(t, tc.src, "t.md")
+			doc, _, errs := parseLabels(t, src, "t.md")
+			if got := dumpDivs(doc, false); tc.tree != "" && got != tc.tree {
+				t.Errorf("source: %q\ngot:\n%s\nwant:\n%s", src, got, tc.tree)
+			}
+			if got, want := dumpDivs(doc, true), dumpDivs(lfDoc, true); got != want {
+				t.Errorf("source: %q\ngot:\n%s\nwant, as with LF:\n%s", src, got, want)
+			}
+			if got, want := fmt.Sprint(errs), fmt.Sprint(lfErrs); got != want {
+				t.Errorf("source: %q\nerrors = %s, want %s", src, got, want)
+			}
+		})
+	}
 }
 
 // dump renders the tree, one node per line, two spaces per depth. With

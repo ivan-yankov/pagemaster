@@ -96,7 +96,7 @@ const byteOrderMark = "\xEF\xBB\xBF"
 // not counted in positions (doc 03).
 func parse(src []byte, file string) (doc *ir.Document, dropped []ir.Node, errs config.Errors) {
 	src = bytes.TrimPrefix(src, []byte(byteOrderMark))
-	st := &state{blockPos: map[ast.Node]int{}, fences: map[ast.Node]*fence{}}
+	st := &state{blockPos: map[ast.Node]int{}, fences: map[ast.Node]*fence{}, codeSpans: map[ast.Node]codeSpan{}}
 	p := newParser(st)
 	root := p.Parse(text.NewReader(src))
 	c := &converter{src: src, file: file, lines: lineStarts(src), st: st, stop: -1}
@@ -106,13 +106,16 @@ func parse(src []byte, file string) (doc *ir.Document, dropped []ir.Node, errs c
 	return doc, c.dropped, c.errs
 }
 
-// state is filled by the block parser wrappers during one parse.
+// state is filled by the block parser wrappers and the code span parser
+// during one parse.
 type state struct {
 	// blockPos is the byte offset of the first non-whitespace character
 	// of the line where a block was opened (its marker, `>` or fence).
 	blockPos map[ast.Node]int
 	// fences has an entry for every fenced code block.
 	fences map[ast.Node]*fence
+	// codeSpans has an entry for every code span.
+	codeSpans map[ast.Node]codeSpan
 }
 
 // blockKind selects how a wrapped goldmark block parser treats leading
@@ -120,13 +123,11 @@ type state struct {
 type blockKind int
 
 const (
-	// kindPlain keeps goldmark's behaviour (setext headings).
-	kindPlain blockKind = iota
 	// kindIndented opens at any indentation; the wrapped parser already
 	// reads its marker at the block offset (ATX headings, divs,
 	// directives, display math, figures, tables, captions, footnote
 	// definitions).
-	kindIndented
+	kindIndented blockKind = iota
 	// kindParagraph is kindIndented, and may also start a new paragraph
 	// where a footnote definition cuts off the open one.
 	kindParagraph
@@ -146,7 +147,7 @@ const (
 //   - no HTML block, raw HTML, link or autolink parsers: those elements are
 //     not in the dialect, so their source stays literal text (doc 03,
 //     CommonMark constructs not in the dialect);
-//   - no thematic break parser (the line stays text);
+//   - no thematic break and no setext heading parser (the line stays text);
 //   - no link reference definitions, which would silently drop lines;
 //   - code spans give ir.Code (doc 03, Elements: Inline code);
 //   - math is captured before emphasis (INV-SRC-7);
@@ -158,7 +159,6 @@ func newParser(st *state) parser.Parser {
 	}
 	return parser.NewParser(
 		parser.WithBlockParsers(
-			wrap(parser.NewSetextHeadingParser(), 100, kindPlain),
 			wrap(parser.NewListParser(), 300, kindList),
 			wrap(parser.NewListItemParser(), 400, kindListItem),
 			wrap(parser.NewATXHeadingParser(), 600, kindIndented),
@@ -174,7 +174,7 @@ func newParser(st *state) parser.Parser {
 			wrap(parser.NewParagraphParser(), 1000, kindParagraph),
 		),
 		parser.WithInlineParsers(
-			util.Prioritized(parser.NewCodeSpanParser(), 100),
+			util.Prioritized(codeSpanParser{st}, 100),
 			util.Prioritized(mathInlineParser{}, 200),
 			util.Prioritized(imageInlineParser{}, 300),
 			util.Prioritized(bracketInlineParser{}, 310),
@@ -217,6 +217,7 @@ func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Con
 			return nil, parser.NoChildren
 		}
 		restore := skipIndent(reader, line, w, ws, true)
+		reader = listReader{reader}
 		// goldmark limits which lists may interrupt a paragraph of the same
 		// parent. The paragraph of a footnote definition continues like any
 		// other, so it counts as one.
@@ -232,6 +233,9 @@ func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Con
 		restore()
 	case kindListItem, kindQuote:
 		restore := skipIndent(reader, line, w, ws, t.kind == kindListItem)
+		if t.kind == kindListItem {
+			reader = listReader{reader}
+		}
 		node, st = t.BlockParser.Open(parent, reader, pc)
 		if node == nil {
 			restore()
@@ -285,6 +289,9 @@ func skipIndent(reader text.Reader, line []byte, w, ws int, tabs bool) func() {
 
 func (t *trackingParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {
 	line, _ := reader.PeekLine()
+	if t.kind == kindFence {
+		return t.st.fences[node].next(line, reader)
+	}
 	if util.IsBlank(line) {
 		if li, ok := node.(*ast.ListItem); ok && t.skipItemIndent(li, line, reader, pc) {
 			return parser.Continue | parser.HasChildren
@@ -315,24 +322,23 @@ func (t *trackingParser) Continue(node ast.Node, reader text.Reader, pc parser.C
 			if w > 3 && line[ws] == '>' {
 				reader.Advance(ws)
 			}
-		case kindFence:
-			if f := t.st.fences[node]; f.closedBy(line[ws:]) {
-				f.closed = true
-				reader.AdvanceToEOL()
-				return parser.Close
-			}
 		}
 	}
-	if f := t.st.fences[node]; f != nil && f.raw() {
-		f.read(reader)
+	if t.kind == kindList || t.kind == kindListItem {
+		reader = listReader{reader}
 	}
 	return t.BlockParser.Continue(node, reader, pc)
 }
 
 // listMarker reports whether line starts with a list marker: `-`, `*` or
 // `+`, or one to nine digits followed by `.` or `)`; the marker must be
-// followed by whitespace or the end of the line.
+// followed by whitespace or the end of the line, and the line is not a
+// spaced marker line. It must agree with goldmark's list item parser, which
+// panics when a list goes on with a line that is not an item.
 func listMarker(line []byte) (ordered bool, marker byte, ok bool) {
+	if spacedMarkers(line) {
+		return false, 0, false
+	}
 	i := 0
 	switch {
 	case len(line) > 0 && (line[0] == '-' || line[0] == '*' || line[0] == '+'):
@@ -347,10 +353,50 @@ func listMarker(line []byte) (ordered bool, marker byte, ok bool) {
 		i++
 		ordered = true
 	}
-	if i < len(line) && line[i] != ' ' && line[i] != '\t' && line[i] != '\n' && line[i] != '\r' {
+	if rest := line[i:]; len(rest) > 0 && bytes.IndexByte([]byte(" \t\n"), rest[0]) < 0 && !bytes.HasPrefix(rest, crlf) {
 		return false, 0, false
 	}
 	return ordered, line[i-1], true
+}
+
+var crlf = []byte("\r\n")
+
+// spacedMarkers reports whether line, after its leading whitespace, is three
+// or more `*`, or three or more `-`, separated by spaces or tabs. Such a line
+// is literal text (INV-SRC-8).
+func spacedMarkers(line []byte) bool {
+	line = bytes.TrimLeft(line, " \t")
+	if len(line) == 0 || line[0] != '*' && line[0] != '-' {
+		return false
+	}
+	marker, n := line[0], 0
+	for len(line) > 0 && line[0] == marker {
+		n++
+		rest := bytes.TrimLeft(line[1:], " \t")
+		if len(rest) == len(line)-1 {
+			line = rest
+			break // not separated from what follows
+		}
+		line = rest
+	}
+	return n >= 3 && (len(line) == 0 || line[0] == '\n' || bytes.Equal(line, crlf))
+}
+
+// listReader shows goldmark's list parsers a line as doc 03 reads it. They
+// do not know CRLF directly after a marker, nor that a spaced marker line is
+// text. Only the line they look at changes, never the source or a position.
+type listReader struct{ text.Reader }
+
+func (r listReader) PeekLine() ([]byte, text.Segment) {
+	line, seg := r.Reader.PeekLine()
+	_, ws := util.IndentWidth(line, 0)
+	if spacedMarkers(line) {
+		line = bytes.Clone(line)
+		line[ws] = 'x' // any character that is not a marker
+	} else if _, _, ok := listMarker(line[ws:]); ok && bytes.HasSuffix(line, crlf) {
+		line = append(bytes.Clone(line[:len(line)-len(crlf)]), '\n')
+	}
+	return line, seg
 }
 
 func (t *trackingParser) CanInterruptParagraph() bool {
@@ -358,7 +404,7 @@ func (t *trackingParser) CanInterruptParagraph() bool {
 }
 
 func (t *trackingParser) CanAcceptIndentedLine() bool {
-	return t.kind != kindPlain || t.BlockParser.CanAcceptIndentedLine()
+	return true
 }
 
 // converter turns the goldmark tree into IR nodes.
@@ -459,13 +505,7 @@ func (c *converter) block(n ast.Node) ir.Node {
 		}
 		return &ir.Paragraph{Pos: c.pos(off), Indent: c.indent(off), Children: c.inlines(n)}
 	case *ast.Heading:
-		off := c.blockPos(n)
-		if off < len(c.src) && c.src[off] != '#' && n.Lines().Len() > 0 {
-			// Setext heading: it starts at its first text line, not at
-			// the underline.
-			off = n.Lines().At(0).Start
-		}
-		h := &ir.Heading{Pos: c.pos(off), Level: n.Level}
+		h := &ir.Heading{Pos: c.pos(c.blockPos(n)), Level: n.Level}
 		if a, cut, ok := c.trailingAttrs(n); ok {
 			h.Attrs = a
 			c.stop = cut
@@ -580,16 +620,12 @@ func (c *converter) inline(n ast.Node) []ir.Node {
 		}
 		return []ir.Node{&ir.Text{Pos: c.pos(n.Segment.Start), Value: v}}
 	case *ast.CodeSpan:
-		var v []byte
-		for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
-			if t, ok := ch.(*ast.Text); ok {
-				v = append(v, t.Segment.Value(c.src)...)
-			}
-		}
-		// CommonMark: line endings inside a code span become spaces.
-		v = bytes.ReplaceAll(v, []byte("\n"), []byte(" "))
-		return []ir.Node{&ir.Code{Pos: c.pos(c.inlineStart(n)), Text: string(v)}}
+		code := c.st.codeSpans[n]
+		return []ir.Node{&ir.Code{Pos: c.pos(code.start), Text: code.text}}
 	case *mathInlineNode:
+		if fault := unclosedDelimiter(n.body); fault != nil {
+			c.addError(c.pos(n.start), CodeMathDelimiter, fault.message, fault.hint)
+		}
 		return []ir.Node{&ir.MathInline{Pos: c.pos(n.start), Source: string(n.body)}}
 	case *badMarkerNode:
 		return []ir.Node{c.badMarker(n)}
@@ -615,6 +651,65 @@ func (c *converter) inline(n ast.Node) []ir.Node {
 	}
 	// No other inline parser is enabled; keep any content as is.
 	return c.inlines(n)
+}
+
+// codeSpan is the source range of a code span, with its backticks, and its
+// text.
+type codeSpan struct {
+	span
+	text string
+}
+
+// codeSpanParser is the inline parser of code spans. goldmark's own parser
+// does not know CRLF when it strips the content.
+type codeSpanParser struct{ st *state }
+
+func (codeSpanParser) Trigger() []byte { return []byte{'`'} }
+
+func (p codeSpanParser) Parse(_ ast.Node, block text.Reader, _ parser.Context) ast.Node {
+	line, seg := block.PeekLine()
+	start, run := seg.Start, delimRun(line, 0)
+	block.Advance(run)
+	l, pos := block.Position()
+	var body []byte
+	for {
+		line, seg = block.PeekLine()
+		if line == nil {
+			// Not closed: the whole run is text.
+			block.SetPosition(l, pos)
+			return ast.NewTextSegment(text.NewSegment(start, start+run))
+		}
+		for i := 0; i < len(line); i++ {
+			if line[i] != '`' {
+				continue
+			}
+			n := delimRun(line, i)
+			if n == run {
+				n := ast.NewCodeSpan()
+				p.st.codeSpans[n] = codeSpan{
+					span: span{start: start, stop: seg.Start + i + run},
+					text: codeSpanText(append(body, line[:i]...)),
+				}
+				block.Advance(i + run)
+				return n
+			}
+			i += n - 1
+		}
+		body = append(body, line...)
+		block.AdvanceLine()
+	}
+}
+
+// codeSpanText applies the CommonMark rules to the content of a code span:
+// a line end is a space, and one space is stripped at both ends if both have
+// one and there is other content.
+func codeSpanText(body []byte) string {
+	body = bytes.ReplaceAll(body, crlf, []byte("\n"))
+	body = bytes.ReplaceAll(body, []byte("\n"), []byte(" "))
+	if !util.IsBlank(body) && body[0] == ' ' && body[len(body)-1] == ' ' {
+		body = body[1 : len(body)-1]
+	}
+	return string(body)
 }
 
 // literal applies the CommonMark text rules goldmark leaves to its
@@ -665,18 +760,7 @@ func (c *converter) inlineStart(n ast.Node) int {
 			return c.inlineStart(f) - n.Level
 		}
 	case *ast.CodeSpan:
-		// Back from the content over the one stripped space, if any, and
-		// the opening backtick run.
-		if f, ok := n.FirstChild().(*ast.Text); ok {
-			i := f.Segment.Start
-			if i > 0 && c.src[i-1] != '`' {
-				i--
-			}
-			for i > 0 && c.src[i-1] == '`' {
-				i--
-			}
-			return i
-		}
+		return c.st.codeSpans[n].start
 	}
 	if p := n.Pos(); p >= 0 {
 		return p
@@ -705,18 +789,7 @@ func (c *converter) inlineEnd(n ast.Node) int {
 			return c.inlineEnd(l) + n.Level
 		}
 	case *ast.CodeSpan:
-		// Forward from the content over the stripped space and the
-		// closing backtick run.
-		if l, ok := n.LastChild().(*ast.Text); ok {
-			i := l.Segment.Stop
-			if i < len(c.src) && c.src[i] != '`' {
-				i++
-			}
-			for i < len(c.src) && c.src[i] == '`' {
-				i++
-			}
-			return i
-		}
+		return c.st.codeSpans[n].stop
 	}
 	return c.inlineStart(n)
 }

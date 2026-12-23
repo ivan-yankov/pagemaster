@@ -62,6 +62,7 @@ func srcErrors(t *testing.T, err error) []*config.Error {
 // parseLabels parses src with a fresh label table and returns all three.
 func parseLabels(t *testing.T, src, file string) (*ir.Document, *ir.Labels, []*config.Error) {
 	t.Helper()
+	defer failOnPanic(t, src)
 	labels := ir.NewLabels()
 	doc, err := ParseWithLabels([]byte(src), file, labels)
 	errs := srcErrors(t, err)

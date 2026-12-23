@@ -14,8 +14,9 @@ import (
 
 // The error codes are written out so the tests pin the public codes.
 const (
-	codeMathUnclosed = "E-SRC-MATH-UNCLOSED"
-	codeMathSyntax   = "E-SRC-MATH-SYNTAX"
+	codeMathUnclosed  = "E-SRC-MATH-UNCLOSED"
+	codeMathDelimiter = "E-SRC-MATH-DELIMITER"
+	codeMathSyntax    = "E-SRC-MATH-SYNTAX"
 )
 
 // para is the dump of a document with one paragraph of the given inlines.
@@ -444,17 +445,12 @@ func TestMathDisplaySyntax(t *testing.T) {
 		{"label error as well", "$$ $$ {#bad}", "", []string{ir.CodeLabelSyntax + "@1:1", codeMathSyntax + "@1:1"}},
 	})
 
-	// These break two rules. The docs do not rank them, so only the number
-	// and the position of the errors are checked.
-	for _, src := range []string{"$$", "$$ a $ b"} {
-		t.Run("unclosed and invalid "+src, func(t *testing.T) {
-			_, _, errs := parseLabels(t, src, "t.md")
-			if len(errs) != 1 || errs[0].Line != 1 || errs[0].Col != 1 ||
-				errs[0].Code != codeMathUnclosed && errs[0].Code != codeMathSyntax {
-				t.Errorf("errors = %v, want one math error at 1:1", errs)
-			}
-		})
-	}
+	// These break two rules; the unclosed formula ranks first. The ranks of
+	// E-SRC-MATH-DELIMITER are in TestMathDelimiterRank.
+	checkMathErrors(t, []mathErrCase{
+		{"unclosed and empty", "$$", empty, at(codeMathUnclosed, "1:1")},
+		{"unclosed and single dollar", "$$ a $ b", tree(`"a $ b"`), at(codeMathUnclosed, "1:1")},
+	})
 }
 
 // Math nodes start at their opening delimiter.

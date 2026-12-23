@@ -340,10 +340,10 @@ func TestInlineCode(t *testing.T) {
 	})
 }
 
-// CommonMark constructs not in the dialect (doc 03): thematic breaks, HTML
-// blocks, inline HTML, links, autolinks and link reference definitions are
-// not recognised; their source characters stay literal paragraph text.
-// (`* * *` and `- - -` are a separate, later item and are not tested here.)
+// CommonMark constructs not in the dialect (doc 03): thematic breaks, setext
+// headings, HTML blocks, inline HTML, links, autolinks and link reference
+// definitions are not recognised; their source characters stay literal
+// paragraph text. More setext and `* * *` cases are in literal_lines_test.go.
 func TestDisabledConstructs(t *testing.T) {
 	para := func(texts ...string) string {
 		ls := []string{"Document"}
@@ -361,6 +361,10 @@ func TestDisabledConstructs(t *testing.T) {
 		{"thematic break stars", "***", para("***")},
 		{"thematic break underscores", "___", para("___")},
 		{"thematic break long", "a\n\n-----", para("a", "-----")},
+		{"thematic break spaced stars", "* * *", para("* * *")},
+		{"thematic break spaced dashes", "- - -", para("- - -")},
+		{"setext heading level 2", "T\n---", para("T\n---")},
+		{"setext heading level 1", "T\n===", para("T\n===")},
 		{"html block", "<div>x</div>", para("<div>x</div>")},
 		{"html block multi-line", "<div>\nx\n</div>", para("<div>\nx\n</div>")},
 		{"html comment", "<!-- c -->", para("<!-- c -->")},
