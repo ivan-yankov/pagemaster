@@ -37,13 +37,13 @@ Align the config and style code and tests with doc 04: exact error codes and cou
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] `missingBodyCase` asserts the error code `E-CFG-PARENT`
-- [ ] A project with `h1: {font: {size: 1.5em}}` gives exactly one `E-CFG-UNIT` error, on `h1`; no `E-CFG-UNIT` error is reported for `toc_title` or other styles that inherit the size (test fails before the change, passes after)
-- [ ] `TestINV_STY_8`, case `code: {kind: paragraph}`: exactly one `E-CFG-BOX` error for `code`, and its message names both `border` and `padding`
-- [ ] A test over the base template: every style with `kind: box` and a border (`border.width` > 0) or a background has `padding` >= 2pt, except `titlepage`, which has `padding` exactly 0pt
-- [ ] `style.Gap` with a style whose spacing length has a unit other than pt panics (test with `recover`); pt inputs behave as before (existing gap tests stay green)
-- [ ] `style.Gap` has a doc comment stating its contract: resolved styles only, all lengths in pt (INV-CFG-3), panic otherwise
-- [ ] `go vet ./... && go test ./...` is green
+- [x] `missingBodyCase` asserts the error code `E-CFG-PARENT`
+- [x] A project with `h1: {font: {size: 1.5em}}` gives exactly one `E-CFG-UNIT` error, on `h1`; no `E-CFG-UNIT` error is reported for `toc_title` or other styles that inherit the size (test fails before the change, passes after)
+- [x] `TestINV_STY_8`, case `code: {kind: paragraph}`: exactly one `E-CFG-BOX` error for `code`, and its message names both `border` and `padding`
+- [x] A test over the base template: every style with `kind: box` and a border (`border.width` > 0) or a background has `padding` >= 2pt, except `titlepage`, which has `padding` exactly 0pt
+- [x] `style.Gap` with a style whose spacing length has a unit other than pt panics (test with `recover`); pt inputs behave as before (existing gap tests stay green)
+- [x] `style.Gap` has a doc comment stating its contract: resolved styles only, all lengths in pt (INV-CFG-3), panic otherwise
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -54,3 +54,6 @@ INV-CFG-3, INV-STY-3, INV-STY-6 (Gap contract), INV-STY-8
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [x] (fixed) fix-now: INV-STY-6 is listed under "Invariants covered" but no `TestINV_STY_6` exists in `internal/` (the Gap contract is tested only by `TestGapPlainSum`, `TestGapSameVersusOther` and `TestGapPanicsOnNonPt` in `internal/style/gap_test.go`); add a `TestINV_STY_6` that runs the Gap contract cases (plain sum, panic on non-pt). The "exactly one `v`" part stays with task 023.
+- [ ] later: `missingBodyCase` in `internal/config/flatten_test.go`, case "fixture without body", stays green if the code of the missing-body error changes: `h1` based on the missing `body` also gives an `E-CFG-PARENT` error naming "body" (unknown parent). Only the "empty style set" case pins the code; also match the "is missing" message or check all errors.

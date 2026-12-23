@@ -115,8 +115,8 @@ var (
 
 // missingBodyCase checks that flattening rejects a style set without the
 // root style. Resolve cannot produce this (base always has body and merge
-// never removes a style), so flattenStyles is called directly. Doc 04 lists
-// "missing body" without a code, so only the error and its text are checked.
+// never removes a style), so flattenStyles is called directly. The error is
+// E-CFG-PARENT (doc 04, "Config error codes").
 func missingBodyCase(t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
@@ -128,12 +128,7 @@ func missingBodyCase(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := flattenStyles(tc.styles)
-			if err == nil {
-				t.Fatal("flattenStyles accepted a style set without body")
-			}
-			if !strings.Contains(err.Error(), "body") {
-				t.Errorf("error does not mention body: %v", err)
-			}
+			wantErrorCode(t, err, CodeParent, "body")
 		})
 	}
 }
@@ -463,11 +458,11 @@ func wantLeaves(t *testing.T, r *Resolved, style string, want map[string]string)
 	}
 }
 
-// incompleteBoxError checks INV-STY-9 for a fixture in which style is the
-// only incomplete box style: err holds exactly one E-CFG-BOX error, it
-// names style, and it is returned. Its message must list every missing
-// property (checked by the caller).
-func incompleteBoxError(t *testing.T, err error, style string) *Error {
+// onlyBoxError checks a fixture in which style is the only style with an
+// E-CFG-BOX problem: err holds exactly one E-CFG-BOX error (one per style,
+// INV-STY-8, INV-STY-9), it names style, and it is returned. Its message
+// must list every offending or missing property (checked by the caller).
+func onlyBoxError(t *testing.T, err error, style string) *Error {
 	t.Helper()
 	var codes []string
 	var box []*Error
@@ -478,7 +473,7 @@ func incompleteBoxError(t *testing.T, err error, style string) *Error {
 		}
 	}
 	if len(box) != 1 {
-		t.Fatalf("got %d %s errors, want exactly 1 (one per style, INV-STY-9); codes = %v; errors:\n%v",
+		t.Fatalf("got %d %s errors, want exactly 1 (one per style, INV-STY-8, INV-STY-9); codes = %v; errors:\n%v",
 			len(box), CodeBox, codes, err)
 	}
 	if !strings.Contains(box[0].Error(), style) {
@@ -514,7 +509,7 @@ func TestINV_STY_7(t *testing.T) {
 
 	t.Run("clearing propagates down the chain", func(t *testing.T) {
 		_, err := Resolve(Layer{}, Layer{Styles: flattenStyleFixture(t, "box-from-paragraph-from-code.yml")})
-		e := incompleteBoxError(t, err, "b")
+		e := onlyBoxError(t, err, "b")
 		for _, p := range boxProps {
 			if !strings.Contains(e.Message, p) {
 				t.Errorf("E-CFG-BOX message does not list %s: %v", p, e)
@@ -568,13 +563,13 @@ func TestINV_STY_8(t *testing.T) {
 	// valign on code, so a project cannot turn code into a paragraph style.
 	t.Run("code overridden to paragraph", func(t *testing.T) {
 		_, err := Resolve(Layer{}, Layer{Styles: flattenStyleFixture(t, "code-paragraph.yml")})
-		wantErrorCode(t, err, CodeBox, "code")
-		wantErrorCode(t, err, CodeValign, "code")
-		for _, e := range errorList(t, err) {
-			if e.Code == CodeBox && !strings.Contains(e.Message, "border") && !strings.Contains(e.Message, "padding") {
-				t.Errorf("E-CFG-BOX message names neither border nor padding: %v", e)
+		e := onlyBoxError(t, err, "code")
+		for _, p := range []string{"border", "padding"} {
+			if !strings.Contains(e.Message, p) {
+				t.Errorf("E-CFG-BOX message does not name %s: %v", p, e)
 			}
 		}
+		wantErrorCode(t, err, CodeValign, "code")
 	})
 
 	t.Run("table_header valign value", func(t *testing.T) {
@@ -594,7 +589,7 @@ func TestINV_STY_8(t *testing.T) {
 func TestINV_STY_9(t *testing.T) {
 	t.Run("bare box based on body", func(t *testing.T) {
 		_, err := Resolve(Layer{}, Layer{Styles: flattenStyleFixture(t, "box-bare.yml")})
-		e := incompleteBoxError(t, err, "note")
+		e := onlyBoxError(t, err, "note")
 		for _, p := range boxProps {
 			if !strings.Contains(e.Message, p) {
 				t.Errorf("E-CFG-BOX message does not list %s: %v", p, e)
@@ -667,6 +662,48 @@ func TestINV_STY_9(t *testing.T) {
 		wantLeaves(t, r, "table_cell", map[string]string{"valign": "top"})
 		wantLeaves(t, r, "table_header", map[string]string{"valign": "top"})
 	})
+}
+
+// testEmFontSize is the "em font size" part of TestINV_CFG_3: font.size in
+// em is one E-CFG-UNIT error on each style that declares it, in any layer,
+// and none on the styles that only inherit it.
+func testEmFontSize(t *testing.T) {
+	for _, tc := range []struct {
+		name              string
+		template, project string
+		want              []string // styles with an error, sorted
+	}{
+		{name: "declared in the project", project: "em-font-size.yml", want: []string{"h1"}},
+		{name: "declared in the template", template: "em-font-size.yml", project: "em-font-size-bold.yml", want: []string{"h1"}},
+		{name: "declared by two styles", project: "em-font-size-two.yml", want: []string{"h1", "h2"}},
+		{name: "overridden with pt by a child", project: "em-font-size-override.yml", want: []string{"h1"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := Resolve(
+				Layer{Styles: flattenStyleFixture(t, tc.template)},
+				Layer{Styles: flattenStyleFixture(t, tc.project)},
+			)
+			var got []string
+			for _, e := range errorList(t, err) {
+				if e.Code != CodeUnit {
+					t.Errorf("unexpected error: %v", e)
+					continue
+				}
+				// Messages quote the style name first: style "h1": ...
+				parts := strings.SplitN(e.Message, `"`, 3)
+				if len(parts) < 3 {
+					t.Errorf("%s error does not name a style: %v", CodeUnit, e)
+					continue
+				}
+				got = append(got, parts[1])
+			}
+			sort.Strings(got)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("styles with %s = %v, want %v (only where font.size is declared); errors:\n%v",
+					CodeUnit, got, tc.want, err)
+			}
+		})
+	}
 }
 
 // leafString returns the value of the leaf property at path (dotted yaml

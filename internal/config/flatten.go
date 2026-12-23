@@ -248,8 +248,13 @@ var ptPerUnit = map[Unit]float64{
 // layout to pt in place (INV-CFG-3). em in a style is relative to the
 // style's own flattened font size; em in the layout is relative to the body
 // font size. font.size itself may not be in em: it would be relative to
-// itself. r must be owned by the caller.
-func convertLengths(r *Resolved) error {
+// itself.
+//
+// merged holds the merged styles before flattening. An em font.size is one
+// E-CFG-UNIT error on each style that declares it there, in any layer (like
+// INV-STY-8); styles that only inherit it are not reported. r must be owned
+// by the caller; merged is only read.
+func convertLengths(r *Resolved, merged map[string]*Style) error {
 	names := make([]string, 0, len(r.Styles))
 	for name := range r.Styles {
 		names = append(names, name)
@@ -268,11 +273,16 @@ func convertLengths(r *Resolved) error {
 			continue
 		}
 		if s.Font.Size.Unit == UnitEm {
-			errs = append(errs, &Error{
-				File: mergedStylesFile, Code: CodeUnit,
-				Message: fmt.Sprintf("style %q: font.size cannot be in em (em is relative to the font size itself)", name),
-				Hint:    "use pt, mm, cm or in, e.g. 11pt",
-			})
+			// An inherited em size comes from an ancestor that declares it.
+			// Every ancestor is in r.Styles, so errs is not empty
+			// once the loop ends.
+			if declaresEmFontSize(merged[name]) {
+				errs = append(errs, &Error{
+					File: mergedStylesFile, Code: CodeUnit,
+					Message: fmt.Sprintf("style %q: font.size cannot be in em (em is relative to the font size itself)", name),
+					Hint:    "use pt, mm, cm or in, e.g. 11pt",
+				})
+			}
 			continue
 		}
 		*s.Font.Size = toPt(*s.Font.Size, 0)
@@ -285,6 +295,12 @@ func convertLengths(r *Resolved) error {
 		convertIn(reflect.ValueOf(r.Layout).Elem(), r.Styles[rootStyle].Font.Size.Value)
 	}
 	return nil
+}
+
+// declaresEmFontSize reports whether the merged, not yet flattened style
+// decl itself sets font.size in em.
+func declaresEmFontSize(decl *Style) bool {
+	return decl != nil && decl.Font != nil && decl.Font.Size != nil && decl.Font.Size.Unit == UnitEm
 }
 
 // convertIn converts every set Length reachable from v to pt, with em

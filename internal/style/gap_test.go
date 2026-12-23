@@ -1,6 +1,7 @@
 package style
 
 import (
+	"runtime"
 	"testing"
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
@@ -136,17 +137,21 @@ func TestGapIgnoresLineGap(t *testing.T) {
 // TestGapSameVersusOther (acceptance: "Same style uses *_same, different
 // style uses *_other; identity is by style name, not property equality").
 func TestGapSameVersusOther(t *testing.T) {
+	runGapCases(t, sameVersusOtherCases())
+}
+
+func sameVersusOtherCases() []gapCase {
 	spacing := func() *config.Spacing { return sp(pt(1), pt(10), pt(2), pt(20)) }
 	p := named("body", spacing())
 	twin := named("twin", spacing()) // same properties, different name
 	sameNameCopy := named("body", spacing())
-	runGapCases(t, []gapCase{
+	return []gapCase{
 		{"same style uses after_same + before_same", p, p, 2 + 1},
 		{"same name, separate values, uses *_same", p, sameNameCopy, 2 + 1},
 		{"equal properties, different names, uses *_other", p, twin, 20 + 10},
 		{"different names, reverse order, uses *_other", twin, p, 20 + 10},
 		{"same box style uses *_same", codeBox, codeBox, 100 + 100},
-	})
+	}
 }
 
 // TestGapMissingValuesAreZero (acceptance: "Missing values count as 0";
@@ -164,6 +169,45 @@ var missingCases = []gapCase{
 	{"before_other missing", named("a", sp(pt(9), pt(9), pt(9), pt(6))), named("b", sp(pt(9), nil, pt(9), pt(9))), 6},
 	{"after_same missing", named("s", sp(pt(2), pt(9), nil, pt(9))), named("s", sp(pt(2), pt(9), nil, pt(9))), 2},
 	{"before_same missing", named("s", sp(nil, pt(9), pt(7), pt(9))), named("s", sp(nil, pt(9), pt(7), pt(9))), 7},
+}
+
+// TestGapPanicsOnNonPt: Gap takes resolved styles only, so a spacing length
+// it uses in a unit other than pt is a programming error (INV-CFG-3) and
+// panics. In each case the other lengths are unset or in pt.
+func TestGapPanicsOnNonPt(t *testing.T) {
+	runNonPtPanicCases(t)
+}
+
+func runNonPtPanicCases(t *testing.T) {
+	t.Helper()
+	em := &config.Length{Value: 1.5, Unit: config.UnitEm}
+	mm := &config.Length{Value: 2, Unit: config.UnitMM}
+	zeroEm := &config.Length{Value: 0, Unit: config.UnitEm}
+	for _, c := range []struct {
+		name string
+		a, b Named
+	}{
+		{"after_other in em", named("a", sp(nil, nil, nil, em)), named("b", nil)},
+		{"before_other in em", named("a", nil), named("b", sp(nil, em, nil, nil))},
+		{"after_same in em", named("s", sp(nil, nil, em, nil)), named("s", nil)},
+		{"before_same in em", named("s", nil), named("s", sp(em, nil, nil, nil))},
+		{"after_other in mm, before_other in pt", named("a", sp(nil, nil, nil, mm)), named("b", sp(nil, pt(4), nil, nil))},
+		{"before_other in mm, after_other in pt", named("a", sp(nil, nil, nil, pt(4))), named("b", sp(nil, mm, nil, nil))},
+		{"zero value in em", named("a", sp(nil, nil, nil, zeroEm)), named("b", nil)},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			var got config.Length
+			defer func() {
+				switch p := recover().(type) {
+				case nil:
+					t.Errorf("Gap returned %v%s, want a panic for a non-pt length", got.Value, got.Unit)
+				case runtime.Error:
+					t.Errorf("Gap panicked with a runtime error, want a deliberate panic: %v", p)
+				}
+			}()
+			got = Gap(c.a, c.b)
+		})
+	}
 }
 
 // gapsCase is one Gaps call over a sequence of style names.
@@ -288,4 +332,15 @@ func TestINV_STY_4(t *testing.T) {
 // tested here.
 func TestINV_STY_5(t *testing.T) {
 	runGapsCases(t, gapsCases)
+}
+
+// TestINV_STY_6 (Gap contract part): Gap returns the plain sum
+// A.after_<rel> + B.before_<rel> of the resolved styles, for same and
+// other, and panics on a length that is not in pt. The "exactly one v per
+// boundary" part of the invariant belongs to task 023 and is not tested
+// here.
+func TestINV_STY_6(t *testing.T) {
+	t.Run("plain sum", func(t *testing.T) { runGapCases(t, plainSumCases) })
+	t.Run("same versus other", func(t *testing.T) { runGapCases(t, sameVersusOtherCases()) })
+	t.Run("panic on non-pt", runNonPtPanicCases)
 }

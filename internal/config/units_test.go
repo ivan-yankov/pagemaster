@@ -109,6 +109,7 @@ func TestINV_CFG_3(t *testing.T) {
 	})
 
 	t.Run("conversion", testLengthConversion)
+	t.Run("em font size", testEmFontSize)
 	t.Run("numbering lengths", testNumberingLengths)
 }
 

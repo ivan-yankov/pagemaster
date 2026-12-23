@@ -1,0 +1,5 @@
+# font.size in em on h1 (INV-CFG-3: E-CFG-UNIT). toc_title inherits the size
+# from h1, so the error belongs to h1 only.
+styles:
+  h1:
+    font: { size: 1.5em }

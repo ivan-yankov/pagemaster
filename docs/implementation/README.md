@@ -128,7 +128,7 @@ Status values: `todo`, `doing`, `done`.
 |---|---|---|---|
 | 039 | [Spike: ascender/descender text edges against block overlaps](backlog/039-spike-ascender-descender-text-edges.md) | 002, 003 | done |
 | 040 | [Spike: constant measured text edges per font](backlog/040-spike-measured-font-text-edges.md) | 039 | done |
-| 041 | [Config and style validation cleanup](backlog/041-config-style-validation-cleanup.md) | 008, 009 | todo |
+| 041 | [Config and style validation cleanup](backlog/041-config-style-validation-cleanup.md) | 008, 009 | done |
 | 042 | [pgm.yml defaults in code](backlog/042-pgm-yml-code-defaults.md) | 007, 008 | todo |
 | 043 | [Diagnostics consistency: i18n and merged styles](backlog/043-diagnostics-consistency-i18n-merged-styles.md) | 007, 008, 041 | todo |
 | 044 | [Source front end cleanup](backlog/044-source-front-end-cleanup.md) | 006, 011, 012, 014, 017, 020 | todo |

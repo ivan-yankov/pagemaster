@@ -20,7 +20,10 @@ type Named struct {
 // A.after_<rel> + B.before_<rel>, where rel is same when the style names
 // are equal and other otherwise. The kinds of A and B do not matter and
 // line_gap is never part of it. A missing value counts as 0 (INV-STY-4).
-// The styles must be resolved, so every length is in pt (INV-CFG-3).
+//
+// Gap takes resolved styles only: all their lengths are in pt (INV-CFG-3).
+// It panics if a spacing length it uses has another unit, because that is
+// a programming error, not a user error.
 func Gap(a, b Named) config.Length {
 	var after, before *config.Length
 	sa, sb := spacing(a.Style), spacing(b.Style)
@@ -35,7 +38,8 @@ func Gap(a, b Named) config.Length {
 // Gaps returns the gaps between consecutive blocks of one flow whose
 // styles are names, looked up in styles: len(names)-1 gaps, the i-th
 // between names[i] and names[i+1]. The first block gets no leading gap
-// (INV-STY-5). A name that is not in styles is an error.
+// (INV-STY-5). A name that is not in styles is an error. Like Gap, it takes
+// resolved styles only and panics if a spacing length it uses is not in pt.
 func Gaps(styles map[string]*config.Style, names []string) ([]config.Length, error) {
 	for _, name := range names {
 		if styles[name] == nil {
@@ -65,9 +69,13 @@ func spacing(s *config.Style) config.Spacing {
 }
 
 // ptValue returns the value of a resolved length in pt; nil counts as 0.
+// It panics if the unit is not pt (see Gap).
 func ptValue(l *config.Length) float64 {
 	if l == nil {
 		return 0
+	}
+	if l.Unit != config.UnitPt {
+		panic(fmt.Sprintf("style: spacing length %g%s is not in pt; Gap needs resolved styles (INV-CFG-3)", l.Value, l.Unit))
 	}
 	return l.Value
 }

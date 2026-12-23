@@ -307,6 +307,41 @@ func TestBaseHasBuiltinStyles(t *testing.T) {
 	}
 }
 
+// TestBaseBoxPadding (doc 04, Spacing model, "Base padding of box styles"):
+// in the resolved base template every box style with a border or a
+// background has a padding of at least 2pt. titlepage has no visible
+// neighbour and is the exception: exactly 0pt.
+func TestBaseBoxPadding(t *testing.T) {
+	r := mustResolve(t, Layer{}, Layer{})
+	checked := map[string]bool{}
+	for name, s := range r.Styles {
+		if val(s.Kind) != "box" {
+			continue
+		}
+		if name == "titlepage" {
+			checked[name] = true
+			if want := (Length{Value: 0, Unit: UnitPt}); val(s.Padding) != want {
+				t.Errorf("titlepage.padding = %v, want exactly 0pt", val(s.Padding))
+			}
+			continue
+		}
+		if s.Border.Width.Value <= 0 && s.Font.Background == nil {
+			continue
+		}
+		checked[name] = true
+		if s.Padding.Unit != UnitPt || s.Padding.Value < 2 {
+			t.Errorf("%s.padding = %s, want at least 2pt", name, leafString(t, s, "padding"))
+		}
+	}
+	// Guard against a vacuous pass when a base style stops being a box or
+	// loses its border.
+	for _, name := range []string{"code", "titlepage"} {
+		if !checked[name] {
+			t.Errorf("style %q was not checked; want a box style (code with a border or background)", name)
+		}
+	}
+}
+
 // Acceptance: "Merge precedence tests (base, template, project)".
 // Precedence is base < template < project; maps merge by key, lists replace
 // (doc 04, "Files"). Base values are taken from a base-only Resolve so the

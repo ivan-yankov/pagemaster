@@ -1,0 +1,7 @@
+# h1 and h2 (based on h1) both declare the same em font.size: one E-CFG-UNIT
+# error each (INV-CFG-3).
+styles:
+  h1:
+    font: { size: 1.5em }
+  h2:
+    font: { size: 1.5em }

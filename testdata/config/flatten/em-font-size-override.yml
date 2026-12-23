@@ -1,0 +1,13 @@
+# h1 declares an em font.size (E-CFG-UNIT, INV-CFG-3). plain overrides it
+# with pt, plain_child inherits the pt size and em_child the em size: no
+# error on any of them.
+styles:
+  h1:
+    font: { size: 1.5em }
+  plain:
+    based_on: h1
+    font: { size: 12pt }
+  plain_child:
+    based_on: plain
+  em_child:
+    based_on: h1

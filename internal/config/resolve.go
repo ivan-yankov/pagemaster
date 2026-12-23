@@ -73,10 +73,11 @@ func Resolve(template, project Layer) (*Resolved, error) {
 		return nil, err
 	}
 	out := mergeLayers(base, template, project)
-	if out.Styles, err = flattenStyles(out.Styles); err != nil {
+	merged := out.Styles
+	if out.Styles, err = flattenStyles(merged); err != nil {
 		return nil, err
 	}
-	if err := convertLengths(out); err != nil {
+	if err := convertLengths(out, merged); err != nil {
 		return nil, err
 	}
 	return out, nil

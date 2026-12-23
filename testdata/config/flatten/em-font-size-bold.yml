@@ -1,0 +1,5 @@
+# Project layer over em-font-size.yml used as the template: changes h1
+# without setting its font.size, so the template's em size stays declared.
+styles:
+  h1:
+    bold: false
