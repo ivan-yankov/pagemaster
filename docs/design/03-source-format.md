@@ -2,6 +2,8 @@
 
 Base: CommonMark via goldmark, restricted as listed under "CommonMark constructs not in the dialect", plus the extensions below. Implementation lives in `internal/md`.
 
+A UTF-8 byte order mark at the start of a content file is ignored; line and column positions are counted as if it were not there. Anywhere else, U+FEFF is an ordinary character.
+
 ## Dialect rules
 
 - INV-SRC-1: Indented code blocks are disabled (a leading tab or spaces never makes code). Code is fenced only.
@@ -9,7 +11,7 @@ Base: CommonMark via goldmark, restricted as listed under "CommonMark constructs
 - INV-SRC-3: Whitespace indentation of list items and sub-points never changes rendered offsets (only nesting does, and nesting is read from structure).
 - INV-SRC-4: The list marker character in source (`1.` vs `1)`, `-` vs `*` vs `+`) has no meaning. Two lists of the same kind (ordered or bullet) that are adjacent siblings, with no other block between them, are one list. The later items continue its numbering, and their typed numbers are ignored, exactly as within one list. An ordered list and a bullet list stay separate; configuration decides rendering.
 - INV-SRC-5: Text is never interpreted as Typst markup. Only math content and explicit raw Typst blocks reach Typst unescaped.
-- INV-SRC-8: Leading whitespace before a block marker (`-`, `*`, `+`, `N.`, `N)`, `#`, `>`, a code fence, a div fence `:::`) is not significant: the marker opens its block at any indentation. Whitespace decides only containment (CommonMark: a line belongs to a list item when it is indented at least to the item's content column). A block other than a paragraph never gets the first-line-indent flag.
+- INV-SRC-8: Leading whitespace before a block marker (`-`, `*`, `+`, `N.`, `N)`, `#`, `>`, a code fence, a div fence `:::`, a block directive `{name}`) is not significant: the marker opens its block at any indentation. Whitespace decides only containment (CommonMark: a line belongs to a list item when it is indented at least to the item's content column). A block other than a paragraph never gets the first-line-indent flag.
 
 ### CommonMark constructs not in the dialect
 
@@ -42,7 +44,11 @@ Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (supp
 
 ## Block directives
 
-A line consisting only of `{name args}` where `name` is a bare word (letters only) is a directive. Disambiguation from attributes: a `{...}` whose items are all `#id`, `.class`, `key=value` or `-` is an attribute set (see Attributes); a `{...}` whose first item is a bare word is a directive, and its later items (the args) may be `key=value` pairs or bare words, as in `{pages format=roman start=1}`.
+A line consisting only of `{name args}` is a directive. `name` is a letter followed by letters, digits, `-` or `_`; names are case-sensitive. Letters are Unicode letters, so a name typed with Cyrillic look-alikes is an unknown directive, not text. The args are separated by spaces or tabs. A `{...}` whose first item is not such a name is not a directive: `{-}` or `{#a}` on its own line is literal text. `{1}`, `{a, b}` and `{@eq:x}` are not directives either. `\{toc}` is literal text.
+
+- Spaces and tabs before and after the directive, and just inside the braces, are not significant. The directive ends at the `}` that matches its opening `{`. Any other text on the line, including a second `{...}` or an extra `}`, makes the whole line ordinary text. Braces inside the args are never valid: `{layout {x}}` is `E-SRC-DIRECTIVE`.
+- No blank line is needed around a directive. It ends an open paragraph and is never a lazy continuation line. Inside a code block or display math it is content.
+- Containment follows INV-SRC-8: one that is not indented to the item's content column ends the list. `{pagebreak}`, `{pages}`, `{layout}` and `{appendix}` are allowed only at the top level of a content file, not inside a list item, blockquote or div (including `.titlepage` and `.columns`). The other directives may stand in any of these; `{colbreak}` also needs columns (see the table).
 
 | Directive | Meaning |
 |---|---|
@@ -52,11 +58,12 @@ A line consisting only of `{name args}` where `name` is a bare word (letters onl
 | `{bibliography}` | place bibliography |
 | `{index}` | place alphabetical index; terms marked inline as `[term]{.idx}` |
 | `{appendix}` | following level-1 headings are appendices |
-| `{pages format=roman start=1}` | switch page numbering (format arabic or roman; restart) |
-| `{layout name}` | switch to a named page layout; starts a new page |
-| `{colbreak}` | column break inside `.columns` |
+| `{pages format=roman start=1}` | start a new page and restart page numbering; both arguments are required, in any order. `format`: `arabic` or `roman`; `start`: a whole number, 1 or more |
+| `{layout name}` | switch to a named page layout; starts a new page; exactly one name |
+| `{colbreak}` | column break; only inside `.columns` or where the active page layout has more than one column |
 
-Unknown directives are errors (`E-SRC-DIRECTIVE`).
+The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: an unknown layout name, `{colbreak}` without columns, and a directive in a container where it is not allowed are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor is `E-NUM-CONTINUE` (doc 05).
+`{pagebreak odd}` stays reserved: an `E-SRC-DIRECTIVE` error saying "reserved for future use".
 
 ## Fenced divs (Pandoc/Quarto style)
 

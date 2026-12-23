@@ -330,3 +330,63 @@ func TestDisabledConstructs(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) { check(t, tc.src, tc.want) })
 	}
 }
+
+// bom is a UTF-8 byte order mark.
+const bom = "\ufeff"
+
+// A byte order mark at the start of a content file is ignored: the tree,
+// the positions and the errors are as if it were not there (doc 03).
+func TestByteOrderMarkIgnored(t *testing.T) {
+	for _, tc := range []struct{ name, src string }{
+		{"directive", "{pages format=roman start=1}\n"},
+		{"heading", "# H\n"},
+		{"div", "::: {.a}\nx\n:::\n"},
+		{"list", "- a\n"},
+		{"paragraph", "p\n"},
+		{"invalid directive", "{foo}\n"},
+		{"only a mark", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			wantDoc, _, wantErrs := parseLabels(t, tc.src, "t.md")
+			gotDoc, _, gotErrs := parseLabels(t, bom+tc.src, "t.md")
+			if got, want := dumpDivs(gotDoc, true), dumpDivs(wantDoc, true); got != want {
+				t.Errorf("source: %q\ngot:\n%s\nwant:\n%s", bom+tc.src, got, want)
+			}
+			if got, want := fmt.Sprint(gotErrs), fmt.Sprint(wantErrs); got != want {
+				t.Errorf("source: %q\nerrors = %s, want %s", bom+tc.src, got, want)
+			}
+		})
+	}
+
+	// Literal expectations, independent of the parse without the mark.
+	t.Run("error position", func(t *testing.T) {
+		oneError(t, bom+"{foo}\n", 1, 1)
+	})
+	t.Run("column after a tab", func(t *testing.T) {
+		doc := mustParse(t, bom+"\t{toc}\n", "t.md")
+		want := lines("Document @t.md:1:1", "  Directive toc [] @t.md:1:2")
+		if got := dump(doc, true); got != want {
+			t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		}
+	})
+}
+
+// Only one mark, and only at the start of the file, is ignored. Anywhere
+// else U+FEFF is an ordinary character, so it also keeps a marker literal.
+func TestByteOrderMarkElsewhereIsText(t *testing.T) {
+	for _, tc := range []struct{ name, src, want string }{
+		{"second mark", bom + bom + "# H\n", lines(
+			"Document @t.md:1:1",
+			"  Paragraph @t.md:1:1", "    Text "+fmt.Sprintf("%q", bom+"# H")+" @t.md:1:1")},
+		{"later line", "p\n\n" + bom + "{toc}\n", lines(
+			"Document @t.md:1:1",
+			"  Paragraph @t.md:1:1", `    Text "p" @t.md:1:1`,
+			"  Paragraph @t.md:3:1", "    Text "+fmt.Sprintf("%q", bom+"{toc}")+" @t.md:3:1")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := dump(mustParse(t, tc.src, "t.md"), true); got != tc.want {
+				t.Errorf("source: %q\ngot:\n%s\nwant:\n%s", tc.src, got, tc.want)
+			}
+		})
+	}
+}

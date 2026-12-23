@@ -61,9 +61,9 @@ func ParseAttrs(s string) (a ir.Attrs, ok bool) {
 // global across content files (doc 03, Multi-file content). Every label
 // defined by an attribute set is added to labels at the position of the
 // element that carries it. Label errors (E-SRC-LABEL-SYNTAX,
-// E-SRC-LABEL-DUPLICATE) and fenced div errors (E-SRC-DIV-*) are collected
-// in source order and returned together as config.Errors; the document is
-// still returned.
+// E-SRC-LABEL-DUPLICATE), fenced div errors (E-SRC-DIV-*) and directive
+// errors (E-SRC-DIRECTIVE) are collected in source order and returned
+// together as config.Errors; the document is still returned.
 func ParseWithLabels(src []byte, file string, labels *ir.Labels) (*ir.Document, error) {
 	doc, errs := parse(src, file)
 	ir.Walk(doc, func(n ir.Node) bool {

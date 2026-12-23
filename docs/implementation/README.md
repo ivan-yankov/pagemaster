@@ -82,7 +82,7 @@ Status values: `todo`, `doing`, `done`.
 | 012 | [Markdown core blocks](backlog/012-markdown-core-blocks.md) | 011 | done |
 | 013 | [Attributes and labels](backlog/013-attributes-and-labels.md) | 012 | done |
 | 014 | [Fenced divs](backlog/014-fenced-divs.md) | 013 | done |
-| 015 | [Block directives](backlog/015-block-directives.md) | 013 | todo |
+| 015 | [Block directives](backlog/015-block-directives.md) | 013 | done |
 | 016 | [Math capture](backlog/016-math-capture.md) | 013 | todo |
 | 017 | [Figures, tables, footnotes, citations, cross-references](backlog/017-figures-tables-footnotes-citations-refs.md) | 013, 016 | todo |
 | 018 | [Front matter and multi-file content](backlog/018-front-matter-and-multifile.md) | 012, 010 | todo |

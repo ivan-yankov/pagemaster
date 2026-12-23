@@ -26,8 +26,10 @@ func Parse(src []byte, file string) (*ir.Document, error) {
 }
 
 // parse builds the IR of one content file without registering labels. It
-// returns the fenced div errors with the document.
+// returns the fenced div and directive errors with the document. One leading
+// byte order mark is ignored and not counted in positions (doc 03).
 func parse(src []byte, file string) (*ir.Document, config.Errors) {
+	src = bytes.TrimPrefix(src, []byte("\xEF\xBB\xBF"))
 	st := &state{blockPos: map[ast.Node]int{}}
 	p := newParser(st)
 	root := p.Parse(text.NewReader(src))
@@ -53,7 +55,7 @@ const (
 	kindPlain blockKind = iota
 	// kindIndented opens at any indentation; the wrapped parser already
 	// reads its marker at the block offset (ATX headings, divs,
-	// paragraphs).
+	// directives, paragraphs).
 	kindIndented
 	// kindFence is kindIndented plus a closing fence at any indentation.
 	kindFence
@@ -87,6 +89,7 @@ func newParser(st *state) parser.Parser {
 			wrap(parser.NewFencedCodeBlockParser(), 700, kindFence),
 			wrap(parser.NewBlockquoteParser(), 800, kindQuote),
 			wrap(divParser{}, 900, kindIndented),
+			wrap(directiveParser{}, 950, kindIndented),
 			wrap(parser.NewParagraphParser(), 1000, kindIndented),
 		),
 		parser.WithInlineParsers(
@@ -364,6 +367,8 @@ func (c *converter) block(n ast.Node) ir.Node {
 	case *divCloseNode:
 		c.divClose(n)
 		return nil
+	case *directiveNode:
+		return c.directive(n)
 	case *ast.FencedCodeBlock:
 		var body []byte
 		lines := n.Lines()

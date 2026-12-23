@@ -32,6 +32,7 @@ Placeholders: `{page}`, `{pages}`, `{title}`, `{author}`, `{date}`, `{chapter}`.
 - INV-PAGE-1: Page size and margins always come from the active layout; there is no per-page override other than `{layout name}`.
 - INV-PAGE-2: `{pagebreak}` always starts a new page, even on an empty page when explicit (no silent suppression).
 - INV-PAGE-3: `{pages format=... start=...}` starts a new page and restarts the counter; roman/arabic switch. Header/footer placeholders follow it.
+- `{pagebreak}`, `{pages}` and `{layout}` are allowed only at the top level of a content file (doc 03, Block directives), because Typst cannot start a page inside a container.
 - INV-PAGE-4: The title page (`.titlepage`) has no header/footer and does not consume page number 1 unless `titlepage.counts: true`.
 - INV-PAGE-5: `valign` is honoured only for boxes, table cells and the title page (R-STY-6). The title page is a box whose height is the page body.
 - INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them. Mapping: `keep_with_next` -> `block(sticky: true)`, `keep_together` -> `block(breakable: false)`; both may be set on one block. Typst headings keep with the next block by default, so heading styles default to `keep_with_next: true`.
@@ -45,7 +46,7 @@ Placed by `{toc}`, `{lof}`, `{lot}`. Entry styles `toc_1..toc_3`, title style `t
 
 ## Title page, abstract, keywords
 
-Title page and abstract are fenced divs with same-named styles. Keywords come from front matter and can be inserted with the directive `{keywords}` (renders in style `abstract`), optional in v1.
+Title page and abstract are fenced divs with same-named styles. Keywords come from front matter and go to the PDF metadata (doc 03). There is no directive that prints them; to show them, write them as text, for example in the `abstract` div.
 
 ## Footnotes
 

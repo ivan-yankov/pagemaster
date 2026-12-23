@@ -80,6 +80,8 @@ func label(n ir.Node) string {
 		return "Blockquote"
 	case *ir.CodeBlock:
 		return fmt.Sprintf("CodeBlock lang=%q text=%q", n.Lang, n.Text)
+	case *ir.Directive:
+		return fmt.Sprintf("Directive %s %q", n.Name, n.Args)
 	}
 	return fmt.Sprintf("%T", n)
 }
