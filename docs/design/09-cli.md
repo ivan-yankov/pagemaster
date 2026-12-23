@@ -19,9 +19,11 @@ Common flags: `--strict`, `--verbose`, `--typst-path`, `--out`, `--keep-build`.
 ## Error format
 
 ```text
-chapters/02.md:41:7: error E-REF-UNKNOWN: unknown label "eq:energy2" (did you mean "eq:energy"?)
+chapters/02.md:41:7: error E-REF-UNKNOWN: unknown label "eq:energy2" (hint: did you mean "eq:energy"?)
 styles.yml:12:3: error E-CFG-NEGATIVE: spacing.after_same must be >= 0
 ```
+
+The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code.
 
 Exit codes: 0 success; 1 user/document errors; 2 usage error; 3 environment error (Typst missing or wrong version); 4 internal error.
 

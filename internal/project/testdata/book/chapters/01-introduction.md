@@ -1,3 +1,3 @@
 # Heading
 
-Some text.
+Some text [@knuth1984].

@@ -17,17 +17,9 @@ func (p *Project) ParseContent() (*md.Content, error) {
 	files := make([]md.File, 0, len(p.Content))
 	var errs config.Errors
 	for _, name := range p.Content {
-		src, err := os.ReadFile(resolvePath(p.Dir, name))
+		src, err := p.readFile(name, "content")
 		if err != nil {
-			// The error names the file as written, so the resolved path in
-			// the system error is left out.
-			var pathErr *fs.PathError
-			if errors.As(err, &pathErr) {
-				err = pathErr.Err
-			}
-			errs = append(errs, &config.Error{File: name, Code: CodeRead,
-				Message: "cannot read content file: " + err.Error(),
-				Hint:    "check that the path names a regular file and that you have permission to read it"})
+			errs = append(errs, err)
 			continue
 		}
 		files = append(files, md.File{Name: name, Src: src})
@@ -36,4 +28,35 @@ func (p *Project) ParseContent() (*md.Content, error) {
 		return nil, errs
 	}
 	return md.ParseFiles(files)
+}
+
+// ReadBibliography reads the bibliography file. The source is nil if the
+// project has none. A file that cannot be read is a config.Errors.
+func (p *Project) ReadBibliography() ([]byte, error) {
+	if p.Bibliography == "" {
+		return nil, nil
+	}
+	src, err := p.readFile(p.Bibliography, "bibliography")
+	if err != nil {
+		return nil, config.Errors{err}
+	}
+	return src, nil
+}
+
+// readFile reads the file name, as written in pgm.yml. what is the role of
+// the file in the error message.
+func (p *Project) readFile(name, what string) ([]byte, *config.Error) {
+	src, err := os.ReadFile(resolvePath(p.Dir, name))
+	if err == nil {
+		return src, nil
+	}
+	// The error names the file as written, so the resolved path in the
+	// system error is left out.
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		err = pathErr.Err
+	}
+	return nil, &config.Error{File: name, Code: CodeRead,
+		Message: "cannot read " + what + " file: " + err.Error(),
+		Hint:    "check that the path names a regular file and that you have permission to read it"}
 }

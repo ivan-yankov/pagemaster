@@ -19,7 +19,7 @@ docs/
 - `scaffold` is the only package that writes new project files; it reads embedded assets only.
 - `config`, `style`, `ir` do not import `md`, `emit`, or `typst`.
 - `md` produces IR only; it knows nothing about Typst.
-- `emit` consumes IR + resolved config; it never reads files other than embedded assets.
+- `emit` consumes IR + resolved config + the result of `resolve.Check`; it never reads files other than embedded assets.
 - Only `typst` and `fonts` contain platform-specific code.
 - No global mutable state. Every stage is a function: input value in, output value or error out.
 
@@ -27,9 +27,9 @@ docs/
 
 1. **project.Load(dir)** returns file list, metadata, config paths.
 2. **config.Resolve(project)** returns `Resolved` (strict YAML, defaults, template merge, style flattening). Errors are collected, not fail-fast.
-3. **md.Parse(files, Resolved)** returns `ir.Document` with source positions on every node.
-4. **resolve.Check(doc, Resolved)** validates labels, refs, citations, `{continue}`; computes list context.
-5. **emit.Typst(doc, Resolved)** returns generated files + source map.
+3. **md.ParseFiles(files)** returns the content: `ir.Document` with source positions on every node, front matter, label table and warnings.
+4. **resolve.Check(doc, labels, bib, Resolved)** validates labels, refs, citations and `{continue}`. It returns the start number of every ordered list and the warnings; it reads no files (`bib` is the list of entries already read).
+5. **emit.Typst(doc, Resolved, check result)** returns generated files + source map.
 6. **typst.Compile(files, opts)** returns PDF path or diagnostics mapped to source.
 
 ## Error policy

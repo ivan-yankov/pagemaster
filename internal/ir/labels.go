@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
@@ -58,6 +59,17 @@ func (t *Labels) Add(label string, pos Pos) error {
 func (t *Labels) Lookup(label string) (Label, bool) {
 	l, ok := t.byLabel[label]
 	return l, ok
+}
+
+// Names returns every defined label as "kind:name", sorted, so that callers
+// never depend on map order (INV-CLI-2).
+func (t *Labels) Names() []string {
+	out := make([]string, 0, len(t.byLabel))
+	for l := range t.byLabel {
+		out = append(out, l)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // parseLabel splits and validates "kind:name".

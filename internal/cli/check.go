@@ -9,11 +9,13 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/ivan-yankov/pagemaster/assets"
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/project"
+	"github.com/ivan-yankov/pagemaster/internal/resolve"
 )
 
 // Config files of a project or a template besides pgm.yml (doc 04, "Files").
@@ -22,15 +24,16 @@ const (
 	stylesFile = "styles.yml"
 )
 
-// runCheck implements `pgm check [dir]` (doc 09). It validates the project
-// configuration and that referenced files exist. It never runs Typst
-// (INV-CLI-1).
+// runCheck implements `pgm check [--strict] [dir]` (doc 09). It validates the
+// project configuration, that referenced files exist, and the document. It
+// never runs Typst (INV-CLI-1).
 func runCheck(e env, args []string) int {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
+	strict := fs.Bool("strict", false, "report warnings as errors")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(e.stdout, "Usage: pgm check [dir]")
+			fmt.Fprintln(e.stdout, "Usage: pgm check [--strict] [dir]")
 			return ExitOK
 		}
 		return usageError(e, "check: "+err.Error())
@@ -48,8 +51,11 @@ func runCheck(e env, args []string) int {
 		fmt.Fprintf(e.stderr, "pgm: internal error: %v\n", err)
 		return ExitInternal
 	}
-	for i := range diags {
-		diags[i].File = projectPath(dir, diags[i].File)
+	if *strict {
+		// The code stays as it is: codes are stable (doc 01).
+		for i := range diags {
+			diags[i].Severity = SeverityError
+		}
 	}
 	SortDiagnostics(diags)
 	code := ExitOK
@@ -62,9 +68,10 @@ func runCheck(e env, args []string) int {
 	return code
 }
 
-// checkProject loads the project in dir and resolves its configuration over
-// its template, collecting every user error as a diagnostic. A non-nil
-// error is an internal error.
+// checkProject loads the project in dir, resolves its configuration over its
+// template and checks the document, collecting every user message as a
+// diagnostic. The document is not read when the configuration has errors
+// (doc 01, error policy). A non-nil error is an internal error.
 func checkProject(dir string) ([]Diagnostic, error) {
 	var errs config.Errors
 	collect := func(err error) error {
@@ -84,7 +91,7 @@ func checkProject(dir string) ([]Diagnostic, error) {
 		return nil, err
 	}
 	if p == nil && hasCode(errs, project.CodeNoConfig) {
-		return DiagnosticsFromConfig(errs), nil
+		return configDiagnostics(dir, errs), nil
 	}
 
 	// The project's layout.yml and styles.yml are decoded even when pgm.yml
@@ -94,6 +101,7 @@ func checkProject(dir string) ([]Diagnostic, error) {
 		return nil, err
 	}
 
+	var cfg *config.Resolved
 	if p != nil && ok {
 		tmpl, tok, err := templateLayer(p)
 		if err := collect(err); err != nil {
@@ -101,13 +109,64 @@ func checkProject(dir string) ([]Diagnostic, error) {
 		}
 		if tok {
 			projLayer.PGM = p.Config
-			_, err := config.Resolve(tmpl, projLayer)
+			cfg, err = config.Resolve(tmpl, projLayer)
 			if err := collect(err); err != nil {
 				return nil, err
 			}
 		}
 	}
-	return DiagnosticsFromConfig(errs), nil
+	if len(errs) > 0 || cfg == nil {
+		return configDiagnostics(dir, errs), nil
+	}
+	return checkDocument(p, cfg)
+}
+
+// configDiagnostics converts config errors, whose files are paths below dir,
+// to diagnostics that name the files relative to the project.
+func configDiagnostics(dir string, errs config.Errors) []Diagnostic {
+	diags := DiagnosticsFromConfig(errs)
+	for i := range diags {
+		diags[i].File = projectPath(dir, diags[i].File)
+	}
+	return diags
+}
+
+// checkDocument parses the content files and runs the semantic checks. Its
+// diagnostics name files as written in pgm.yml. Source errors stop it before
+// the semantic checks (doc 01, error policy). A non-nil error is an internal
+// error.
+func checkDocument(p *project.Project, cfg *config.Resolved) ([]Diagnostic, error) {
+	var errs, readErrs, warnings config.Errors
+	bibSrc, err := p.ReadBibliography()
+	if err != nil && !errors.As(err, &readErrs) {
+		return nil, err
+	}
+	content, err := p.ParseContent()
+	if err != nil && !errors.As(err, &errs) {
+		return nil, err
+	}
+	if content != nil {
+		warnings = append(warnings, content.Warnings...)
+	}
+	if err == nil {
+		res, err := resolve.Check(content.Doc, content.Labels, resolve.BibEntries(bibSrc, p.Bibliography), cfg)
+		if err != nil && !errors.As(err, &errs) {
+			return nil, err
+		}
+		if len(readErrs) > 0 {
+			// Without the keys every citation would look unknown.
+			errs = slices.DeleteFunc(errs, func(e *config.Error) bool {
+				return e.Code == resolve.CodeUnknownCitation
+			})
+		}
+		warnings = append(warnings, res.Warnings...)
+	}
+	diags := DiagnosticsFromConfig(append(readErrs, errs...))
+	for _, d := range DiagnosticsFromConfig(warnings) {
+		d.Severity = SeverityWarning
+		diags = append(diags, d)
+	}
+	return diags, nil
 }
 
 // loadLayer decodes layout.yml and styles.yml in dir when present. ok is

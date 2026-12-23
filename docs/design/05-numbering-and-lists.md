@@ -61,7 +61,7 @@ layout:
 
 ## Layout model (normative)
 
-Definitions: nesting level k >= 1; `scope` = nearest preceding numbered heading or top-level list item context.
+Definitions: nesting level k >= 1; `scope` = nearest preceding numbered heading or top-level list item context. This scope is used for offsets only; `{continue}` has its own rule (see Ordered lists and `{continue}`).
 
 ```text
 marker_x(k) = base + (k-1) * indent_step
@@ -104,9 +104,10 @@ Verified in backlog 003 (S0.4, S0.5; `spike/003-layout/pm-layout.typ`, `out/s04-
 
 - Source delimiter ignored (INV-SRC-4); start number from source is honoured (CommonMark) unless `{continue}`.
 - Adjacent lists merge as stated in INV-SRC-4.
-- `{continue}` on its own line before a list: the list continues the counter of the most recent ordered list at the same nesting depth within the same scope. Numbers typed in source are ignored.
-- INV-NUM-11: A heading of level <= scope level clears list history; `{continue}` with no predecessor is an error `E-NUM-CONTINUE`.
-- INV-NUM-12: Paragraphs, figures, equations or other blocks between two lists do not break continuation.
+- `{continue}` on its own line directly before an ordered list: the list continues the numbering of its predecessor, and its typed numbers are ignored. The predecessor is the last earlier ordered list with the same parent: the same list item, div or blockquote, or the top level of the document (across content files). Lists inside other blocks are never the predecessor. To continue in any other case, type the start number.
+- INV-NUM-11: Every heading, of any level, numbered or not, clears the list history: a list that starts before the heading cannot be continued after it. `{continue}` without a predecessor is `E-NUM-CONTINUE`, reported at the `{`.
+- The next block after `{continue}`, with the same parent, must be an ordered list; otherwise it is `E-NUM-CONTINUE` at the `{`. Footnote definitions are not blocks. The list may be the first block of the next content file. At most one error is reported per `{continue}`.
+- INV-NUM-12: Paragraphs, figures, equations or other blocks except headings (INV-NUM-11) between two lists do not break continuation.
 
 ```md
 1) First
