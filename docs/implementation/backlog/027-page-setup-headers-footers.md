@@ -1,6 +1,6 @@
 # 027. Page setup, headers, footers, page numbering
 
-**Depends on:** 023, 004  
+**Depends on:** 023, 004, 048, 049  
 **Read (design docs):** `docs/design/06-page-layout.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

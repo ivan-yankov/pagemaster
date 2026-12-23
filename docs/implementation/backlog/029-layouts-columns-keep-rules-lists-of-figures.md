@@ -1,6 +1,6 @@
 # 029. Page layouts, columns, keep rules, lists of figures and tables
 
-**Depends on:** 027, 026, 004  
+**Depends on:** 027, 026, 004, 048  
 **Read (design docs):** `docs/design/06-page-layout.md`, `docs/design/04-config-and-styles.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

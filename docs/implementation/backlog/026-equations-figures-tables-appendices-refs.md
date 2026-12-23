@@ -1,6 +1,6 @@
 # 026. Equations, figures, tables, appendices, references
 
-**Depends on:** 024, 020, 016, 017  
+**Depends on:** 024, 020, 016, 017, 046, 047, 048  
 **Read (design docs):** `docs/design/05-numbering-and-lists.md`, `docs/design/07-math-refs-bibliography.md`, `docs/design/08-typst-backend.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

@@ -1,6 +1,6 @@
 # 022. Emitter core and first PDF
 
-**Depends on:** 012, 021, 007, 042, 043  
+**Depends on:** 012, 021, 007, 042, 043, 044, 045  
 **Read (design docs):** `docs/design/08-typst-backend.md`, `docs/design/01-architecture.md`, `docs/design/12-testing.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

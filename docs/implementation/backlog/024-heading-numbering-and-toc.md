@@ -1,6 +1,6 @@
 # 024. Heading numbering and table of contents
 
-**Depends on:** 023, 019, 002, 003  
+**Depends on:** 023, 019, 002, 003, 046, 047  
 **Read (design docs):** `docs/design/05-numbering-and-lists.md`, `docs/design/06-page-layout.md`, `docs/design/08-typst-backend.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

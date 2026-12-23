@@ -1,6 +1,6 @@
 # 025. Lists and offsets
 
-**Depends on:** 024, 020, 003  
+**Depends on:** 024, 020, 003, 046  
 **Read (design docs):** `docs/design/05-numbering-and-lists.md`, `docs/design/08-typst-backend.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

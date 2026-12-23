@@ -1,6 +1,6 @@
 # 028. Title page, boxes, vertical alignment
 
-**Depends on:** 027  
+**Depends on:** 027, 048  
 **Read (design docs):** `docs/design/04-config-and-styles.md`, `docs/design/06-page-layout.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

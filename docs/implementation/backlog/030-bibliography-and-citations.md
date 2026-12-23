@@ -1,6 +1,6 @@
 # 030. Bibliography and citations
 
-**Depends on:** 026, 004, 020  
+**Depends on:** 026, 004, 020, 050  
 **Read (design docs):** `docs/design/07-math-refs-bibliography.md`, `docs/design/08-typst-backend.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 

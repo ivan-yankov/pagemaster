@@ -94,20 +94,20 @@ Status values: `todo`, `doing`, `done`.
 | # | Task | Depends on | Status |
 |---|---|---|---|
 | 021 | [Typst runner](backlog/021-typst-runner.md) | 005, 001 | todo |
-| 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007, 042, 043 | todo |
+| 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007, 042, 043, 044, 045 | todo |
 | 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009, 039, 040, 042 | todo |
-| 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003 | todo |
-| 025 | [Lists and offsets](backlog/025-lists-and-offsets.md) | 024, 020, 003 | todo |
-| 026 | [Equations, figures, tables, appendices, references](backlog/026-equations-figures-tables-appendices-refs.md) | 024, 020, 016, 017 | todo |
+| 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003, 046, 047 | todo |
+| 025 | [Lists and offsets](backlog/025-lists-and-offsets.md) | 024, 020, 003, 046 | todo |
+| 026 | [Equations, figures, tables, appendices, references](backlog/026-equations-figures-tables-appendices-refs.md) | 024, 020, 016, 017, 046, 047, 048 | todo |
 
 ### E. Page layout
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| 027 | [Page setup, headers, footers, page numbering](backlog/027-page-setup-headers-footers.md) | 023, 004 | todo |
-| 028 | [Title page, boxes, vertical alignment](backlog/028-titlepage-boxes-valign.md) | 027 | todo |
-| 029 | [Page layouts, columns, keep rules, lists of figures and tables](backlog/029-layouts-columns-keep-rules-lists-of-figures.md) | 027, 026, 004 | todo |
-| 030 | [Bibliography and citations](backlog/030-bibliography-and-citations.md) | 026, 004, 020 | todo |
+| 027 | [Page setup, headers, footers, page numbering](backlog/027-page-setup-headers-footers.md) | 023, 004, 048, 049 | todo |
+| 028 | [Title page, boxes, vertical alignment](backlog/028-titlepage-boxes-valign.md) | 027, 048 | todo |
+| 029 | [Page layouts, columns, keep rules, lists of figures and tables](backlog/029-layouts-columns-keep-rules-lists-of-figures.md) | 027, 026, 004, 048 | todo |
+| 030 | [Bibliography and citations](backlog/030-bibliography-and-citations.md) | 026, 004, 020, 050 | todo |
 | 031 | [Footnotes, code blocks, images](backlog/031-footnotes-code-images.md) | 026 | todo |
 | 032 | [Alphabetical index (optional)](backlog/032-alphabetical-index.md) | 026 | todo |
 
@@ -115,9 +115,9 @@ Status values: `todo`, `doing`, `done`.
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020 | todo |
+| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 049 | todo |
 | 034 | [`pgm add` (optional)](backlog/034-add-command.md) | 033 | todo |
-| 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031 | todo |
+| 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051 | todo |
 | 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | todo |
 | 037 | [User documentation](backlog/037-user-documentation.md) | 035, 036 | todo |
 | 038 | [CI hardening and release](backlog/038-ci-hardening-and-release.md) | 035, 036, 004 | todo |
@@ -131,3 +131,11 @@ Status values: `todo`, `doing`, `done`.
 | 041 | [Config and style validation cleanup](backlog/041-config-style-validation-cleanup.md) | 008, 009 | todo |
 | 042 | [pgm.yml defaults in code](backlog/042-pgm-yml-code-defaults.md) | 007, 008 | todo |
 | 043 | [Diagnostics consistency: i18n and merged styles](backlog/043-diagnostics-consistency-i18n-merged-styles.md) | 007, 008, 041 | todo |
+| 044 | [Source front end cleanup](backlog/044-source-front-end-cleanup.md) | 006, 011, 012, 014, 017, 020 | todo |
+| 045 | [Markdown input robustness](backlog/045-markdown-input-robustness.md) | 012, 016, 017 | todo |
+| 046 | [Numbering config keys](backlog/046-numbering-config-keys.md) | 006, 007, 010, 019 | todo |
+| 047 | [Unnumbered headings and equations](backlog/047-unnumbered-headings-and-equations.md) | 019, 020 | todo |
+| 048 | [Directive and fenced div checks](backlog/048-directive-and-div-checks.md) | 006, 007, 008, 014, 015, 020 | todo |
+| 049 | [Document metadata in pgm.yml](backlog/049-document-metadata-in-pgm-yml.md) | 018, 020, 022, 042 | todo |
+| 050 | [Crossref and xdata parents reported as unused](backlog/050-crossref-parents-reported-unused.md) | 020 | todo |
+| 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022 | todo |
