@@ -18,7 +18,7 @@ _Example (verified by building):_
 
 ## Paragraphs and emphasis
 
-<!-- TODO(037): Bold, italic, underline (`__text__`); leading tab for first-line indent; no indented code. -->
+<!-- TODO(037): Bold, italic, underline (`__text__`); leading tab for first-line indent; directly after a list such a paragraph usually belongs to the last item; no indented code. -->
 
 _Example (verified by building):_
 

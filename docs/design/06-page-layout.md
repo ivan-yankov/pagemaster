@@ -42,7 +42,7 @@ Open point (keep rules): a `keep_together` block taller than the page body canno
 
 ## TOC, lists of figures and tables
 
-Placed by `{toc}`, `{lof}`, `{lot}`. Entry styles `toc_1..toc_3`, title style `toc_title`. Numbers shown in entries are the displayed heading numbers. Page numbers come from Typst. Depth configurable.
+Placed by `{toc}`, `{lof}`, `{lot}`. Entry styles `toc_1..toc_3`, title style `toc_title`. Numbers shown in entries are the displayed heading numbers. Page numbers come from Typst. Depth configurable. Entries in the lists of figures and tables show the caption without footnotes, for the same reason as `{chapter}` (D-22): a footnote rendered twice takes a second number.
 
 ## Title page, abstract, keywords
 

@@ -7,7 +7,7 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 | `pgm init <type> [dir]` | create a new document project (article, book, or local template); flags in doc 11 |
 | `pgm add chapter\|appendix <slug>` | optional: add a content file and register it in `pgm.yml` (doc 11) |
 | `pgm build [dir]` | validate, emit, compile to PDF |
-| `pgm check [dir]` | validate config, labels, refs, citations; no Typst needed |
+| `pgm check [--strict] [dir]` | validate config, labels, refs, citations; no Typst needed |
 | `pgm fonts [dir]` | list fonts visible to the build; report missing families |
 | `pgm doctor` | report Typst presence/version, fonts dirs, platform |
 | `pgm version` | version, pinned Typst version |
@@ -16,11 +16,13 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 
 Common flags: `--strict`, `--verbose`, `--typst-path`, `--out`, `--keep-build`.
 
+The flags of `pgm check` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
+
 ## Error format
 
 ```text
 chapters/02.md:41:7: error E-REF-UNKNOWN: unknown label "eq:energy2" (hint: did you mean "eq:energy"?)
-styles.yml:12:3: error E-CFG-NEGATIVE: spacing.after_same must be >= 0
+styles.yml:12:3: error E-CFG-NEGATIVE: spacing.after_same must be >= 0 (hint: use 0 or a positive length, e.g. 0pt)
 ```
 
 The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code.

@@ -12,7 +12,10 @@ A pattern is a string with tokens:
 | `{n}` | the element's own counter (for headings: the counter of its own level) |
 | `{x:style}` | token with number style: `arabic` (default), `roman` (I, II), `roman_lower`, `alpha`, `alpha_upper` |
 
-Any other characters are literal (enclosures, dots, spaces). Unknown tokens are errors.
+Any other characters are literal (enclosures, dots, spaces). Unknown tokens are errors. An unbalanced `{` or `}` is an error, so a literal brace cannot be written. `numbering.appendix.pattern` must contain `{n}`.
+
+- A counter can be 0: an element before the first level-1 heading or right after `{appendix}`, or a skipped level. Zero is shown as `0` in the arabic and alpha styles, `N` in `roman` and `n` in `roman_lower`, equal to Typst 0.15.1. Typst warns that zero in alpha will become an error in a future version.
+- Limit: roman numbers computed in Go (list numbers) repeat `M` from 4000 on (`MMMM`), while Typst 0.15.1 draws overlined letters. 0 to 3999 are equal.
 
 ```yaml
 numbering:

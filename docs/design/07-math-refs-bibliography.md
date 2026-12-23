@@ -25,7 +25,7 @@
 
 - Input: one BibTeX file, named in `pgm.yml: bibliography`. Hayagriva/CSL-JSON are future work.
 - Input format: classic BibTeX fields (`journal`, `address`, `school`, `month = jan`, TeX accents such as `{\"u}`) are read by Typst `bibliography()` (backlog 004, S0.7).
-- `pgm` reads only the entry keys, with the lexical rules of Typst 0.15.1: `%` starts a comment outside values, a backslash in a value escapes the next character, and `@comment` ends at the first `}`.
+- `pgm` reads only the entry keys, with the lexical rules of Typst 0.15.1: `%` starts a comment outside values, a backslash in a value escapes the next character, and `@comment` ends at the first `}`. Malformed or duplicate entries (a duplicate key, `@book(...)` in parentheses, no comma after the key, an entry that is not closed) are not reported by `pgm check`; Typst rejects the file at build.
 - Style: a built-in Typst style name or a CSL file path (`bibliography_style`). An unknown name is a Typst error. Typst has no built-in Bulgarian national style. Ship one or two at start (chosen in backlog task 030).
 - Language: `pgm` sets `text(lang)` from the document language, because the bibliography sort order and the localized terms (title, "и", "и съавт.", "с.", "том") depend on it. With `lang: bg`, the built-in author-date styles `apa`, `chicago-author-date` and `iso-690-author-date` sort in Bulgarian letter order with Cyrillic before Latin; with `en` or `de`, Latin comes first. A custom CSL file that sorts on a name variable (`<key variable="author"/>`) does not get Bulgarian order even with `lang: bg`; sorting through a macro does (FW-11). Numeric styles such as `ieee` use citation order.
 - `[@key]` and `[@a; @b]` emit Typst citations; `[@a; @b]` becomes adjacent `cite` calls, which Typst groups per style. `{bibliography}` places the list (style `bibliography`, title from locale).
@@ -38,7 +38,7 @@
 |---|---|---|
 | `E-REF-UNKNOWN` | reference to an undefined label | the `{` |
 | `E-REF-KIND` | label kind does not fit its element | the start of the element |
-| `E-CITE-UNKNOWN` | key not in the `.bib` file; one error per missing key | the `[` of the citation |
+| `E-CITE-UNKNOWN` | key not in the `.bib` file; every citation that has the missing key is reported, a key repeated within one citation once | the `[` of the citation |
 | `W-CITE-UNUSED` | `.bib` entry never cited | the `@` of the entry |
 
 Keys are case-sensitive. A reference to a label that has the wrong kind is not a second error.

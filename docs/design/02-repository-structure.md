@@ -44,7 +44,7 @@ pagemaster/
 │   └── locales/                  bg.yml, en.yml: localized labels                    [007]
 │
 ├── examples/                     article/, book/: full sample projects, also integration tests [035]
-├── testdata/                     config/, md/ fixtures; golden/ expected generated .typ files
+├── testdata/                     shared fixtures (config/, md/); golden/ expected generated .typ files
 ├── spike/                        experiments of spike tasks 001-004 (hand-written Typst)
 │
 └── docs/
@@ -61,6 +61,7 @@ pagemaster/
 - Files that `pgm init` creates live ONLY under `assets/templates/<type>/scaffold/` (INV-INIT-7).
 - Language-dependent user-visible text lives in `assets/locales/`, never in Go or Typst code (INV-I18N-1).
 - Generated output is never committed: `build/` directories (also in examples) are git-ignored. Golden files in `testdata/golden/` are the only committed generated files.
+- Fixtures used by one package may live in `internal/<pkg>/testdata/`; the top-level `testdata/` is for shared fixtures and golden `.typ` files.
 - Platform-specific code exists only in `internal/typst` and `internal/fonts`.
 - Keep files short and single-purpose; split before a file grows past a few hundred lines.
 - A directory that no task uses is not created.

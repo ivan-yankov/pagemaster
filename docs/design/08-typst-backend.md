@@ -30,6 +30,7 @@ The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It 
 - INV-BE-5: Lists are drawn by `pm-item` (not Typst's built-in list) to guarantee offsets and hanging indent independent of engine defaults.
 - INV-BE-6: `hyphenate: false` and `smartquote(enabled: false)` are emitted explicitly from config (D-07). `lang` is emitted from `language`.
 - INV-BE-7: Every emitted block records source position in the source map.
+- The emitter protects the closing `$` of math. It writes a newline before the closing `$` of display math, because a trailing `// comment` or backslash in the source would otherwise swallow the delimiter. Inline math that contains `//` or ends in a backslash likewise gets whitespace or a newline before its closing `$` (a newline after a comment).
 
 ## Running Typst (`internal/typst`)
 
