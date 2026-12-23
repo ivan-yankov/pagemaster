@@ -12,6 +12,7 @@ import (
 	"github.com/yuin/goldmark/text"
 	"github.com/yuin/goldmark/util"
 
+	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
 
@@ -24,15 +25,16 @@ func Parse(src []byte, file string) (*ir.Document, error) {
 	return ParseWithLabels(src, file, ir.NewLabels())
 }
 
-// parse builds the IR of one content file without registering labels.
-func parse(src []byte, file string) *ir.Document {
+// parse builds the IR of one content file without registering labels. It
+// returns the fenced div errors with the document.
+func parse(src []byte, file string) (*ir.Document, config.Errors) {
 	st := &state{blockPos: map[ast.Node]int{}}
 	p := newParser(st)
 	root := p.Parse(text.NewReader(src))
 	c := &converter{src: src, file: file, lines: lineStarts(src), st: st, stop: -1}
 	doc := &ir.Document{Pos: ir.Pos{File: file, Line: 1, Col: 1}}
 	doc.Children = c.blocks(root)
-	return doc
+	return doc, c.errs
 }
 
 // state is filled by the block parser wrappers during one parse.
@@ -50,7 +52,8 @@ const (
 	// kindPlain keeps goldmark's behaviour (setext headings).
 	kindPlain blockKind = iota
 	// kindIndented opens at any indentation; the wrapped parser already
-	// reads its marker at the block offset (ATX headings, paragraphs).
+	// reads its marker at the block offset (ATX headings, divs,
+	// paragraphs).
 	kindIndented
 	// kindFence is kindIndented plus a closing fence at any indentation.
 	kindFence
@@ -83,6 +86,7 @@ func newParser(st *state) parser.Parser {
 			wrap(parser.NewATXHeadingParser(), 600, kindIndented),
 			wrap(parser.NewFencedCodeBlockParser(), 700, kindFence),
 			wrap(parser.NewBlockquoteParser(), 800, kindQuote),
+			wrap(divParser{}, 900, kindIndented),
 			wrap(parser.NewParagraphParser(), 1000, kindIndented),
 		),
 		parser.WithInlineParsers(
@@ -270,6 +274,7 @@ type converter struct {
 	// cut: the start of a trailing attribute set and the whitespace
 	// before it.
 	stop int
+	errs config.Errors
 }
 
 // lineStarts returns the byte offset of the start of every line.
@@ -354,6 +359,11 @@ func (c *converter) block(n ast.Node) ir.Node {
 		return &ir.ListItem{Pos: c.pos(c.blockPos(n)), Children: c.blocks(n)}
 	case *ast.Blockquote:
 		return &ir.Blockquote{Pos: c.pos(c.blockPos(n)), Children: c.blocks(n)}
+	case *divNode:
+		return c.div(n)
+	case *divCloseNode:
+		c.divClose(n)
+		return nil
 	case *ast.FencedCodeBlock:
 		var body []byte
 		lines := n.Lines()

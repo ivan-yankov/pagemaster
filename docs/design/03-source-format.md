@@ -9,7 +9,7 @@ Base: CommonMark via goldmark, restricted as listed under "CommonMark constructs
 - INV-SRC-3: Whitespace indentation of list items and sub-points never changes rendered offsets (only nesting does, and nesting is read from structure).
 - INV-SRC-4: The list marker character in source (`1.` vs `1)`, `-` vs `*` vs `+`) has no meaning. Two lists of the same kind (ordered or bullet) that are adjacent siblings, with no other block between them, are one list. The later items continue its numbering, and their typed numbers are ignored, exactly as within one list. An ordered list and a bullet list stay separate; configuration decides rendering.
 - INV-SRC-5: Text is never interpreted as Typst markup. Only math content and explicit raw Typst blocks reach Typst unescaped.
-- INV-SRC-8: Leading whitespace before a block marker (`-`, `*`, `+`, `N.`, `N)`, `#`, `>`, a code fence) is not significant: the marker opens its block at any indentation. Whitespace decides only containment (CommonMark: a line belongs to a list item when it is indented at least to the item's content column). A block other than a paragraph never gets the first-line-indent flag.
+- INV-SRC-8: Leading whitespace before a block marker (`-`, `*`, `+`, `N.`, `N)`, `#`, `>`, a code fence, a div fence `:::`) is not significant: the marker opens its block at any indentation. Whitespace decides only containment (CommonMark: a line belongs to a list item when it is indented at least to the item's content column). A block other than a paragraph never gets the first-line-indent flag.
 
 ### CommonMark constructs not in the dialect
 
@@ -38,7 +38,7 @@ YAML block at the top of the first content file: `title`, `subtitle`, `author` (
 
 ## Attributes
 
-Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption).
+Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs).
 
 ## Block directives
 
@@ -69,6 +69,13 @@ Author
 
 The class names a style from `styles.yml`. A style of `kind: box` makes the div a box (border, padding, background, valign); a paragraph-kind style applies to the paragraphs inside. Built-in classes: `titlepage`, `abstract`, `columns` (with `n=2`), plus any user-defined style. Fenced divs are a Pandoc/Quarto convention, not CommonMark: implement as a custom goldmark block parser.
 
+- A line that starts with three or more colons, after optional whitespace, is a div fence. It is never paragraph text and never a lazy continuation line; no blank line is needed before it. Inside a code block it is code. `\:::` is literal text.
+- Opening fence: the colons, optional whitespace, and one attribute set containing only `.class` and `key=value` items. Anything else after the colons (a bare word, a malformed set, text after the set, `#id`, `-`) is `E-SRC-DIV-SYNTAX`; the line still opens a div, so its closing fence is not reported as well. Divs have no number, so they have no label and nothing to suppress.
+- Closing fence: colons only (trailing whitespace allowed). It closes the innermost open div; the number of colons need not match the opening fence.
+- Containment follows INV-SRC-8: a div opened inside a list item or blockquote can be closed only by a line that belongs to that item or blockquote, and a closing fence that belongs to an item or blockquote cannot close a div opened outside it.
+- A closing fence with no open div to close is `E-SRC-DIV-UNOPENED`. A div still open when its container or its content file ends is `E-SRC-DIV-UNCLOSED`, reported at its opening fence; every unclosed div is reported.
+- An empty div is allowed.
+
 ## Labels
 
 Pattern `kind:name`, kinds: `sec`, `eq`, `fig`, `tbl`, `sch`, `app`, `lst`. Names: `[a-z0-9_-]+`. INV-SRC-6: labels are unique per document; duplicates are errors.
@@ -84,4 +91,4 @@ Errors: a label that is not `kind:name` with a known kind and a valid name is `E
 
 ## Multi-file content
 
-`pgm.yml` lists content files in order. Each file is concatenated at block level. Labels are global.
+`pgm.yml` lists content files in order. Each file is concatenated at block level. Labels are global. A div must be closed in the file that opens it.

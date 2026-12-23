@@ -3,6 +3,7 @@ package md
 import (
 	"bytes"
 	"errors"
+	"sort"
 	"strings"
 
 	"github.com/yuin/goldmark/ast"
@@ -60,11 +61,11 @@ func ParseAttrs(s string) (a ir.Attrs, ok bool) {
 // global across content files (doc 03, Multi-file content). Every label
 // defined by an attribute set is added to labels at the position of the
 // element that carries it. Label errors (E-SRC-LABEL-SYNTAX,
-// E-SRC-LABEL-DUPLICATE) are collected in source order and returned
-// together as config.Errors; the document is still returned.
+// E-SRC-LABEL-DUPLICATE) and fenced div errors (E-SRC-DIV-*) are collected
+// in source order and returned together as config.Errors; the document is
+// still returned.
 func ParseWithLabels(src []byte, file string, labels *ir.Labels) (*ir.Document, error) {
-	doc := parse(src, file)
-	var errs config.Errors
+	doc, errs := parse(src, file)
 	ir.Walk(doc, func(n ir.Node) bool {
 		if h, ok := n.(*ir.Heading); ok && h.Attrs.ID != "" {
 			if err := labels.Add(h.Attrs.ID, h.Pos); err != nil {
@@ -80,6 +81,10 @@ func ParseWithLabels(src []byte, file string, labels *ir.Labels) (*ir.Document, 
 		return true
 	})
 	if len(errs) > 0 {
+		sort.SliceStable(errs, func(i, j int) bool {
+			a, b := errs[i], errs[j]
+			return a.Line < b.Line || a.Line == b.Line && a.Col < b.Col
+		})
 		return doc, errs
 	}
 	return doc, nil
