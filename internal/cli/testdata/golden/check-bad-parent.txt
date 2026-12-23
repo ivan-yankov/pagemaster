@@ -1,2 +1,2 @@
-styles.yml:2:7: error E-CFG-PARENT: style "x" is based on unknown style "nope" (hint: did you mean "code"?)
+styles.yml:2:7: error E-CFG-PARENT: style "x" is based on unknown style "nope" (hint: set based_on to an existing style such as body, or define style "nope")
 templates/mytpl/styles.yml:4:5: error E-CFG-PARENT: style "aside" is based on unknown style "bodi" (hint: did you mean "body"?)

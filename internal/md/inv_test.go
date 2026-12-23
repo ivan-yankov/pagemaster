@@ -175,6 +175,12 @@ func TestINV_SRC_2(t *testing.T) {
 			"  Blockquote",
 			"    Paragraph indent",
 			"      Text \"x\"")},
+		{"tab directly after the blockquote marker", ">\tx", docOf(
+			node("Blockquote", node("Paragraph indent", txt("x"))))},
+		{"tab paragraph after a nested list", "- a\n\n\t- b\n\n\tText", docOf(
+			item(pText("a"), item(pText("b")), node("Paragraph indent", txt("Text"))))},
+		{"tab paragraph in list item in blockquote", "> - a\n>\n> \tText", docOf(
+			node("Blockquote", item(pText("a"), node("Paragraph indent", txt("Text")))))},
 		{"spaces in blockquote", ">   x", lines(
 			"Document",
 			"  Blockquote",
@@ -377,6 +383,13 @@ func TestINV_SRC_4(t *testing.T) {
 		{"dash then star", "- a\n* b", bullet2},
 		{"dash then plus", "- a\n+ b", bullet2},
 		{"star then plus loose", "* a\n\n+ b", bullet2},
+		// Tight and loose lists are not distinguished.
+		{"tight then loose bullets", "- a\n- b\n* c\n\n* d", docOf(node("List bullet",
+			node("ListItem", pText("a")), node("ListItem", pText("b")),
+			node("ListItem", pText("c")), node("ListItem", pText("d"))))},
+		{"tight then loose ordered", "1. a\n2. b\n1) c\n\n2) d", docOf(node("List ordered start=1",
+			node("ListItem", pText("a")), node("ListItem", pText("b")),
+			node("ListItem", pText("c")), node("ListItem", pText("d"))))},
 		{"three bullet markers", "- a\n* b\n+ c", lines(
 			"Document",
 			"  List bullet",
@@ -555,6 +568,22 @@ func TestINV_SRC_8(t *testing.T) {
 			})
 		})
 	}
+}
+
+// INV-SRC-8: an indented list marker interrupts a paragraph, and an indented
+// line of fence characters closes a code block. The text after the closing
+// line shows that the block has ended.
+func TestINV_SRC_8_Indented(t *testing.T) {
+	code := docOf(node(`CodeBlock lang="" text="a\n"`), pText("q"))
+	checkDivs(t, []divCase{
+		{"list marker after a paragraph line", "para\n    - a", docOf(pText("para"), item(pText("a")))},
+		{"closing line, four spaces", "```\na\n    ```\nq", code},
+		{"closing line, tab", "```\na\n\t```\nq", code},
+		{"longer closing line, four spaces", "```\na\n    `````\nq", code},
+		{"longer closing line, tab", "```\na\n\t`````\nq", code},
+		{"tildes, four spaces", "~~~\na\n    ~~~\nq", code},
+		{"tildes, tab", "~~~\na\n\t~~~\nq", code},
+	})
 }
 
 // INV-SRC-6. Labels are unique per document; a repeat is

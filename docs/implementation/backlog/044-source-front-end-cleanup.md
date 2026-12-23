@@ -59,32 +59,32 @@ If a listed parser test fails on the current code, compare it with doc 03. Fix a
 
 Changes:
 
-- [ ] The `Message` of `E-SRC-LABEL-DUPLICATE` names the label and the first definition, and does not contain the position of the repeat; the error still carries that position (`File`, `Line`, `Col`). The test fails before the change
-- [ ] `:::` + U+00A0 and `::: {.a}` + U+00A0 are `E-SRC-DIV-SYNTAX` at the fence; U+00A0 + `::: {.a}` stays paragraph text. Spaces, tabs and a CRLF line end around a fence are still accepted
-- [ ] An unclosed ordinary code fence is the doc 03 error at its opening fence: at the end of the file, of a list item, of a blockquote, with only the opening line, and with a closing line that is too short or uses the other fence character. The IR is as doc 03 says
-- [ ] An unclosed raw block still gives only `E-SRC-RAW`; an unclosed block with an invalid info string gives what doc 03 says; a closed code block gives no error
-- [ ] `config.Suggest`: table test with words just below and at each length limit; `no` does not suggest `p`; a Cyrillic word is measured in characters; `titel` still suggests `title`. Existing did-you-mean tests stay green
+- [x] The `Message` of `E-SRC-LABEL-DUPLICATE` names the label and the first definition, and does not contain the position of the repeat; the error still carries that position (`File`, `Line`, `Col`). The test fails before the change
+- [x] `:::` + U+00A0 and `::: {.a}` + U+00A0 are `E-SRC-DIV-SYNTAX` at the fence; U+00A0 + `::: {.a}` stays paragraph text. Spaces, tabs and a CRLF line end around a fence are still accepted
+- [x] An unclosed ordinary code fence is the doc 03 error at its opening fence: at the end of the file, of a list item, of a blockquote, with only the opening line, and with a closing line that is too short or uses the other fence character. The IR is as doc 03 says
+- [x] An unclosed raw block still gives only `E-SRC-RAW`; an unclosed block with an invalid info string gives what doc 03 says; a closed code block gives no error
+- [x] `config.Suggest`: table test with words just below and at each length limit; `no` does not suggest `p`; a Cyrillic word is measured in characters; `titel` still suggests `title`. Existing did-you-mean tests stay green
 
 Parser tests from the Follow-ups of task 012:
 
-- [ ] `\t- a\n\tmore`: one item with one paragraph (lazy continuation)
-- [ ] `    > a\n    > b`: one blockquote with one paragraph
-- [ ] `- a\n\n\t- b\n\n\tText`: `b` is a nested list in item `a`, and `Text` is a paragraph of item `a` with the indent flag
-- [ ] `> - a\n>\n> \tText`: `Text` is a paragraph of the item inside the blockquote, with the indent flag
-- [ ] Content of an ordinary code fence indented by spaces loses the fence's own indentation and keeps the rest
-- [ ] `>\tx`: a blockquote paragraph with the indent flag, like `> \tx` (INV-SRC-2)
-- [ ] `para\n    - a`: a paragraph and a list, no lazy continuation (INV-SRC-8)
-- [ ] An indented closing line (four spaces, and a TAB), at least as long as the opening fence, closes an unindented code block (INV-SRC-8)
-- [ ] A tight list followed by a loose list of the same kind is one list (INV-SRC-4)
+- [x] `\t- a\n\tmore`: one item with one paragraph (lazy continuation)
+- [x] `    > a\n    > b`: one blockquote with one paragraph
+- [x] `- a\n\n\t- b\n\n\tText`: `b` is a nested list in item `a`, and `Text` is a paragraph of item `a` with the indent flag
+- [x] `> - a\n>\n> \tText`: `Text` is a paragraph of the item inside the blockquote, with the indent flag
+- [x] Content of an ordinary code fence indented by spaces loses the fence's own indentation and keeps the rest
+- [x] `>\tx`: a blockquote paragraph with the indent flag, like `> \tx` (INV-SRC-2)
+- [x] `para\n    - a`: a paragraph and a list, no lazy continuation (INV-SRC-8)
+- [x] An indented closing line (four spaces, and a TAB), at least as long as the opening fence, closes an unindented code block (INV-SRC-8)
+- [x] A tight list followed by a loose list of the same kind is one list (INV-SRC-4)
 
 Parser tests from the Follow-ups of task 014:
 
-- [ ] Error order: `ParseWithLabels` returns errors by position when a label error stands before a div error in the source. The test compares the unsorted result (the helper `divErrors` sorts) and fails if the sort in `internal/md/attrs.go` is removed
-- [ ] CRLF sources with divs: valid, nested, unclosed and unopened divs give the same tree, errors and positions as with LF
-- [ ] A `---` or `===` line directly after an opening or a closing fence is paragraph text and makes no heading
-- [ ] An unclosed code fence inside a div: the `:::` after it is code, so both the div and the code block are reported, each at its opening fence
-- [ ] A div inside a list inside a blockquote: correct tree, no errors
-- [ ] `go vet ./... && go test ./...` is green
+- [x] Error order: `ParseWithLabels` returns errors by position when a label error stands before a div error in the source. The test compares the unsorted result (the helper `divErrors` sorts) and fails if the sort in `internal/md/attrs.go` is removed
+- [x] CRLF sources with divs: valid, nested, unclosed and unopened divs give the same tree, errors and positions as with LF
+- [x] A `---` or `===` line directly after an opening or a closing fence is paragraph text and makes no heading
+- [x] An unclosed code fence inside a div: the `:::` after it is code, so both the div and the code block are reported, each at its opening fence
+- [x] A div inside a list inside a blockquote: correct tree, no errors
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -95,3 +95,8 @@ INV-SRC-2, INV-SRC-4, INV-SRC-6, INV-SRC-8, INV-CFG-1 (did-you-mean hint)
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [ ] new-task: whitespace after a closing code fence is not defined, and the code contradicts doc 03. `fence.closedBy` (`internal/md/fences.go:56`) uses `util.IsBlank`, so "```\na\n```" + a lone CR at the end of the file, or a closing line ending in CR CR LF, closes the block without an error (raw Typst blocks too). Doc 03 calls a lone CR an ordinary character, and INV-SRC-8 says a closing line has "only backticks or tildes", which does not even allow the accepted trailing spaces. Pre-existing and out of scope here (whitespace of elements other than div fences). Decide the rule in doc 03, also for the other uses of `util.IsBlank` (`math.go:107`, `parse.go:288`, `footnotes.go:55`), then fix and test
+- [ ] later: `parseDivAttrs` (`internal/md/divs.go:178`) prints the source text with `%s` in "is not a valid attribute set", so a control character reaches the terminal (`::: {a` + ESC + `[31m}` prints a raw ESC). Use `%q` like the neighbouring messages. Pre-existing
+- [ ] later: no test pins the `divSpace` trimming in `parseDivAttrs` (`internal/md/divs.go:174`): with `strings.TrimSpace` put back, all tests pass. Only the message changes (`::: {.a}` + U+00A0 is then "not a valid attribute set" instead of "unexpected "\u00a0" after the attribute set"); the code and position stay right. Check the message in `TestDivWhitespace`
+- [ ] later: doc 03 (Footnotes) has no example of a code fence on a definition line. "[^a]: ```" gives `E-SRC-FOOTNOTE` at the `[` and `E-SRC-CODE-UNCLOSED` at the fence, which follows from "A block opened on a definition line ends with that line" and "Errors inside the content of a definition are reported", but a reader may take "At most one error is reported per definition" to exclude it. Add a sentence; `TestFootnoteNotParagraph` already pins the behaviour

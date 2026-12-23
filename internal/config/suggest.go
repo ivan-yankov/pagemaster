@@ -1,7 +1,9 @@
 package config
 
+import "unicode/utf8"
+
 // suggest returns the candidate closest to key by edit distance, or "" when
-// none is close enough to be a plausible typo.
+// none is close enough to be a plausible typo (see maxEdits).
 func suggest(key string, candidates []string) string {
 	best, bestDist := "", -1
 	for _, c := range candidates {
@@ -10,14 +12,26 @@ func suggest(key string, candidates []string) string {
 			best, bestDist = c, d
 		}
 	}
-	limit := 2
-	if l := len(key) / 3; l > limit {
-		limit = l
-	}
-	if bestDist < 0 || bestDist > limit {
+	if bestDist < 0 || bestDist > maxEdits(key) {
 		return ""
 	}
 	return best
+}
+
+// maxEdits is the number of edits at which a candidate still counts as a typo
+// of key. It grows with the length of key in characters, not bytes: in a short
+// word a few edits replace most of it and would suggest an unrelated name.
+func maxEdits(key string) int {
+	switch n := utf8.RuneCountInString(key); {
+	case n <= 2:
+		return 0
+	case n <= 5:
+		return 1
+	case n <= 8:
+		return 2
+	default:
+		return n / 3
+	}
 }
 
 // editDistance is the optimal string alignment distance: insertions,
@@ -49,7 +63,8 @@ func editDistance(a, b string) int {
 }
 
 // Suggest returns the candidate closest to key by edit distance, or "" when
-// none is close enough to be a plausible typo. It is the did-you-mean logic of
+// none is close enough to be a plausible typo. The number of edits allowed
+// depends on the length of key in characters. It is the did-you-mean logic of
 // config errors, exported for other strict loaders (i18n locale files).
 func Suggest(key string, candidates []string) string {
 	return suggest(key, candidates)

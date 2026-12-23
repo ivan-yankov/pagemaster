@@ -182,7 +182,7 @@ func TestFootnoteNotParagraph(t *testing.T) {
 		{"ordered list", "1. n", nil},
 		{"heading", "# n", nil},
 		{"quote", "> n", nil},
-		{"code fence", "```", nil},
+		{"code fence", "```", []string{codeCodeUnclosed}},
 		{"display math", "$$ x $$", nil},
 		{"directive", "{toc}", nil},
 		{"figure", "![a](p)", nil},

@@ -60,6 +60,8 @@ YAML block at the top of the first content file: `title`, `subtitle`, `author` (
 | Code | fenced with language | highlighting by engine |
 | Raw Typst | fenced block with info string exactly `{=typst}` | escape hatch, off with `--no-raw` |
 
+A fenced code block still open at the end of its container or content file is `E-SRC-CODE-UNCLOSED`, reported at its opening fence; the code block stays in the IR with its content. A block whose info string starts with `{` gives `E-SRC-RAW` instead (see Raw Typst).
+
 ## Attributes
 
 Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. No item may start with `@`. A repeated `-` (`{- -}`) is allowed and means the same as one. On a heading, a malformed set (`{#}`, `{.}`, `{#sec:a word}`) or a set with two ids (`{#a #b}`) is not an attribute set and stays literal text without an error. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). After display math or a figure, anything other than one attribute set is also an error (see Math capture rules, Figures). Figures and table captions accept only some of the items. A `{...}` that starts with `{@` is never an attribute set (see Cross-references).
@@ -99,7 +101,8 @@ Author
 The class names a style from `styles.yml`. A style of `kind: box` makes the div a box (border, padding, background, valign); a paragraph-kind style applies to the paragraphs inside. Built-in classes: `titlepage`, `abstract`, `columns` (with `n=2`), plus any user-defined style. Fenced divs are a Pandoc/Quarto convention, not CommonMark: implement as a custom goldmark block parser.
 
 - A line that starts with three or more colons, after optional whitespace, is a div fence. It is never paragraph text and never a lazy continuation line; no blank line is needed before it. Inside a code block or display math it is content. `\:::` is literal text.
-- Opening fence: the colons, optional whitespace, and one attribute set containing only `.class` and `key=value` items. Anything else after the colons (a bare word, a malformed set, text after the set, `#id`, `-`) is `E-SRC-DIV-SYNTAX`; the line still opens a div, so its closing fence is not reported as well, but the div keeps none of its attributes. Divs have no number, so they have no label and nothing to suppress.
+- Before the colons, after them and after the attribute set, only spaces and tabs are whitespace. Any other character before the colons, for example U+00A0, makes the line ordinary paragraph text; after the colons or the set it is "anything else" (next rule). The line end (LF or CRLF) is not part of the line.
+- Opening fence: the colons, optional whitespace, and one attribute set containing only `.class` and `key=value` items. Anything else after the colons (a bare word, a malformed set, text after the set, `#id`, `-`, U+00A0) is `E-SRC-DIV-SYNTAX`; the line still opens a div, so its closing fence is not reported as well, but the div keeps none of its attributes. So `:::` followed by U+00A0 opens a div and does not close one. Divs have no number, so they have no label and nothing to suppress.
 - Closing fence: colons only (trailing whitespace allowed). It closes the innermost open div; the number of colons need not match the opening fence.
 - Containment follows INV-SRC-8: a div opened inside a list item or blockquote can be closed only by a line that belongs to that item or blockquote, and a closing fence that belongs to an item or blockquote cannot close a div opened outside it.
 - A closing fence with no open div to close is `E-SRC-DIV-UNOPENED`. A div still open when its container or its content file ends is `E-SRC-DIV-UNCLOSED`, reported at its opening fence; every unclosed div is reported.
@@ -194,6 +197,7 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 - A fenced code block whose info string, after trimming, is exactly `{=typst}` is raw Typst. The fence may be backticks or tildes and may stand in any container. Any other info string that starts with `{` (`{=latex}`, `{.python}`) is `E-SRC-RAW` at the fence, and the block stays a code block whose language is the trimmed info string as written (for example `{=latex}`).
 - Only container markers, container indentation and the fence's own indentation are removed. Everything else, including line ends, is kept. An empty block is allowed.
 - A raw block still open at the end of its container or content file is `E-SRC-RAW`, reported at its opening fence.
+- At most one of `E-SRC-RAW` and `E-SRC-CODE-UNCLOSED` (see Elements) is reported per block: an unclosed block with an invalid info string (`{=latex}`) gives only `E-SRC-RAW`.
 - `datetime.today()` returns 1970-01-01, because builds do not read the clock (doc 08, D-37).
 
 ## Multi-file content

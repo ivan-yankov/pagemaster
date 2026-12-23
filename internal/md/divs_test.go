@@ -587,3 +587,132 @@ func TestINV_SRC_8_Div(t *testing.T) {
 		}
 	})
 }
+
+// Only spaces and tabs are whitespace around a fence. Any other character
+// after the colons or the set is E-SRC-DIV-SYNTAX and the line still opens a
+// div; before the colons it makes the line paragraph text.
+func TestDivWhitespace(t *testing.T) {
+	x, y := pText("x"), pText("y")
+	for _, c := range []struct{ name, char string }{
+		{"U+00A0", "\u00a0"}, {"U+2003", "\u2003"}, {"form feed", "\f"},
+	} {
+		checkMathErrors(t, []mathErrCase{
+			{c.name + " after the colons", ":::" + c.char + "\nx\n:::\n",
+				docOf(node("Div {}", x)), at(codeDivSyntax, "1:1")},
+			{c.name + " after the set", "::: {.a}" + c.char + "\nx\n:::\n",
+				docOf(node("Div {}", x)), at(codeDivSyntax, "1:1")},
+			{c.name + " before the set", ":::" + c.char + "{.a}\nx\n:::\n",
+				docOf(node("Div {}", x)), at(codeDivSyntax, "1:1")},
+			// The line opens a second div instead of closing the first.
+			{c.name + " in an open div", "::: {.a}\nx\n:::" + c.char + "\ny\n",
+				docOf(node("Div {.a}", x, node("Div {}", y))),
+				[]string{codeDivSyntax + "@3:1", codeDivUnclosed + "@1:1", codeDivUnclosed + "@3:1"}},
+			{c.name + " in an open div, one closing fence", "::: {.a}\nx\n  ::: \t" + c.char + " \ny\n:::\n",
+				docOf(node("Div {.a}", x, node("Div {}", y))),
+				[]string{codeDivSyntax + "@3:3", codeDivUnclosed + "@1:1"}},
+		})
+	}
+
+	one := docOf(node("Div {.a}", x))
+	checkDivs(t, []divCase{
+		{"U+00A0 before an opening fence", "\u00a0::: {.a}\n", docOf(pText("\u00a0::: {.a}"))},
+		{"spaces and U+00A0 before an opening fence", "  \u00a0::: {.a}\n", docOf(pText("\u00a0::: {.a}"))},
+		{"U+00A0 before a closing fence", "::: {.a}\nx\n\u00a0:::\n:::\n",
+			docOf(node("Div {.a}", pText("x\n\u00a0:::")))},
+		{"spaces and tabs", " \t::: \t{.a} \t\nx\n \t::: \t\n", one},
+		{"line end CRLF", "::: {.a}\r\nx\r\n:::\r\n", one},
+		{"spaces and tabs, line end CRLF", " \t::: \t{.a} \t\r\nx\r\n \t::: \t\r\n", one},
+	})
+}
+
+// Errors come back by position, whatever stage finds them. Unlike the tests
+// that use divErrors, this one compares the order as returned.
+func TestErrorOrder(t *testing.T) {
+	tests := []struct {
+		name, src string
+		want      []string
+	}{
+		{"label error before div error", "# A {#bad}\n\n::: {.a}\n",
+			[]string{ir.CodeLabelSyntax + "@1:1", codeDivUnclosed + "@3:1"}},
+		{"interleaved", ":::\n\n# A {#bad}\n\n::: note\n:::\n\n# B {#worse}\n",
+			[]string{codeDivUnopened + "@1:1", ir.CodeLabelSyntax + "@3:1", codeDivSyntax + "@5:1", ir.CodeLabelSyntax + "@8:1"}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, _, errs := parseLabels(t, tc.src, "t.md")
+			var got []string
+			for _, e := range errs {
+				got = append(got, fmt.Sprintf("%s@%d:%d", e.Code, e.Line, e.Col))
+			}
+			if strings.Join(got, ",") != strings.Join(tc.want, ",") {
+				t.Errorf("source: %q\nerrors = %v, want %v", tc.src, got, tc.want)
+			}
+		})
+	}
+}
+
+// CRLF sources give the same tree, positions and errors as LF sources.
+func TestDivCRLF(t *testing.T) {
+	x, y := pText("x"), pText("y")
+	tests := []mathErrCase{
+		{"valid", "p\n\n::: {.a n=2}\n# x\n\ny\n:::\n\nq\n",
+			docOf(pText("p"), node("Div {.a n=2}", node("Heading level=1", txt("x")), y), pText("q")), nil},
+		{"nested", "::: {.a}\n::: {.b}\nx\n:::\ny\n:::\n",
+			docOf(node("Div {.a}", node("Div {.b}", x), y)), nil},
+		{"in item", "- p\n\n  ::: {.a}\n  x\n  :::\n",
+			docOf(item(pText("p"), node("Div {.a}", x))), nil},
+		{"unclosed", "::: {.a}\nx\n\n::: {.b}\ny\n",
+			docOf(node("Div {.a}", x, node("Div {.b}", y))),
+			[]string{codeDivUnclosed + "@1:1", codeDivUnclosed + "@4:1"}},
+		{"unopened", "x\n:::\n\n  :::\ny\n", docOf(x, y),
+			[]string{codeDivUnopened + "@2:1", codeDivUnopened + "@4:3"}},
+		{"invalid opening fence", "::: note\nx\n:::\n", docOf(node("Div {}", x)), at(codeDivSyntax, "1:1")},
+	}
+	checkMathErrors(t, tests)
+	for _, tc := range tests {
+		t.Run(tc.name+" with CRLF", func(t *testing.T) {
+			src := strings.ReplaceAll(tc.src, "\n", "\r\n")
+			lfDoc, _, lfErrs := parseLabels(t, tc.src, "t.md")
+			doc, _, errs := parseLabels(t, src, "t.md")
+			if got, want := dumpDivs(doc, true), dumpDivs(lfDoc, true); got != want {
+				t.Errorf("source: %q\ngot:\n%s\nwant:\n%s", src, got, want)
+			}
+			if got, want := fmt.Sprint(errs), fmt.Sprint(lfErrs); got != want {
+				t.Errorf("source: %q\nerrors = %s, want %s", src, got, want)
+			}
+		})
+	}
+}
+
+// A line of `-` or `=` directly after a fence has no text to underline, so
+// it is paragraph text and makes no heading.
+func TestDivUnderlineAfterFence(t *testing.T) {
+	for _, u := range []string{"---", "==="} {
+		checkDivs(t, []divCase{
+			{u + " after the opening fence", "::: {.a}\n" + u + "\n:::\n", docOf(node("Div {.a}", pText(u)))},
+			{u + " after the closing fence", "::: {.a}\nx\n:::\n" + u + "\n", docOf(node("Div {.a}", pText("x")), pText(u))},
+			{u + " after a fence that interrupts a paragraph", "p\n::: {.a}\n" + u + "\n:::\n",
+				docOf(pText("p"), node("Div {.a}", pText(u)))},
+		})
+	}
+}
+
+// The closing fence of the div is content of the unclosed code block, so
+// both blocks are reported.
+func TestDivWithUnclosedCode(t *testing.T) {
+	checkMathErrors(t, []mathErrCase{
+		{"code in div", "::: {.a}\nx\n\n  ```go\n  y\n:::\n",
+			docOf(node("Div {.a}", pText("x"), node(`CodeBlock lang="go" text="y\n:::\n"`))),
+			[]string{codeCodeUnclosed + "@4:3", codeDivUnclosed + "@1:1"}},
+	})
+}
+
+// A div in a list item in a blockquote.
+func TestDivInListInQuote(t *testing.T) {
+	checkDivs(t, []divCase{
+		{"after a paragraph", "> - p\n>\n>   ::: {.a}\n>   x\n>   :::\n>\n> q\n", docOf(node("Blockquote",
+			item(pText("p"), node("Div {.a}", pText("x"))), pText("q")))},
+		{"on the marker line", "> - ::: {.a}\n>   x\n>   :::\n> - y\n", docOf(node("Blockquote", node("List bullet",
+			node("ListItem", node("Div {.a}", pText("x"))), node("ListItem", pText("y")))))},
+	})
+}

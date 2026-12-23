@@ -39,8 +39,9 @@ func NewLabels() *Labels {
 
 // Add defines label at pos. It returns a *config.Error with
 // CodeLabelSyntax if the label is not "kind:name" with a known kind and a
-// name in [a-z0-9_-]+, and CodeLabelDuplicate (naming both positions) if the
-// label is already defined. On error the table is unchanged.
+// name in [a-z0-9_-]+, and CodeLabelDuplicate if the label is already
+// defined. The error is at pos; the message of CodeLabelDuplicate names the
+// first definition. On error the table is unchanged.
 func (t *Labels) Add(label string, pos Pos) error {
 	kind, name, err := parseLabel(label, pos)
 	if err != nil {
@@ -48,7 +49,7 @@ func (t *Labels) Add(label string, pos Pos) error {
 	}
 	if prev, ok := t.byLabel[label]; ok {
 		return posError(pos, CodeLabelDuplicate,
-			fmt.Sprintf("duplicate label %q at %s, first defined at %s", label, pos, prev.Pos),
+			fmt.Sprintf("duplicate label %q, first defined at %s", label, prev.Pos),
 			"rename one of the labels; labels are unique across all content files")
 	}
 	t.byLabel[label] = Label{Kind: kind, Name: name, Pos: pos}

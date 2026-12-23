@@ -227,7 +227,8 @@ func TestParseFilesConcatenates(t *testing.T) {
 			"  Heading level=1 @b.md:1:1", `    Text "B" @b.md:1:3`}, nil},
 		{"code fence ends with its file", []string{"a.md", "```\ncode\n", "b.md", "two\n"}, []string{
 			`  CodeBlock lang="" text="code\n" @a.md:1:1`,
-			"  Paragraph @b.md:1:1", `    Text "two" @b.md:1:1`}, nil},
+			"  Paragraph @b.md:1:1", `    Text "two" @b.md:1:1`},
+			[]string{codeCodeUnclosed + "@a.md:1:1"}},
 		{"div is closed in the file that opens it", []string{
 			"a.md", "::: {.x}\none\n", "b.md", "two\n\n:::\n"}, []string{
 			"  Div {.x} @a.md:1:1",

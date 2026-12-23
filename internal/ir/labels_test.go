@@ -133,7 +133,8 @@ func TestLabelSyntaxRejected(t *testing.T) {
 	}
 }
 
-// Acceptance: duplicate label returns an error naming both positions.
+// Acceptance: duplicate label returns an error naming both positions, the
+// repeat in its position fields and the first definition in its message.
 // INV-SRC-6 (data structure level): labels are unique per document and
 // global across content files, so a repeat in another file is a duplicate.
 func TestINV_SRC_6(t *testing.T) {
@@ -155,15 +156,22 @@ func TestINV_SRC_6(t *testing.T) {
 			err := tab.Add(tc.label, tc.second)
 			// The error is reported at the repeated occurrence ...
 			e := labelError(t, err, CodeLabelDuplicate, tc.second)
-			// ... and names both positions in its one-line text.
-			msg := e.Error()
-			for _, p := range []Pos{tc.first, tc.second} {
-				if !strings.Contains(msg, p.String()) {
-					t.Errorf("error %q does not name position %s", msg, p)
-				}
+			// ... which its position fields carry, so the message names
+			// only the label and the first definition.
+			if !strings.Contains(e.Message, tc.first.String()) {
+				t.Errorf("message %q does not name the first definition %s", e.Message, tc.first)
 			}
-			if !strings.Contains(msg, tc.label) {
-				t.Errorf("error %q does not name the label %q", msg, tc.label)
+			if strings.Contains(e.Message, tc.second.String()) {
+				t.Errorf("message %q repeats the position of the error %s", e.Message, tc.second)
+			}
+			if !strings.Contains(e.Message, tc.label) {
+				t.Errorf("message %q does not name the label %q", e.Message, tc.label)
+			}
+			// The printed error still names both positions.
+			for _, p := range []Pos{tc.first, tc.second} {
+				if !strings.Contains(e.Error(), p.String()) {
+					t.Errorf("error %q does not name position %s", e.Error(), p)
+				}
 			}
 			// The first definition stays the one that is looked up.
 			got, ok := tab.Lookup(tc.label)

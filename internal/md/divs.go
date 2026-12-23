@@ -23,6 +23,9 @@ const (
 // minDivColons is the shortest run of colons that is a div fence.
 const minDivColons = 3
 
+// divSpace is the whitespace of a div fence line (doc 03, Fenced divs).
+const divSpace = " \t"
+
 var (
 	kindDiv      = ast.NewNodeKind("FencedDiv")
 	kindDivClose = ast.NewNodeKind("FencedDivClose")
@@ -79,7 +82,7 @@ func (divParser) Open(parent ast.Node, reader text.Reader, pc parser.Context) (a
 	if len(line)-pos-len(rest) < minDivColons {
 		return nil, parser.NoChildren
 	}
-	rest = bytes.TrimSpace(rest)
+	rest = bytes.Trim(trimLineEnd(rest), divSpace)
 	// NoChildren only means that the rest of this line opens no blocks.
 	if len(rest) > 0 {
 		return &divNode{rest: string(rest)}, parser.NoChildren
@@ -89,6 +92,15 @@ func (divParser) Open(parent ast.Node, reader text.Reader, pc parser.Context) (a
 		div.closed = true
 	}
 	return &divCloseNode{unopened: !ok}, parser.NoChildren
+}
+
+// trimLineEnd removes the LF or CRLF at the end of line. A lone CR is an
+// ordinary character (doc 03).
+func trimLineEnd(line []byte) []byte {
+	if s, ok := bytes.CutSuffix(line, []byte("\r\n")); ok {
+		return s
+	}
+	return bytes.TrimSuffix(line, []byte("\n"))
 }
 
 func (divParser) Continue(node ast.Node, _ text.Reader, _ parser.Context) parser.State {
@@ -159,7 +171,7 @@ func parseDivAttrs(rest string) (a ir.Attrs, msg, hint string) {
 	if end < 0 {
 		return ir.Attrs{}, `invalid opening fence: the attribute set has no closing "}"`, example
 	}
-	if after := strings.TrimSpace(rest[end+1:]); after != "" {
+	if after := strings.Trim(rest[end+1:], divSpace); after != "" {
 		return ir.Attrs{}, fmt.Sprintf("invalid opening fence: unexpected %q after the attribute set", after),
 			"put the content of the div on the next line"
 	}

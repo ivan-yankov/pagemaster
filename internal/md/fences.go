@@ -13,8 +13,11 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
 
-// CodeRaw is the error code of raw Typst blocks (doc 03, Raw Typst).
-const CodeRaw = "E-SRC-RAW"
+// Fenced block error codes (doc 03, Elements and Raw Typst).
+const (
+	CodeRaw          = "E-SRC-RAW"
+	CodeCodeUnclosed = "E-SRC-CODE-UNCLOSED"
+)
 
 const rawInfo = "{=typst}"
 
@@ -100,6 +103,9 @@ func (c *converter) fenced(n *ast.FencedCodeBlock) ir.Node {
 		lang = f.info
 		c.addError(pos, CodeRaw, fmt.Sprintf("invalid info string %q of a fenced block", f.info),
 			`write "{=typst}" for raw Typst, or a language name without braces for code`)
+	} else if !f.closed {
+		c.addError(pos, CodeCodeUnclosed, "fenced code block is never closed",
+			"add a closing fence after its content, in the same list item, blockquote or div")
 	}
 	var body []byte
 	lines := n.Lines()

@@ -80,6 +80,7 @@ func TestRawTypstUnclosed(t *testing.T) {
 		{"other fence", "~~~{=typst}\n```\n", docOf(raw("```\n")), at(codeRaw, "1:1")},
 		{"end of item", "- ```{=typst}\n  a\nb", docOf(item(raw("a\n")), pText("b")), at(codeRaw, "1:3")},
 		{"end of quote", "> ```{=typst}\n> a\nb", docOf(node("Blockquote", raw("a\n")), pText("b")), at(codeRaw, "1:3")},
-		{"plain code may stay open", "```\na\n", docOf(node(`CodeBlock lang="" text="a\n"`)), nil},
+		// The other cases are in TestFencedCodeUnclosed.
+		{"plain code has its own error", "```\na\n", docOf(node(`CodeBlock lang="" text="a\n"`)), at(codeCodeUnclosed, "1:1")},
 	})
 }

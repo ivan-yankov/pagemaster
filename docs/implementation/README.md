@@ -131,7 +131,7 @@ Status values: `todo`, `doing`, `done`.
 | 041 | [Config and style validation cleanup](backlog/041-config-style-validation-cleanup.md) | 008, 009 | done |
 | 042 | [pgm.yml defaults in code](backlog/042-pgm-yml-code-defaults.md) | 007, 008 | done |
 | 043 | [Diagnostics consistency: i18n and merged styles](backlog/043-diagnostics-consistency-i18n-merged-styles.md) | 007, 008, 041 | done |
-| 044 | [Source front end cleanup](backlog/044-source-front-end-cleanup.md) | 006, 011, 012, 014, 017, 020 | todo |
+| 044 | [Source front end cleanup](backlog/044-source-front-end-cleanup.md) | 006, 011, 012, 014, 017, 020 | done |
 | 045 | [Markdown input robustness](backlog/045-markdown-input-robustness.md) | 012, 016, 017 | todo |
 | 046 | [Numbering config keys](backlog/046-numbering-config-keys.md) | 006, 007, 010, 019 | todo |
 | 047 | [Unnumbered headings and equations](backlog/047-unnumbered-headings-and-equations.md) | 019, 020 | todo |

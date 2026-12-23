@@ -132,6 +132,7 @@ func TestNestedLists(t *testing.T) {
 			"    ListItem", "      Paragraph", "        Text \"a\"",
 			"      List bullet",
 			"        ListItem", "          Paragraph", "            Text \"b\"")},
+		{"lazy continuation indented by a tab", "\t- a\n\tmore", docOf(item(pText("a\nmore")))},
 		{"emphasis in item", "- *x*", lines("Document", "  List bullet",
 			"    ListItem", "      Paragraph", "        Emphasis", "          Text \"x\"")},
 	}
@@ -189,6 +190,13 @@ func TestFencedCode(t *testing.T) {
 			lines("Document", `  CodeBlock lang="" text=""`)},
 		{"indented fence", "  ```\n  a\n  ```",
 			lines("Document", `  CodeBlock lang="" text="a\n"`)},
+		// Only the fence's own indentation is removed.
+		{"content deeper and shallower than the fence", "  ```\n    a\n  b\n c\nd\n  ```",
+			docOf(node(`CodeBlock lang="" text="  a\nb\nc\nd\n"`))},
+		{"fence indented by four spaces", "    ```\n      a\n    b\n    ```",
+			docOf(node(`CodeBlock lang="" text="  a\nb\n"`))},
+		{"indented fence in item", "- x\n\n    ```\n      a\n    b\n    ```",
+			docOf(item(pText("x"), node(`CodeBlock lang="" text="  a\nb\n"`)))},
 		{"between paragraphs", "p\n\n```\nc\n```\n\nq",
 			lines("Document", "  Paragraph", "    Text \"p\"",
 				`  CodeBlock lang="" text="c\n"`,
@@ -197,6 +205,43 @@ func TestFencedCode(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) { check(t, tc.src, tc.want) })
 	}
+}
+
+// codeCodeUnclosed is written out so the tests pin the public code.
+const codeCodeUnclosed = "E-SRC-CODE-UNCLOSED"
+
+// A code block still open at the end of its container or file is an error at
+// its opening fence, and stays in the IR with its content (doc 03, Elements).
+// Unclosed raw blocks are in raw_test.go, a code block in a div in
+// divs_test.go.
+func TestFencedCodeUnclosed(t *testing.T) {
+	code := func(lang, text string) []string {
+		return node(fmt.Sprintf("CodeBlock lang=%q text=%q", lang, text))
+	}
+	checkMathErrors(t, []mathErrCase{
+		{"end of file", "x\n\n  ```go\n  a\n\n  b\n", docOf(pText("x"), code("go", "a\n\nb\n")), at(codeCodeUnclosed, "3:3")},
+		{"tildes", "~~~\na\n", docOf(code("", "a\n")), at(codeCodeUnclosed, "1:1")},
+		{"opening line only", "```", docOf(code("", "")), at(codeCodeUnclosed, "1:1")},
+		{"opening line only, with language", "```go\n", docOf(code("go", "")), at(codeCodeUnclosed, "1:1")},
+		{"closing line too short", "````\na\n```\n", docOf(code("", "a\n```\n")), at(codeCodeUnclosed, "1:1")},
+		{"closing line of tildes", "```\na\n~~~\n", docOf(code("", "a\n~~~\n")), at(codeCodeUnclosed, "1:1")},
+		{"closing line of backticks", "~~~\na\n```\n", docOf(code("", "a\n```\n")), at(codeCodeUnclosed, "1:1")},
+		{"text after the closing run", "```\na\n``` b\n", docOf(code("", "a\n``` b\n")), at(codeCodeUnclosed, "1:1")},
+		{"end of item", "- ```\n  a\nb", docOf(item(code("", "a\n")), pText("b")), at(codeCodeUnclosed, "1:3")},
+		{"next item", "- ```\n  a\n- b", docOf(node("List bullet",
+			node("ListItem", code("", "a\n")), node("ListItem", pText("b")))), at(codeCodeUnclosed, "1:3")},
+		{"end of quote", "> ```\n> a\nb", docOf(node("Blockquote", code("", "a\n")), pText("b")), at(codeCodeUnclosed, "1:3")},
+		// The second fence is outside the item, so it opens a new block.
+		{"closing line outside the item", "- ```\n  a\n```\n", docOf(item(code("", "a\n")), code("", "")),
+			[]string{codeCodeUnclosed + "@1:3", codeCodeUnclosed + "@3:1"}},
+
+		{"closed", "```go\na\n```\n", docOf(code("go", "a\n")), nil},
+		{"closed without a final newline", "~~~\na\n~~~", docOf(code("", "a\n")), nil},
+		{"closed by a longer run", "```\na\n`````\n", docOf(code("", "a\n")), nil},
+		{"closed, empty", "```\n```\n", docOf(code("", "")), nil},
+		{"closed in item", "- ```\n  a\n  ```\n", docOf(item(code("", "a\n"))), nil},
+		{"closed in quote", "> ```\n> a\n> ```\n", docOf(node("Blockquote", code("", "a\n"))), nil},
+	})
 }
 
 func TestBlockquote(t *testing.T) {
@@ -210,6 +255,7 @@ func TestBlockquote(t *testing.T) {
 		{"two paragraphs", "> a\n>\n> b", lines("Document", "  Blockquote",
 			"    Paragraph", "      Text \"a\"",
 			"    Paragraph", "      Text \"b\"")},
+		{"indented by four spaces", "    > a\n    > b", docOf(node("Blockquote", pText("a\nb")))},
 		{"heading inside", "> # H", lines("Document", "  Blockquote",
 			"    Heading level=1", "      Text \"H\"")},
 		{"list inside", "> - x", lines("Document", "  Blockquote",
