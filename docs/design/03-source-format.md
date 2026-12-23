@@ -194,6 +194,7 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 - A fenced code block whose info string, after trimming, is exactly `{=typst}` is raw Typst. The fence may be backticks or tildes and may stand in any container. Any other info string that starts with `{` (`{=latex}`, `{.python}`) is `E-SRC-RAW` at the fence, and the block stays a code block whose language is the trimmed info string as written (for example `{=latex}`).
 - Only container markers, container indentation and the fence's own indentation are removed. Everything else, including line ends, is kept. An empty block is allowed.
 - A raw block still open at the end of its container or content file is `E-SRC-RAW`, reported at its opening fence.
+- `datetime.today()` returns 1970-01-01, because builds do not read the clock (doc 08, D-37).
 
 ## Multi-file content
 

@@ -16,6 +16,8 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 
 Common flags: `--strict`, `--verbose`, `--typst-path`, `--out`, `--keep-build`.
 
+`pgm build` also takes `--allow-typst-mismatch` (development only): a wrong Typst version is the warning `W-TYPST-VERSION` instead of an error (doc 08).
+
 The flags of `pgm check` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
 
 ## Error format

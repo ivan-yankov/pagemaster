@@ -47,5 +47,5 @@ docs/
 
 ## Invariants
 
-- INV-ARCH-1: Build output is a pure function of project files, embedded assets, pinned Typst version and fonts.
+- INV-ARCH-1: Build output is a pure function of project files, embedded assets, pinned Typst version and fonts. The clock and `SOURCE_DATE_EPOCH` are not inputs (D-37).
 - INV-ARCH-2: No stage mutates its input.
