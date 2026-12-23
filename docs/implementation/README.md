@@ -94,7 +94,7 @@ Status values: `todo`, `doing`, `done`.
 | # | Task | Depends on | Status |
 |---|---|---|---|
 | 021 | [Typst runner](backlog/021-typst-runner.md) | 005, 001 | done |
-| 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007, 042, 043, 044, 045 | todo |
+| 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007, 042, 043, 044, 045 | done |
 | 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009, 039, 040, 042 | todo |
 | 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003, 046, 047 | todo |
 | 025 | [Lists and offsets](backlog/025-lists-and-offsets.md) | 024, 020, 003, 046 | todo |

@@ -1,0 +1,88 @@
+package emit
+
+import (
+	"errors"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/ivan-yankov/pagemaster/internal/config"
+	"github.com/ivan-yankov/pagemaster/internal/ir"
+	"github.com/ivan-yankov/pagemaster/internal/resolve"
+)
+
+// unknownNode is a node no version of the emitter knows.
+type unknownNode struct{ pos ir.Pos }
+
+func (n unknownNode) Position() ir.Pos { return n.pos }
+
+func srcPos(file string, line, col int) ir.Pos { return ir.Pos{File: file, Line: line, Col: col} }
+
+func textNode(p ir.Pos) *ir.Text { return &ir.Text{Pos: p, Value: "text"} }
+
+// wantUnsupported emits the blocks and checks that exactly the nodes at want
+// are reported, in this order.
+func wantUnsupported(t *testing.T, blocks []ir.Node, want ...ir.Pos) {
+	t.Helper()
+	out, err := Typst(&ir.Document{Children: blocks}, resolved(t, config.Layer{}), &resolve.Result{})
+	var list config.Errors
+	if !errors.As(err, &list) {
+		t.Fatalf("error = %v (%T), want config.Errors", err, err)
+	}
+	if out != nil {
+		t.Error("there is output next to the errors")
+	}
+	var got []ir.Pos
+	for _, e := range list {
+		got = append(got, srcPos(e.File, e.Line, e.Col))
+		if e.Code != "E-EMIT-UNSUPPORTED" {
+			t.Errorf("Code = %q, want E-EMIT-UNSUPPORTED", e.Code)
+		}
+		if want := "remove it; this version of pgm cannot output it yet"; e.Hint != want {
+			t.Errorf("Hint = %q, want %q", e.Hint, want)
+		}
+		if e.Message == "" || strings.ContainsAny(e.Message, "\r\n") {
+			t.Errorf("Message = %q, want one line", e.Message)
+		}
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("reported %v, want %v", got, want)
+	}
+}
+
+// The emitter never drops content: every node it cannot emit is an error, in
+// document order, which is not the order of the file names (doc 08).
+func TestINV_BE_8(t *testing.T) {
+	inline1, inline2 := srcPos("z.md", 1, 7), srcPos("z.md", 1, 20)
+	block, last := srcPos("z.md", 3, 1), srcPos("a.md", 2, 5)
+	wantUnsupported(t, []ir.Node{
+		&ir.Paragraph{Pos: srcPos("z.md", 1, 1), Children: []ir.Node{
+			textNode(srcPos("z.md", 1, 1)), unknownNode{inline1}, textNode(srcPos("z.md", 1, 10)), unknownNode{inline2},
+		}},
+		unknownNode{block},
+		&ir.Paragraph{Pos: srcPos("a.md", 1, 1), Children: []ir.Node{textNode(srcPos("a.md", 1, 1))}},
+		unknownNode{last},
+	}, inline1, inline2, block, last)
+}
+
+// Nodes that later tasks will emit. A task that adds one removes its case
+// here; TestINV_BE_8 stays.
+func TestNotEmittedYet(t *testing.T) {
+	outer, inner := srcPos("main.md", 2, 1), srcPos("main.md", 2, 3)
+	children := []ir.Node{&ir.Paragraph{Pos: inner, Children: []ir.Node{unknownNode{inner}}}}
+	for _, tc := range []struct {
+		name string
+		node ir.Node
+	}{
+		{"heading", &ir.Heading{Pos: outer, Level: 1, Children: []ir.Node{textNode(inner)}}},
+		// Only the outermost node is reported.
+		{"blockquote with an unsupported node inside", &ir.Blockquote{Pos: outer, Children: children}},
+		{"list with an unsupported node inside", &ir.List{Pos: outer, Children: []ir.Node{&ir.ListItem{Pos: inner, Children: children}}}},
+		{"emphasis", &ir.Paragraph{Pos: inner, Children: []ir.Node{&ir.Emphasis{Pos: outer, Children: []ir.Node{unknownNode{inner}}}}}},
+		// Task 025.
+		{"indented paragraph", &ir.Paragraph{Pos: outer, Indent: true, Children: []ir.Node{textNode(inner)}}},
+		{"indented paragraph with an unsupported node inside", &ir.Paragraph{Pos: outer, Indent: true, Children: []ir.Node{unknownNode{inner}}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) { wantUnsupported(t, []ir.Node{tc.node}, outer) })
+	}
+}

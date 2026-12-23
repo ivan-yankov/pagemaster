@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Task 007 scope: the base template and the locales are embedded into the
+// The base template, the locales and the Typst library are embedded into the
 // binary (doc 02, "assets/"). Contents are checked by the config and i18n
 // tests; this test only checks that the files are part of FS.
 func TestEmbeddedFiles(t *testing.T) {
@@ -14,6 +14,7 @@ func TestEmbeddedFiles(t *testing.T) {
 		"templates/base/styles.yml",
 		"locales/bg.yml",
 		"locales/en.yml",
+		"typst/pgm.typ",
 	} {
 		t.Run(name, func(t *testing.T) {
 			data, err := fs.ReadFile(FS, name)

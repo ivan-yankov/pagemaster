@@ -25,6 +25,10 @@ func (s Severity) String() string {
 	return "error"
 }
 
+// noFile stands in for the file in a message that belongs to no file (doc 09,
+// "Error format").
+const noFile = "pgm"
+
 // Diagnostic is one user-facing message in the standard format of doc 09.
 // Line and Col are 1-based; 0 means unknown and is left out.
 type Diagnostic struct {
@@ -100,4 +104,17 @@ func SortDiagnostics(ds []Diagnostic) {
 		}
 		return a.Col < b.Col
 	})
+}
+
+// printDiagnostics prints ds in the given order. It returns ExitUser when one
+// of them is an error.
+func printDiagnostics(e env, ds []Diagnostic) int {
+	code := ExitOK
+	for _, d := range ds {
+		fmt.Fprintln(e.stderr, d.String())
+		if d.Severity == SeverityError {
+			code = ExitUser
+		}
+	}
+	return code
 }

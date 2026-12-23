@@ -7,9 +7,23 @@
 | `build/resolved.typ` | Typst dictionary generated from `config.Resolved`: styles, numbering patterns, layout, locale strings |
 | `build/body.typ` | document content as calls to library functions |
 | `build/main.typ` | imports library, applies page setup, includes `body.typ` |
-| `build/sourcemap.json` | generated line -> source file:line |
+| `build/sourcemap.json` | line of `body.typ` -> source file:line |
 
 The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It never reads YAML or user files other than via generated data.
+
+Format of `sourcemap.json`:
+
+```json
+{"file": "body.typ", "lines": [{"line": 3, "source": "intro.md", "source_line": 1}]}
+```
+
+Entries are in ascending order of `line`. Every generated line that belongs to a block has one entry, which points to the first source line of the block; other lines have no entry. `pgm` maps diagnostics from the same data in memory; the file is for inspection.
+
+Writing the files: `pgm` replaces each generated file and the PDF instead of writing into an existing one, so a link inside `build/` is never followed. If `build` is a symbolic link or not a directory, or a file in it cannot be replaced, the build stops before Typst compiles, with exit code 1:
+
+| Code | Meaning |
+|---|---|
+| `E-BUILD-WRITE` | `build/` or a file in it cannot be written; reported at `build` or `build/<file>` (no position) |
 
 ## Library responsibilities (pgm.typ)
 
@@ -28,8 +42,9 @@ The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It 
   - Appendix level-1 headings carry the locale appendix word as `supplement`, so references read `Appendix A`. The outline entry shows only `A Title` without the word; adding the word needs an `outline.entry` show rule (backlog 026).
   - Lists of figures/tables show `Figure 1.1 Caption` without `caption_sep`.
 - INV-BE-5: Lists are drawn by `pm-item` (not Typst's built-in list) to guarantee offsets and hanging indent independent of engine defaults.
-- INV-BE-6: `hyphenate: false` and `smartquote(enabled: false)` are emitted explicitly from config (D-07). `lang` is emitted from `language`.
+- INV-BE-6: `hyphenate: false` and `smartquote(enabled: false)` are emitted explicitly from config (D-07). `lang` is emitted from `language`; when `language` is not set, no `lang` is emitted and Typst uses its own default, `en` (doc 10, Language).
 - INV-BE-7: Every emitted block records source position in the source map.
+- INV-BE-8: The emitter never drops content. A node it cannot emit is the error `E-EMIT-UNSUPPORTED` at the node's position; all are reported together (D-40), in document order. Only the outermost unsupported node is reported, not the nodes inside it. Hint: `remove it; this version of pgm cannot output it yet`. Exit code 1. `pgm build` emits before it locates Typst, so the error does not need Typst. `pgm check` does not emit and does not report it.
 - The emitter protects the closing `$` of math. It writes a newline before the closing `$` of display math, because a trailing `// comment` or backslash in the source would otherwise swallow the delimiter. Inline math that contains `//` or ends in a backslash likewise gets whitespace or a newline before its closing `$` (a newline after a comment).
 
 ## Running Typst (`internal/typst`)
@@ -39,7 +54,7 @@ The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It 
 - Invocation: `typst --color never compile --root <project> --creation-timestamp 0 --font-path <fonts...> [--ignore-system-fonts] [--pdf-standard <std>] build/main.typ build/<output.file>`. `<fonts...>` is `fonts.paths` (doc 04). Flag names confirmed against 0.15.1 (backlog task 001). `--color` is a global flag and goes before `compile`; `never` gives plain text even on a terminal. `--font-path` may be repeated. The input file must be inside `--root`, otherwise Typst fails. `output.pdf_standard` (doc 04) is passed as `--pdf-standard <std>` when it is not `null`.
 - Date: `pgm` always passes `--creation-timestamp 0` (D-37), so the PDF dates are 1970-01-01T00:00:00Z and `datetime.today()` in raw Typst returns 1970-01-01. The flag overrides an inherited `SOURCE_DATE_EPOCH`. The emitter never sets `document(date:)`: `date: none` is an error for every PDF/A value of `output.pdf_standard`.
 - Embedded Typst fonts stay enabled: `pgm` never passes `--ignore-embedded-fonts` (D-14). The pinned binary fixes them, so they are reproducible and a safe last fallback. Font priority in Typst: `--font-path`, then system fonts, then embedded fonts.
-- Exit codes of Typst: 1 = at least one error; 0 = success or warnings only; 2 = CLI usage error (e.g. bad `--pdf-standard` value). Exit 0 does not mean "no problems": warnings must still be parsed.
+- Exit codes of Typst: 1 = at least one error; 0 = success or warnings only; 2 = CLI usage error (e.g. bad `--pdf-standard` value). Exit 0 does not mean "no problems": warnings must still be parsed. Any non-zero exit of `typst compile` gives `pgm` exit code 1; a Typst process that cannot be started after the version check gives exit code 4 (doc 09).
 
 ### Diagnostics
 
@@ -50,12 +65,21 @@ The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It 
   - zero or more hints `^\s*= hint: (.*)$`;
   - zero or more trace frames `^\s*while .* at (.+):(\d+):(\d+)$` (`while calling` / `while including`), each followed by a code line;
   - a blank line.
-- Some diagnostics have no location (no `┌─` line), e.g. PDF standard errors; they can still carry hints. They are reported without a source position.
+- Some diagnostics have no location (no `┌─` line), e.g. PDF standard errors; they can still carry hints. They are reported without a source position, with the prefix `pgm`.
 - Positions: lines are 1-based; columns are 0-based and count Unicode code points (not bytes, not display width; a tab counts 1). `pgm` adds 1 to the column before printing (doc 09 uses 1-based columns). Paths are relative to the current directory of the Typst process, not to `--root`.
 - Typst stops evaluation at the first error, so one run may report fewer errors than the file contains.
-- Mapping: map the location through `build/sourcemap.json`. If the location is in `pgm.typ`, walk the trace to the first frame in `build/body.typ` and map that frame.
+- Mapping: map the location through the source map (see Generated files). If the location is in `pgm.typ`, walk the trace to the first frame in `build/body.typ` and map that frame.
+- Codes: a Typst message without a code of its own is `E-TYPST-COMPILE` (error) or `W-TYPST-COMPILE` (warning). Several Typst hints are joined with `; `; without hints none is printed. The form depends on the location:
+
+  | Case | Output |
+  |---|---|
+  | mapped; no column, because the source map holds only lines | `intro.md:6: error E-TYPST-COMPILE: ...` |
+  | location that cannot be mapped | `build/main.typ:2:1: error E-TYPST-COMPILE: ...` |
+  | no location | `pgm: error E-TYPST-COMPILE: ...` |
+  | Typst failed, but no error was parsed (also when only warnings were parsed) | `pgm: error E-TYPST-COMPILE: typst failed with exit code 101: <stderr on one line>` |
+
 - Font warnings: Typst reports a missing family as `warning: unknown font family: <lowercased name>` and exits 0. `pgm` turns it into `W-FONT-MISSING` (doc 10).
-- No usable font: if Typst finds no font at all it still exits 0 and writes a PDF without text. `pgm` treats this as an error, not a success (doc 10).
+- No usable font: if Typst finds no font at all, it gives no message, exits 0 and writes a PDF without text. This cannot happen with the official binary, which embeds fonts (D-14), but the version check also accepts other builds of the same version. `pm-setup` therefore measures one letter and fails if its width is 0pt. `pgm` reports this assertion as `E-FONT-NONE` with the prefix `pgm` and no position; no PDF is written.
 
 ## Static vs dynamic
 

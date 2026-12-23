@@ -38,6 +38,7 @@ type command struct {
 // Built per call so the table is never shared mutable state.
 func commands() []command {
 	return []command{
+		{name: "build", summary: "check the project and compile it to a PDF in build/", run: runBuild},
 		{name: "check", summary: "validate the configuration, labels, references and citations; no Typst needed", run: runCheck},
 		{name: "version", summary: "print the pgm version and the pinned Typst version", run: runVersion},
 		{name: "help", summary: "print this help", run: runHelp},
@@ -78,6 +79,12 @@ func usageError(e env, msg string) int {
 	fmt.Fprintf(e.stderr, "pgm: %s\n\n", msg)
 	writeUsage(e.stderr)
 	return ExitUsage
+}
+
+// internalError reports a failure that the user cannot fix in the project.
+func internalError(e env, err error) int {
+	fmt.Fprintf(e.stderr, "pgm: internal error: %v\n", err)
+	return ExitInternal
 }
 
 // writeUsage prints the top-level usage text.

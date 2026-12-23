@@ -12,7 +12,7 @@
 Merge precedence for `layout.yml` and `styles.yml` (low to high): built-in `base` template, selected template, project files. `pgm.yml` exists only in the project: templates have none (doc 11), and its values are laid over the code defaults (see "pgm.yml defaults"). Merge is by key (maps merge, lists replace). A property set to YAML `null` counts as not set and adds nothing to the merge: the value from the lower layer stays. A higher layer therefore cannot reset a value that a lower layer sets back to none; for example, `font: { background: null }` in the project does not remove a `font.background` set by the template. A style name in `styles.yml` with a `null` value (`x:`) is the same as `x: {}`: it declares the style in that layer and sets no properties. The properties from lower layers stay, and the style name key counts as declared in that layer (see "Positions of merged-style errors"). In `pgm.yml`, a `null` value gives the code default.
 
 - INV-CFG-1: YAML is parsed strictly; unknown keys are errors (`E-CFG-UNKNOWN-KEY`) with a "did you mean" hint.
-- INV-CFG-2: After `config.Resolve`, every property that applies to a style has a concrete value. The common properties apply to every style. The box properties apply as stated under "Kind-specific properties". Properties that do not apply are unset, and later stages never read them. Every `text.*`, `fonts.*` and `output.*` property has the value set in the project's `pgm.yml`, otherwise its default from the table "pgm.yml defaults". The only property whose default is "none" is `output.pdf_standard`: unset means plain PDF, and this is a valid final value. Other `pgm.yml` keys (such as `name`, `title`) have no default and may be unset.
+- INV-CFG-2: After `config.Resolve`, every property that applies to a style has a concrete value. The common properties apply to every style. The box properties apply as stated under "Kind-specific properties". Properties that do not apply are unset, and later stages never read them. Every `text.*`, `fonts.*` and `output.*` property has the value set in the project's `pgm.yml`, otherwise its default from the table "pgm.yml defaults". The only property whose default is "none" is `output.pdf_standard`: unset means plain PDF, and this is a valid final value. Other `pgm.yml` keys (such as `name`, `title`, `language`) have no default and may be unset.
 - INV-CFG-3: Lengths use units `pt mm cm in em`. `em` is relative to the style's own font size; lengths outside styles (`layout`, `numbering`) are relative to the `body` font size. `font.size` itself cannot be given in `em`, because `em` is relative to the font size; an `em` value there is an error (`E-CFG-UNIT`). `config.Resolve` converts every length to absolute `pt`; the emitter never writes `em` (D-17, doc 05 INV-NUM-6). Colours are `#rrggbb` or `#rrggbbaa`.
 
 ## pgm.yml (sketch)
@@ -42,10 +42,19 @@ fonts: { paths: [fonts], ignore_system: false }
 | `text.edge_probe_extra` | string | `""` | the built-in probe alone (see Spacing model) |
 | `fonts.paths` | list of strings | `[fonts]` | directories passed as `--font-path`, relative to the project directory or absolute; a directory that does not exist adds no fonts and is not an error; `[]` means no project fonts |
 | `fonts.ignore_system` | boolean | `false` | system fonts are used (doc 10) |
-| `output.file` | string | `<name>.pdf`, or `document.pdf` when `name` is not set | file name inside `build/` |
+| `output.file` | string | `<name>.pdf`, or `document.pdf` when `name` is not set | file name inside `build/`, ends in `.pdf` (see "Output name" below) |
 | `output.pdf_standard` | string or null | none (`null`) | plain PDF, no `--pdf-standard` flag (R-OUT-2) |
 
 The defaults are defined in Go (`internal/config`), not in a base `pgm.yml` (D-38). A value in the project's `pgm.yml` wins over its default. The default of `output.file` is computed from the project's `name`; an `output.file` set in the project wins over it. The value is used as written; no extension is added.
+
+**Output name** (D-41). The final name, set or default, is one file name: it contains no `/` or `\`, ends in lower-case `.pdf` and has at least one character before `.pdf`. Anything else is `E-CFG-VALUE`: an empty string, a subfolder, a missing or different extension, `main.typ`. `null` counts as not set, so the default applies. The check is part of `project.Load`, so `pgm check` reports it too.
+
+| Source of the name | Position | Hint |
+|---|---|---|
+| `output.file` is set | the `output.file` key | `use a file name such as report.pdf; the file is always written to build/` |
+| default from `name` | the `name` key | `use a name without "/" or "\", or set output.file` |
+
+`name` is not checked when `output.file` is set.
 
 ## Styles
 
@@ -168,7 +177,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`).
+Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf` (`E-CFG-VALUE`, see "Output name").
 
 ### Config error codes
 
@@ -184,7 +193,7 @@ Positions of errors found on the merged styles: see "Positions of merged-style e
 | `E-CFG-PARENT` | the merged styles have no `body` style, missing `based_on` on a style other than `body`, `based_on` on `body`, or unknown or cyclic `based_on` |
 | `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |
 | `E-CFG-BOX` | `border` or `padding` on a style that is not a box, or a box style without `border.width`, `padding` or `valign` after flattening (one error per style, naming all offending or missing properties) |
-| `E-CFG-VALUE` | invalid value from a fixed set |
+| `E-CFG-VALUE` | value not allowed for this key |
 | `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
 | `E-CFG-SYNTAX` | the file, a config file or a locale file (doc 10), is not valid YAML (position: line only) |
 | `E-CFG-READ` | the config file cannot be read (no position) |

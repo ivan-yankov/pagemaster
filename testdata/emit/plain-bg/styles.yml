@@ -1,0 +1,6 @@
+styles:
+  body:
+    font: { family: "Libertinus Serif", size: 12pt }
+  note:
+    based_on: body
+    font: { color: "#80808080", background: "#ffeecc" }

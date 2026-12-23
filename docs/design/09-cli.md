@@ -27,7 +27,7 @@ chapters/02.md:41:7: error E-REF-UNKNOWN: unknown label "eq:energy2" (hint: did 
 styles.yml:12:19: error E-CFG-NEGATIVE: spacing.after_same must be >= 0 (hint: use 0 or a positive length, e.g. 0pt)
 ```
 
-The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 10), the missing parts are left out: `file:line: error ...` or `file: error ...`.
+The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 08, 10), the missing parts are left out: `file:line: error ...` or `file: error ...`. A message that belongs to no file has the prefix `pgm` instead: `pgm: error E-TYPST-MISSING: ... (hint: ...)`. Messages from Typst may have no hint (doc 08, Diagnostics).
 
 For errors on merged styles the file path identifies the layer (D-39); which key is reported is defined in doc 04, "Positions of merged-style errors".
 
@@ -37,7 +37,7 @@ For errors on merged styles the file path identifies the layer (D-39); which key
 | local template | `templates/<name>/styles.yml` |
 | embedded template, including `base` | `(built-in)/templates/<name>/styles.yml`, e.g. `(built-in)/templates/base/styles.yml` |
 
-Exit codes: 0 success; 1 user/document errors; 2 usage error; 3 environment error (Typst missing or wrong version); 4 internal error.
+Exit codes: 0 success; 1 user/document errors, including every failed Typst run (doc 08); 2 usage error; 3 environment error (Typst missing or wrong version); 4 internal error, including a Typst process that cannot be started after the version check.
 
 - INV-CLI-1: `check` never invokes Typst.
 - INV-CLI-2: Output is deterministic: same inputs give same messages in same order.

@@ -1,0 +1,132 @@
+package cli
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path"
+
+	"github.com/ivan-yankov/pagemaster/internal/config"
+	"github.com/ivan-yankov/pagemaster/internal/emit"
+	"github.com/ivan-yankov/pagemaster/internal/typst"
+)
+
+const buildUsage = "Usage: pgm build [--typst-path <file>] [--allow-typst-mismatch] [dir]"
+
+// buildOptions are the arguments of `pgm build`.
+type buildOptions struct {
+	dir           string
+	typstPath     string
+	allowMismatch bool
+}
+
+// runBuild implements `pgm build` (doc 09).
+func runBuild(e env, args []string) int {
+	opts := buildOptions{dir: "."}
+	fs := flag.NewFlagSet("build", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	fs.StringVar(&opts.typstPath, "typst-path", "", "the Typst binary to use")
+	fs.BoolVar(&opts.allowMismatch, "allow-typst-mismatch", false, "accept another Typst version")
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprintln(e.stdout, buildUsage)
+			return ExitOK
+		}
+		return usageError(e, "build: "+err.Error())
+	}
+	if fs.NArg() > 1 {
+		return usageError(e, fmt.Sprintf("build: unexpected argument %q", fs.Arg(1)))
+	}
+	if fs.NArg() == 1 {
+		opts.dir = fs.Arg(0)
+	}
+	return buildProject(e, opts)
+}
+
+// buildProject runs the stages of doc 01 and stops after the first one that
+// fails.
+func buildProject(e env, opts buildOptions) int {
+	checked, diags, err := checkProject(opts.dir)
+	if err != nil {
+		return internalError(e, err)
+	}
+	SortDiagnostics(diags)
+	if code := printDiagnostics(e, diags); code != ExitOK {
+		return code
+	}
+	if checked == nil {
+		return internalError(e, errors.New("the check gave neither a document nor an error"))
+	}
+
+	// Before Typst is located: these errors do not need it (INV-BE-8).
+	out, err := emit.Typst(checked.doc, checked.cfg, checked.result)
+	if err != nil {
+		return reportErrors(e, err)
+	}
+
+	bin, code := findTypst(e, opts)
+	if code != ExitOK {
+		return code
+	}
+	pgm := checked.cfg.PGM
+	if err := writeBuildDir(opts.dir, out.Files, *pgm.Output.File); err != nil {
+		return reportErrors(e, err)
+	}
+	compile := typst.CompileOptions{
+		Root:              opts.dir,
+		FontPaths:         pgm.Fonts.Paths,
+		IgnoreSystemFonts: *pgm.Fonts.IgnoreSystem,
+		Input:             path.Join(buildDir, "main.typ"),
+		Output:            path.Join(buildDir, *pgm.Output.File),
+	}
+	if pgm.Output.PDFStandard != nil {
+		compile.PDFStandard = *pgm.Output.PDFStandard
+	}
+	messages, err := typst.Compile(bin, compile)
+	var failed *typst.CompileError
+	if errors.As(err, &failed) {
+		return printDiagnostics(e, compileErrorDiagnostics(failed, out.SourceMap))
+	}
+	if err != nil {
+		return internalError(e, err)
+	}
+	return printDiagnostics(e, typstDiagnostics(messages, out.SourceMap))
+}
+
+// findTypst returns the Typst binary. The code is ExitOK, or the exit code of
+// the problem it has reported.
+func findTypst(e env, opts buildOptions) (bin string, code int) {
+	bin, err := typst.Locate(opts.typstPath, os.Getenv("PGM_HOME"))
+	var warning *typst.EnvError
+	if err == nil {
+		warning, err = typst.Verify(bin, opts.allowMismatch)
+	}
+	var envErr *typst.EnvError
+	if errors.As(err, &envErr) {
+		printDiagnostics(e, []Diagnostic{envDiagnostic(envErr, SeverityError)})
+		return "", ExitEnv
+	}
+	if err != nil {
+		return "", internalError(e, err)
+	}
+	if warning != nil {
+		printDiagnostics(e, []Diagnostic{envDiagnostic(warning, SeverityWarning)})
+	}
+	return bin, ExitOK
+}
+
+func envDiagnostic(err *typst.EnvError, severity Severity) Diagnostic {
+	return Diagnostic{File: noFile, Severity: severity, Code: err.Code, Message: err.Message, Hint: err.Hint}
+}
+
+// reportErrors prints config.Errors in their own order. Any other error is
+// internal.
+func reportErrors(e env, err error) int {
+	var list config.Errors
+	if !errors.As(err, &list) {
+		return internalError(e, err)
+	}
+	return printDiagnostics(e, DiagnosticsFromConfig(list))
+}

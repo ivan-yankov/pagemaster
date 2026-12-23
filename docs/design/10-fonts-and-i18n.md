@@ -5,7 +5,7 @@
 - Resolution order for the build: the directories in `fonts.paths` (default: project `fonts/`) (via `--font-path`), then system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires bundled fonts), then the fonts embedded in the pinned Typst binary (always on, D-14). Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
 - Styles name font families; `font.fallback: [..]` list is supported. A family not found is a warning `W-FONT-MISSING` with the fallback actually used (from `pgm fonts`). Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm` maps that warning (doc 08).
 - Decision (D-16): `pgm.typ` never sets `fallback: false`. Reason: backlog 001 showed (`spike/001-environment/out/font-path-compile.log`) that with `fallback: false` text in a missing family is dropped silently with only a warning; with the default `fallback: true` the text is kept in another font and `pgm` reports `W-FONT-MISSING`.
-- No usable font at all is an error: Typst exits 0 and writes a PDF without text, so `pgm` must not report success.
+- No usable font at all is the error `E-FONT-NONE` (exit code 1; detection: doc 08, Diagnostics). Hint: `add font files to a directory in fonts.paths, set fonts.ignore_system: false, or install the official Typst 0.15.1`.
 - PageMaster does not bundle fonts. Users put font files in the project `fonts/` directory. Recommended open-licensed families (backlog 001, S0.1):
 
   | Family | Licence | Bulgarian forms (`locl` for `cyrl/BGR`) | Status |
@@ -34,6 +34,7 @@
 ## Language
 
 - `language: bg` in `pgm.yml` is passed to the engine as `lang` so that Bulgarian letter forms (OpenType `locl`) are used when the font provides them. No PageMaster code is needed beyond passing it; documentation recommends suitable fonts. Confirmed in backlog 001: `lang: "bg"` turns on the font's `cyrl/BGR` `locl` rules; whether the result looks Bulgarian depends only on the font.
+- `language` has no code default (INV-CFG-2). When it is not set, `pgm` emits no `lang`, and Typst uses its own default, `en`.
 - Some fonts put Bulgarian forms in a stylistic set instead of `locl` (FreeSerif `ss01`, IBM Plex Sans `ss06`). Decision (D-15): not in v1. `pgm` passes only `lang`; styles cannot set `stylistic-set` or other OpenType features, so such fonts give Russian forms. Documentation recommends fonts with Bulgarian forms in `locl` (Source Serif 4, Source Sans 3).
 - Hyphenation off (FW-01), straight quotes (FW-02).
 

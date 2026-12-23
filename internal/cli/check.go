@@ -15,6 +15,7 @@ import (
 	"github.com/ivan-yankov/pagemaster/assets"
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/i18n"
+	"github.com/ivan-yankov/pagemaster/internal/ir"
 	"github.com/ivan-yankov/pagemaster/internal/project"
 	"github.com/ivan-yankov/pagemaster/internal/resolve"
 )
@@ -50,10 +51,9 @@ func runCheck(e env, args []string) int {
 		dir = fs.Arg(0)
 	}
 
-	diags, err := checkProject(dir)
+	_, diags, err := checkProject(dir)
 	if err != nil {
-		fmt.Fprintf(e.stderr, "pgm: internal error: %v\n", err)
-		return ExitInternal
+		return internalError(e, err)
 	}
 	if *strict {
 		// The code stays as it is: codes are stable (doc 01).
@@ -62,21 +62,23 @@ func runCheck(e env, args []string) int {
 		}
 	}
 	SortDiagnostics(diags)
-	code := ExitOK
-	for _, d := range diags {
-		fmt.Fprintln(e.stderr, d.String())
-		if d.Severity == SeverityError {
-			code = ExitUser
-		}
-	}
-	return code
+	return printDiagnostics(e, diags)
+}
+
+// checkedProject is a project that passed all checks, with the results that
+// the later stages of a build need.
+type checkedProject struct {
+	cfg    *config.Resolved
+	doc    *ir.Document
+	result *resolve.Result
 }
 
 // checkProject loads the project in dir, resolves its configuration over its
 // template and checks the document, collecting every user message as a
 // diagnostic. The document is not read when the configuration has errors
-// (doc 01, error policy). A non-nil error is an internal error.
-func checkProject(dir string) ([]Diagnostic, error) {
+// (doc 01, error policy). The project is nil when a diagnostic is an error. A
+// non-nil error is an internal error.
+func checkProject(dir string) (*checkedProject, []Diagnostic, error) {
 	var errs config.Errors
 	collect := func(err error) error {
 		if err == nil {
@@ -92,22 +94,22 @@ func checkProject(dir string) ([]Diagnostic, error) {
 
 	p, err := project.Load(dir)
 	if err := collect(err); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if p == nil && hasCode(errs, project.CodeNoConfig) {
-		return configDiagnostics(dir, errs), nil
+		return nil, configDiagnostics(dir, errs), nil
 	}
 
 	// The project's layout.yml and styles.yml are decoded even when pgm.yml
 	// has errors, so all problems are reported together.
 	projLayer, ok, err := loadLayer(dir)
 	if err := collect(err); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if p != nil {
 		if err := collect(checkLocale(p)); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 
@@ -115,18 +117,18 @@ func checkProject(dir string) ([]Diagnostic, error) {
 	if p != nil && ok {
 		tmpl, tok, err := templateLayer(p)
 		if err := collect(err); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if tok {
 			projLayer.PGM = p.Config
 			cfg, err = config.Resolve(tmpl, projLayer)
 			if err := collect(err); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
 	}
 	if len(errs) > 0 || cfg == nil {
-		return configDiagnostics(dir, errs), nil
+		return nil, configDiagnostics(dir, errs), nil
 	}
 	return checkDocument(p, cfg)
 }
@@ -158,25 +160,26 @@ func configDiagnostics(dir string, errs config.Errors) []Diagnostic {
 
 // checkDocument parses the content files and runs the semantic checks. Its
 // diagnostics name files as written in pgm.yml. Source errors stop it before
-// the semantic checks (doc 01, error policy). A non-nil error is an internal
-// error.
-func checkDocument(p *project.Project, cfg *config.Resolved) ([]Diagnostic, error) {
+// the semantic checks (doc 01, error policy). The project is nil when a
+// diagnostic is an error. A non-nil error is an internal error.
+func checkDocument(p *project.Project, cfg *config.Resolved) (*checkedProject, []Diagnostic, error) {
 	var errs, readErrs, warnings config.Errors
 	bibSrc, err := p.ReadBibliography()
 	if err != nil && !errors.As(err, &readErrs) {
-		return nil, err
+		return nil, nil, err
 	}
 	content, err := p.ParseContent()
 	if err != nil && !errors.As(err, &errs) {
-		return nil, err
+		return nil, nil, err
 	}
 	if content != nil {
 		warnings = append(warnings, content.Warnings...)
 	}
+	var checked *checkedProject
 	if err == nil {
 		res, err := resolve.Check(content.Doc, content.Labels, resolve.BibEntries(bibSrc, p.Bibliography), cfg)
 		if err != nil && !errors.As(err, &errs) {
-			return nil, err
+			return nil, nil, err
 		}
 		if len(readErrs) > 0 {
 			// Without the keys every citation would look unknown.
@@ -185,13 +188,17 @@ func checkDocument(p *project.Project, cfg *config.Resolved) ([]Diagnostic, erro
 			})
 		}
 		warnings = append(warnings, res.Warnings...)
+		checked = &checkedProject{cfg: cfg, doc: content.Doc, result: res}
 	}
 	diags := DiagnosticsFromConfig(append(readErrs, errs...))
+	if len(diags) > 0 {
+		checked = nil
+	}
 	for _, d := range DiagnosticsFromConfig(warnings) {
 		d.Severity = SeverityWarning
 		diags = append(diags, d)
 	}
-	return diags, nil
+	return checked, diags, nil
 }
 
 // loadLayer decodes layout.yml and styles.yml in dir when present. ok is

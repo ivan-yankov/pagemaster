@@ -1,0 +1,6 @@
+name: plain-bg
+title: "Обикновен текст"
+language: bg
+template: article
+content: [intro.md, chapters/01.md]
+fonts: { ignore_system: true }   # only the fonts embedded in Typst

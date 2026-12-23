@@ -54,8 +54,9 @@ type Project struct {
 // template exists and that the content and bibliography files exist.
 // A non-nil error is always config.Errors, in a deterministic order.
 //
-// When the only errors are missing files, Load also returns the project,
-// so callers can go on validating the rest of the configuration.
+// When the only errors are missing files or an invalid output name, Load also
+// returns the project, so callers can go on validating the rest of the
+// configuration.
 func Load(dir string) (*Project, error) {
 	path := filepath.Join(dir, ConfigFile)
 	if err := checkConfigPresent(dir, path); err != nil {
@@ -102,6 +103,9 @@ func Load(dir string) (*Project, error) {
 		p.TemplateDir = tdir
 	}
 
+	if e := checkOutputName(path, keys); e != nil {
+		errs = append(errs, e)
+	}
 	for _, f := range p.Content {
 		if e := missingFile(dir, f); e != "" {
 			errs = append(errs, at(path, keys["content"].pos, CodeMissingFile,
@@ -181,10 +185,10 @@ func checkConfigPresent(dir, path string) *config.Error {
 	return nil
 }
 
-// pos is a 1-based position of a top-level key in pgm.yml.
+// pos is a 1-based position of a key in pgm.yml.
 type pos struct{ line, col int }
 
-// entry is a top-level key of pgm.yml: its position and its value node.
+// entry is a key of pgm.yml: its position and its value node.
 type entry struct {
 	pos   pos
 	value *yaml.Node
@@ -199,23 +203,28 @@ func keyPositions(path string) (map[string]entry, error) {
 		return nil, config.Errors{{File: path, Code: config.CodeRead,
 			Message: fmt.Sprintf("cannot read config file: %v", err)}}
 	}
-	out := map[string]entry{}
 	var doc yaml.Node
 	if err := yaml.Unmarshal(data, &doc); err != nil || len(doc.Content) == 0 {
-		return out, nil
+		return map[string]entry{}, nil
 	}
-	root := doc.Content[0]
-	if root.Kind != yaml.MappingNode {
-		return out, nil
+	return mappingEntries(doc.Content[0]), nil
+}
+
+// mappingEntries returns the entries of the mapping n by key. It is empty when
+// n is not a mapping.
+func mappingEntries(n *yaml.Node) map[string]entry {
+	out := map[string]entry{}
+	if n.Kind != yaml.MappingNode {
+		return out
 	}
-	for i := 0; i+1 < len(root.Content); i += 2 {
-		k := root.Content[i]
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		k := n.Content[i]
 		if _, dup := out[k.Value]; dup {
 			continue // the first one wins; strict decoding reports the duplicate
 		}
-		out[k.Value] = entry{pos{k.Line, k.Column}, root.Content[i+1]}
+		out[k.Value] = entry{pos{k.Line, k.Column}, n.Content[i+1]}
 	}
-	return out, nil
+	return out
 }
 
 // at builds an error at position p of file.

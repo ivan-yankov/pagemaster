@@ -30,15 +30,15 @@ docs/
 2. **config.Resolve(project)** returns `Resolved` (strict YAML, defaults, template merge, style flattening). Errors are collected, not fail-fast.
 3. **md.ParseFiles(files)** returns the content: `ir.Document` with source positions on every node, front matter, label table and warnings. The IR has the nodes `Blockquote` and `Code` (inline code), and `List` has a start number `Start`.
 4. **resolve.Check(doc, labels, bib, Resolved)** validates labels, refs, citations, `{continue}`, the layout name of `{layout}`, `{colbreak}` without columns, and directives in containers where they are not allowed (doc 03, Block directives). It returns the start number of every ordered list and the warnings; it reads no files (`bib` is the list of entries already read).
-5. **emit.Typst(doc, Resolved, check result)** returns generated files + source map.
+5. **emit.Typst(doc, Resolved, check result)** returns generated files + source map, or the errors for nodes it cannot emit (doc 08 INV-BE-8).
 6. **typst.Compile(files, opts)** returns PDF path or diagnostics mapped to source.
 
 ## Error policy
 
-- All user-facing errors carry `file:line:col` (only a line, or no position, where the definition of the code says so: docs 04, 10), a stable code (`E-...`; a warning turned into an error by `--strict` keeps its `W-...` code, doc 09) and a one-line fix hint.
+- All user-facing errors carry `file:line:col` (only a line, or no position, where the definition of the code says so: docs 04, 08, 10), a stable code (`E-...`; a warning turned into an error by `--strict` keeps its `W-...` code, doc 09) and a one-line fix hint. Messages from Typst may have no column and no hint (doc 08, Diagnostics).
 - Positions in content files: line and column are 1-based, and the column counts bytes (a Cyrillic letter counts as two). A block's position is its first non-blank character or its marker, an emphasis is at its opening delimiter, and a paragraph indented by one TAB is at column 2. Columns in config (YAML) files count characters.
 - Config errors are collected and reported together. Document errors are collected per stage; a failing stage stops the pipeline after reporting.
-- Typst errors are mapped back through the source map; unmapped ones are shown verbatim with the generated file position.
+- Typst errors are mapped back through the source map; unmapped ones are shown with the generated file position, or with the prefix `pgm` when Typst gives no location (doc 08, Diagnostics).
 - Warnings never stop a build; `--strict` turns them into errors.
 
 ## Generated files
