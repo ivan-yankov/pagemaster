@@ -96,7 +96,7 @@ Status values: `todo`, `doing`, `done`.
 | 021 | [Typst runner](backlog/021-typst-runner.md) | 005, 001 | done |
 | 022 | [Emitter core and first PDF](backlog/022-emitter-core-and-first-pdf.md) | 012, 021, 007, 042, 043, 044, 045 | done |
 | 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009, 039, 040, 042 | todo |
-| 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003, 046, 047 | todo |
+| 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003, 046, 047, 052 | todo |
 | 025 | [Lists and offsets](backlog/025-lists-and-offsets.md) | 024, 020, 003, 046 | todo |
 | 026 | [Equations, figures, tables, appendices, references](backlog/026-equations-figures-tables-appendices-refs.md) | 024, 020, 016, 017, 046, 047, 048 | todo |
 
@@ -139,3 +139,4 @@ Status values: `todo`, `doing`, `done`.
 | 049 | [Document metadata in pgm.yml](backlog/049-document-metadata-in-pgm-yml.md) | 018, 020, 022, 042 | todo |
 | 050 | [Crossref and xdata parents reported as unused](backlog/050-crossref-parents-reported-unused.md) | 020 | todo |
 | 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022 | todo |
+| 052 | [Inline emphasis output](backlog/052-inline-emphasis-output.md) | 022, 023 | todo |

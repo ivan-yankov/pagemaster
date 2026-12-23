@@ -1,0 +1,5 @@
+name: visual-022-error
+language: bg
+template: article
+content: [main.md]
+fonts: { ignore_system: true }
