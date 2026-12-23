@@ -302,6 +302,7 @@ func TestErrorCodes(t *testing.T) {
 		name, code, want string
 	}{
 		{"CodeMissingFile", CodeMissingFile, "E-PRJ-MISSING-FILE"},
+		{"CodeRead", CodeRead, "E-PRJ-READ"},
 		{"CodeNoConfig", CodeNoConfig, "E-PRJ-NO-CONFIG"},
 	}
 	for _, tc := range tests {

@@ -5,6 +5,7 @@ package md
 
 import (
 	"bytes"
+	"errors"
 	"sort"
 
 	"github.com/yuin/goldmark/ast"
@@ -25,13 +26,76 @@ func Parse(src []byte, file string) (*ir.Document, error) {
 	return ParseWithLabels(src, file, ir.NewLabels())
 }
 
+// File is one content file. Name is used in every position.
+type File struct {
+	Name string
+	Src  []byte
+}
+
+// Content is the document assembled from all content files.
+type Content struct {
+	Doc         *ir.Document
+	FrontMatter FrontMatter
+	Labels      *ir.Labels
+	// Warnings never stop a build; their codes start with "W-".
+	Warnings config.Errors
+}
+
+// ParseFiles parses content files in order into one document (doc 03,
+// Multi-file content). Front matter is read from the first file; in any
+// other file it is an error. Labels are global across the files. All errors
+// are returned together as config.Errors, in file order and by position
+// within a file; the content is still returned.
+func ParseFiles(files []File) (*Content, error) {
+	c := &Content{Doc: &ir.Document{}, Labels: ir.NewLabels()}
+	var errs config.Errors
+	for i, f := range files {
+		start := ir.Pos{File: f.Name, Line: 1, Col: 1}
+		if i == 0 {
+			c.Doc.Pos = start
+		}
+		block, body, found, closed := splitFrontMatter(f.Src)
+		switch {
+		case found && !closed:
+			errs = append(errs, frontMatterError(start, "front matter is not closed",
+				`end it with a line "---", or write \--- for literal text`))
+			continue
+		case found && i > 0:
+			errs = append(errs, frontMatterError(start, "front matter is allowed only in the first content file",
+				`move it to the first file, or write \--- for literal text`))
+		case found:
+			fm, fmErrs, warnings := readFrontMatter(block, f.Name)
+			c.FrontMatter = fm
+			errs = append(errs, fmErrs...)
+			c.Warnings = append(c.Warnings, warnings...)
+		}
+		doc, err := ParseWithLabels(body, f.Name, c.Labels)
+		var list config.Errors
+		if errors.As(err, &list) {
+			errs = append(errs, list...)
+		} else if err != nil {
+			return c, err
+		}
+		for _, b := range doc.Children {
+			c.Doc.Children = appendBlock(c.Doc.Children, b)
+		}
+	}
+	if len(errs) > 0 {
+		return c, errs
+	}
+	return c, nil
+}
+
+// byteOrderMark is ignored at the start of a content file (doc 03).
+const byteOrderMark = "\xEF\xBB\xBF"
+
 // parse builds the IR of one content file without registering labels. It
 // returns the syntax errors, not sorted, with the document. dropped are
 // blocks that are not in the document but may define labels: the content of
 // invalid footnote definitions. One leading byte order mark is ignored and
 // not counted in positions (doc 03).
 func parse(src []byte, file string) (doc *ir.Document, dropped []ir.Node, errs config.Errors) {
-	src = bytes.TrimPrefix(src, []byte("\xEF\xBB\xBF"))
+	src = bytes.TrimPrefix(src, []byte(byteOrderMark))
 	st := &state{blockPos: map[ast.Node]int{}, fences: map[ast.Node]*fence{}}
 	p := newParser(st)
 	root := p.Parse(text.NewReader(src))
@@ -369,17 +433,21 @@ func (c *converter) blocks(n ast.Node) []ir.Node {
 		}
 		table, _ = b.(*ir.Table)
 		captioned = false
-		// Adjacent lists of the same kind are one list (INV-SRC-4); the
-		// first keeps its start number and position.
-		if l, ok := b.(*ir.List); ok && len(out) > 0 {
-			if prev, ok := out[len(out)-1].(*ir.List); ok && prev.Ordered == l.Ordered {
-				prev.Children = append(prev.Children, l.Children...)
-				continue
-			}
-		}
-		out = append(out, b)
+		out = appendBlock(out, b)
 	}
 	return out
+}
+
+// appendBlock appends b to blocks. Adjacent lists of the same kind are one
+// list (INV-SRC-4); the first keeps its start number and position.
+func appendBlock(blocks []ir.Node, b ir.Node) []ir.Node {
+	if l, ok := b.(*ir.List); ok && len(blocks) > 0 {
+		if prev, ok := blocks[len(blocks)-1].(*ir.List); ok && prev.Ordered == l.Ordered {
+			prev.Children = append(prev.Children, l.Children...)
+			return blocks
+		}
+	}
+	return append(blocks, b)
 }
 
 func (c *converter) block(n ast.Node) ir.Node {

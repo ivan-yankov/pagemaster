@@ -31,6 +31,16 @@ The following are not recognised; their source characters stay literal text (esc
 
 YAML block at the top of the first content file: `title`, `subtitle`, `author` (string or list), `date`, `keywords` (list), `abstract` (optional short text). Used for PDF metadata and header/footer placeholders. Title page content is authored in Markdown (see `::: {.titlepage}`).
 
+- A content file whose first line is `---` starts with a front matter block. The `---` stands at the first column (after an optional byte order mark); only spaces or tabs may follow it. The block ends at the next line of the same form. `...` does not close it, and an indented `---` is not a delimiter. Line ends may be LF or CRLF. For literal text write `\---`. A `---` on any later line does not open front matter.
+- Front matter is allowed only in the first content file. All errors below are `E-SRC-FRONT-MATTER`:
+  - A block in a later file: at its opening `---`. Its content is not read or checked; the text after the block is read normally.
+  - A block that is not closed: at its opening `---`, the only error for that file; nothing else in the file is read.
+  - Invalid YAML, or more than one YAML document: position is the line only.
+  - Content that is not a mapping, a value of the wrong type, or a repeated key: at the value or the repeated key. The other keys are still read.
+- `title`, `subtitle`, `date` and `abstract` take one scalar, `author` a scalar or a list of scalars, `keywords` a list of scalars. Any scalar is accepted and its text is kept as written, without conversion: `date: 2026-12-23` and `title: 2026` need no quotes. A null value counts as not set; a null list item is an error. An empty block is allowed.
+- An unknown key is the warning `W-SRC-UNKNOWN-KEY`, reported at the key; its value is ignored.
+- Front matter leaves no block in the document. Positions after it are the real lines of the file.
+
 ## Elements
 
 | Element | Syntax | Notes |
@@ -185,3 +195,5 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 ## Multi-file content
 
 `pgm.yml` lists content files in order. Each file is concatenated at block level. Labels are global; footnote ids are local to their file. A div must be closed in the file that opens it.
+
+Each file is parsed on its own, so an open construct never continues into the next file: paragraphs do not join, and a table caption at the start of a file is `E-SRC-TABLE`. The resulting blocks are then concatenated. INV-SRC-4 applies across the file boundary: a list that ends one file and a list of the same kind that starts the next are one list. To keep them separate, put another block between them. Positions name a file as written in `content:`.

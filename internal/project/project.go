@@ -23,6 +23,8 @@ const (
 	// CodeMissingFile: a file named in pgm.yml (content, bibliography) does
 	// not exist in the project.
 	CodeMissingFile = "E-PRJ-MISSING-FILE"
+	// CodeRead: a file named in pgm.yml exists but cannot be read.
+	CodeRead = "E-PRJ-READ"
 	// CodeNoConfig: the directory has no pgm.yml.
 	CodeNoConfig = "E-PRJ-NO-CONFIG"
 )
@@ -31,7 +33,8 @@ const (
 const LocalTemplatesDir = "templates"
 
 // Project is a located document project. Paths in Content and
-// Bibliography are as written in pgm.yml, relative to Dir.
+// Bibliography are as written in pgm.yml: absolute, or relative to Dir
+// (doc 11, Referenced paths).
 type Project struct {
 	Dir          string
 	Config       *config.PGM
@@ -215,10 +218,20 @@ func at(file string, p pos, code, msg, hint string) *config.Error {
 	return &config.Error{File: file, Line: p.line, Col: p.col, Code: code, Message: msg, Hint: hint}
 }
 
-// missingFile returns why the project file rel cannot be used, or "" when it
-// is a regular file.
-func missingFile(dir, rel string) string {
-	st, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel)))
+// resolvePath returns the location of a path written in pgm.yml: absolute,
+// or relative to the project directory dir (doc 11, Referenced paths).
+func resolvePath(dir, path string) string {
+	path = filepath.FromSlash(path)
+	if filepath.IsAbs(path) {
+		return path
+	}
+	return filepath.Join(dir, path)
+}
+
+// missingFile returns why the file path, as written in pgm.yml, cannot be
+// used, or "" when it is a regular file.
+func missingFile(dir, path string) string {
+	st, err := os.Stat(resolvePath(dir, path))
 	switch {
 	case err != nil:
 		return "does not exist"

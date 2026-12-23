@@ -149,9 +149,10 @@ Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-str
 
 ### Project error codes
 
-Reported when the project is located and `pgm.yml` is read (doc 11). Both are user errors (exit code 1, doc 09).
+`E-PRJ-NO-CONFIG` and `E-PRJ-MISSING-FILE` are reported when the project is located and `pgm.yml` is read (doc 11), `E-PRJ-READ` when a referenced file is read later. All are user errors (exit code 1, doc 09).
 
 | Code | Meaning |
 |---|---|
 | `E-PRJ-NO-CONFIG` | the project directory does not exist or has no `pgm.yml` (no position, like `E-CFG-READ`) |
 | `E-PRJ-MISSING-FILE` | a file named in `pgm.yml` (a `content` entry or `bibliography`) does not exist or is a directory; reported at the line:col of the `content:` or `bibliography:` key, one error per missing file, in content order |
+| `E-PRJ-READ` | a file named in `pgm.yml` (a `content` entry or `bibliography`) passed the `E-PRJ-MISSING-FILE` check but cannot be read, for example because of its permissions; reported at that file, named as written in `pgm.yml` (no position, like `E-CFG-READ`), one error per file, in content order |

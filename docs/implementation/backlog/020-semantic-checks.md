@@ -20,6 +20,7 @@ Validate the whole document before any rendering.
 - [ ] `{continue}` continues the previous ordered list at the same depth in the same scope; without predecessor gives `E-NUM-CONTINUE`
 - [ ] A heading of level <= scope level clears list history
 - [ ] `--strict` turns warnings into errors
+- [ ] `pgm check` parses the content files and prints their source errors as errors and front matter warnings as warnings
 
 ## Invariants covered
 
