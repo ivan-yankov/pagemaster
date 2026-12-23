@@ -44,9 +44,20 @@ func children(n Node) []Node {
 			return []Node{n.Caption}
 		}
 	case *Table:
-		if n.Caption != nil {
-			return []Node{n.Caption}
+		// A missing header, row or caption is a typed nil, which Walk skips.
+		out := []Node{n.Header}
+		for _, r := range n.Rows {
+			out = append(out, r)
 		}
+		return append(out, n.Caption)
+	case *TableRow:
+		var out []Node
+		for _, c := range n.Cells {
+			out = append(out, c)
+		}
+		return out
+	case *TableCell:
+		return n.Children
 	}
 	return nil
 }
@@ -86,6 +97,10 @@ func isNil(n Node) bool {
 	case *Figure:
 		return n == nil
 	case *Table:
+		return n == nil
+	case *TableRow:
+		return n == nil
+	case *TableCell:
 		return n == nil
 	case *Caption:
 		return n == nil

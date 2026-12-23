@@ -31,9 +31,7 @@ func sampleTree() *Document {
 	ci := &Citation{Pos: p()}
 	rf := &Ref{Pos: p()}
 	fn := &Footnote{Pos: p()}
-	fnPara := &Paragraph{Pos: p()}
-	fnPara.Children = []Node{&Text{Pos: p(), Value: "note"}}
-	fn.Children = []Node{fnPara}
+	fn.Children = []Node{&Text{Pos: p(), Value: "note"}}
 	para.Children = []Node{t1, em, st, ul, mi, ci, rf, fn}
 
 	list := &List{Pos: p()}
@@ -59,6 +57,15 @@ func sampleTree() *Document {
 	fig.Caption = figCap
 
 	tbl := &Table{Pos: p()}
+	row := func(text string) *TableRow {
+		r := &TableRow{Pos: p()}
+		c := &TableCell{Pos: p()}
+		c.Children = []Node{&Text{Pos: p(), Value: text}}
+		r.Cells = []*TableCell{c}
+		return r
+	}
+	tbl.Header = row("head")
+	tbl.Rows = []*TableRow{row("body")}
 	tblCap := &Caption{Pos: p()}
 	tblCap.Children = []Node{&Text{Pos: p(), Value: "tbl caption"}}
 	tbl.Caption = tblCap
@@ -82,7 +89,7 @@ func sampleTree() *Document {
 }
 
 // treeSize is the number of nodes in sampleTree.
-const treeSize = 43
+const treeSize = 48
 
 // visit walks root and records the type and line of every visited node.
 func visit(root Node, stop func(Node) bool) (types []string, lines []int) {
@@ -113,12 +120,12 @@ func TestWalk(t *testing.T) {
 		{
 			name: "false skips children but not siblings",
 			root: func() Node { return sampleTree() },
-			// The first paragraph is line 4; its subtree ends at line 17.
+			// The first paragraph is line 4; its subtree ends at line 16.
 			stop: func(n Node) bool {
 				_, ok := n.(*Paragraph)
 				return ok && n.Position().Line == 4
 			},
-			wantLines: append(seq(1, 4), seq(18, treeSize)...),
+			wantLines: append(seq(1, 4), seq(17, treeSize)...),
 			wantFirst: "*ir.Document",
 		},
 		{
@@ -131,6 +138,39 @@ func TestWalk(t *testing.T) {
 			name:      "table without caption",
 			root:      func() Node { return &Table{Pos: at("a.md", 1, 1)} },
 			wantLines: []int{1},
+			wantFirst: "*ir.Table",
+		},
+		{
+			name: "table: header, rows, then caption",
+			root: func() Node {
+				row := func(line int) *TableRow {
+					return &TableRow{Pos: at("a.md", line, 1), Cells: []*TableCell{
+						{Pos: at("a.md", line+1, 1)}, {Pos: at("a.md", line+2, 1)}}}
+				}
+				return &Table{Pos: at("a.md", 1, 1), Header: row(2),
+					Rows:    []*TableRow{row(5), row(8)},
+					Caption: &Caption{Pos: at("a.md", 11, 1)}}
+			},
+			wantLines: seq(1, 11),
+			wantFirst: "*ir.Table",
+		},
+		{
+			name: "table without header",
+			root: func() Node {
+				return &Table{Pos: at("a.md", 1, 1), Rows: []*TableRow{{Pos: at("a.md", 2, 1)}}}
+			},
+			wantLines: []int{1, 2},
+			wantFirst: "*ir.Table",
+		},
+		{
+			name: "false on a row skips its cells only",
+			root: func() Node {
+				return &Table{Pos: at("a.md", 1, 1),
+					Header:  &TableRow{Pos: at("a.md", 2, 1), Cells: []*TableCell{{Pos: at("a.md", 3, 1)}}},
+					Caption: &Caption{Pos: at("a.md", 4, 1)}}
+			},
+			stop:      func(n Node) bool { _, ok := n.(*TableRow); return ok },
+			wantLines: []int{1, 2, 4},
 			wantFirst: "*ir.Table",
 		},
 		{

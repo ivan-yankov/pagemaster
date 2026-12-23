@@ -136,12 +136,39 @@ type Figure struct {
 	Caption *Caption
 }
 
+// Align is the column alignment set by a table's delimiter row (doc 03,
+// Tables).
+type Align int
+
+const (
+	AlignDefault Align = iota // `---`: the default from the style
+	AlignLeft                 // `:--`
+	AlignCenter               // `:-:`
+	AlignRight                // `--:`
+)
+
 // Table is a pipe table with an optional caption line `: Caption {...}`.
-// Caption may be nil. Attrs come from the caption line.
+// Caption may be nil. Attrs come from the caption line. Align holds the
+// column alignments; Rows are the body rows.
 type Table struct {
 	Pos     Pos
 	Attrs   Attrs
+	Align   []Align
+	Header  *TableRow
+	Rows    []*TableRow
 	Caption *Caption
+}
+
+// TableRow is the header row or one body row of a table.
+type TableRow struct {
+	Pos   Pos
+	Cells []*TableCell
+}
+
+// TableCell is one table cell; its children are inline content.
+type TableCell struct {
+	Pos      Pos
+	Children []Node
 }
 
 // Caption is the inline content of a figure or table caption.
@@ -150,7 +177,8 @@ type Caption struct {
 	Children []Node
 }
 
-// Footnote is a footnote reference `[^id]` with its resolved body.
+// Footnote is a footnote reference `[^id]`. Children are the inline content
+// of its definition.
 type Footnote struct {
 	Pos      Pos
 	ID       string
@@ -214,6 +242,8 @@ func (n *MathInline) Position() Pos  { return n.Pos }
 func (n *MathDisplay) Position() Pos { return n.Pos }
 func (n *Figure) Position() Pos      { return n.Pos }
 func (n *Table) Position() Pos       { return n.Pos }
+func (n *TableRow) Position() Pos    { return n.Pos }
+func (n *TableCell) Position() Pos   { return n.Pos }
 func (n *Caption) Position() Pos     { return n.Pos }
 func (n *Footnote) Position() Pos    { return n.Pos }
 func (n *Citation) Position() Pos    { return n.Pos }

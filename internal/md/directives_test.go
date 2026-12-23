@@ -321,7 +321,7 @@ func TestDirectiveNames(t *testing.T) {
 	checkDirectiveErrors(t, unknown)
 
 	var text []divCase
-	for _, src := range []string{"{1}", "{2page}", "{_toc}", "{-toc}", "{a, b}", "{@eq:x}", "\\{toc}", "\\{foo}"} {
+	for _, src := range []string{"{1}", "{2page}", "{_toc}", "{-toc}", "{a, b}", "\\{toc}", "\\{foo}"} {
 		text = append(text, divCase{"text " + src, src + "\n", lines(
 			"Document", "  Paragraph", `    Text "`+strings.TrimPrefix(src, "\\")+`"`)})
 	}

@@ -17,7 +17,7 @@ import (
 // separates items and may surround them inside the braces. An item is
 // `#id`, `.class`, `key=value` or `-`. ok is false when s is not a
 // well-formed attribute set (no items, an empty id, class or key, a second
-// id, a bare word, a nested brace); the caller then keeps the source as
+// id, a bare word, a nested brace, an item that starts with `@`); the caller then keeps the source as
 // literal text. The id is not validated as a label here: label syntax is
 // checked when the label is registered (ir.Labels.Add).
 func ParseAttrs(s string) (a ir.Attrs, ok bool) {
@@ -34,6 +34,9 @@ func ParseAttrs(s string) (a ir.Attrs, ok bool) {
 	}
 	for _, it := range items {
 		switch {
+		case it[0] == '@':
+			// `{@` is a cross-reference, never an attribute set.
+			return ir.Attrs{}, false
 		case it == "-":
 			a.Unnumbered = true
 		case it[0] == '#':
@@ -61,34 +64,47 @@ func ParseAttrs(s string) (a ir.Attrs, ok bool) {
 // global across content files (doc 03, Multi-file content). Every label
 // defined by an attribute set is added to labels at the position of the
 // element that carries it. Label errors (E-SRC-LABEL-SYNTAX,
-// E-SRC-LABEL-DUPLICATE), fenced div errors (E-SRC-DIV-*), directive
-// errors (E-SRC-DIRECTIVE) and math errors (E-SRC-MATH-*) are collected in
-// source order and returned together as config.Errors; the document is still returned.
+// E-SRC-LABEL-DUPLICATE) and the syntax errors of all elements (E-SRC-*) are
+// collected in source order and returned together as config.Errors; the
+// document is still returned.
 func ParseWithLabels(src []byte, file string, labels *ir.Labels) (*ir.Document, error) {
-	doc, errs := parse(src, file)
-	ir.Walk(doc, func(n ir.Node) bool {
-		var id string
-		switch n := n.(type) {
-		case *ir.Heading:
-			id = n.Attrs.ID
-		case *ir.MathDisplay:
-			id = n.Attrs.ID
-		}
-		if id == "" {
+	doc, dropped, errs := parse(src, file)
+	type def struct {
+		id  string
+		pos ir.Pos
+	}
+	var defs []def
+	for _, root := range append([]ir.Node{doc}, dropped...) {
+		ir.Walk(root, func(n ir.Node) bool {
+			var id string
+			switch n := n.(type) {
+			case *ir.Heading:
+				id = n.Attrs.ID
+			case *ir.MathDisplay:
+				id = n.Attrs.ID
+			case *ir.Figure:
+				id = n.Attrs.ID
+			case *ir.Table:
+				id = n.Attrs.ID
+			}
+			if id != "" {
+				defs = append(defs, def{id, n.Position()})
+			}
 			return true
-		}
-		if err := labels.Add(id, n.Position()); err != nil {
+		})
+	}
+	sort.SliceStable(defs, func(i, j int) bool { return posLess(defs[i].pos, defs[j].pos) })
+	for _, d := range defs {
+		if err := labels.Add(d.id, d.pos); err != nil {
 			var ce *config.Error
 			if errors.As(err, &ce) {
 				errs = append(errs, ce)
 			} else {
-				p := n.Position()
-				errs = append(errs, &config.Error{File: p.File, Line: p.Line,
-					Col: p.Col, Code: ir.CodeLabelSyntax, Message: err.Error()})
+				errs = append(errs, &config.Error{File: d.pos.File, Line: d.pos.Line,
+					Col: d.pos.Col, Code: ir.CodeLabelSyntax, Message: err.Error()})
 			}
 		}
-		return true
-	})
+	}
 	if len(errs) > 0 {
 		sort.SliceStable(errs, func(i, j int) bool {
 			a, b := errs[i], errs[j]

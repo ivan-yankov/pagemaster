@@ -26,17 +26,20 @@ func Parse(src []byte, file string) (*ir.Document, error) {
 }
 
 // parse builds the IR of one content file without registering labels. It
-// returns the fenced div, directive and math errors with the document. One leading
-// byte order mark is ignored and not counted in positions (doc 03).
-func parse(src []byte, file string) (*ir.Document, config.Errors) {
+// returns the syntax errors, not sorted, with the document. dropped are
+// blocks that are not in the document but may define labels: the content of
+// invalid footnote definitions. One leading byte order mark is ignored and
+// not counted in positions (doc 03).
+func parse(src []byte, file string) (doc *ir.Document, dropped []ir.Node, errs config.Errors) {
 	src = bytes.TrimPrefix(src, []byte("\xEF\xBB\xBF"))
-	st := &state{blockPos: map[ast.Node]int{}}
+	st := &state{blockPos: map[ast.Node]int{}, fences: map[ast.Node]*fence{}}
 	p := newParser(st)
 	root := p.Parse(text.NewReader(src))
 	c := &converter{src: src, file: file, lines: lineStarts(src), st: st, stop: -1}
-	doc := &ir.Document{Pos: ir.Pos{File: file, Line: 1, Col: 1}}
+	doc = &ir.Document{Pos: ir.Pos{File: file, Line: 1, Col: 1}}
 	doc.Children = c.blocks(root)
-	return doc, c.errs
+	c.matchFootnotes()
+	return doc, c.dropped, c.errs
 }
 
 // state is filled by the block parser wrappers during one parse.
@@ -44,6 +47,8 @@ type state struct {
 	// blockPos is the byte offset of the first non-whitespace character
 	// of the line where a block was opened (its marker, `>` or fence).
 	blockPos map[ast.Node]int
+	// fences has an entry for every fenced code block.
+	fences map[ast.Node]*fence
 }
 
 // blockKind selects how a wrapped goldmark block parser treats leading
@@ -55,8 +60,12 @@ const (
 	kindPlain blockKind = iota
 	// kindIndented opens at any indentation; the wrapped parser already
 	// reads its marker at the block offset (ATX headings, divs,
-	// directives, display math, paragraphs).
+	// directives, display math, figures, tables, captions, footnote
+	// definitions).
 	kindIndented
+	// kindParagraph is kindIndented, and may also start a new paragraph
+	// where a footnote definition cuts off the open one.
+	kindParagraph
 	// kindFence is kindIndented plus a closing fence at any indentation.
 	kindFence
 	// kindList, kindListItem and kindQuote read their marker from the
@@ -76,7 +85,9 @@ const (
 //   - no thematic break parser (the line stays text);
 //   - no link reference definitions, which would silently drop lines;
 //   - code spans give ir.Code (doc 03, Elements: Inline code);
-//   - math is captured before emphasis (INV-SRC-7).
+//   - math is captured before emphasis (INV-SRC-7);
+//   - figures, tables, footnotes, citations and cross-references have their
+//     own parsers (INV-SRC-9), not the goldmark ones.
 func newParser(st *state) parser.Parser {
 	wrap := func(bp parser.BlockParser, prio int, kind blockKind) util.PrioritizedValue {
 		return util.Prioritized(&trackingParser{BlockParser: bp, st: st, kind: kind}, prio)
@@ -92,11 +103,18 @@ func newParser(st *state) parser.Parser {
 			wrap(divParser{}, 900, kindIndented),
 			wrap(directiveParser{}, 950, kindIndented),
 			wrap(mathDisplayParser{}, 960, kindIndented),
-			wrap(parser.NewParagraphParser(), 1000, kindIndented),
+			wrap(figureParser{}, 970, kindIndented),
+			wrap(tableParser{}, 975, kindIndented),
+			wrap(captionParser{}, 980, kindIndented),
+			wrap(footnoteDefParser{}, 985, kindIndented),
+			wrap(parser.NewParagraphParser(), 1000, kindParagraph),
 		),
 		parser.WithInlineParsers(
 			util.Prioritized(parser.NewCodeSpanParser(), 100),
 			util.Prioritized(mathInlineParser{}, 200),
+			util.Prioritized(imageInlineParser{}, 300),
+			util.Prioritized(bracketInlineParser{}, 310),
+			util.Prioritized(refInlineParser{}, 320),
 			util.Prioritized(parser.NewEmphasisParser(), 500),
 		),
 	)
@@ -135,7 +153,16 @@ func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Con
 			return nil, parser.NoChildren
 		}
 		restore := skipIndent(reader, line, w, ws, true)
-		node, st = t.BlockParser.Open(parent, reader, pc)
+		// goldmark limits which lists may interrupt a paragraph of the same
+		// parent. The paragraph of a footnote definition continues like any
+		// other, so it counts as one.
+		asked := parent
+		if p, ok := pc.LastOpenedBlock().Node.(*ast.Paragraph); ok {
+			if def, ok := p.Parent().(*footnoteDefNode); ok && def.Parent() == parent {
+				asked = def
+			}
+		}
+		node, st = t.BlockParser.Open(asked, reader, pc)
 		// The list item parser reads the same marker next, from the
 		// original position, so it can add the skipped width.
 		restore()
@@ -150,6 +177,11 @@ func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Con
 			li.Offset += w
 		}
 	default:
+		if t.kind == kindParagraph {
+			if p, ok := pc.LastOpenedBlock().Node.(*ast.Paragraph); ok && !paragraphCut(p) {
+				return nil, parser.NoChildren
+			}
+		}
 		if pc.BlockOffset() < 0 && ws < len(line) && line[ws] != '\n' {
 			// goldmark compares the indent width in columns with the
 			// line length in bytes, so a short line after a tab ("\t# H")
@@ -161,6 +193,9 @@ func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Con
 	}
 	if node != nil {
 		t.st.blockPos[node] = off
+		if t.kind == kindFence {
+			t.st.fences[node] = newFence(reader.Source(), off, w)
+		}
 	}
 	return node, st
 }
@@ -186,7 +221,11 @@ func skipIndent(reader text.Reader, line []byte, w, ws int, tabs bool) func() {
 
 func (t *trackingParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {
 	line, _ := reader.PeekLine()
-	if !util.IsBlank(line) {
+	if util.IsBlank(line) {
+		if li, ok := node.(*ast.ListItem); ok && t.skipItemIndent(li, line, reader, pc) {
+			return parser.Continue | parser.HasChildren
+		}
+	} else {
 		w, ws := util.IndentWidth(line, reader.LineOffset())
 		switch t.kind {
 		case kindList, kindListItem:
@@ -213,33 +252,17 @@ func (t *trackingParser) Continue(node ast.Node, reader text.Reader, pc parser.C
 				reader.Advance(ws)
 			}
 		case kindFence:
-			if w > 3 && t.closesFence(node, reader.Source(), line[ws:]) {
+			if f := t.st.fences[node]; f.closedBy(line[ws:]) {
+				f.closed = true
 				reader.AdvanceToEOL()
 				return parser.Close
 			}
 		}
 	}
+	if f := t.st.fences[node]; f != nil && f.raw() {
+		f.read(reader)
+	}
 	return t.BlockParser.Continue(node, reader, pc)
-}
-
-// closesFence reports whether rest (a line without its leading whitespace)
-// closes the fenced code block node: a run of its fence character at least
-// as long as the opening run, followed by whitespace only.
-func (t *trackingParser) closesFence(node ast.Node, src, rest []byte) bool {
-	off, ok := t.st.blockPos[node]
-	if !ok || off >= len(src) {
-		return false
-	}
-	ch := src[off]
-	open := 0
-	for off+open < len(src) && src[off+open] == ch {
-		open++
-	}
-	n := 0
-	for n < len(rest) && rest[n] == ch {
-		n++
-	}
-	return n >= open && util.IsBlank(rest[n:])
 }
 
 // listMarker reports whether line starts with a list marker: `-`, `*` or
@@ -266,6 +289,10 @@ func listMarker(line []byte) (ordered bool, marker byte, ok bool) {
 	return ordered, line[i-1], true
 }
 
+func (t *trackingParser) CanInterruptParagraph() bool {
+	return t.kind == kindParagraph || t.BlockParser.CanInterruptParagraph()
+}
+
 func (t *trackingParser) CanAcceptIndentedLine() bool {
 	return t.kind != kindPlain || t.BlockParser.CanAcceptIndentedLine()
 }
@@ -281,6 +308,13 @@ type converter struct {
 	// before it.
 	stop int
 	errs config.Errors
+	// defs and refs are the footnote definitions and references read so
+	// far; inDef is set while the content of a definition is converted.
+	defs  []*footnoteDef
+	refs  []footnoteRef
+	inDef bool
+	// dropped are converted blocks that are not in the document.
+	dropped []ir.Node
 }
 
 // lineStarts returns the byte offset of the start of every line.
@@ -314,11 +348,27 @@ func (c *converter) blockPos(n ast.Node) int {
 // blocks converts the block children of n.
 func (c *converter) blocks(n ast.Node) []ir.Node {
 	var out []ir.Node
+	// table is the last block if it is a table, for its caption line.
+	// Nodes without an IR block, such as footnote definitions, do not
+	// separate them.
+	var table *ir.Table
+	captioned := false
 	for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
+		if line, ok := ch.(*captionLineNode); ok {
+			if table != nil && !captioned {
+				c.caption(line, table)
+				captioned = true
+			} else {
+				out = append(out, c.looseCaption(line, captioned))
+			}
+			continue
+		}
 		b := c.block(ch)
 		if b == nil {
 			continue
 		}
+		table, _ = b.(*ir.Table)
+		captioned = false
 		// Adjacent lists of the same kind are one list (INV-SRC-4); the
 		// first keeps its start number and position.
 		if l, ok := b.(*ir.List); ok && len(out) > 0 {
@@ -374,14 +424,15 @@ func (c *converter) block(n ast.Node) ir.Node {
 		return c.directive(n)
 	case *mathDisplayNode:
 		return c.mathDisplay(n)
+	case *figureNode:
+		return c.figure(n)
+	case *tableNode:
+		return c.table(n)
+	case *footnoteDefNode:
+		c.footnoteDef(n)
+		return nil
 	case *ast.FencedCodeBlock:
-		var body []byte
-		lines := n.Lines()
-		for i := 0; i < lines.Len(); i++ {
-			seg := lines.At(i)
-			body = append(body, seg.Value(c.src)...)
-		}
-		return &ir.CodeBlock{Pos: c.pos(c.blockPos(n)), Lang: string(n.Language(c.src)), Text: string(body)}
+		return c.fenced(n)
 	}
 	// Every block parser of the dialect is handled above; an unknown
 	// block keeps its source lines as a paragraph so no text is lost.
@@ -472,6 +523,14 @@ func (c *converter) inline(n ast.Node) []ir.Node {
 		return []ir.Node{&ir.Code{Pos: c.pos(c.inlineStart(n)), Text: string(v)}}
 	case *mathInlineNode:
 		return []ir.Node{&ir.MathInline{Pos: c.pos(n.start), Source: string(n.body)}}
+	case *badMarkerNode:
+		return []ir.Node{c.badMarker(n)}
+	case *footnoteRefNode:
+		return []ir.Node{c.footnoteRef(n)}
+	case *citationNode:
+		return []ir.Node{&ir.Citation{Pos: c.pos(n.start), Keys: n.keys}}
+	case *refNode:
+		return []ir.Node{&ir.Ref{Pos: c.pos(n.start), Label: n.label}}
 	case *ast.Emphasis:
 		off := c.inlineStart(n)
 		p := c.pos(off)
@@ -530,6 +589,9 @@ func (c *converter) inlineStart(n ast.Node) int {
 		return n.Segment.Start
 	case *mathInlineNode:
 		return n.start
+	case spanned:
+		start, _ := n.bounds()
+		return start
 	case *ast.Emphasis:
 		if f := n.FirstChild(); f != nil {
 			return c.inlineStart(f) - n.Level
@@ -567,6 +629,9 @@ func (c *converter) inlineEnd(n ast.Node) int {
 		return n.Segment.Stop
 	case *mathInlineNode:
 		return n.stop
+	case spanned:
+		_, stop := n.bounds()
+		return stop
 	case *ast.Emphasis:
 		if l := n.LastChild(); l != nil {
 			return c.inlineEnd(l) + n.Level

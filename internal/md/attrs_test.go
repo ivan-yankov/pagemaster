@@ -144,6 +144,10 @@ func TestParseAttrs(t *testing.T) {
 		{"nested brace", "{#sec:{a}}"},
 		{"cross-ref", "{@eq:energy}"},
 		{"raw typst info", "{=typst}"},
+		{"at sign in a pair", "{@k=v}"},
+		{"at sign item after an id", "{#sec:a @k=v}"},
+		{"at sign item before a class", "{@k=v .a}"},
+		{"at sign alone", "{@}"},
 	}
 	for _, tc := range invalid {
 		t.Run("invalid "+tc.name, func(t *testing.T) {

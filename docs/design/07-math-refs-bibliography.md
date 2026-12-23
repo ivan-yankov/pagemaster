@@ -13,7 +13,9 @@
 
 ## Cross-references
 
-- `{@label}` resolves to the displayed number per `refs.<kind>` (doc 05).
+- `{@label}` resolves to the displayed number per `refs.<kind>` (doc 05). Syntax and syntax errors: doc 03, Cross-references.
+- A label on a figure must have kind `fig` or `sch`, a label on a table kind `tbl`. Another known kind is a kind mismatch, reported by `resolve` (INV-REF-3). `internal/md` registers these labels and reports syntax and duplicate errors at the start of the figure or table (doc 03, Labels).
+- The label kind selects the counter: `sch` makes an image a scheme; an image without a label is a figure.
 - INV-REF-3: Unknown label, duplicate label, or kind mismatch is an error before rendering (R-TOOL-4).
 - INV-REF-4: References are dynamic in Typst (counters), so they follow renumbering. Labels are emitted as Typst labels with a deterministic mangling `pm-<kind>-<name>`.
 - Optional later: page references `{@sec:x page}`.

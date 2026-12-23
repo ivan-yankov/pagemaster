@@ -1,6 +1,7 @@
 package md
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -630,4 +631,144 @@ func TestINV_SRC_6(t *testing.T) {
 			}
 		})
 	}
+}
+
+// INV-SRC-9. The markers of figures, tables, captions, footnotes, citations
+// and cross-references form their element or are an error, never silent text.
+func TestINV_SRC_9(t *testing.T) {
+	lineStart := []struct{ name, valid, invalid, code string }{
+		{"figure", "![a](p)", "![a", codeFigure},
+		{"table", "| a |\n|---|", "| a", codeTable},
+		{"caption", "", ": c", codeTable},
+		{"empty caption", "", ":", codeTable},
+		{"footnote definition", "", "[^1]: n", codeFootnote}, // unused
+		{"invalid footnote definition", "", "[^A]: n", codeFootnote},
+	}
+	inline := []struct{ name, valid, invalid, code string }{
+		{"image", "", "![a](p)", codeFigure},
+		{"footnote", "", "[^1]", codeFootnote}, // undefined
+		{"invalid footnote", "", "[^A]", codeFootnote},
+		{"citation", "[@a]", "[@a", codeCitation},
+		{"cross-reference", "{@eq:x}", "{@eq:x", ir.CodeLabelSyntax},
+	}
+
+	// element reports whether the document has a node of this task.
+	element := func(doc *ir.Document) bool {
+		return len(nodesOf[*ir.Figure](doc))+len(nodesOf[*ir.Table](doc))+
+			len(nodesOf[*ir.Citation](doc))+len(nodesOf[*ir.Ref](doc)) > 0
+	}
+	codes := func(t *testing.T, src string) (*ir.Document, string) {
+		doc, _, errs := parseLabels(t, src, "t.md")
+		return doc, strings.Join(divErrors(t, errs, "t.md"), ",")
+	}
+
+	for _, m := range lineStart {
+		for _, c := range []struct {
+			name, before, indent, pos string // indent applies to every line
+		}{
+			{"alone", "", "", "1:1"},
+			{"after a tab", "", "\t", "1:2"},
+			{"interrupts a paragraph", "x\n", "", "2:1"},
+			{"not lazy after an item", "- x\n", "", "2:1"},
+			{"not lazy after a quote", "> x\n", "", "2:1"},
+			{"ends open math", "x $a\n", "", "2:1"},
+			{"ends open code", "x `a\n", "", "2:1"},
+		} {
+			t.Run("line start/"+m.name+"/"+c.name, func(t *testing.T) {
+				indented := func(s string) string { return c.indent + strings.ReplaceAll(s, "\n", "\n"+c.indent) }
+				if _, got := codes(t, c.before+indented(m.invalid)); got != m.code+"@"+c.pos {
+					t.Errorf("%q: errors = %q, want %s@%s", m.invalid, got, m.code, c.pos)
+				}
+				if m.valid == "" {
+					return
+				}
+				if doc, got := codes(t, c.before+indented(m.valid)); got != "" || !element(doc) {
+					t.Errorf("%q: errors = %q, tree:\n%s", m.valid, got, dumpDivs(doc, false))
+				}
+			})
+		}
+	}
+
+	for _, m := range inline {
+		t.Run("running text/"+m.name, func(t *testing.T) {
+			for _, c := range []struct{ before, after, pos string }{
+				{"x ", " y", "1:3"}, {"# x ", "", "1:5"}, {"x\ny ", "", "2:3"}, {"- x ", "", "1:5"}, {"**x ", "**", "1:5"},
+			} {
+				if _, got := codes(t, c.before+m.invalid+c.after); got != m.code+"@"+c.pos {
+					t.Errorf("%q: errors = %q, want %s@%s", c.before+m.invalid+c.after, got, m.code, c.pos)
+				}
+				if m.valid == "" {
+					continue
+				}
+				if doc, got := codes(t, c.before+m.valid+c.after); got != "" || !element(doc) {
+					t.Errorf("%q: errors = %q, tree:\n%s", c.before+m.valid+c.after, got, dumpDivs(doc, false))
+				}
+			}
+		})
+	}
+
+	// A backslash before the first character makes the marker literal.
+	for _, s := range []string{"![a](p)", "| a |", ": c", "[^1]: n", "[^A]: n", "[^1]", "[@a]", "[@", "{@eq:x}", "{@"} {
+		checkDivs(t, []divCase{
+			{"escaped at line start " + s, `\` + s, docOf(pText(s))},
+			{"escaped in text " + s, `x \` + s, docOf(pText("x " + s))},
+		})
+	}
+
+	// Both forms are content in a code block and in display math; the
+	// running-text forms also in inline code and inline math.
+	for _, s := range []string{"![a](p)", "![a", "| a |", "|", ": c", ":", "[^1]: n", "[^A]: n", "[^A]", "[@a]", "[@]", "{@eq:x}", "{@}"} {
+		q := fmt.Sprintf("%q", s)
+		checkDivs(t, []divCase{
+			{"code block " + s, "```\n" + s + "\n```", docOf(node(`CodeBlock lang="" text=` + strings.TrimSuffix(q, `"`) + `\n"`))},
+			{"display math " + s, "$$\n" + s + "\n$$", docOf(node("MathDisplay {} " + q))},
+			{"inline code " + s, "x `" + s + "`", docOf(pOf(txt("x "), node("Code "+q)))},
+			{"inline math " + s, "x $" + s + "$", docOf(pOf(txt("x "), node("MathInline "+q)))},
+		})
+	}
+
+	// Blocks are read before inline content: the open delimiter stays text.
+	fig := node(`Figure "p" {}`)
+	checkDivs(t, []divCase{
+		{"math open before figure", "$a\n![](p)\nb$", docOf(pText("$a"), fig, pText("b$"))},
+		{"code open before figure", "`a\n![](p)\nb`", docOf(pText("`a"), fig, pText("b`"))},
+		{"math closes on the figure line", "$a\n![](p$)", docOf(pText("$a"), node(`Figure "p$" {}`))},
+		{"math open before table", "$a\n| b$ |\n|---|", docOf(pText("$a"), node("Table {}", row("b$")))},
+		{"code open before table", "`a\n| b` |\n|---|", docOf(pText("`a"), node("Table {}", row("b`")))},
+		{"math open before definition", "$a[^1]\n[^1]: b$", docOf(pOf(txt("$a"), node(`Footnote "1"`, txt("b$"))))},
+		{"line without a marker continues math", "$a\nb | c : d$", docOf(pOf(node(`MathInline "a\nb | c : d"`)))},
+		{"colon without whitespace continues math", "$a\n:b$", docOf(pOf(node(`MathInline "a\n:b"`)))},
+		{"inline marker continues math", "$a\n[@b]$", docOf(pOf(node(`MathInline "a\n[@b]"`)))},
+	})
+	checkMathErrors(t, []mathErrCase{
+		{"math open before caption", "$a\n: b$", docOf(pText("$a"), pText(": b$")), at(codeTable, "2:1")},
+	})
+
+	// `![^` and `![@` are not images, also at the start of a line.
+	checkDivs(t, []divCase{
+		{"exclamation mark before footnote", "![^1] x\n\n[^1]: n", docOf(pOf(txt("!"), node(`Footnote "1"`, txt("n")), txt(" x")))},
+		{"exclamation mark before citation", "![@a](p)", docOf(pOf(txt("!"), node(`Citation ["a"]`), txt("(p)")))},
+		{"the same in text", "x![@a]", docOf(pOf(txt("x!"), node(`Citation ["a"]`)))},
+		{"no interruption", "x\n![@a]", docOf(pOf(txt("x\n!"), node(`Citation ["a"]`)))},
+	})
+	checkMathErrors(t, []mathErrCase{
+		{"invalid footnote after exclamation mark", "![^A]", docOf(pText("![^A]")), at(codeFootnote, "1:2")},
+		{"invalid citation after exclamation mark", "![@]", docOf(pText("![@]")), at(codeCitation, "1:2")},
+		{"no definition after exclamation mark", "![^A]: n", docOf(pText("![^A]: n")), at(codeFootnote, "1:2")},
+	})
+
+	// Whichever inline element opens first wins; all come before emphasis.
+	em := func(s string) []string { return node("Emphasis", txt(s)) }
+	checkDivs(t, []divCase{
+		{"code first", "`[@a` b]", docOf(pOf(node(`Code "[@a"`), txt(" b]")))},
+		{"math first", "$[@a$]", docOf(pOf(node(`MathInline "[@a"`), txt("]")))},
+		{"citation before emphasis", "_a [@b_c] d_", docOf(pOf(node("Emphasis", txt("a "), node(`Citation ["b_c"]`), txt(" d"))))},
+		{"reference before emphasis", "_a {@eq:b_} d_", docOf(pOf(node("Emphasis", txt("a "), node(`Ref "eq:b_"`), txt(" d"))))},
+		{"footnote before emphasis", "_a [^b_] d_\n\n[^b_]: n", docOf(pOf(node("Emphasis", txt("a "), node(`Footnote "b_"`, txt("n")), txt(" d"))))},
+	})
+	checkMathErrors(t, []mathErrCase{
+		{"math after a failed citation", "[@$a$]", docOf(pOf(txt("[@"), node(`MathInline "a"`), txt("]"))), at(codeCitation, "1:1")},
+		{"code after a failed reference", "{@`a}`", docOf(pOf(txt("{@"), node(`Code "a}"`))), at(ir.CodeLabelSyntax, "1:1")},
+		{"emphasis after a failed footnote", "[^*a*", docOf(pOf(txt("[^"), em("a"))), at(codeFootnote, "1:1")},
+	})
 }

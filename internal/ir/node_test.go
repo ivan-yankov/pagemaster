@@ -45,6 +45,8 @@ func allNodes() []struct {
 	add("MathDisplay", func(p Pos) Node { return &MathDisplay{Pos: p} })
 	add("Figure", func(p Pos) Node { return &Figure{Pos: p} })
 	add("Table", func(p Pos) Node { return &Table{Pos: p} })
+	add("TableRow", func(p Pos) Node { return &TableRow{Pos: p} })
+	add("TableCell", func(p Pos) Node { return &TableCell{Pos: p} })
 	add("Caption", func(p Pos) Node { return &Caption{Pos: p} })
 	add("Footnote", func(p Pos) Node { return &Footnote{Pos: p} })
 	add("Citation", func(p Pos) Node { return &Citation{Pos: p} })

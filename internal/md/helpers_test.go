@@ -86,11 +86,55 @@ func label(n ir.Node) string {
 		return fmt.Sprintf("MathInline %q", n.Source)
 	case *ir.MathDisplay:
 		return fmt.Sprintf("MathDisplay %s %q", fmtAttrs(n.Attrs), n.Source)
+	case *ir.Figure:
+		return fmt.Sprintf("Figure %q %s", n.Path, fmtAttrs(n.Attrs))
+	case *ir.Table:
+		s := "Table " + fmtAttrs(n.Attrs) + fmtAlign(n.Align)
+		if n.Header == nil {
+			s += " without header"
+		} else if len(n.Align) != len(n.Header.Cells) {
+			// A table has one alignment per header cell (doc 03, Tables).
+			s += fmt.Sprintf(" with %d alignments for %d header cells", len(n.Align), len(n.Header.Cells))
+		}
+		return s
+	case *ir.TableRow:
+		return "TableRow"
+	case *ir.TableCell:
+		return "TableCell"
+	case *ir.Caption:
+		return "Caption"
+	case *ir.Footnote:
+		return fmt.Sprintf("Footnote %q", n.ID)
+	case *ir.Citation:
+		return fmt.Sprintf("Citation %q", n.Keys)
+	case *ir.Ref:
+		return fmt.Sprintf("Ref %q", n.Label)
+	case *ir.RawTypst:
+		return fmt.Sprintf("RawTypst %q", n.Text)
 	}
 	return fmt.Sprintf("%T", n)
 }
 
-// kids returns the children of the node types this task produces.
+// fmtAlign is the alignment part of a table line, such as " [left -]". It is
+// empty when every column has the default alignment.
+func fmtAlign(as []ir.Align) string {
+	names := map[ir.Align]string{ir.AlignDefault: "-", ir.AlignLeft: "left",
+		ir.AlignCenter: "center", ir.AlignRight: "right"}
+	var out []string
+	set := false
+	for _, a := range as {
+		out = append(out, names[a])
+		set = set || a != ir.AlignDefault
+	}
+	if !set {
+		return ""
+	}
+	return " [" + strings.Join(out, " ") + "]"
+}
+
+// kids returns the children of a node, except those of a div (see dumpDivs).
+// It does not use ir.Walk, so a gap in the walker cannot hide a node. An
+// empty caption counts as no caption: the docs do not tell them apart.
 func kids(n ir.Node) []ir.Node {
 	switch n := n.(type) {
 	case *ir.Document:
@@ -111,8 +155,39 @@ func kids(n ir.Node) []ir.Node {
 		return n.Children
 	case *ir.Blockquote:
 		return n.Children
+	case *ir.TableCell:
+		return n.Children
+	case *ir.Caption:
+		return n.Children
+	case *ir.Footnote:
+		return n.Children
+	case *ir.TableRow:
+		var out []ir.Node
+		for _, c := range n.Cells {
+			out = append(out, c)
+		}
+		return out
+	case *ir.Figure:
+		return captionNode(n.Caption)
+	case *ir.Table:
+		var out []ir.Node
+		if n.Header != nil {
+			out = append(out, n.Header)
+		}
+		for _, r := range n.Rows {
+			out = append(out, r)
+		}
+		return append(out, captionNode(n.Caption)...)
 	}
 	return nil
+}
+
+// captionNode returns the caption as a child list, empty without content.
+func captionNode(c *ir.Caption) []ir.Node {
+	if c == nil || len(c.Children) == 0 {
+		return nil
+	}
+	return []ir.Node{c}
 }
 
 // mergeText joins runs of adjacent Text nodes into one.

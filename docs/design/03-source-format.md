@@ -11,11 +11,21 @@ A UTF-8 byte order mark at the start of a content file is ignored; line and colu
 - INV-SRC-3: Whitespace indentation of list items and sub-points never changes rendered offsets (only nesting does, and nesting is read from structure).
 - INV-SRC-4: The list marker character in source (`1.` vs `1)`, `-` vs `*` vs `+`) has no meaning. Two lists of the same kind (ordered or bullet) that are adjacent siblings, with no other block between them, are one list. The later items continue its numbering, and their typed numbers are ignored, exactly as within one list. An ordered list and a bullet list stay separate; configuration decides rendering.
 - INV-SRC-5: Text is never interpreted as Typst markup. Only math content and explicit raw Typst blocks reach Typst unescaped.
-- INV-SRC-8: Leading whitespace before a block marker (`-`, `*`, `+`, `N.`, `N)`, `#`, `>`, a code fence, a div fence `:::`, a block directive `{name}`, display math `$$`) is not significant: the marker opens its block at any indentation. Whitespace decides only containment (CommonMark: a line belongs to a list item when it is indented at least to the item's content column). A block other than a paragraph never gets the first-line-indent flag.
+- INV-SRC-8: Leading whitespace before a block marker (`-`, `*`, `+`, `N.`, `N)`, `#`, `>`, a code fence, a div fence `:::`, a block directive `{name}`, display math `$$`, a figure `![`, a table row `|`, a table caption `:` followed by whitespace or the line end, a footnote definition `[^...]:`) is not significant: the marker opens its block at any indentation. Whitespace decides only containment (CommonMark: a line belongs to a list item when it is indented at least to the item's content column). A block other than a paragraph never gets the first-line-indent flag.
+- INV-SRC-9: The markers below always form their element or are an error; they are never printed silently as text. A backslash before the first character makes the marker literal. Inside a code block or display math, both forms are content. Inside inline code or inline math, the running-text forms are content. A line-start form always starts its block, even if inline code or math is open on the line before: blocks are read before inline content, so the open `$` or backtick stays literal text.
+  - At the start of a line, after optional whitespace: `![`, `|`, `[^...]:`, and `:` followed by whitespace or the line end.
+  - In running text: `![`, `[^`, `[@`, `{@`.
+  - `![^` and `![@` are not images: the `!` is text, and the footnote or citation follows. A line that starts with `![^` or `![@` is paragraph text.
+
+### Reading the INV-SRC-9 markers
+
+- The line-start forms interrupt a paragraph and are never lazy continuation lines. No blank line is needed before them, and they open directly after a container marker (`- | a |`), including `[^...]:` (see Footnotes). Containment follows INV-SRC-8.
+- Inline code, math, footnote references, citations and cross-references are read before emphasis. Whichever opens first, reading left to right, wins.
+- An invalid inline `![`, `[^`, `[@` or `{@` is reported at its first character. Those characters stay in the IR as literal text, and reading continues after them.
 
 ### CommonMark constructs not in the dialect
 
-The following are not recognised; their source characters stay literal text (escaped, INV-SRC-5): thematic breaks (`---`, `***`; use `{pagebreak}` for structure), HTML blocks and inline HTML (use a `{=typst}` block), links `[t](url)` and `[t][ref]`, autolinks `<https://..>`, link reference definitions. Images `![..](..)` exist only as figures (backlog 017). Indented code blocks: see INV-SRC-1. Backslash escapes and entity references work as in CommonMark.
+The following are not recognised; their source characters stay literal text (escaped, INV-SRC-5): thematic breaks (`---`, `***`; use `{pagebreak}` for structure), HTML blocks and inline HTML (use a `{=typst}` block), links `[t](url)` and `[t][ref]`, autolinks `<https://..>`, link reference definitions. Images `![..](..)` exist only as figures, each on a line of its own; an image in running text is an error (see Figures). Indented code blocks: see INV-SRC-1. Backslash escapes and entity references work as in CommonMark.
 
 ## Front matter
 
@@ -30,21 +40,21 @@ YAML block at the top of the first content file: `title`, `subtitle`, `author` (
 | Inline code | `` `x` ``, ` `` x `` ` | verbatim text: no emphasis, math, attributes or escapes inside. Style: doc 04 |
 | Lists | `-`, `*`, `1.`, `1)` | nesting by structure |
 | Math | `$x$`, `$$ x $$` | Typst syntax, see doc 07 |
-| Figure | `![Caption](path){#fig:name width=60%}` | caption optional |
-| Table | pipe table + caption line `: Caption {#tbl:name}` | |
-| Footnote | `text[^id]` and `[^id]: note` | |
-| Citation | `[@key]`, `[@a; @b]` | bibliography keys |
+| Figure | `![Caption](path){#fig:name width=60%}` | one whole line; caption text and attributes optional; label kind `fig` or `sch` |
+| Table | pipe table + caption line `: Caption {#tbl:name}` | rows start and end with a pipe; caption line optional |
+| Footnote | `text[^id]` and `[^id]: note` | ids local to the content file; one reference per definition |
+| Citation | `[@key]`, `[@a; @b]` | bibliography keys; no locators |
 | Cross-ref | `{@eq:energy}` | resolved at render time |
 | Code | fenced with language | highlighting by engine |
-| Raw Typst | fenced block with info string `{=typst}` | escape hatch, off with `--no-raw` |
+| Raw Typst | fenced block with info string exactly `{=typst}` | escape hatch, off with `--no-raw` |
 
 ## Attributes
 
-Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). After display math, anything other than one attribute set is also an error (see Math capture rules).
+Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. No item may start with `@`. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). After display math or a figure, anything other than one attribute set is also an error (see Math capture rules, Figures). Figures and table captions accept only some of the items. A `{...}` that starts with `{@` is never an attribute set (see Cross-references).
 
 ## Block directives
 
-A line consisting only of `{name args}` is a directive. `name` is a letter followed by letters, digits, `-` or `_`; names are case-sensitive. Letters are Unicode letters, so a name typed with Cyrillic look-alikes is an unknown directive, not text. The args are separated by spaces or tabs. A `{...}` whose first item is not such a name is not a directive: `{-}` or `{#a}` on its own line is literal text. `{1}`, `{a, b}` and `{@eq:x}` are not directives either. `\{toc}` is literal text.
+A line consisting only of `{name args}` is a directive. `name` is a letter followed by letters, digits, `-` or `_`; names are case-sensitive. Letters are Unicode letters, so a name typed with Cyrillic look-alikes is an unknown directive, not text. The args are separated by spaces or tabs. A `{...}` whose first item is not such a name is not a directive: `{-}` or `{#a}` on its own line is literal text. `{1}` and `{a, b}` are not directives either. A `{...}` that starts with `{@` is never a directive, but it is not literal text: `{@eq:x}` on its own line is a cross-reference in a paragraph (see Cross-references). `\{toc}` is literal text.
 
 - Spaces and tabs before and after the directive, and just inside the braces, are not significant. The directive ends at the `}` that matches its opening `{`. Any other text on the line, including a second `{...}` or an extra `}`, makes the whole line ordinary text. Braces inside the args are never valid: `{layout {x}}` is `E-SRC-DIRECTIVE`.
 - No blank line is needed around a directive. It ends an open paragraph and is never a lazy continuation line. Inside a code block or display math it is content.
@@ -87,13 +97,15 @@ The class names a style from `styles.yml`. A style of `kind: box` makes the div 
 
 Pattern `kind:name`, kinds: `sec`, `eq`, `fig`, `tbl`, `sch`, `app`, `lst`. Names: `[a-z0-9_-]+`. INV-SRC-6: labels are unique per document; duplicates are errors.
 
-Errors: a label that is not `kind:name` with a known kind and a valid name is `E-SRC-LABEL-SYNTAX`; a repeated label is `E-SRC-LABEL-DUPLICATE`, reported at the repeat and naming the first definition.
+Errors: a label that is not `kind:name` with a known kind and a valid name is `E-SRC-LABEL-SYNTAX`; a repeated label is `E-SRC-LABEL-DUPLICATE`, reported at the repeat and naming the first definition. An invalid cross-reference is also `E-SRC-LABEL-SYNTAX` (see Cross-references).
+
+A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another known kind is reported by `resolve` (INV-REF-3, doc 07). `internal/md` registers these labels and reports their syntax and duplicate errors at the start of the figure or table.
 
 ## Math capture rules
 
 - INV-SRC-7: Math spans are captured before emphasis parsing; content is never altered by Markdown rules. Container markers, container indentation, the leading whitespace of continuation lines of inline math and the whitespace next to display delimiters are not content (see below).
 - A `$` is escaped when an odd number of backslashes precedes it. `\$` is a literal dollar in text. Inside math it does not close the math, and the backslash stays in the source. Math never contains an unescaped `$`, because Typst would end the formula there.
-- Inline: the opening `$` must not be followed by whitespace. The first unescaped `$` after it must close it: not preceded by whitespace, not followed by a digit. Otherwise the opening `$` is literal text and reading continues right after it. Inline math may cross a line break within its paragraph; the break counts as whitespace and is kept as a newline. Container markers and leading whitespace of the next line are not part of the source.
+- Inline: the opening `$` must not be followed by whitespace. The first unescaped `$` after it must close it: not preceded by whitespace, not followed by a digit. Otherwise the opening `$` is literal text and reading continues right after it. Inline math may cross a line break within its paragraph, but not into a line that starts a block (INV-SRC-9); the break counts as whitespace and is kept as a newline. Container markers and leading whitespace of the next line are not part of the source.
 - Inside a line of text, a run of two or more `$` where inline math could open is literal. A `$` that closes open inline math is not part of such a run: `$x$$` is math `x` and a literal `$`, and `$a$$b$` is two formulas.
 - Display: a line that starts with `$$`, after optional whitespace, opens display math; it is never paragraph text or a lazy continuation line, and no blank line is needed before it. The formula ends at the next unescaped `$$`, on the same or a later line. Lines in between are content, whatever they look like. `\$\$` is literal text.
 - Containment follows INV-SRC-8: every line of the formula must belong to the list item, blockquote or div that holds its opening `$$`. Container markers and indentation are not part of the source; "indentation" means the container's own indentation (up to the item's content column), and further indentation inside the content is kept. Spaces, tabs and line breaks next to the delimiters are removed; everything else is kept exactly.
@@ -101,6 +113,75 @@ Errors: a label that is not `kind:name` with a known kind and a valid name is `E
 - A blank line, or the end of the container or content file, before the closing `$$` is `E-SRC-MATH-UNCLOSED`; the formula ends there. An empty formula, a single unescaped `$` inside display math, or anything else after the closing `$$` is `E-SRC-MATH-SYNTAX`; the formula stays in the IR, and invalid text after it is dropped. Math and label errors are reported at the opening `$$`, at most one math error per formula.
 - Inline code and math are both verbatim: whichever opens first, reading left to right, wins, so `` `$x$` `` is literal text and `$`x`$` is math.
 
+## Figures
+
+- A figure is one whole line: `![caption](path)`, then optional whitespace and one attribute set. It may stand in list items, blockquotes and divs. All errors below are `E-SRC-FIGURE`.
+- Caption: inline content, may be empty. It ends at the matching `]`: balanced brackets are allowed; escaped brackets and brackets inside code or math do not count.
+- Path: the `(` must follow the `]` directly, and the path runs to the matching `)`. Outer whitespace is trimmed; the rest is taken verbatim. Spaces and balanced parentheses are allowed. An empty path, or one containing `"`, `<`, `>` or `\`, is an error, so there are no title strings. Whether the file exists is not checked here (backlog 031).
+- Attributes: `#id`, `-`, and one `width`, which is greater than 0 and given in `pt`, `mm`, `cm` or `in`, or as a percentage up to 100%. Anything else is an error, checked in `internal/md`.
+- For a line that starts with `![`, at most one figure error is reported, at the `!`. The limit covers the faults of the figure line itself, reported at its opening `!`. An image inside the caption is running text and is reported separately, at the inner `!`; the figure stays in the IR and the inner `![` is literal text in its caption. So `![a ![b](c)](d)` gives one error, at the inner `!`; with invalid text after the path as well it gives two. In running text every unescaped `![` is reported (INV-SRC-9). If the caption and path can be read but something after them is invalid, the figure stays in the IR and everything after the path is dropped, including a valid `#id`. A figure line that cannot be read stays as literal text; nothing inside it is read or reported. It is a paragraph of its own: text on the next line starts a new paragraph.
+- An unescaped `![` that is not at the start of a line or directly after a container marker (including `[^...]:`, see Footnotes) is an error at the `!`. This includes headings, table cells, captions and the running text of footnotes. `![^` and `![@` are not images; a line that starts with one of them is paragraph text (INV-SRC-9).
+- The label kind selects the counter: `sch` makes the image a scheme. Without a label it is a figure.
+
+## Tables
+
+```md
+| Quantity | Value |
+|:---------|------:|
+| $|x|$    | 3     |
+
+: Measured values {#tbl:values}
+```
+
+- Every table line starts and ends with an unescaped `|`. The table ends at the first line that does not start with `|`; a line without a leading `|` is not a table row. The opening and the closing `|` are two different characters. A row that is only `|` does not end with `|`; `||` is a row with one empty cell. All errors below are `E-SRC-TABLE`.
+- Line 1 is the header and line 2 the delimiter row. Each delimiter cell is one or more `-` with an optional `:` at either end: `:--` left, `--:` right, `:-:` centre, `---` the default from the style. Body rows are optional.
+- Cells hold inline content, with outer whitespace trimmed; they may be empty. `\|` is a literal pipe. A `|` inside inline code or math does not split cells and is unchanged there (INV-SRC-7), so `$|x|$` works. Code and math are read within one row; a backtick run or `$` that does not close on its row is literal. They are read before cells are split, so `| $a | b$ |` has one cell.
+- Row errors, at most one per row; the rows stay in the IR as written:
+  - Missing or malformed delimiter row: at the first `|` of the table. A delimiter row is malformed if any cell is not of the form above or if it does not end with `|`. Nothing else is then reported for the rows, not even a header that does not end with `|`. Line 2 stays in the IR as the first body row, as written.
+  - Delimiter row with a different number of cells than the header: at the delimiter row.
+  - Body row with more or fewer cells than the header: at that row. Body rows are compared with the header, not with the delimiter row.
+  - Header or body row that does not end with an unescaped `|`: at that row. Its cells are read as if the closing `|` stood at the line end, and its own cell count is not reported.
+- Errors of different rows are independent, except after a missing or malformed delimiter row: a header that does not end with `|` and a delimiter row whose count differs from the header are both reported. The header count is that of its cells as read.
+- A table has one alignment per header cell. With a missing or malformed delimiter row all are default. With a delimiter count that differs from the header, extra delimiter cells are ignored and missing ones are default.
+- Caption: one line `: Caption {#tbl:name}` after the table, in the same container, with no other block between; blank lines and footnote definitions are not blocks. The caption line is optional. A trailing attribute set is read as for headings; its only items are `#id` and `-`. The text may be empty if a set is present: `: {#tbl:x}`.
+- Caption errors, at the `:`, at most one per caption line; "no table" and "second caption" come first:
+  - No table before it, or a second caption: the line stays as a paragraph starting with `:`, and its inline content is read normally. It is a paragraph of its own: text on the next line starts a new paragraph.
+  - Empty caption line after a table: the table stays without a caption, and the line leaves nothing in the IR.
+  - Disallowed attribute (any other than `#id` and `-`): the table keeps the caption text, and the whole attribute set is dropped, including a valid `#id`.
+- A caption line with an error still counts as the table's caption, so a further caption line is a second caption.
+
+## Footnotes
+
+- An id matches `[a-z0-9_-]+` and is local to its content file, so each chapter may use `[^1]`. All footnote errors are `E-SRC-FOOTNOTE`, detected in `internal/md`.
+- A definition `[^id]: text` stands only at the top level of a content file. It holds one non-empty paragraph, which continues like any paragraph and ends at a blank line or the next block. Text after a blank line is ordinary body text. A definition with nothing after `[^id]:` on its own line is empty; text on the next line is ordinary body text, not its paragraph. A definition leaves no block where it stands, so it does not separate lists (INV-SRC-4). A block opened on a definition line ends with that line (`[^a]: - x`). For this purpose `[^...]:` is a container marker: a block marker directly after it, including `![`, `|` and `:`, opens its block, and the definition is not a paragraph (`E-SRC-FOOTNOTE`).
+- A line that starts with `[^`, any text up to the first `]`, and `:` is a definition whatever the id. An invalid or empty id is reported at the `[`. Like every definition, it leaves no block in the IR.
+- In running text, `[^` that is not followed by a valid id and `]` is an error at the `[`, and the `[^` stays as literal text (INV-SRC-9). An undefined or second reference is well formed and stays in the IR as a footnote node without children.
+- References and definitions match one to one: each reference has exactly one definition, and each definition exactly one reference.
+  - Undefined id, or a second reference to the same id: reported at that reference.
+  - Faulty definition: reported at that definition. At most one error is reported per definition, the first that applies: invalid id, misplaced, duplicate, empty, not a paragraph, unused.
+  - Footnote reference inside a definition: reported at the inner reference. The inner reference gets only that error and has no children. The definition it names is not reported as unused because of it, but it does not count towards "second reference".
+- Every definition with a valid id counts as a definition, also when it is empty, misplaced, duplicate or not a paragraph, so its reference is not reported as undefined.
+- With duplicates, the reference gets the first definition in source order, even if that one is faulty. Each later one is an error and its content is not used.
+- The reference gets the definition's inline content as children. It has no children if the definition is empty or not a paragraph.
+- Errors inside the content of a definition are reported even when that content is not used.
+
+## Citations
+
+- `[@key]` or `[@a; @b]`. A key is one or more Unicode letters, digits or `_`, `-`, `:`, `.`, `+`, `/`. Whitespace, including one line break, is allowed around `;` and before `]`.
+- Anything else after `[@` is `E-SRC-CITATION`, including locators such as `[@a, p. 5]`. `[see @a]` does not start with `[@` and is literal text.
+- A repeated key is kept. Unknown keys are reported by `resolve` (INV-REF-5, doc 07).
+
+## Cross-references
+
+- `{@kind:name}`, with no whitespace inside. The label follows the pattern in Labels. An invalid label, extra text or a missing `}` is `E-SRC-LABEL-SYNTAX`, reported at the `{`. This keeps `{@sec:x page}` free for later (doc 07).
+- A `{...}` that starts with `{@` is never an attribute set or a directive: `# Title {@sec:x}` is a heading that ends with a cross-reference.
+
+## Raw Typst
+
+- A fenced code block whose info string, after trimming, is exactly `{=typst}` is raw Typst. The fence may be backticks or tildes and may stand in any container. Any other info string that starts with `{` (`{=latex}`, `{.python}`) is `E-SRC-RAW` at the fence, and the block stays a code block whose language is the trimmed info string as written (for example `{=latex}`).
+- Only container markers, container indentation and the fence's own indentation are removed. Everything else, including line ends, is kept. An empty block is allowed.
+- A raw block still open at the end of its container or content file is `E-SRC-RAW`, reported at its opening fence.
+
 ## Multi-file content
 
-`pgm.yml` lists content files in order. Each file is concatenated at block level. Labels are global. A div must be closed in the file that opens it.
+`pgm.yml` lists content files in order. Each file is concatenated at block level. Labels are global; footnote ids are local to their file. A div must be closed in the file that opens it.
