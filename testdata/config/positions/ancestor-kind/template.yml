@@ -1,0 +1,3 @@
+styles:
+  outer: {kind: box, based_on: code}
+  inner: {based_on: outer, padding: 3pt, valign: top}

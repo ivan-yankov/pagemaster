@@ -52,8 +52,8 @@ func negativeMessage(style, key, value string) string {
 
 // checkNegative returns one E-CFG-NEGATIVE error per negative spacing value
 // or line_gap of the merged styles (INV-STY-4). Loaded files are already
-// checked with positions while decoding; this covers layers built in code.
-func checkNegative(styles map[string]*Style) Errors {
+// checked while decoding; this covers values set in code.
+func checkNegative(styles map[string]*Style, decls declarations) Errors {
 	names := make([]string, 0, len(styles))
 	for name := range styles {
 		names = append(names, name)
@@ -74,11 +74,8 @@ func checkNegative(styles map[string]*Style) Errors {
 		}
 		for i, l := range values {
 			if l != nil && l.Value < 0 {
-				errs = append(errs, &Error{
-					File: mergedStylesFile, Code: CodeNegative,
-					Message: negativeMessage(name, keys[i], fmt.Sprintf("%v%s", l.Value, l.Unit)),
-					Hint:    negativeHint,
-				})
+				errs = append(errs, decls[name][keys[i]].errorAt(CodeNegative,
+					negativeMessage(name, keys[i], fmt.Sprintf("%v%s", l.Value, l.Unit)), negativeHint))
 			}
 		}
 	}

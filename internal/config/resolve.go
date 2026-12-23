@@ -33,6 +33,10 @@ const (
 	baseStylesPath = "templates/base/styles.yml"
 )
 
+// builtInDir marks the files of embedded templates in positions (doc 09,
+// "Error format").
+const builtInDir = "(built-in)/"
+
 // Base returns the built-in base template decoded from the embedded assets.
 // The base template has no pgm.yml, so PGM is nil. Each call decodes the
 // files again; callers own the result.
@@ -53,11 +57,11 @@ func decodeAsset[T any](path string) (*T, error) {
 	data, err := fs.ReadFile(assets.FS, path)
 	if err != nil {
 		return nil, Errors{{
-			File: path, Code: CodeRead,
+			File: builtInDir + path, Code: CodeRead,
 			Message: "cannot read embedded file: " + err.Error(),
 		}}
 	}
-	return decodeBytes[T](path, data)
+	return decodeBytes[T](builtInDir+path, data)
 }
 
 // Resolve merges base < template < project: maps merge by key, lists and
@@ -76,6 +80,9 @@ func decodeAsset[T any](path string) (*T, error) {
 // (INV-CFG-2). Then every length is converted to pt (INV-CFG-3): em in a
 // style is relative to its own flattened font size, em in the layout to the
 // body font size.
+//
+// Errors on the merged styles are reported at the key that declares the
+// offending value, in the file of its layer (D-39).
 func Resolve(template, project Layer) (*Resolved, error) {
 	base, err := Base()
 	if err != nil {
@@ -83,11 +90,11 @@ func Resolve(template, project Layer) (*Resolved, error) {
 	}
 	out := mergeLayers(base, template, project)
 	out.PGM = withPGMDefaults(out.PGM)
-	merged := out.Styles
-	if out.Styles, err = flattenStyles(merged); err != nil {
+	merged, decls := out.Styles, mergeDeclarations(base, template, project)
+	if out.Styles, err = flattenDeclared(merged, decls); err != nil {
 		return nil, err
 	}
-	if err := convertLengths(out, merged); err != nil {
+	if err := convertLengths(out, merged, decls); err != nil {
 		return nil, err
 	}
 	return out, nil

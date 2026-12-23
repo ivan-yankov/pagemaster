@@ -1,0 +1,1 @@
+locales/bg.yml:3: error E-CFG-SYNTAX: found character that cannot start any token (hint: fix the YAML syntax near this line (indentation, colons, quotes))

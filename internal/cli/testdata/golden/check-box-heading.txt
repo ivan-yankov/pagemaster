@@ -1,0 +1,7 @@
+styles.yml:3:5: error E-CFG-BOX: box style "h1" has no border.width, padding, valign (hint: set them, or use based_on: code or based_on: titlepage)
+styles.yml:3:5: error E-CFG-BOX: box style "h2" has no border.width, padding, valign (hint: set them, or use based_on: code or based_on: titlepage)
+styles.yml:3:5: error E-CFG-BOX: box style "h3" has no border.width, padding, valign (hint: set them, or use based_on: code or based_on: titlepage)
+styles.yml:3:5: error E-CFG-BOX: box style "h4" has no border.width, padding, valign (hint: set them, or use based_on: code or based_on: titlepage)
+styles.yml:3:5: error E-CFG-BOX: box style "h5" has no border.width, padding, valign (hint: set them, or use based_on: code or based_on: titlepage)
+styles.yml:3:5: error E-CFG-BOX: box style "h6" has no border.width, padding, valign (hint: set them, or use based_on: code or based_on: titlepage)
+styles.yml:3:5: error E-CFG-BOX: box style "toc_title" has no border.width, padding, valign (hint: set them, or use based_on: code or based_on: titlepage)

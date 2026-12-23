@@ -1,0 +1,3 @@
+# The unknown parent is close to the name of a built-in style.
+styles:
+  x: {based_on: boddy}

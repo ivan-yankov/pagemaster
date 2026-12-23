@@ -1,0 +1,4 @@
+styles:
+  h1:
+    bold: false
+    font: { size: 3em }

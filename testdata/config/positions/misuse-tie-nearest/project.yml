@@ -1,0 +1,3 @@
+styles:
+  a: {kind: paragraph, based_on: code}
+  z: {based_on: a}

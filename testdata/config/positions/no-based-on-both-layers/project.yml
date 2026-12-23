@@ -1,0 +1,3 @@
+styles:
+  h1: {bold: false}
+  x: {italic: true}

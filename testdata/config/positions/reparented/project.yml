@@ -1,0 +1,4 @@
+styles:
+  note:
+    italic: true
+    based_on: quote

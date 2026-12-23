@@ -1,0 +1,7 @@
+# Two documents: names.figur in the second one is not a locale key
+# (expected: E-CFG-SYNTAX for the second document, not E-CFG-UNKNOWN-KEY).
+names:
+  figure: "Фиг."
+---
+names:
+  figur: "Фиг."

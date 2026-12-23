@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"sort"
 	"strings"
 
@@ -12,6 +13,14 @@ import (
 
 	"github.com/ivan-yankov/pagemaster/assets"
 	"github.com/ivan-yankov/pagemaster/internal/config"
+)
+
+// Error codes (doc 10, "Locale error codes").
+const (
+	// CodeLang: there is no built-in locale for the language.
+	CodeLang = "E-I18N-LANG"
+	// CodeLabel: the locale has no label for a key.
+	CodeLabel = "E-I18N-LABEL"
 )
 
 // Locale is the set of labels of one language: the embedded locale with the
@@ -23,17 +32,22 @@ type Locale struct {
 
 // Load returns the embedded locale for lang with the keys of the project
 // locale file at overridePath applied on top. An empty overridePath means no
-// project override.
+// project override. A language without an embedded locale is E-I18N-LANG at
+// langPos, the position of the language key in pgm.yml.
 //
 // The project file is parsed strictly (INV-CFG-1, doc 04 "Files"): a key that
 // the embedded locale of lang does not have is E-CFG-UNKNOWN-KEY, a value of
-// the wrong shape is E-CFG-TYPE. Errors are collected and returned together
-// as config.Errors.
-func Load(lang, overridePath string) (*Locale, error) {
-	name := "locales/" + lang + ".yml"
+// the wrong shape is E-CFG-TYPE. Errors are collected and returned together.
+// A non-nil error is always config.Errors.
+func Load(lang string, langPos config.Position, overridePath string) (*Locale, error) {
+	name := fileName(lang)
 	data, err := fs.ReadFile(assets.FS, name)
 	if err != nil {
-		return nil, fmt.Errorf("no built-in locale for language %q: %w", lang, err)
+		return nil, config.Errors{{
+			File: langPos.File, Line: langPos.Line, Col: langPos.Col, Code: CodeLang,
+			Message: fmt.Sprintf("no built-in locale for language %q", lang),
+			Hint:    "available languages: " + strings.Join(languages(), ", "),
+		}}
 	}
 	labels := map[string]string{}
 	if errs := parse(name, data, nil, labels); len(errs) > 0 {
@@ -63,13 +77,36 @@ func Load(lang, overridePath string) (*Locale, error) {
 	return &Locale{lang: lang, labels: labels}, nil
 }
 
+// fileName returns the path of the locale file of lang, both in the embedded
+// assets and below the project directory.
+func fileName(lang string) string {
+	return "locales/" + lang + ".yml"
+}
+
+// languages returns the languages with an embedded locale, sorted.
+func languages() []string {
+	// The pattern is constant and valid, so Glob cannot fail.
+	files, _ := fs.Glob(assets.FS, fileName("*"))
+	langs := make([]string, len(files))
+	for i, f := range files {
+		langs[i] = strings.TrimSuffix(path.Base(f), ".yml")
+	}
+	sort.Strings(langs)
+	return langs
+}
+
 // Label returns the label for a dotted key such as "names.figure". A missing
-// key is an error that names the key (INV-I18N-1).
+// key is E-I18N-LABEL (INV-I18N-1). It has no line because no file declares
+// the key.
 func (l *Locale) Label(key string) (string, error) {
 	if v, ok := l.labels[key]; ok {
 		return v, nil
 	}
-	return "", fmt.Errorf("locale %q has no label for key %q", l.lang, key)
+	return "", config.Errors{{
+		File: fileName(l.lang), Code: CodeLabel,
+		Message: fmt.Sprintf("locale %q has no label for key %q", l.lang, key),
+		Hint:    "the built-in locale is incomplete, report it as a PageMaster bug",
+	}}
 }
 
 // parser walks one locale file. known holds the leaf keys of the embedded
@@ -85,13 +122,9 @@ type parser struct {
 // parse decodes a locale file and stores its labels into out under their
 // dotted keys. Every leaf must be a string.
 func parse(file string, data []byte, known map[string]string, out map[string]string) config.Errors {
-	var doc yaml.Node
-	if err := yaml.Unmarshal(data, &doc); err != nil {
-		return config.Errors{{
-			File: file, Code: config.CodeSyntax,
-			Message: strings.TrimSpace(strings.TrimPrefix(err.Error(), "yaml:")),
-			Hint:    "fix the YAML syntax (indentation, colons, quotes)",
-		}}
+	doc, cerr := config.ParseSingleDocument(file, data)
+	if cerr != nil {
+		return config.Errors{cerr}
 	}
 	p := &parser{file: file, known: known, out: out}
 	if known != nil {

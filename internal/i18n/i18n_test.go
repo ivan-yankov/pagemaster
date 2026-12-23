@@ -4,7 +4,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/ivan-yankov/pagemaster/internal/config"
 )
+
+// langPos is the position of the language key that the tests pass to Load.
+var langPos = config.Position{File: "some/dir/pgm.yml", Line: 7, Col: 3}
 
 // labelKeys are the keys of the locale file sketch in doc 10, "Locale files".
 var labelKeys = []string{
@@ -19,7 +24,7 @@ var overrideFixture = filepath.Join("..", "..", "testdata", "i18n", "bg.yml")
 
 func mustLoad(t *testing.T, lang, override string) *Locale {
 	t.Helper()
-	l, err := Load(lang, override)
+	l, err := Load(lang, langPos, override)
 	if err != nil {
 		t.Fatalf("Load(%q, %q): %v", lang, override, err)
 	}
@@ -148,7 +153,7 @@ func TestLocaleOverrideUnknownKey(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			l, err := Load(tc.lang, fixture(tc.file))
+			l, err := Load(tc.lang, langPos, fixture(tc.file))
 			if err == nil {
 				t.Fatalf("Load(%q, %q) = %v, want an E-CFG-UNKNOWN-KEY error", tc.lang, tc.file, l)
 			}

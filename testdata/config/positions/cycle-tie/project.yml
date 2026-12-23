@@ -1,0 +1,3 @@
+styles:
+  zeta: {based_on: alpha}
+  alpha: {based_on: zeta}

@@ -14,6 +14,7 @@ import (
 
 	"github.com/ivan-yankov/pagemaster/assets"
 	"github.com/ivan-yankov/pagemaster/internal/config"
+	"github.com/ivan-yankov/pagemaster/internal/i18n"
 	"github.com/ivan-yankov/pagemaster/internal/project"
 	"github.com/ivan-yankov/pagemaster/internal/resolve"
 )
@@ -24,9 +25,12 @@ const (
 	stylesFile = "styles.yml"
 )
 
+// localesDir is the project directory with locale overrides (doc 10).
+const localesDir = "locales"
+
 // runCheck implements `pgm check [--strict] [dir]` (doc 09). It validates the
-// project configuration, that referenced files exist, and the document. It
-// never runs Typst (INV-CLI-1).
+// project configuration and locale, that referenced files exist, and the
+// document. It never runs Typst (INV-CLI-1).
 func runCheck(e env, args []string) int {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
@@ -101,6 +105,12 @@ func checkProject(dir string) ([]Diagnostic, error) {
 		return nil, err
 	}
 
+	if p != nil {
+		if err := collect(checkLocale(p)); err != nil {
+			return nil, err
+		}
+	}
+
 	var cfg *config.Resolved
 	if p != nil && ok {
 		tmpl, tok, err := templateLayer(p)
@@ -119,6 +129,21 @@ func checkProject(dir string) ([]Diagnostic, error) {
 		return configDiagnostics(dir, errs), nil
 	}
 	return checkDocument(p, cfg)
+}
+
+// checkLocale loads the locale of the project's language with the project's
+// override file, when present. Without a language there is nothing to load
+// (doc 10, "Locale error codes").
+func checkLocale(p *project.Project) error {
+	if p.Config.Language == nil {
+		return nil
+	}
+	override := filepath.Join(p.Dir, localesDir, p.Language+".yml")
+	if !exists(override) {
+		override = ""
+	}
+	_, err := i18n.Load(p.Language, p.LanguagePos, override)
+	return err
 }
 
 // configDiagnostics converts config errors, whose files are paths below dir,
@@ -227,8 +252,8 @@ func templateLayer(p *project.Project) (config.Layer, bool, error) {
 }
 
 // projectPath returns file relative to the project directory with forward
-// slashes, as in the doc 09 examples. Paths outside the project (merged
-// styles have no single file) are kept as they are.
+// slashes, as in the doc 09 examples. Paths outside the project (embedded
+// templates) are kept as they are.
 func projectPath(dir, file string) string {
 	rel, err := filepath.Rel(dir, file)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {

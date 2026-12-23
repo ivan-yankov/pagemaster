@@ -140,6 +140,44 @@ func TestStyleParentErrors(t *testing.T) {
 	t.Run("missing body", missingBodyCase)
 }
 
+// Every user-facing error has a one-line hint (doc 01, "Error policy"). The
+// wording is free, except that a close match is suggested, and only then.
+func TestParentErrorHints(t *testing.T) {
+	resolve := func(file string) error {
+		_, err := Resolve(Layer{}, Layer{Styles: flattenStyleFixture(t, file)})
+		return err
+	}
+	// Resolve cannot produce a missing body, see missingBodyCase.
+	_, missingBody := flattenStyles(map[string]*Style{})
+	for _, tc := range []struct {
+		name    string
+		err     error
+		suggest string // style named by the "did you mean" hint, "" for none
+	}{
+		{"unknown parent, close match", resolve("unknown-parent-close.yml"), "body"},
+		{"unknown parent, no close match", resolve("unknown-parent-no-match.yml"), ""},
+		{"missing body", missingBody, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			list := errorList(t, tc.err)
+			if len(list) != 1 {
+				t.Fatalf("got %d errors, want 1:\n%v", len(list), tc.err)
+			}
+			e := list[0]
+			if e.Code != CodeParent {
+				t.Errorf("code = %q, want %q", e.Code, CodeParent)
+			}
+			if strings.TrimSpace(e.Hint) == "" || strings.ContainsAny(e.Hint, "\r\n") {
+				t.Errorf("hint = %q, want one line", e.Hint)
+			}
+			didYouMean := strings.Contains(strings.ToLower(e.Hint), "did you mean")
+			if didYouMean != (tc.suggest != "") || !strings.Contains(e.Hint, tc.suggest) {
+				t.Errorf("hint = %q, want did-you-mean only for a close match (%q)", e.Hint, tc.suggest)
+			}
+		})
+	}
+}
+
 // Acceptance: "A new style without based_on is rejected with E-CFG-PARENT".
 // The message must say the style needs based_on (doc 04 INV-STY-1).
 func TestStyleWithoutBasedOnRejected(t *testing.T) {

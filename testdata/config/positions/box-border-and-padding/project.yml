@@ -1,0 +1,5 @@
+styles:
+  p:
+    based_on: body
+    padding: 2pt
+    border: { width: 1pt }

@@ -7,7 +7,7 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 | `pgm init <type> [dir]` | create a new document project (article, book, or local template); flags in doc 11 |
 | `pgm add chapter\|appendix <slug>` | optional: add a content file and register it in `pgm.yml` (doc 11) |
 | `pgm build [dir]` | validate, emit, compile to PDF |
-| `pgm check [--strict] [dir]` | validate config, labels, refs, citations; no Typst needed |
+| `pgm check [--strict] [dir]` | validate config, locale (doc 10), labels, refs, citations; no Typst needed |
 | `pgm fonts [dir]` | list fonts visible to the build; report missing families |
 | `pgm doctor` | report Typst presence/version, fonts dirs, platform |
 | `pgm version` | version, pinned Typst version |
@@ -24,10 +24,18 @@ The flags of `pgm check` come before the directory: `pgm check --strict dir`. `p
 
 ```text
 chapters/02.md:41:7: error E-REF-UNKNOWN: unknown label "eq:energy2" (hint: did you mean "eq:energy"?)
-styles.yml:12:3: error E-CFG-NEGATIVE: spacing.after_same must be >= 0 (hint: use 0 or a positive length, e.g. 0pt)
+styles.yml:12:19: error E-CFG-NEGATIVE: spacing.after_same must be >= 0 (hint: use 0 or a positive length, e.g. 0pt)
 ```
 
-The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code.
+The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 10), the missing parts are left out: `file:line: error ...` or `file: error ...`.
+
+For errors on merged styles the file path identifies the layer (D-39); which key is reported is defined in doc 04, "Positions of merged-style errors".
+
+| Layer | File path |
+|---|---|
+| project | `styles.yml` |
+| local template | `templates/<name>/styles.yml` |
+| embedded template, including `base` | `(built-in)/templates/<name>/styles.yml`, e.g. `(built-in)/templates/base/styles.yml` |
 
 Exit codes: 0 success; 1 user/document errors; 2 usage error; 3 environment error (Typst missing or wrong version); 4 internal error.
 

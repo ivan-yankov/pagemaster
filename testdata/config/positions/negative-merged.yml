@@ -1,0 +1,5 @@
+styles:
+  x:
+    based_on: body
+    line_gap: 1pt
+    spacing: { before_same: 0pt, after_same: 2pt }

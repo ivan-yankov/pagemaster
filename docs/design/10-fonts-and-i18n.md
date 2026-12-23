@@ -57,4 +57,15 @@ names:
   keywords: "Ключови думи"
 ```
 
-- INV-I18N-1: No user-visible label is hard-coded in Go or Typst; everything comes from locale keys. Missing key = error with the key name.
+- INV-I18N-1: No user-visible label is hard-coded in Go or Typst; everything comes from locale keys. A missing key is an error (`E-I18N-LABEL`).
+
+### Locale error codes
+
+`pgm check` loads the locale of the set `language`, including the project override, so it reports `E-I18N-LANG` and errors in the locale file. When `language` is not set, `pgm check` loads no locale and reports nothing. An empty string counts as set and is an unknown language.
+
+| Code | Meaning | Position |
+|---|---|---|
+| `E-I18N-LANG` | `language` names a language that has no built-in locale; the one-line hint lists the available languages | the `language:` key in `pgm.yml` (line:col) |
+| `E-I18N-LABEL` | the locale has no label for a key; the message names the key and the language; hint: the built-in locale is incomplete, report it as a PageMaster bug | file `locales/<lang>.yml`, no line |
+
+`E-I18N-LABEL` has no line because no file declares the key: project overrides cannot add unknown keys, so a missing label means that the built-in locale is incomplete. A syntax error in a locale file is `E-CFG-SYNTAX`, as for config files (doc 04, Config error codes). Decision: D-39.

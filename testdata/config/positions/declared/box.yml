@@ -1,0 +1,4 @@
+styles:
+  x:
+    based_on: body
+    padding: 2pt

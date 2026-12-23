@@ -1,0 +1,3 @@
+styles:
+  frame: {kind: box, based_on: body}
+  child: {based_on: frame}

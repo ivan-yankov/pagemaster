@@ -1,0 +1,4 @@
+styles:
+  x:
+    based_on: body
+    valign: top

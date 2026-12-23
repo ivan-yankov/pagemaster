@@ -1,0 +1,4 @@
+styles:
+  aaa: {based_on: zeta}
+  zeta: {based_on: mid}
+  mid: {based_on: zeta}

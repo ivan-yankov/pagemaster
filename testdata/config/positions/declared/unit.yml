@@ -1,0 +1,4 @@
+styles:
+  x:
+    based_on: body
+    font: { size: 2em }

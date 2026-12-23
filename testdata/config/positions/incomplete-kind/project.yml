@@ -1,0 +1,5 @@
+styles:
+  note:
+    based_on: body
+    kind: box
+    padding: 2pt

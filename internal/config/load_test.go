@@ -52,9 +52,17 @@ func TestLoadValidFixtures(t *testing.T) {
 		},
 		{
 			name: "styles.yml",
-			load: func(p string) (any, error) { return LoadStyles(p) },
+			// Only the style map is compared: it is the whole schema of the
+			// file, and Styles may also carry key positions (task 043).
+			load: func(p string) (any, error) {
+				s, err := LoadStyles(p)
+				if err != nil {
+					return nil, err
+				}
+				return s.Styles, nil
+			},
 			file: "styles.yml",
-			want: &Styles{Styles: map[string]*Style{
+			want: map[string]*Style{
 				"body": {
 					Kind: ptr("paragraph"),
 					Font: &Font{
@@ -107,7 +115,7 @@ func TestLoadValidFixtures(t *testing.T) {
 						Background: &Color{R: 0xff, G: 0xee, B: 0xdd, A: 0xff},
 					},
 				},
-			}},
+			},
 		},
 	}
 	for _, tc := range tests {

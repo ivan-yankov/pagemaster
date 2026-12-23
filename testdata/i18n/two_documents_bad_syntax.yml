@@ -1,0 +1,7 @@
+# Invalid YAML (a tab) after the document marker (expected: E-CFG-SYNTAX).
+names:
+  figure: "Фиг."
+---
+names:
+  figure: "Фиг."
+	table: "Табл."

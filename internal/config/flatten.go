@@ -10,15 +10,20 @@ import (
 // rootStyle is the style without a parent (INV-STY-1).
 const rootStyle = "body"
 
-// mergedStylesFile is the file name used in errors about the merged styles.
-// The merged styles come from several layers, so no single file or position
-// can be given.
+// mergedStylesFile is the file name used in errors about the merged styles
+// that no key in a file causes: a missing body style (doc 04, "Positions of
+// merged-style errors"), or styles built in code.
 const mergedStylesFile = "styles.yml"
 
 // cellStyles are the table cell styles that may use valign (doc 04, "kind").
 var cellStyles = map[string]bool{"table_cell": true, "table_header": true}
 
-// flattenStyles resolves based_on per property (INV-STY-1..3, D-24) and
+// flattenStyles is flattenDeclared for styles without known positions.
+func flattenStyles(styles map[string]*Style) (map[string]*Style, error) {
+	return flattenDeclared(styles, nil)
+}
+
+// flattenDeclared resolves based_on per property (INV-STY-1..3, D-24) and
 // returns new styles; the input is not mutated. Lengths are not converted.
 //
 // Parent errors (missing body, based_on on body, missing based_on, unknown
@@ -30,15 +35,15 @@ var cellStyles = map[string]bool{"table_cell": true, "table_header": true}
 // that is neither a box nor a table cell style is E-CFG-VALIGN. Finally a
 // box style missing a box property is E-CFG-BOX, one error per style
 // (INV-STY-9). A negative spacing value or line_gap is E-CFG-NEGATIVE
-// (INV-STY-4).
-func flattenStyles(styles map[string]*Style) (map[string]*Style, error) {
+// (INV-STY-4). Errors are reported at the keys in decls (D-39).
+func flattenDeclared(styles map[string]*Style, decls declarations) (map[string]*Style, error) {
 	names := make([]string, 0, len(styles))
 	for name := range styles {
 		names = append(names, name)
 	}
 	sort.Strings(names)
 
-	if errs := append(checkParents(styles, names), checkNegative(styles)...); len(errs) > 0 {
+	if errs := append(checkParents(styles, names, decls), checkNegative(styles, decls)...); len(errs) > 0 {
 		return nil, errs
 	}
 
@@ -64,10 +69,10 @@ func flattenStyles(styles map[string]*Style) (map[string]*Style, error) {
 
 	var errs Errors
 	for _, name := range names {
-		errs = append(errs, checkBoxDeclarations(name, styles[name], out[name])...)
+		errs = append(errs, checkBoxDeclarations(name, styles, out[name], decls)...)
 	}
 	for _, name := range names {
-		if e := checkBoxComplete(name, out[name]); e != nil {
+		if e := checkBoxComplete(name, styles, out[name], decls); e != nil {
 			errs = append(errs, e)
 		}
 	}
@@ -100,9 +105,10 @@ func clearInapplicable(name string, s *Style) {
 	}
 }
 
-// checkBoxDeclarations checks the box properties that the merged style
-// decl declares against its flattened style flat (INV-STY-8).
-func checkBoxDeclarations(name string, decl, flat *Style) Errors {
+// checkBoxDeclarations checks the box properties that the merged style name
+// declares against its flattened style flat (INV-STY-8).
+func checkBoxDeclarations(name string, styles map[string]*Style, flat *Style, decls declarations) Errors {
+	decl := styles[name]
 	var errs Errors
 	if !isBox(flat) {
 		var keys []string
@@ -113,26 +119,22 @@ func checkBoxDeclarations(name string, decl, flat *Style) Errors {
 			keys = append(keys, "padding")
 		}
 		if len(keys) > 0 {
-			errs = append(errs, &Error{
-				File: mergedStylesFile, Code: CodeBox,
-				Message: fmt.Sprintf("style %q sets %s, but it is not a box style", name, strings.Join(keys, " and ")),
-				Hint:    "use kind: box, or remove " + strings.Join(keys, " and "),
-			})
+			errs = append(errs, decls.misuse(styles, name, keys...).errorAt(CodeBox,
+				fmt.Sprintf("style %q sets %s, but it is not a box style", name, strings.Join(keys, " and ")),
+				"use kind: box, or remove "+strings.Join(keys, " and ")))
 		}
 	}
 	if decl.Valign != nil && !valignApplies(name, flat) {
-		errs = append(errs, &Error{
-			File: mergedStylesFile, Code: CodeValign,
-			Message: fmt.Sprintf("style %q sets valign, but it is neither a box style nor a table cell style", name),
-			Hint:    "use kind: box, or remove valign",
-		})
+		errs = append(errs, decls.misuse(styles, name, "valign").errorAt(CodeValign,
+			fmt.Sprintf("style %q sets valign, but it is neither a box style nor a table cell style", name),
+			"use kind: box, or remove valign"))
 	}
 	return errs
 }
 
 // checkBoxComplete returns one E-CFG-BOX error listing every box property
 // the flattened box style s lacks, or nil (INV-STY-9).
-func checkBoxComplete(name string, s *Style) *Error {
+func checkBoxComplete(name string, styles map[string]*Style, s *Style, decls declarations) *Error {
 	if !isBox(s) {
 		return nil
 	}
@@ -149,24 +151,23 @@ func checkBoxComplete(name string, s *Style) *Error {
 	if len(missing) == 0 {
 		return nil
 	}
-	return &Error{
-		File: mergedStylesFile, Code: CodeBox,
-		Message: fmt.Sprintf("box style %q has no %s", name, strings.Join(missing, ", ")),
-		Hint:    "set them, or use based_on: code or based_on: titlepage",
-	}
+	return decls.incomplete(styles, name).errorAt(CodeBox,
+		fmt.Sprintf("box style %q has no %s", name, strings.Join(missing, ", ")),
+		"set them, or use based_on: code or based_on: titlepage")
 }
 
 // checkParents validates the based_on graph of the merged styles
 // (INV-STY-1, INV-STY-3). names is the sorted list of style names.
-func checkParents(styles map[string]*Style, names []string) Errors {
+func checkParents(styles map[string]*Style, names []string, decls declarations) Errors {
 	var errs Errors
-	add := func(msg, hint string) {
-		errs = append(errs, &Error{File: mergedStylesFile, Code: CodeParent, Message: msg, Hint: hint})
+	add := func(d declaration, msg, hint string) {
+		errs = append(errs, d.errorAt(CodeParent, msg, hint))
 	}
 	if styles[rootStyle] == nil {
-		add(fmt.Sprintf("style %q is missing; it is the root style and is required", rootStyle), "")
+		add(declaration{}, fmt.Sprintf("style %q is missing; it is the root style and is required", rootStyle),
+			fmt.Sprintf("define style %q in styles.yml, without based_on", rootStyle))
 	} else if p := styles[rootStyle].BasedOn; p != nil {
-		add(fmt.Sprintf("style %q is the root style and must not declare based_on (found %q)", rootStyle, *p),
+		add(decls[rootStyle]["based_on"], fmt.Sprintf("style %q is the root style and must not declare based_on (found %q)", rootStyle, *p),
 			"remove based_on from "+rootStyle)
 	}
 	for _, name := range names {
@@ -176,10 +177,10 @@ func checkParents(styles map[string]*Style, names []string) Errors {
 		s := styles[name]
 		switch {
 		case s.BasedOn == nil:
-			add(fmt.Sprintf("style %q needs based_on", name),
+			add(decls[name][nameKey], fmt.Sprintf("style %q needs based_on", name),
 				fmt.Sprintf("add based_on: %s, or the name of another style", rootStyle))
 		case styles[*s.BasedOn] == nil:
-			add(fmt.Sprintf("style %q is based on unknown style %q", name, *s.BasedOn),
+			add(decls[name]["based_on"], fmt.Sprintf("style %q is based on unknown style %q", name, *s.BasedOn),
 				suggestStyle(*s.BasedOn, names))
 		}
 	}
@@ -207,9 +208,8 @@ func checkParents(styles map[string]*Style, names []string) Errors {
 			name = *styles[name].BasedOn
 		}
 		if state[name] == visiting && name != rootStyle {
-			i := indexOf(path, name)
-			cycle := append(append([]string(nil), path[i:]...), name)
-			add(fmt.Sprintf("style %q is part of a based_on cycle: %s", name, strings.Join(cycle, " -> ")),
+			cycle := startAtReported(path[indexOf(path, name):], decls)
+			add(decls[cycle[0]]["based_on"], fmt.Sprintf("style %q is part of a based_on cycle: %s", cycle[0], strings.Join(append(cycle, cycle[0]), " -> ")),
 				"base one of these styles on "+rootStyle+" or another style outside the cycle")
 		}
 		for _, n := range path {
@@ -217,6 +217,20 @@ func checkParents(styles map[string]*Style, names []string) Errors {
 		}
 	}
 	return errs
+}
+
+// startAtReported returns the based_on cycle rotated to start at the style it
+// is reported at: the one whose based_on is declared in the highest layer,
+// then the alphabetically first (doc 04, "Positions of merged-style errors").
+func startAtReported(cycle []string, decls declarations) []string {
+	first := 0
+	for i, name := range cycle {
+		a, b := decls[name]["based_on"].layer, decls[cycle[first]]["based_on"].layer
+		if a > b || a == b && name < cycle[first] {
+			first = i
+		}
+	}
+	return append(append([]string(nil), cycle[first:]...), cycle[:first]...)
 }
 
 func indexOf(list []string, s string) int {
@@ -228,12 +242,13 @@ func indexOf(list []string, s string) int {
 	return -1
 }
 
-// suggestStyle returns a "did you mean" hint for an unknown parent name.
+// suggestStyle returns the hint for an unknown parent name: "did you mean" only
+// when a style has a close name.
 func suggestStyle(name string, names []string) string {
 	if s := suggest(name, names); s != "" {
 		return fmt.Sprintf("did you mean %q?", s)
 	}
-	return ""
+	return fmt.Sprintf("set based_on to an existing style such as %s, or define style %q", rootStyle, name)
 }
 
 // Conversion factors to pt (INV-CFG-3, D-17).
@@ -252,9 +267,9 @@ var ptPerUnit = map[Unit]float64{
 //
 // merged holds the merged styles before flattening. An em font.size is one
 // E-CFG-UNIT error on each style that declares it there, in any layer (like
-// INV-STY-8); styles that only inherit it are not reported. r must be owned
-// by the caller; merged is only read.
-func convertLengths(r *Resolved, merged map[string]*Style) error {
+// INV-STY-8), at its key in decls; styles that only inherit it are not
+// reported. r must be owned by the caller; merged and decls are only read.
+func convertLengths(r *Resolved, merged map[string]*Style, decls declarations) error {
 	names := make([]string, 0, len(r.Styles))
 	for name := range r.Styles {
 		names = append(names, name)
@@ -266,10 +281,8 @@ func convertLengths(r *Resolved, merged map[string]*Style) error {
 		s := r.Styles[name]
 		if s.Font == nil || s.Font.Size == nil {
 			// Unreachable after flattening: body defines font.size in base.
-			errs = append(errs, &Error{
-				File: mergedStylesFile, Code: CodeUnit,
-				Message: fmt.Sprintf("style %q has no font.size", name),
-			})
+			errs = append(errs, decls[name][nameKey].errorAt(CodeUnit,
+				fmt.Sprintf("style %q has no font.size", name), ""))
 			continue
 		}
 		if s.Font.Size.Unit == UnitEm {
@@ -277,11 +290,9 @@ func convertLengths(r *Resolved, merged map[string]*Style) error {
 			// Every ancestor is in r.Styles, so errs is not empty
 			// once the loop ends.
 			if declaresEmFontSize(merged[name]) {
-				errs = append(errs, &Error{
-					File: mergedStylesFile, Code: CodeUnit,
-					Message: fmt.Sprintf("style %q: font.size cannot be in em (em is relative to the font size itself)", name),
-					Hint:    "use pt, mm, cm or in, e.g. 11pt",
-				})
+				errs = append(errs, decls[name]["font.size"].errorAt(CodeUnit,
+					fmt.Sprintf("style %q: font.size cannot be in em (em is relative to the font size itself)", name),
+					"use pt, mm, cm or in, e.g. 11pt"))
 			}
 			continue
 		}

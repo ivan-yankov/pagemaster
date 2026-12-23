@@ -1,0 +1,3 @@
+styles:
+  mid: {based_on: code}
+  leaf: {based_on: mid}

@@ -1,0 +1,6 @@
+# Two documents: the second one is valid (expected: E-CFG-SYNTAX).
+names:
+  figure: "Фиг."
+---
+names:
+  table: "Табл."

@@ -1,0 +1,4 @@
+styles:
+  x:
+    based_on: body
+    spacing: { after_same: -2pt }

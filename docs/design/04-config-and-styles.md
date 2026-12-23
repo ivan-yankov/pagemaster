@@ -9,7 +9,7 @@
 | `styles.yml` | text and box styles |
 | `locales/<lang>.yml` | optional overrides of localized labels (doc 10) |
 
-Merge precedence for `layout.yml` and `styles.yml` (low to high): built-in `base` template, selected template, project files. `pgm.yml` exists only in the project: templates have none (doc 11), and its values are laid over the code defaults (see "pgm.yml defaults"). Merge is by key (maps merge, lists replace). A key set to YAML `null` counts as not set and adds nothing to the merge: the value from the lower layer stays. A higher layer therefore cannot reset a value that a lower layer sets back to none; for example, `font: { background: null }` in the project does not remove a `font.background` set by the template. In `pgm.yml`, a `null` value gives the code default.
+Merge precedence for `layout.yml` and `styles.yml` (low to high): built-in `base` template, selected template, project files. `pgm.yml` exists only in the project: templates have none (doc 11), and its values are laid over the code defaults (see "pgm.yml defaults"). Merge is by key (maps merge, lists replace). A property set to YAML `null` counts as not set and adds nothing to the merge: the value from the lower layer stays. A higher layer therefore cannot reset a value that a lower layer sets back to none; for example, `font: { background: null }` in the project does not remove a `font.background` set by the template. A style name in `styles.yml` with a `null` value (`x:`) is the same as `x: {}`: it declares the style in that layer and sets no properties. The properties from lower layers stay, and the style name key counts as declared in that layer (see "Positions of merged-style errors"). In `pgm.yml`, a `null` value gives the code default.
 
 - INV-CFG-1: YAML is parsed strictly; unknown keys are errors (`E-CFG-UNKNOWN-KEY`) with a "did you mean" hint.
 - INV-CFG-2: After `config.Resolve`, every property that applies to a style has a concrete value. The common properties apply to every style. The box properties apply as stated under "Kind-specific properties". Properties that do not apply are unset, and later stages never read them. Every `text.*`, `fonts.*` and `output.*` property has the value set in the project's `pgm.yml`, otherwise its default from the table "pgm.yml defaults". The only property whose default is "none" is `output.pdf_standard`: unset means plain PDF, and this is a valid final value. Other `pgm.yml` keys (such as `name`, `title`) have no default and may be unset.
@@ -112,8 +112,34 @@ styles:
 **Kind-specific properties.** `border.width`, `padding` and `valign` are box properties. `border.width` and `padding` apply only to styles whose resolved `kind` is `box`. `valign` applies to box styles and to the table cell styles. A table cell style is exactly one of the built-in styles named `table_cell` and `table_header`; a user style with `based_on: table_cell` (or `table_header`) is not a table cell style, so `valign` on it is `E-CFG-VALIGN` unless it resolves to `kind: box`. `kind` inherits through `based_on` like every other property: a style based on `code` that does not declare `kind` is a box style.
 
 - INV-STY-7: Flattening copies every property from the parent's resolved style. It then clears each box property that does not apply to the child. A child therefore inherits only what its parent's resolved style contains: a paragraph style based on `code` has no `border`, `padding` or `valign`, and a box style based on that paragraph style does not get them from `code` (D-26).
-- INV-STY-8: A style that declares `border` or `padding` but does not resolve to `kind: box` is an error (`E-CFG-BOX`). It is reported once per style: a style that declares both gets one error that names both properties ("sets border and padding"). A style that declares `valign` but is neither a box nor a table cell style is an error (`E-CFG-VALIGN`). Each check runs where the key is declared, not where it is inherited (D-26). Like INV-STY-1, the check runs on the merged styles (base template, selected template, project files): a key counts as declared on a style if any layer declares it for that style. A project therefore cannot turn a built-in box style into a paragraph style (e.g. `code: {kind: paragraph}`): base declares `border`, `padding` and `valign` on `code`, so this is `E-CFG-BOX` (and `E-CFG-VALIGN` for `valign`). Define a new paragraph style based on `code` instead; its inherited box properties are cleared (INV-STY-7).
-- INV-STY-9: There are no built-in box defaults. After flattening, a box style that has no value for `border.width`, `padding` or `valign` is an error (`E-CFG-BOX`, reported once per style in one error that lists all missing properties, on the box style itself, also when its parent's properties were cleared by INV-STY-7; hint: set them, or use `based_on: code` or `based_on: titlepage`). In the base template, `code` and `titlepage` set all three, and `table_cell` sets `valign: top` (D-26).
+- INV-STY-8: A style that declares `border` or `padding` but does not resolve to `kind: box` is an error (`E-CFG-BOX`). It is reported once per style: a style that declares both gets one error that names both properties ("sets border and padding"). A style that declares `valign` but is neither a box nor a table cell style is an error (`E-CFG-VALIGN`). Each check runs on the style that declares the key, not on styles that inherit it (D-26); the reported position is defined under "Positions of merged-style errors". Like INV-STY-1, the check runs on the merged styles (base template, selected template, project files): a key counts as declared on a style if any layer declares it for that style. A project therefore cannot turn a built-in box style into a paragraph style (e.g. `code: {kind: paragraph}`): base declares `border`, `padding` and `valign` on `code`, so this is `E-CFG-BOX` (and `E-CFG-VALIGN` for `valign`). Define a new paragraph style based on `code` instead; its inherited box properties are cleared (INV-STY-7).
+- INV-STY-9: There are no built-in box defaults. After flattening, a box style that has no value for `border.width`, `padding` or `valign` is an error (`E-CFG-BOX`, reported once per style in one error that names the box style itself and lists all missing properties, also when its parent's properties were cleared by INV-STY-7; hint: set them, or use `based_on: code` or `based_on: titlepage`). In the base template, `code` and `titlepage` set all three, and `table_cell` sets `valign: top` (D-26).
+
+### Positions of merged-style errors
+
+An error found on the merged styles is reported at the declaring key: file, line and column of that key in the highest layer that declares it (D-39). The file path shows the layer (doc 09, Error format). A value that the project inherits from a template and does not repeat is therefore reported at the template key.
+
+This section applies only to errors found after the merge (e.g. `em` in `font.size`). A bad unit or a negative value is found by the file loader and reported at the value in the file that contains it.
+
+| Error | Declaring key |
+|---|---|
+| `E-CFG-PARENT`: unknown parent, `based_on` on `body` | the `based_on` key |
+| `E-CFG-PARENT`: cycle (one error per cycle) | the `based_on` key of the cycle member whose `based_on` is declared in the highest layer; ties: the alphabetically first style name |
+| `E-CFG-PARENT`: missing `based_on` | the style name key |
+| `E-CFG-PARENT`: the merged styles have no `body` | none: `styles.yml` with no position |
+| `E-CFG-UNIT`, `E-CFG-NEGATIVE`, `E-CFG-VALIGN` | the offending property key |
+| `E-CFG-BOX`: misused property (INV-STY-8) | the offending key (`border` or `padding`) declared in the highest layer; ties: `border` before `padding` |
+| `E-CFG-BOX`: incomplete box style (INV-STY-9) | the style's own `kind` key, otherwise the style name key |
+
+Exception for `E-CFG-BOX` (both forms) and `E-CFG-VALIGN`: when a `kind` or `based_on` key that determines the result is set in a higher layer than the declaring key from the table, the error is reported at that `kind` or `based_on` key instead. The keys that determine the result are:
+
+- Misused property (`E-CFG-BOX`, `E-CFG-VALIGN`): walk from the style up its `based_on` chain to the first style that declares `kind`. The keys are the `kind` of that style and the `based_on` of the styles passed before it. For a style that declares its own `kind`, only that `kind` counts.
+- Incomplete box style (`E-CFG-BOX`): `kind` and `based_on` of every style on the chain up to `body`.
+
+Among these keys the one in the highest layer is taken; ties: the style nearest to the reported style, then `kind` before `based_on`. Reason: an error must point to a key the user can edit.
+
+- Example, misused property: for a project `code: {kind: paragraph}`, `border`, `padding` and `valign` are declared in the built-in base, so both errors point to the project's `code.kind` key.
+- Example, incomplete box: a project `h1: {kind: box}` makes `h1` to `h6` and `toc_title` incomplete. There is still one error per style, naming that style (INV-STY-9), and all of them point to the project's `h1.kind` key.
 
 ## Spacing model (normative)
 
@@ -146,6 +172,8 @@ Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-str
 
 ### Config error codes
 
+Positions of errors found on the merged styles: see "Positions of merged-style errors". Codes for the language and the labels (`E-I18N-*`) are in doc 10.
+
 | Code | Meaning |
 |---|---|
 | `E-CFG-UNKNOWN-KEY` | unknown key |
@@ -158,7 +186,7 @@ Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-str
 | `E-CFG-BOX` | `border` or `padding` on a style that is not a box, or a box style without `border.width`, `padding` or `valign` after flattening (one error per style, naming all offending or missing properties) |
 | `E-CFG-VALUE` | invalid value from a fixed set |
 | `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
-| `E-CFG-SYNTAX` | the file is not valid YAML (position: line only) |
+| `E-CFG-SYNTAX` | the file, a config file or a locale file (doc 10), is not valid YAML (position: line only) |
 | `E-CFG-READ` | the config file cannot be read (no position) |
 
 ### Project error codes

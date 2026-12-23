@@ -89,6 +89,10 @@ type ListNumbering struct {
 // names are allowed next to the built-in ones.
 type Styles struct {
 	Styles map[string]*Style `yaml:"styles"`
+
+	// positions holds where the file sets each key (see stylePositions). It
+	// is nil for styles built in code.
+	positions map[string]map[string]Position
 }
 
 // Style is one entry of styles.yml `styles`.

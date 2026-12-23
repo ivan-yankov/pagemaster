@@ -1,0 +1,3 @@
+styles:
+  c: {based_on: d}
+  d: {based_on: c}

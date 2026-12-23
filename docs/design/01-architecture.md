@@ -35,7 +35,7 @@ docs/
 
 ## Error policy
 
-- All user-facing errors carry `file:line:col`, a stable code (`E-...`; a warning turned into an error by `--strict` keeps its `W-...` code, doc 09) and a one-line fix hint.
+- All user-facing errors carry `file:line:col` (only a line, or no position, where the definition of the code says so: docs 04, 10), a stable code (`E-...`; a warning turned into an error by `--strict` keeps its `W-...` code, doc 09) and a one-line fix hint.
 - Positions in content files: line and column are 1-based, and the column counts bytes (a Cyrillic letter counts as two). A block's position is its first non-blank character or its marker, an emphasis is at its opening delimiter, and a paragraph indented by one TAB is at column 2. Columns in config (YAML) files count characters.
 - Config errors are collected and reported together. Document errors are collected per stage; a failing stage stops the pipeline after reporting.
 - Typst errors are mapped back through the source map; unmapped ones are shown verbatim with the generated file position.

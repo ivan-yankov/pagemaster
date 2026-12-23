@@ -1,0 +1,1 @@
+locales/en.yml:3:3: error E-CFG-UNKNOWN-KEY: unknown locale key "names.figur" (hint: did you mean "names.figure"?)

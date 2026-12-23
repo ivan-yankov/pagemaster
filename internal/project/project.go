@@ -36,11 +36,14 @@ const LocalTemplatesDir = "templates"
 // Bibliography are as written in pgm.yml: absolute, or relative to Dir
 // (doc 11, Referenced paths).
 type Project struct {
-	Dir          string
-	Config       *config.PGM
-	Content      []string
-	Template     string
-	Language     string
+	Dir      string
+	Config   *config.PGM
+	Content  []string
+	Template string
+	Language string
+	// LanguagePos is the position of the language key in pgm.yml. It is
+	// the zero value when the language is not set (absent or null).
+	LanguagePos  config.Position
 	Bibliography string
 	// TemplateDir is the directory of a project-local template; it is empty
 	// for a built-in template or when no template is set.
@@ -82,6 +85,8 @@ func Load(dir string) (*Project, error) {
 	}
 	if pgm.Language != nil {
 		p.Language = *pgm.Language
+		lp := keys["language"].pos
+		p.LanguagePos = config.Position{File: path, Line: lp.line, Col: lp.col}
 	}
 	if pgm.Bibliography != nil {
 		p.Bibliography = *pgm.Bibliography

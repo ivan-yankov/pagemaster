@@ -45,27 +45,32 @@ func load[T any](path string) (*T, error) {
 }
 
 // decodeBytes strictly decodes data, read from path, into a new T. path is
-// used only in error positions; embedded files pass their asset path.
+// used only in positions; embedded files pass their path under builtInDir.
 func decodeBytes[T any](path string, data []byte) (*T, error) {
-	doc, cerr := parseSingleDocument(path, data)
+	doc, cerr := ParseSingleDocument(path, data)
 	if cerr != nil {
 		return nil, Errors{cerr}
 	}
 	out := new(T)
 	d := &decoder{file: path}
-	if root := documentRoot(doc); root != nil {
+	root := documentRoot(doc)
+	if root != nil {
 		d.decode(root, reflect.ValueOf(out).Elem(), "")
 	}
 	if len(d.errs) > 0 {
 		return nil, d.errs.sorted()
 	}
+	if s, ok := any(out).(*Styles); ok && root != nil {
+		s.positions = stylePositions(path, root)
+	}
 	return out, nil
 }
 
-// parseSingleDocument parses data into a node tree and rejects a second YAML
-// document: a config file holds exactly one. An empty file yields an empty
-// node. A leading "---" before the only document is allowed.
-func parseSingleDocument(path string, data []byte) (*yaml.Node, *Error) {
+// ParseSingleDocument parses data, read from path, into a node tree and rejects
+// a second YAML document: a config file holds exactly one. An empty file yields
+// an empty node. A leading "---" before the only document is allowed. Errors are
+// E-CFG-SYNTAX. Locale files use it too (doc 10, "Locale error codes").
+func ParseSingleDocument(path string, data []byte) (*yaml.Node, *Error) {
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	var doc yaml.Node
 	if err := dec.Decode(&doc); err != nil {
@@ -98,8 +103,9 @@ func documentRoot(doc *yaml.Node) *yaml.Node {
 	return doc.Content[0]
 }
 
-// syntaxError converts a YAML parser error. The parser reports only a line,
-// so the column stays 0 (unknown).
+// syntaxError converts a YAML parser error for the file path to
+// E-CFG-SYNTAX. The parser reports only a line, so the column stays 0
+// (unknown).
 func syntaxError(path string, err error) *Error {
 	msg := err.Error()
 	e := &Error{

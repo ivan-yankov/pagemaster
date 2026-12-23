@@ -1,0 +1,1 @@
+pgm.yml:2:1: error E-I18N-LANG: no built-in locale for language "xx" (hint: available languages: bg, en)

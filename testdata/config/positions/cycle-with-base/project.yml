@@ -1,0 +1,2 @@
+styles:
+  header: {based_on: footer}

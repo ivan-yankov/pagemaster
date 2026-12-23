@@ -1,0 +1,2 @@
+styles:
+  p: {based_on: body, valign: top}

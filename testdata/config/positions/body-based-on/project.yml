@@ -1,0 +1,4 @@
+styles:
+  body:
+    bold: true
+    based_on: h1

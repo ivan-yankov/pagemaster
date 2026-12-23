@@ -1,0 +1,3 @@
+styles:
+  alpha: {based_on: beta}
+  beta: {based_on: body}

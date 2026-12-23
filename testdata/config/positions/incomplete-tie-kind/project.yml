@@ -1,0 +1,2 @@
+styles:
+  mid: {based_on: body, kind: box}
