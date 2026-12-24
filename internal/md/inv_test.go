@@ -663,7 +663,8 @@ func TestINV_SRC_6(t *testing.T) {
 }
 
 // INV-SRC-9. The markers of figures, tables, captions, footnotes, citations
-// and cross-references form their element or are an error, never silent text.
+// and cross-references, and emphasis markers, form their element or are an
+// error, never silent text.
 func TestINV_SRC_9(t *testing.T) {
 	lineStart := []struct{ name, valid, invalid, code string }{
 		{"figure", "![a](p)", "![a", codeFigure},
@@ -736,6 +737,34 @@ func TestINV_SRC_9(t *testing.T) {
 		})
 	}
 
+	// An emphasis marker forms its element or is an error. The other cases of
+	// doc 03, Emphasis markers, are in emphasis_test.go.
+	for _, m := range []string{"*", "**", "_", "__"} {
+		t.Run("running text/emphasis "+m, func(t *testing.T) {
+			around := "__" // of the other character, so that it cannot pair
+			if m[0] == '_' {
+				around = "**"
+			}
+			for _, c := range []struct{ before, after, pos string }{
+				{"", "", "1:1"}, {"x ", " y", "1:3"}, {"# x ", "", "1:5"}, {"x\ny ", "", "2:3"}, {"- x ", "", "1:5"},
+				{around + "x ", around, "1:5"},
+			} {
+				if _, got := codes(t, c.before+m+"a"+c.after); got != codeEmphasis+"@"+c.pos {
+					t.Errorf("%q: errors = %q, want %s@%s", c.before+m+"a"+c.after, got, codeEmphasis, c.pos)
+				}
+				doc, got := codes(t, c.before+m+"a"+m+c.after)
+				n := len(nodesOf[*ir.Emphasis](doc)) + len(nodesOf[*ir.Strong](doc)) + len(nodesOf[*ir.Underline](doc))
+				want := 1
+				if c.before == around+"x " {
+					want = 2
+				}
+				if got != "" || n != want {
+					t.Errorf("%q: errors = %q, tree:\n%s", c.before+m+"a"+m+c.after, got, dumpDivs(doc, false))
+				}
+			}
+		})
+	}
+
 	// A backslash before the first character makes the marker literal.
 	for _, s := range []string{"![a](p)", "| a |", ": c", "[^1]: n", "[^A]: n", "[^1]", "[@a]", "[@", "{@eq:x}", "{@"} {
 		checkDivs(t, []divCase{
@@ -746,7 +775,7 @@ func TestINV_SRC_9(t *testing.T) {
 
 	// Both forms are content in a code block and in display math; the
 	// running-text forms also in inline code and inline math.
-	for _, s := range []string{"![a](p)", "![a", "| a |", "|", ": c", ":", "[^1]: n", "[^A]: n", "[^A]", "[@a]", "[@]", "{@eq:x}", "{@}"} {
+	for _, s := range []string{"![a](p)", "![a", "| a |", "|", ": c", ":", "[^1]: n", "[^A]: n", "[^A]", "[@a]", "[@]", "{@eq:x}", "{@}", "*a", "b**", "_a", "b__"} {
 		q := fmt.Sprintf("%q", s)
 		checkDivs(t, []divCase{
 			{"code block " + s, "```\n" + s + "\n```", docOf(node(`CodeBlock lang="" text=` + strings.TrimSuffix(q, `"`) + `\n"`))},

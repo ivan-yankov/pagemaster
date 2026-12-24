@@ -17,30 +17,72 @@ const markupChars = "\\[]#$*_`~<@/-.=+"
 // but the first two are line ends for Typst, also when it counts lines.
 const markupSpace = " \t\n\r\v\f\u0085\u2028\u2029"
 
-// escape returns markup that Typst prints as s (INV-BE-1). A run of white
-// space becomes one line end if it has a "\n", otherwise one space: Typst
-// prints it as one space anyway, but would read two line ends as the end of the
-// paragraph. White space around s is dropped.
-func escape(s string) string {
-	var b strings.Builder
-	space := "" // the pending run of white space
-	for _, r := range strings.Trim(s, markupSpace) {
+// markupWriter writes the inline content of one block as markup (INV-BE-1). A
+// run of white space becomes one line end if it has a "\n", otherwise one
+// space: Typst prints it as one space anyway, but would read two line ends as
+// the end of the paragraph. A run can go on across the edges of calls; it is
+// written where it starts. White space at the edges of the block is dropped.
+type markupWriter struct {
+	b       strings.Builder
+	space   string // the pending run of white space
+	printed bool   // there is text after the last run
+	last    int    // offset of the last written run, 0 if there is none
+}
+
+// text writes s so that Typst prints it as s.
+func (w *markupWriter) text(s string) {
+	for _, r := range s {
 		if strings.ContainsRune(markupSpace, r) {
 			if r == '\n' {
-				space = "\n"
-			} else if space == "" {
-				space = " "
+				w.space = "\n"
+			} else if w.space == "" {
+				w.space = " "
 			}
 			continue
 		}
-		b.WriteString(space)
-		space = ""
+		w.endSpace()
+		w.printed = true
 		if strings.ContainsRune(markupChars, r) {
-			b.WriteByte('\\')
+			w.b.WriteByte('\\')
 		}
-		b.WriteRune(r)
+		w.b.WriteRune(r)
 	}
-	return b.String()
+}
+
+// open starts a call with a content block, for example `underline`.
+func (w *markupWriter) open(call string) {
+	w.endSpace()
+	w.b.WriteString("#" + call + "[")
+}
+
+// close ends the call. Without the ";" Typst would read text such as "(" as a
+// continuation of the call.
+func (w *markupWriter) close() {
+	w.endSpace()
+	w.b.WriteString("];")
+}
+
+// endSpace writes the pending white space, unless it is at the start of the
+// block or continues a run that is already written.
+func (w *markupWriter) endSpace() {
+	if w.space == "" {
+		return
+	}
+	if w.printed {
+		w.last = w.b.Len()
+		w.b.WriteString(w.space)
+	}
+	w.space, w.printed = "", false
+}
+
+// String returns the markup without white space at its end, also when that is
+// inside a call.
+func (w *markupWriter) String() string {
+	s := w.b.String()
+	if !w.printed && w.last > 0 {
+		return s[:w.last] + s[w.last+1:]
+	}
+	return s
 }
 
 // quote returns s as a Typst string literal.

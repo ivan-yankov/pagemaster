@@ -165,9 +165,11 @@ func TestINV_SRC_7(t *testing.T) {
 	checkDivs(t, []divCase{
 		{"delimiter before and inside", "*a $x*y$ b*", para("Emphasis",
 			`  Text "a "`, `  MathInline "x*y"`, `  Text " b"`)},
-		{"delimiter only inside and after", "$x*y$ b*", para(`MathInline "x*y"`, `Text " b*"`)},
 		{"underscores in two spans", "$a_b$ and $c_d$", para(`MathInline "a_b"`, `Text " and "`, `MathInline "c_d"`)},
 		{"strong around", "**$a*b$**", para("Strong", `  MathInline "a*b"`)},
+	})
+	checkMathErrors(t, []mathErrCase{
+		{"delimiter only inside and after", "$x*y$ b*", para(`MathInline "x*y"`, `Text " b*"`), at(codeEmphasis, "1:8")},
 	})
 
 	// Lines of display math that look like Markdown blocks are content

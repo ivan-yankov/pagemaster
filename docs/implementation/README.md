@@ -139,4 +139,4 @@ Status values: `todo`, `doing`, `done`.
 | 049 | [Document metadata in pgm.yml](backlog/049-document-metadata-in-pgm-yml.md) | 018, 020, 022, 042 | todo |
 | 050 | [Crossref and xdata parents reported as unused](backlog/050-crossref-parents-reported-unused.md) | 020 | todo |
 | 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022 | todo |
-| 052 | [Inline emphasis output](backlog/052-inline-emphasis-output.md) | 022, 023 | todo |
+| 052 | [Inline emphasis output](backlog/052-inline-emphasis-output.md) | 022, 023 | done |

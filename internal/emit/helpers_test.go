@@ -156,15 +156,40 @@ func writeBuild(t *testing.T, out *Output, replace map[string]string) (root stri
 }
 
 // probeLibrary replaces pgm.typ. Its pm-p records what Typst understood of a
-// paragraph as a string: anything but text shows up as <element>.
+// paragraph as a string: anything but text shows up as <element>, and emphasis
+// as in markedText.
 const probeLibrary = `
-#let plain(c) = {
+#let plain-element(c) = {
   let f = repr(c.func())
-  if f == "sequence" { c.children.map(plain).join("", default: "") }
-  else if f == "space" { " " }
+  if f == "space" { " " }
   else if f == "smartquote" { if c.at("double", default: true) { "\"" } else { "'" } }
   else if f in ("text", "symbol") { c.text }
   else { "<" + f + ">" }
+}
+#let pm-text(weight: "regular", style: "normal", body) = {
+  assert(weight in ("regular", "bold") and style in ("normal", "italic"))
+  let bits = (if style == "italic" { 1 } else { 0 }) + (if weight == "bold" { 2 } else { 0 })
+  [#metadata((emphasis: bits, body: [#body]))]
+}
+#let pm-underline(body) = [#metadata((emphasis: 4, body: [#body]))]
+#let marked(st, s) = str.from-unicode(0xE000 + st) + s
+// Every piece of text, after the mark of its emphasis.
+#let pieces(c, st) = {
+  let f = repr(c.func())
+  if f == "metadata" { pieces(c.value.body, st.bit-or(c.value.emphasis)) }
+  else if f == "sequence" { c.children.map(x => pieces(x, st)).join("", default: "") }
+  else { marked(st, plain-element(c)) }
+}
+// Keeps only the marks where the emphasis of the text changes.
+#let plain(c) = {
+  let (out, current, next) = ("", 0, 0)
+  for char in pieces(c, 0).codepoints() {
+    let n = char.to-unicode() - 0xE000
+    if n >= 0 and n < 8 { next = n; continue }
+    if next != current { out += marked(next, ""); current = next }
+    out += char
+  }
+  out
 }
 #let pm-p(..args) = [#metadata(plain(args.pos().last()))<probe>]
 #let pm-heading = pm-p
@@ -184,6 +209,11 @@ const probeMain = `
 }
 `
 
+// probeBody puts these in front of body.typ, so that the direct calls of the
+// emitted markup (doc 08, Emission rules) are recorded and not drawn.
+const probeBody = `#import "pgm.typ": pm-text as text, pm-underline as underline
+`
+
 // checkWithTypst compares the paragraphs of body.typ, as Typst reads them,
 // with want.
 func checkWithTypst(t *testing.T, bin string, out *Output, want []string) {
@@ -198,6 +228,7 @@ func checkWithTypst(t *testing.T, bin string, out *Output, want []string) {
 	}
 	compile(t, bin, out, map[string]string{
 		"pgm.typ": probeLibrary, "main.typ": probeMain, "want.json": string(data),
+		"body.typ": probeBody + generated(t, out, "body.typ"),
 	})
 }
 

@@ -62,26 +62,26 @@ Today `internal/md` parses the three forms to `ir.Emphasis`, `ir.Strong` and `ir
 
 Output:
 
-- [ ] Unit tests: `*a*`, `**a**` and `__a__` each give the Typst form of doc 08, without `E-EMIT-UNSUPPORTED`
-- [ ] Unit tests for nesting: bold inside italic, italic inside bold, underline with bold and with italic, and all three together
-- [ ] Typst special characters inside emphasized text, at every nesting level, are printed as text; the round-trip test of INV-BE-1 also covers emphasized text
-- [ ] Spaces around and between emphasized parts are kept (`a *b* c`, `*a* **b**`), and none is added in `a*b*c`
-- [ ] Text directly after an emphasized part is printed as text, also when it starts with `(`, `[`, `.` or `;`
-- [ ] Emphasis across a soft line break stays in one paragraph, and the source map still maps every line of it
-- [ ] An unsupported node inside emphasis (for example inline code) is still `E-EMIT-UNSUPPORTED`, at the position of that inner node
+- [x] Unit tests: `*a*`, `**a**` and `__a__` each give the Typst form of doc 08, without `E-EMIT-UNSUPPORTED`
+- [x] Unit tests for nesting: bold inside italic, italic inside bold, underline with bold and with italic, and all three together
+- [x] Typst special characters inside emphasized text, at every nesting level, are printed as text; the round-trip test of INV-BE-1 also covers emphasized text
+- [x] Spaces around and between emphasized parts are kept (`a *b* c`, `*a* **b**`), and none is added in `a*b*c`
+- [x] Text directly after an emphasized part is printed as text, also when it starts with `(`, `[`, `.` or `;`
+- [x] Emphasis across a soft line break stays in one paragraph, and the source map still maps every line of it
+- [x] An unsupported node inside emphasis (for example inline code) is still `E-EMIT-UNSUPPORTED`, at the position of that inner node
 
 Unterminated markers:
 
-- [ ] Every case that doc 03 lists as an error gives its code, hint and exact `file:line:col`, for each of `*`, `**`, `_` and `__`
-- [ ] Every case that doc 03 lists as literal gives no error and the same IR as before
-- [ ] Escaped markers, and markers in inline code, code blocks and math, give no error
-- [ ] Several unterminated markers in one document are reported together in source order; positions after Cyrillic text count bytes
-- [ ] `pgm check` and `pgm build` both report the error with exit code 1, without needing Typst
+- [x] Every case that doc 03 lists as an error gives its code, hint and exact `file:line:col`, for each of `*`, `**`, `_` and `__`
+- [x] Every case that doc 03 lists as literal gives no error and the same IR as before
+- [x] Escaped markers, and markers in inline code, code blocks and math, give no error
+- [x] Several unterminated markers in one document are reported together in source order; positions after Cyrillic text count bytes
+- [x] `pgm check` and `pgm build` both report the error with exit code 1, without needing Typst
 
 Integration:
 
-- [ ] A Bulgarian document with all three forms and nesting builds to a PDF (skipped without Typst)
-- [ ] `scripts/visual-022.sh` ends with exit code 0, prints the path of the `format` PDF, and still requires `error` to fail with exit code 1 (needs Typst)
+- [x] A Bulgarian document with all three forms and nesting builds to a PDF (skipped without Typst)
+- [x] `scripts/visual-022.sh` ends with exit code 0, prints the path of the `format` PDF, and still requires `error` to fail with exit code 1 (needs Typst)
 
 ## Manual check (owner)
 
@@ -96,3 +96,7 @@ INV-SRC-5, INV-SRC-9 (if doc 03 extends it), INV-BE-1, INV-BE-7, INV-BE-8
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [ ] later: doc 03 (Emphasis markers; Figures and tables, caption errors) does not say how the `{...}` of a caption line without a table, or of a second caption, is read: "its inline content is read normally" and "the characters of a valid attribute set are not content" can both be applied. The code (`trailingAttrs`, internal/md/attrs.go) reads it as text, so `: _c {#tbl:b_}` gives only `E-SRC-TABLE`, and the unmatched `_` is reported only after that error is fixed. Say it in doc 03 and add a test
+- [ ] later: no test covers a run directly before an attribute set (`emphasisParser.Parse`, internal/md/emphasis.go): `# a *{-}` is literal like `# a *`, and `# a*{#x}` is an error. The behaviour follows from doc 03; add both cases to `TestEmphasisAndAttributes`
+- [ ] later: no test covers white space at the edge of a block inside emphasis (`markupWriter.String`, internal/emit/escape.go), for example `*a&#32;*`, `*&#32;a*` and `**x *a&#32;***` as whole paragraphs. The output is correct now (the white space is dropped); doc 08 says only that white space at the edges of emphasized parts is kept, and does not name this exception

@@ -101,19 +101,35 @@ func (b *bodyWriter) document(doc *ir.Document) {
 	}
 }
 
-// text returns the markup of inline content.
+// text returns the markup of the inline content of one block.
 func (b *bodyWriter) text(nodes []ir.Node) string {
-	// Text nodes are joined before escaping, because white space at the end
-	// of one and at the start of the next could form a blank line.
-	var text strings.Builder
+	var w markupWriter
+	b.inline(&w, nodes)
+	return w.String()
+}
+
+// inline writes inline content to w. Emphasis is not emitted as `strong` and
+// `emph`, because their effect depends on the style around them (doc 08).
+func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
+	emphasized := func(call string, children []ir.Node) {
+		w.open(call)
+		b.inline(w, children)
+		w.close()
+	}
 	for _, n := range nodes {
-		if t, ok := n.(*ir.Text); ok {
-			text.WriteString(t.Value)
-		} else {
+		switch n := n.(type) {
+		case *ir.Text:
+			w.text(n.Value)
+		case *ir.Emphasis:
+			emphasized(`text(style: "italic")`, n.Children)
+		case *ir.Strong:
+			emphasized(`text(weight: "bold")`, n.Children)
+		case *ir.Underline:
+			emphasized("underline", n.Children)
+		default:
 			b.unsupported(n)
 		}
 	}
-	return escape(text.String())
 }
 
 // block writes the code of one block of the named style after a blank line, and
@@ -156,12 +172,6 @@ func describe(n ir.Node) string {
 			return "a paragraph indented with a TAB"
 		}
 		return "a paragraph here"
-	case *ir.Emphasis:
-		return "italic text"
-	case *ir.Strong:
-		return "bold text"
-	case *ir.Underline:
-		return "underlined text"
 	case *ir.Code:
 		return "inline code"
 	case *ir.List:

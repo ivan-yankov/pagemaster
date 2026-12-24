@@ -53,7 +53,13 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 - INV-BE-6: `hyphenate: false` and `smartquote(enabled: false)` are emitted explicitly from config (D-07). `lang` is emitted from `language`; when `language` is not set, no `lang` is emitted and Typst uses its own default, `en` (doc 10, Language).
 - INV-BE-7: Every emitted block records source position in the source map.
 - INV-BE-8: The emitter never drops content. A node it cannot emit is the error `E-EMIT-UNSUPPORTED` at the node's position; all are reported together (D-40), in document order. Only the outermost unsupported node is reported, not the nodes inside it. Hint: `remove it; this version of pgm cannot output it yet`. Exit code 1. `pgm build` emits before it locates Typst, so the error does not need Typst. `pgm check` does not emit and does not report it. A label prints nothing, so a label that is not emitted yet is not dropped content.
-- Inline bold is emitted as `text(weight: "bold")`, not `strong`: `strong` adds to the current weight and can select a face whose edges were not measured (doc 04, Text edges).
+- Inline emphasis (doc 03, Elements) is emitted as direct Typst calls, without library functions:
+  - Bold is `text(weight: "bold")`, not `strong`: `strong` adds to the current weight and can select a face whose edges were not measured (doc 04, Text edges).
+  - Italic is `text(style: "italic")`, not `emph`: `emph` toggles, so italic text inside an italic style would become upright.
+  - Underline is `underline(...)`.
+  - Nested emphasis nests the calls. Inside a style that is already bold, italic or underlined, the text stays bold, italic or underlined (checked with Typst 0.15.1).
+  - White space at the edges of emphasized parts and between them is kept, and none is added.
+  - Text that directly follows an emphasized part is never read as a continuation of the Typst call, for example when it starts with `(`, `[`, `.` or `;` (INV-BE-1).
 - The emitter protects the closing `$` of math. It writes a newline before the closing `$` of display math, because a trailing `// comment` or backslash in the source would otherwise swallow the delimiter. Inline math that contains `//` or ends in a backslash likewise gets whitespace or a newline before its closing `$` (a newline after a comment).
 
 ## Running Typst (`internal/typst`)

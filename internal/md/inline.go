@@ -40,8 +40,7 @@ type spanned interface {
 const markerLen = 2
 
 // badMarkerNode is a running-text marker that starts no element. It becomes
-// literal text and an error at conversion, so that a marker that is cut off
-// with an attribute set is not reported.
+// literal text and an error at conversion.
 type badMarkerNode struct {
 	ast.BaseInline
 	span

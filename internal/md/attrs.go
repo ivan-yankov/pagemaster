@@ -7,10 +7,14 @@ import (
 	"strings"
 
 	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/text"
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
+
+var kindAttrs = ast.NewNodeKind("Attrs")
 
 // ParseAttrs parses one attribute set `{ item* }` (doc 03, Attributes).
 // s must be exactly the set, from `{` to `}`; whitespace (spaces, tabs)
@@ -115,65 +119,63 @@ func ParseWithLabels(src []byte, file string, labels *ir.Labels) (*ir.Document, 
 	return doc, nil
 }
 
-// trailingAttrs finds an attribute set at the end of the last source line
-// of block n (doc 03, Attributes: same line). It returns the parsed set and
-// the byte offset where the element's own content ends (the set and the
-// whitespace before it are cut). ok is false when the line does not end in
-// a well-formed set, when its `{` is backslash-escaped, or when it lies
-// inside a code span or inline math; the source then stays literal text.
-func (c *converter) trailingAttrs(n ast.Node) (a ir.Attrs, cut int, ok bool) {
-	lines := n.Lines()
-	if lines.Len() == 0 {
-		return ir.Attrs{}, 0, false
-	}
-	seg := lines.At(lines.Len() - 1)
-	line := c.src[seg.Start:seg.Stop]
-	end := len(bytes.TrimRight(line, " \t\r\n"))
-	line = line[:end]
-	if end == 0 || line[end-1] != '}' {
-		return ir.Attrs{}, 0, false
-	}
-	open := bytes.LastIndexByte(line, '{')
-	if open < 0 {
-		return ir.Attrs{}, 0, false
-	}
-	// An odd run of backslashes escapes the brace.
-	bs := 0
-	for i := open - 1; i >= 0 && line[i] == '\\'; i-- {
-		bs++
-	}
-	if bs%2 == 1 {
-		return ir.Attrs{}, 0, false
-	}
-	a, ok = ParseAttrs(string(line[open:]))
-	if !ok {
-		return ir.Attrs{}, 0, false
-	}
-	brace := seg.Start + open
-	if c.inVerbatim(n, brace) {
-		return ir.Attrs{}, 0, false
-	}
-	cut = open
-	for cut > 0 && (line[cut-1] == ' ' || line[cut-1] == '\t') {
-		cut--
-	}
-	return a, seg.Start + cut, true
+// attrsNode is the trailing attribute set of a heading or table caption. It
+// is always the last child of its block.
+type attrsNode struct {
+	ast.BaseInline
+	attrs ir.Attrs
 }
 
-// inVerbatim reports whether byte offset off lies inside a code span or
-// inline math among the inline descendants of n.
-func (c *converter) inVerbatim(n ast.Node, off int) bool {
-	for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
-		switch ch.(type) {
-		case *ast.CodeSpan, *mathInlineNode:
-			if off >= c.inlineStart(ch) && off < c.inlineEnd(ch) {
-				return true
-			}
-			continue
-		}
-		if c.inVerbatim(ch, off) {
-			return true
+func (n *attrsNode) Kind() ast.NodeKind { return kindAttrs }
+
+func (n *attrsNode) Dump(source []byte, level int) { ast.DumpHelper(n, source, level, nil, nil) }
+
+// attrsParser reads a trailing attribute set together with the inline
+// content, so that nothing inside the set is read as content. goldmark does
+// not call it for an escaped `{`, nor inside inline code or math; the source
+// then stays literal text.
+type attrsParser struct{}
+
+func (attrsParser) Trigger() []byte { return []byte{'{'} }
+
+func (attrsParser) Parse(parent ast.Node, block text.Reader, _ parser.Context) ast.Node {
+	line, _ := block.PeekLine()
+	a, ok := trailingAttrs(parent, line)
+	if !ok {
+		return nil
+	}
+	// The whitespace before the set is not content either.
+	if t, ok := parent.LastChild().(*ast.Text); ok {
+		v := bytes.TrimRight(t.Segment.Value(block.Source()), " \t")
+		t.Segment = t.Segment.WithStop(t.Segment.Start + len(v))
+		if len(v) == 0 {
+			parent.RemoveChild(parent, t)
 		}
 	}
-	return false
+	block.Advance(len(line))
+	return &attrsNode{attrs: a}
+}
+
+// trailingAttrs parses rest, the rest of a line of block n, as the trailing
+// attribute set of n (doc 03, Attributes). ok is false if it is not a
+// well-formed set or n does not take one.
+func trailingAttrs(n ast.Node, rest []byte) (a ir.Attrs, ok bool) {
+	switch n := n.(type) {
+	case *ast.Heading:
+	case *captionLineNode:
+		if !n.ofTable() {
+			return ir.Attrs{}, false
+		}
+	default:
+		return ir.Attrs{}, false
+	}
+	return ParseAttrs(string(bytes.TrimRight(rest, mathSpace)))
+}
+
+// blockAttrs returns the trailing attribute set of block n, if it has one.
+func blockAttrs(n ast.Node) ir.Attrs {
+	if set, ok := n.LastChild().(*attrsNode); ok {
+		return set.attrs
+	}
+	return ir.Attrs{}
 }

@@ -321,11 +321,15 @@ func TestDirectiveNames(t *testing.T) {
 	checkDirectiveErrors(t, unknown)
 
 	var text []divCase
-	for _, src := range []string{"{1}", "{2page}", "{_toc}", "{-toc}", "{a, b}", "\\{toc}", "\\{foo}"} {
+	for _, src := range []string{"{1}", "{2page}", "{-toc}", "{a, b}", "\\{toc}", "\\{foo}"} {
 		text = append(text, divCase{"text " + src, src + "\n", lines(
 			"Document", "  Paragraph", `    Text "`+strings.TrimPrefix(src, "\\")+`"`)})
 	}
 	checkDivs(t, text)
+	// The line is text, so its emphasis marker is read (doc 03).
+	checkMathErrors(t, []mathErrCase{
+		{"text {_toc}", "{_toc}\n", docOf(pText("{_toc}")), at(codeEmphasis, "1:2")},
+	})
 }
 
 // Spaces and tabs around the directive, just inside the braces and between

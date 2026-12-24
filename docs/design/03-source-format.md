@@ -14,9 +14,9 @@ A lone carriage return (not followed by a line feed) is not a line end; it is an
 - INV-SRC-4: The list marker character in source (`1.` vs `1)`, `-` vs `*` vs `+`) has no meaning. Two lists of the same kind (ordered or bullet) that are adjacent siblings, with no other block between them, are one list. The later items continue its numbering, and their typed numbers are ignored, exactly as within one list. An ordered list and a bullet list stay separate; configuration decides rendering. Tight and loose lists (blank lines between items) are not distinguished: the IR does not record it and it never changes rendering; spacing comes from the styles.
 - INV-SRC-5: Text is never interpreted as Typst markup. Only math content and explicit raw Typst blocks reach Typst unescaped.
 - INV-SRC-8: Leading whitespace before a block marker (`-`, `*`, `+`, `N.`, `N)`, `#`, `>`, a code fence, a div fence `:::`, a block directive `{name}`, display math `$$`, a figure `![`, a table row `|`, a table caption `:` followed by whitespace or the line end, a footnote definition `[^...]:`) is not significant: the marker opens its block at any indentation. An indented list marker interrupts a paragraph like an unindented one (`para` then `    - a` opens a list, no lazy continuation); as in CommonMark, an ordered marker other than 1 (`2. a`) or an empty item does not interrupt a paragraph. Exception: in a line of three or more `*`, or three or more `-`, separated by spaces or tabs (`* * *`), the characters are literal text, not list markers (see CommonMark constructs not in the dialect). A line of only backticks or tildes (the character of the opening fence), at least as long as the opening fence, closes a code block at any indentation. From each content line of a fenced block, ordinary code and raw Typst alike, as many columns of leading whitespace are removed as the opening fence has inside its container. A TAB counts to the next tab stop, and a partly removed TAB leaves spaces; a line with less indentation loses all of it. Whitespace decides only containment (CommonMark: a line belongs to a list item when it is indented at least to the item's content column). A block other than a paragraph never gets the first-line-indent flag.
-- INV-SRC-9: The markers below always form their element or are an error; they are never printed silently as text. A backslash before the first character makes the marker literal. Inside a code block or display math, both forms are content. Inside inline code or inline math, the running-text forms are content. A line-start form always starts its block, even if inline code or math is open on the line before: blocks are read before inline content, so the open `$` or backtick stays literal text.
+- INV-SRC-9: The markers below always form their element or are an error; they are never printed silently as text. A backslash before the first character makes the marker literal; an emphasis marker needs a backslash before each of its characters. Inside a code block or display math, both forms are content. Inside inline code or inline math, the running-text forms are content. A line-start form always starts its block, even if inline code or math is open on the line before: blocks are read before inline content, so the open `$` or backtick stays literal text.
   - At the start of a line, after optional whitespace: `![`, `|`, `[^...]:`, and `:` followed by whitespace or the line end.
-  - In running text: `![`, `[^`, `[@`, `{@`.
+  - In running text: `![`, `[^`, `[@`, `{@`, and emphasis markers. An emphasis marker is a run of `*` or a run of `_` that can open or close emphasis; a run that can do neither is not a marker but literal text (see Emphasis markers).
   - `![^` and `![@` are not images: the `!` is text, and the footnote or citation follows. A line that starts with `![^` or `![@` is paragraph text.
 
 ### Reading the INV-SRC-9 markers
@@ -24,6 +24,31 @@ A lone carriage return (not followed by a line feed) is not a line end; it is an
 - The line-start forms interrupt a paragraph and are never lazy continuation lines. No blank line is needed before them, and they open directly after a container marker (`- | a |`), including `[^...]:` (see Footnotes). Containment follows INV-SRC-8.
 - Inline code, math, footnote references, citations and cross-references are read before emphasis. Whichever opens first, reading left to right, wins.
 - An invalid inline `![`, `[^`, `[@` or `{@` is reported at its first character. Those characters stay in the IR as literal text, and reading continues after them.
+
+### Emphasis markers
+
+- A run is one or more adjacent `*`, or one or more adjacent `_`, without a backslash before them. The CommonMark flanking rules decide whether it can open or close emphasis, and the CommonMark rules pair the runs.
+- A run that can open or close emphasis, but has characters left without a partner in its block, is the error `E-SRC-EMPHASIS` (INV-SRC-9). There are no exceptions, for example for `*` between digits or `_` in a URL. A run that can do neither is literal text.
+- A marker cannot be closed in another block. Each table cell, caption and footnote definition counts as a block of its own here.
+
+| Source | Result |
+|---|---|
+| `*a`, `**a`, `_a`, `__a`, `*args`, `_name` | error at column 1 |
+| `a*`, `a**`, `5*3` | error at column 2 |
+| `https://x.org/_a` | error at column 15 |
+| `**a*` | error at column 1, for one `*`; the rest is italic `a` |
+| `*a**` | error at column 4, for one `*`; the rest is italic `a` |
+| `5 * 3`, a lone `*` or `**` between spaces, `** a **` | literal |
+| `a_b`, `snake__case`, `snake__case__name` | literal |
+| `***`, `* * *`, `** *` on a line of their own | literal (see CommonMark constructs not in the dialect) |
+
+- Position: the first character left without a partner, also for a closing marker. At most one error is reported per run.
+- Message: `emphasis marker "<characters>" has no partner in this block`, where `<characters>` are only the characters left without a partner (`*` for `**a*`).
+- Hint, always the same: `add the matching marker, or write a backslash before each character for literal text`.
+- The characters left without a partner stay in the IR as literal text, and reading continues.
+- `\*` and `\_` are literal, so a literal `**` is written `\*\*`. In `\**a` the second `*` is still a marker, and an error.
+- The characters of a valid attribute set are not content: they are never emphasis markers and cannot close one (`# T {#sec:a_}` has no error).
+- Where another rule calls source that is not recognised as a construct literal or ordinary text, its emphasis markers are still read: `<https://x.org/_a>` and `# T {#sec:_a b}` give `E-SRC-EMPHASIS`. The exception is a figure line that cannot be read (see Figures).
 
 ### CommonMark constructs not in the dialect
 
@@ -55,7 +80,7 @@ YAML block at the top of the first content file: `title`, `subtitle`, `author` (
 | Element | Syntax | Notes |
 |---|---|---|
 | Headings | `#` to `######` | Numbers are generated, never typed. Optional label: `# Title {#sec:intro}` |
-| Emphasis | `*it*`, `**bold**`, `__underline__` | `__x__` is underline in this dialect (not bold) |
+| Emphasis | `*it*` or `_it_`, `**bold**`, `__underline__` | `*it*` and `_it_` are equal; `__x__` is underline in this dialect (not bold). The forms can be nested. A marker without a partner is an error (see Emphasis markers) |
 | Inline code | `` `x` ``, ` `` x `` ` | verbatim text: no emphasis, math, attributes, escapes or entities inside. As in CommonMark, one space is stripped at each end when both are present (and the content is not only spaces), and line endings become spaces. Style: doc 04 |
 | Lists | `-`, `*`, `1.`, `1)` | nesting by structure |
 | Math | `$x$`, `$$ x $$` | Typst syntax, see doc 07 |
@@ -71,7 +96,7 @@ A fenced code block still open at the end of its container or content file is `E
 
 ## Attributes
 
-Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. No item may start with `@`. A repeated `-` (`{- -}`) is allowed and means the same as one. On a heading, a malformed set (`{#}`, `{.}`, `{#sec:a word}`) or a set with two ids (`{#a #b}`) is not an attribute set and stays literal text without an error. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). After display math or a figure, anything other than one attribute set is also an error (see Math capture rules, Figures). Figures and table captions accept only some of the items. A `{...}` that starts with `{@` is never an attribute set (see Cross-references).
+Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. No item may start with `@`. A repeated `-` (`{- -}`) is allowed and means the same as one. On a heading, a malformed set (`{#}`, `{.}`, `{#sec:a word}`) or a set with two ids (`{#a #b}`) is not an attribute set and stays literal text without an error for the set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). After display math or a figure, anything other than one attribute set is also an error (see Math capture rules, Figures). Figures and table captions accept only some of the items. A `{...}` that starts with `{@` is never an attribute set (see Cross-references).
 
 ## Block directives
 

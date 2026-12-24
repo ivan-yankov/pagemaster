@@ -27,9 +27,12 @@ func TestTable(t *testing.T) {
 		{"row like a delimiter row", "| a |\n|---|\n|---|", docOf(node("Table {}", row("a"), row("---")))},
 		{"inline content", "| *a* | [@k] {@eq:x} |\n|---|---|", docOf(node("Table {}", rowOf(
 			node("Emphasis", txt("a")), joinNodes(node(`Citation ["k"]`), txt(" "), node(`Ref "eq:x"`)))))},
-		{"emphasis stays in its cell", "| *a | b* |\n|---|---|", docOf(node("Table {}", row("*a", "b*")))},
 		{"block markers are text", "| # a | - b | $$ |\n|---|---|---|", docOf(node("Table {}", row("# a", "- b", "$$")))},
 		{"attribute set is text", "| a {-} |\n|---|", docOf(node("Table {}", row("a {-}")))},
+	})
+	checkMathErrors(t, []mathErrCase{
+		{"emphasis stays in its cell", "| *a | b* |\n|---|---|", docOf(node("Table {}", row("*a", "b*"))),
+			[]string{codeEmphasis + "@1:3", codeEmphasis + "@1:9"}},
 	})
 }
 

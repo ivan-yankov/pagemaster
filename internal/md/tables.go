@@ -214,8 +214,7 @@ func (c *converter) tableRow(n *tableRowNode) *ir.TableRow {
 	return r
 }
 
-// captionLineNode is a line that starts with `:` and whitespace. Whether it
-// belongs to a table is decided at conversion.
+// captionLineNode is a line that starts with `:` and whitespace.
 type captionLineNode struct {
 	ast.BaseBlock
 	// lead is the colon and the whitespace after it.
@@ -225,6 +224,22 @@ type captionLineNode struct {
 func (n *captionLineNode) Kind() ast.NodeKind { return kindCaption }
 
 func (n *captionLineNode) Dump(source []byte, level int) { ast.DumpHelper(n, source, level, nil, nil) }
+
+// ofTable reports whether n is the caption of the table before it. Only
+// blocks without an IR node may stand between them. It is valid when all
+// blocks are read, so also in the inline parsers.
+func (n *captionLineNode) ofTable() bool {
+	for prev := n.PreviousSibling(); prev != nil; prev = prev.PreviousSibling() {
+		switch prev.(type) {
+		case *footnoteDefNode, *divCloseNode:
+			continue
+		case *tableNode:
+			return true
+		}
+		return false
+	}
+	return false
+}
 
 // captionParser is the block parser of table caption lines.
 type captionParser struct{}
@@ -259,18 +274,14 @@ func (c *converter) caption(n *captionLineNode, t *ir.Table) {
 		c.addError(pos, CodeTable, "empty table caption", hint+", or remove the line")
 		return
 	}
-	if a, cut, ok := c.trailingAttrs(n); ok {
-		c.stop = cut
-		if fault := attrsFault(a); fault != "" {
-			c.addError(pos, CodeTable, "invalid table caption: "+fault, hint+`; only "#tbl:name" and "-" are allowed`)
-		} else {
-			t.Attrs = a
-		}
+	if a := blockAttrs(n); attrsFault(a) != "" {
+		c.addError(pos, CodeTable, "invalid table caption: "+attrsFault(a), hint+`; only "#tbl:name" and "-" are allowed`)
+	} else {
+		t.Attrs = a
 	}
 	if kids := c.inlines(n); len(kids) > 0 {
 		t.Caption = &ir.Caption{Pos: pos, Children: kids}
 	}
-	c.stop = -1
 }
 
 // looseCaption converts a caption line without a table to a paragraph.

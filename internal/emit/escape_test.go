@@ -42,6 +42,58 @@ func TestINV_BE_1(t *testing.T) {
 	checkRoundTrip(t, emitDoc(t, doc, resolved(t, config.Layer{}), &resolve.Result{}), want)
 }
 
+// The same for emphasized text, at every nesting level: neither the text nor
+// what follows an emphasized part changes its meaning, and the emphasis covers
+// exactly its own text.
+func TestINV_BE_1_Emphasis(t *testing.T) {
+	const paragraphs = 1500
+	rnd := rand.New(rand.NewSource(52))
+	doc := &ir.Document{Pos: ir.Pos{File: "main.md", Line: 1, Col: 1}}
+	var want []string
+	for i := 0; i < paragraphs; i++ {
+		pos := ir.Pos{File: "main.md", Line: 1 + 10*i, Col: 1}
+		g := emphasisGenerator{rnd: rnd, pos: pos}
+		doc.Children = append(doc.Children, &ir.Paragraph{Pos: pos, Children: g.nodes(0, 0)})
+		want = append(want, g.want.String())
+	}
+	checkRoundTrip(t, emitDoc(t, doc, resolved(t, config.Layer{}), &resolve.Result{}), want)
+}
+
+// emphasisGenerator makes random inline content with emphasis nested up to
+// three levels deep, and the text it must print.
+type emphasisGenerator struct {
+	rnd  *rand.Rand
+	pos  ir.Pos
+	want styledWriter
+}
+
+func (g *emphasisGenerator) nodes(depth int, st emphasis) []ir.Node {
+	var out []ir.Node
+	for n := 1 + g.rnd.Intn(3); n > 0; n-- {
+		kind := g.rnd.Intn(6)
+		if depth == 3 || kind > 2 {
+			text := randomText(g.rnd)
+			// White space at an edge, but never two runs next to each other:
+			// which emphasis their one space has does not matter.
+			if g.want.b.Len() > 0 && !g.want.space && g.rnd.Intn(4) == 0 {
+				text = []string{" ", "\n"}[g.rnd.Intn(2)] + text
+			}
+			out = append(out, &ir.Text{Pos: g.pos, Value: text})
+			g.want.writeString(text, st)
+			continue
+		}
+		switch kind {
+		case 0:
+			out = append(out, &ir.Emphasis{Pos: g.pos, Children: g.nodes(depth+1, st|italic)})
+		case 1:
+			out = append(out, &ir.Strong{Pos: g.pos, Children: g.nodes(depth+1, st|bold)})
+		default:
+			out = append(out, &ir.Underline{Pos: g.pos, Children: g.nodes(depth+1, st|underlined)})
+		}
+	}
+	return out
+}
+
 // markupTokens are pieces of text that mean something in Typst markup.
 var markupTokens = []string{
 	"= ", "== ", "- ", "+ ", "/ ", "1. ", "12.", "\n", "\n", " ", " ", "\t",
@@ -106,7 +158,7 @@ func TestINV_SRC_5(t *testing.T) {
 		{name: "heading marker and no-break space", src: "=\u00a0not a heading"},
 		{name: "term", src: "/ term: text"},
 		{name: "minus and dashes", src: "a -5 -- b --- c -? d..."},
-		{name: "comments", src: "a // b /* c */ d"},
+		{name: "comments", src: `a // b /\* c \*/ d`, want: "a // b /* c */ d"},
 		{name: "address", src: "see https://example.org/a//b now"},
 		{name: "label and reference", src: "a &lt;lbl> @lbl", want: "a <lbl> @lbl"},
 		{name: "dollar signs", src: "from $5 to $6"},

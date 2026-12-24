@@ -99,15 +99,16 @@ func parse(src []byte, file string) (doc *ir.Document, dropped []ir.Node, errs c
 	st := &state{blockPos: map[ast.Node]int{}, fences: map[ast.Node]*fence{}, codeSpans: map[ast.Node]codeSpan{}}
 	p := newParser(st)
 	root := p.Parse(text.NewReader(src))
-	c := &converter{src: src, file: file, lines: lineStarts(src), st: st, stop: -1}
+	c := &converter{src: src, file: file, lines: lineStarts(src), st: st}
 	doc = &ir.Document{Pos: ir.Pos{File: file, Line: 1, Col: 1}}
 	doc.Children = c.blocks(root)
 	c.matchFootnotes()
+	c.unpairedMarkers()
 	return doc, c.dropped, c.errs
 }
 
-// state is filled by the block parser wrappers and the code span parser
-// during one parse.
+// state is filled by the block parser wrappers and the inline parsers during
+// one parse.
 type state struct {
 	// blockPos is the byte offset of the first non-whitespace character
 	// of the line where a block was opened (its marker, `>` or fence).
@@ -116,6 +117,9 @@ type state struct {
 	fences map[ast.Node]*fence
 	// codeSpans has an entry for every code span.
 	codeSpans map[ast.Node]codeSpan
+	// markers are the emphasis markers: the runs of `*` or `_` that can
+	// open or close emphasis.
+	markers []*parser.Delimiter
 }
 
 // blockKind selects how a wrapped goldmark block parser treats leading
@@ -152,7 +156,9 @@ const (
 //   - code spans give ir.Code (doc 03, Elements: Inline code);
 //   - math is captured before emphasis (INV-SRC-7);
 //   - figures, tables, footnotes, citations and cross-references have their
-//     own parsers (INV-SRC-9), not the goldmark ones.
+//     own parsers (INV-SRC-9), not the goldmark ones;
+//   - a trailing attribute set is read before emphasis is paired;
+//   - emphasis markers without a partner are recorded (INV-SRC-9).
 func newParser(st *state) parser.Parser {
 	wrap := func(bp parser.BlockParser, prio int, kind blockKind) util.PrioritizedValue {
 		return util.Prioritized(&trackingParser{BlockParser: bp, st: st, kind: kind}, prio)
@@ -179,7 +185,8 @@ func newParser(st *state) parser.Parser {
 			util.Prioritized(imageInlineParser{}, 300),
 			util.Prioritized(bracketInlineParser{}, 310),
 			util.Prioritized(refInlineParser{}, 320),
-			util.Prioritized(parser.NewEmphasisParser(), 500),
+			util.Prioritized(attrsParser{}, 330),
+			util.Prioritized(&emphasisParser{st: st}, 500),
 		),
 	)
 }
@@ -413,11 +420,7 @@ type converter struct {
 	file  string
 	lines []int // byte offset of the start of each line
 	st    *state
-	// stop, when not negative, is the byte offset where inline text is
-	// cut: the start of a trailing attribute set and the whitespace
-	// before it.
-	stop int
-	errs config.Errors
+	errs  config.Errors
 	// defs and refs are the footnote definitions and references read so
 	// far; inDef is set while the content of a definition is converted.
 	defs  []*footnoteDef
@@ -462,14 +465,12 @@ func (c *converter) blocks(n ast.Node) []ir.Node {
 	// Nodes without an IR block, such as footnote definitions, do not
 	// separate them.
 	var table *ir.Table
-	captioned := false
 	for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
 		if line, ok := ch.(*captionLineNode); ok {
-			if table != nil && !captioned {
+			if line.ofTable() {
 				c.caption(line, table)
-				captioned = true
 			} else {
-				out = append(out, c.looseCaption(line, captioned))
+				out = append(out, c.looseCaption(line, table != nil))
 			}
 			continue
 		}
@@ -478,7 +479,6 @@ func (c *converter) blocks(n ast.Node) []ir.Node {
 			continue
 		}
 		table, _ = b.(*ir.Table)
-		captioned = false
 		out = appendBlock(out, b)
 	}
 	return out
@@ -505,14 +505,7 @@ func (c *converter) block(n ast.Node) ir.Node {
 		}
 		return &ir.Paragraph{Pos: c.pos(off), Indent: c.indent(off), Children: c.inlines(n)}
 	case *ast.Heading:
-		h := &ir.Heading{Pos: c.pos(c.blockPos(n)), Level: n.Level}
-		if a, cut, ok := c.trailingAttrs(n); ok {
-			h.Attrs = a
-			c.stop = cut
-		}
-		h.Children = c.inlines(n)
-		c.stop = -1
-		return h
+		return &ir.Heading{Pos: c.pos(c.blockPos(n)), Level: n.Level, Attrs: blockAttrs(n), Children: c.inlines(n)}
 	case *ast.List:
 		l := &ir.List{Pos: c.pos(c.blockPos(n)), Ordered: n.IsOrdered(), Children: c.blocks(n)}
 		if l.Ordered {
@@ -599,22 +592,9 @@ func (c *converter) inlines(n ast.Node) []ir.Node {
 }
 
 func (c *converter) inline(n ast.Node) []ir.Node {
-	// Any inline node that starts inside the trailing attribute set
-	// belongs to it, not to the content; text that spans its start is cut
-	// below.
-	if c.stop >= 0 && c.inlineStart(n) >= c.stop {
-		return nil
-	}
 	switch n := n.(type) {
 	case *ast.Text:
-		seg := n.Segment
-		if c.stop >= 0 && seg.Stop > c.stop {
-			if seg.Start >= c.stop {
-				return nil
-			}
-			seg = seg.WithStop(c.stop)
-		}
-		v := literal(seg.Value(c.src))
+		v := literal(n.Segment.Value(c.src))
 		if n.SoftLineBreak() || n.HardLineBreak() {
 			v += "\n"
 		}
@@ -627,6 +607,8 @@ func (c *converter) inline(n ast.Node) []ir.Node {
 			c.addError(c.pos(n.start), CodeMathDelimiter, fault.message, fault.hint)
 		}
 		return []ir.Node{&ir.MathInline{Pos: c.pos(n.start), Source: string(n.body)}}
+	case *attrsNode:
+		return nil // see blockAttrs
 	case *badMarkerNode:
 		return []ir.Node{c.badMarker(n)}
 	case *footnoteRefNode:
