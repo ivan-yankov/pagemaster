@@ -1,0 +1,34 @@
+Ubuntu
+  ├ /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf
+  │   Style: Normal, Weight: 400, Stretch: 100%
+  ├ /usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf
+  │   Style: Normal, Weight: 700, Stretch: 100%
+  ├ /usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf
+  │   Style: Normal, Weight: 400, Stretch: 100%
+  └ /usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf
+      Style: Normal, Weight: 250, Stretch: 100%
+
+Abyssinica SIL
+  └ /usr/share/fonts/truetype/abyssinica/AbyssinicaSIL-Regular.ttf
+      Style: Normal, Weight: 400, Stretch: 100%
+
+DejaVu Sans
+  ├ /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+  │   Style: Normal, Weight: 400, Stretch: 100%
+  ├ /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf
+  │   Style: Normal, Weight: 700, Stretch: 87.5%
+  └ /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf
+      Style: Normal, Weight: 400, Stretch: 87.5%
+
+New Computer Modern Math
+  ├ (Embedded)
+  │   Style: Normal, Weight: 700, Stretch: 100%
+  ├ (Embedded)
+  │   Style: Normal, Weight: 450, Stretch: 100%
+  └ (Embedded)
+      Style: Normal, Weight: 400, Stretch: 100%
+
+aakar
+  └ fonts/my fonts/aakar medium.ttf
+      Style: Normal, Weight: 500, Stretch: 100%
+

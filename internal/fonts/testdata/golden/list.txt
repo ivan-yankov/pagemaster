@@ -1,0 +1,17 @@
+aakar
+  normal 500 100% fonts/my fonts/aakar medium.ttf
+Abyssinica SIL
+  normal 400 100% /usr/share/fonts/truetype/abyssinica/AbyssinicaSIL-Regular.ttf
+DejaVu Sans
+  normal 400 87.5% /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf
+  normal 400 100% /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+  normal 700 87.5% /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf
+New Computer Modern Math
+  normal 400 100% (embedded)
+  normal 450 100% (embedded)
+  normal 700 100% (embedded)
+Ubuntu
+  normal 250 100% /usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf
+  normal 400 100% /usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf
+  normal 400 100% /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf
+  normal 700 100% /usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf

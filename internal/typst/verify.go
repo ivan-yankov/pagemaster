@@ -1,6 +1,7 @@
 package typst
 
 import (
+	"context"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -10,9 +11,18 @@ import (
 // mismatch is returned as a warning with CodeVersionWarning. A binary whose
 // version cannot be read is always an error.
 func Verify(bin string, allowMismatch bool) (warning *EnvError, err error) {
-	out, err := exec.Command(bin, "--version").Output()
+	return verify(context.Background(), bin, allowMismatch)
+}
+
+// verify is Verify with a context that stops the version check.
+func verify(ctx context.Context, bin string, allowMismatch bool) (warning *EnvError, err error) {
+	cmd := exec.CommandContext(ctx, bin, "--version")
+	cmd.WaitDelay = childWaitDelay
+	out, err := cmd.Output()
 	if err != nil {
-		return nil, wrongVersion(fmt.Sprintf("cannot read the version of %s: %v", bin, err))
+		unreadable := wrongVersion(fmt.Sprintf("cannot read the version of %s: %v", bin, err))
+		unreadable.cause = err
+		return nil, unreadable
 	}
 	fields := strings.Fields(string(out))
 	if len(fields) < 2 {

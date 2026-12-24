@@ -49,40 +49,57 @@ func Compile(bin string, opts CompileOptions) (warnings []Diagnostic, err error)
 	if err != nil {
 		return nil, fmt.Errorf("typst: project root: %w", err)
 	}
-	cmd := exec.Command(bin, compileArgs(root, opts)...)
+	_, stderr, err := run(bin, root, compileArgs(root, opts))
+	if err != nil {
+		return nil, err
+	}
+	return ParseDiagnostics(stderr), nil
+}
+
+// run runs Typst in root without the TYPST_* variables. A non-zero exit gives
+// a *CompileError.
+func run(bin, root string, args []string) (stdout, stderr string, err error) {
+	cmd := exec.Command(bin, args...)
 	cmd.Dir = root
 	cmd.Env = withoutTypstVars(cmd.Environ())
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
+	var outBuf, errBuf bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &outBuf, &errBuf
 
 	err = cmd.Run()
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {
-		return nil, &CompileError{
+		return "", "", &CompileError{
 			ExitCode:    exit.ExitCode(),
-			Diagnostics: ParseDiagnostics(stderr.String()),
-			Stderr:      stderr.String(),
+			Diagnostics: ParseDiagnostics(errBuf.String()),
+			Stderr:      errBuf.String(),
 		}
 	}
 	if err != nil {
-		return nil, fmt.Errorf("typst: cannot run %s: %w", bin, err)
+		return "", "", fmt.Errorf("typst: cannot run %s: %w", bin, err)
 	}
-	return ParseDiagnostics(stderr.String()), nil
+	return outBuf.String(), errBuf.String(), nil
 }
 
 // compileArgs builds the command line of doc 08, "Running Typst".
 func compileArgs(root string, opts CompileOptions) []string {
 	args := []string{"--color", "never", "compile", "--root", root, "--creation-timestamp", creationTimestamp}
-	for _, p := range opts.FontPaths {
-		args = append(args, "--font-path", p)
-	}
-	if opts.IgnoreSystemFonts {
-		args = append(args, "--ignore-system-fonts")
-	}
+	args = append(args, fontArgs(opts.FontPaths, opts.IgnoreSystemFonts)...)
 	if opts.PDFStandard != "" {
 		args = append(args, "--pdf-standard", opts.PDFStandard)
 	}
 	return append(args, opts.Input, opts.Output)
+}
+
+// fontArgs builds the font flags, which decide the fonts that Typst sees.
+func fontArgs(paths []string, ignoreSystem bool) []string {
+	var args []string
+	for _, p := range paths {
+		args = append(args, "--font-path", p)
+	}
+	if ignoreSystem {
+		args = append(args, "--ignore-system-fonts")
+	}
+	return args
 }
 
 // withoutTypstVars drops the TYPST_* variables: Typst reads options from them,

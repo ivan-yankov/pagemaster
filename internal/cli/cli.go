@@ -7,6 +7,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+
+	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
 
 // Exit codes, fixed by doc 09.
@@ -14,7 +16,7 @@ const (
 	ExitOK       = 0 // success
 	ExitUser     = 1 // user or document errors
 	ExitUsage    = 2 // usage error
-	ExitEnv      = 3 // environment error (Typst missing or wrong version)
+	ExitEnv      = 3 // environment error (Typst missing, wrong version or not installed by setup)
 	ExitInternal = 4 // internal error
 )
 
@@ -24,6 +26,7 @@ type env struct {
 	stdout  io.Writer
 	stderr  io.Writer
 	version string
+	release typst.Release // installed by `pgm setup typst`
 }
 
 // command is one subcommand. run receives the arguments after the
@@ -40,6 +43,9 @@ func commands() []command {
 	return []command{
 		{name: "build", summary: "check the project and compile it to a PDF in build/", run: runBuild},
 		{name: "check", summary: "validate the configuration, labels, references and citations; no Typst needed", run: runCheck},
+		{name: "fonts", summary: "list the fonts visible to the build and report missing families", run: runFonts},
+		{name: "doctor", summary: "report the Typst version, the font directories and the platform", run: doctor},
+		{name: "setup", summary: "\"pgm setup typst\" installs the pinned Typst version", run: runSetup},
 		{name: "version", summary: "print the pgm version and the pinned Typst version", run: runVersion},
 		{name: "help", summary: "print this help", run: runHelp},
 	}
@@ -48,14 +54,17 @@ func commands() []command {
 // Run executes pgm with args (program name excluded) and returns the
 // process exit code. toolVersion is the pgm build version.
 func Run(args []string, stdout, stderr io.Writer, toolVersion string) int {
-	e := env{stdout: stdout, stderr: stderr, version: toolVersion}
+	return dispatch(env{stdout: stdout, stderr: stderr, version: toolVersion, release: typst.PinnedRelease()}, args)
+}
 
+// dispatch runs the command named in args with the dependencies in e.
+func dispatch(e env, args []string) int {
 	fs := flag.NewFlagSet("pgm", flag.ContinueOnError)
 	// Errors and usage are printed by us so the text is stable (INV-CLI-2).
 	fs.SetOutput(io.Discard)
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
-			writeUsage(stdout)
+			writeUsage(e.stdout)
 			return ExitOK
 		}
 		return usageError(e, err.Error())
@@ -72,6 +81,21 @@ func Run(args []string, stdout, stderr io.Writer, toolVersion string) int {
 		}
 	}
 	return usageError(e, fmt.Sprintf("unknown command %q", name))
+}
+
+// parseFlags parses the flags of a command. done is true when the command must
+// end with the exit code: after -h or a usage error.
+func parseFlags(e env, fs *flag.FlagSet, usage string, args []string) (code int, done bool) {
+	fs.SetOutput(io.Discard)
+	err := fs.Parse(args)
+	if errors.Is(err, flag.ErrHelp) {
+		fmt.Fprintln(e.stdout, usage)
+		return ExitOK, true
+	}
+	if err != nil {
+		return usageError(e, fs.Name()+": "+err.Error()), true
+	}
+	return ExitOK, false
 }
 
 // usageError reports a usage problem followed by the usage text on stderr.

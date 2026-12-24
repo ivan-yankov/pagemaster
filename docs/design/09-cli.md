@@ -8,17 +8,46 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 | `pgm add chapter\|appendix <slug>` | optional: add a content file and register it in `pgm.yml` (doc 11) |
 | `pgm build [dir]` | validate, emit, compile to PDF |
 | `pgm check [--strict] [dir]` | validate config, locale (doc 10), labels, refs, citations; no Typst needed |
-| `pgm fonts [dir]` | list fonts visible to the build; report missing families |
-| `pgm doctor` | report Typst presence/version, fonts dirs, platform |
+| `pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]` | list fonts visible to the build; report missing families |
+| `pgm doctor [--typst-path <file>]` | report Typst presence/version, fonts dirs, platform |
 | `pgm version` | version, pinned Typst version |
-| `pgm setup typst` | download pinned Typst (backlog task 036) |
+| `pgm setup typst` | install the pinned Typst (doc 08, Installing Typst) |
 | `pgm watch` | optional, future (FW-09) |
 
 Common flags: `--strict`, `--verbose`, `--typst-path`, `--out`, `--keep-build`.
 
-`pgm build` also takes `--allow-typst-mismatch` (development only): a wrong Typst version is the warning `W-TYPST-VERSION` instead of an error (doc 08).
+`pgm build` and `pgm fonts` also take `--allow-typst-mismatch` (development only): a wrong Typst version is the warning `W-TYPST-VERSION` instead of an error (doc 08).
 
 The flags of `pgm check` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
+
+## Environment commands
+
+For every command here, `-h` prints the usage of the command and exits 0, as for the other commands.
+
+`pgm setup typst` takes no flags except `-h`, not even the common ones; a missing or different argument is a usage error (exit 2). Steps and errors: doc 08, Installing Typst.
+
+`pgm fonts`: config errors exit 1 before Typst is located; Typst problems exit 3. If `typst fonts` fails, the exit code is 1 with `E-TYPST-COMPILE`, as for every failed Typst run; if its output cannot be parsed, that is an internal error (exit 4). Content files are not parsed. Missing families give exit 0, because warnings do not fail. Output: doc 10, Fonts.
+
+`pgm doctor` takes no directory argument. The report goes to stdout in a fixed order:
+
+```text
+pgm: 0.1.0
+platform: linux/amd64
+pgm home: /home/u/.pgm
+typst: 0.15.1 (/home/u/.pgm/bin/typst)
+font dir: fonts (found)
+```
+
+- Only `E-TYPST-MISSING` and `E-TYPST-VERSION` are problems (exit 3): the line becomes `typst: not usable`, the diagnostic goes to stderr and the remaining lines are still printed.
+- `pgm home: not set` when no home directory is known (doc 08).
+- One `font dir:` line per `fonts.paths` entry, in configured order, with `(found)` or `(not found)`; an entry that is not a directory (e.g. a file) counts as `(not found)`. This is information only: a missing directory is no error (doc 04).
+- `pgm.yml` is read from the current directory. When there are no directories to list, one line replaces the `font dir:` lines:
+
+  | Case | Line |
+  |---|---|
+  | no `pgm.yml` | `font dirs: no project in this directory` |
+  | config errors (not printed, exit code unchanged) | `font dirs: not checked, run "pgm check"` |
+  | empty `fonts.paths` | `font dirs: none` |
 
 ## Error format
 
@@ -37,7 +66,7 @@ For errors on merged styles the file path identifies the layer (D-39); which key
 | local template | `templates/<name>/styles.yml` |
 | embedded template, including `base` | `(built-in)/templates/<name>/styles.yml`, e.g. `(built-in)/templates/base/styles.yml` |
 
-Exit codes: 0 success; 1 user/document errors, including every failed Typst run (doc 08); 2 usage error; 3 environment error (Typst missing or wrong version); 4 internal error, including a Typst process that cannot be started after the version check.
+Exit codes: 0 success; 1 user/document errors, including every failed Typst run (doc 08); 2 usage error; 3 environment error (Typst missing or wrong version, or a failed `pgm setup typst`); 4 internal error, including a Typst process that cannot be started after the version check.
 
 - INV-CLI-1: `check` never invokes Typst.
 - INV-CLI-2: Output is deterministic: same inputs give same messages in same order.

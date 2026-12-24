@@ -14,19 +14,30 @@ const (
 	CodeVersionWarning = "W-TYPST-VERSION"
 )
 
-// installHint is shown with every EnvError.
+const releasePage = "https://github.com/typst/typst/releases/tag/v" + PinnedTypstVersion
+
+// installHint is shown when Typst is missing or has the wrong version.
 const installHint = "install Typst " + PinnedTypstVersion +
-	" from https://github.com/typst/typst/releases/tag/v" + PinnedTypstVersion +
-	" and put it in PATH or $PGM_HOME/bin, or name it with --typst-path"
+	" with `pgm setup typst`, or from " + releasePage +
+	" and put it in PATH, or name it with --typst-path"
+
+// manualHint is for the errors of `pgm setup typst`, which must not suggest
+// the command that failed.
+const manualHint = "install Typst " + PinnedTypstVersion + " manually from " + releasePage +
+	" and put it in PATH, or name it with --typst-path"
 
 // EnvError is a problem of the environment, not of the document: Typst is
-// missing or has the wrong version. Returned as an error, the CLI maps it to
+// missing, has the wrong version or cannot be installed. Returned as an error, the CLI maps it to
 // exit code 3 (doc 09); Verify can also return it as a warning.
 type EnvError struct {
 	Code    string
 	Message string
 	Hint    string
+	cause   error // may be nil
 }
+
+// Unwrap returns the error behind the problem, if there is one.
+func (e *EnvError) Unwrap() error { return e.cause }
 
 func (e *EnvError) Error() string {
 	return fmt.Sprintf("%s: %s (hint: %s)", e.Code, e.Message, e.Hint)

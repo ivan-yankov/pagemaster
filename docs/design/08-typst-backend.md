@@ -58,12 +58,43 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 
 ## Running Typst (`internal/typst`)
 
-- Locate: `--typst-path`, then `$PGM_HOME/bin/typst`, then `PATH`. Verify the Typst version equals the version pinned in the `pgm` binary: constant `PinnedTypstVersion = "0.15.1"` (D-14), compared with the second whitespace-separated field of `typst --version` (output form: `typst 0.15.1 (9dfd3a08)`). Mismatch = error `E-TYPST-VERSION` with install hint; `--allow-typst-mismatch` for development prints the warning `W-TYPST-VERSION` instead. Missing Typst is the error `E-TYPST-MISSING`.
-- Optional `pgm setup typst` downloads the pinned release from the official release page and verifies its checksum (backlog task 036; asset names and sha256 values are in the Results of backlog task 001).
+- Locate: `--typst-path`, then `<home>/bin/typst`, then `PATH`. `<home>` is `$PGM_HOME`, default `~/.pgm` (when unset or empty; D-42). If no home directory is known, that step is skipped. Verify the Typst version equals the version pinned in the `pgm` binary: constant `PinnedTypstVersion = "0.15.1"` (D-14), compared with the second whitespace-separated field of `typst --version` (output form: `typst 0.15.1 (9dfd3a08)`). Mismatch = error `E-TYPST-VERSION` with install hint; `--allow-typst-mismatch` for development prints the warning `W-TYPST-VERSION` instead. Missing Typst is the error `E-TYPST-MISSING`. The hint of `E-TYPST-MISSING` and `E-TYPST-VERSION` also names `pgm setup typst` (see Installing Typst).
 - Invocation: `typst --color never compile --root <project> --creation-timestamp 0 --font-path <fonts...> [--ignore-system-fonts] [--pdf-standard <std>] build/main.typ build/<output.file>`. `<fonts...>` is `fonts.paths` (doc 04). Flag names confirmed against 0.15.1 (backlog task 001). `--color` is a global flag and goes before `compile`; `never` gives plain text even on a terminal. `--font-path` may be repeated. The input file must be inside `--root`, otherwise Typst fails. `output.pdf_standard` (doc 04) is passed as `--pdf-standard <std>` when it is not `null`.
 - Date: `pgm` always passes `--creation-timestamp 0` (D-37), so the PDF dates are 1970-01-01T00:00:00Z and `datetime.today()` in raw Typst returns 1970-01-01. The flag overrides an inherited `SOURCE_DATE_EPOCH`. The emitter never sets `document(date:)`: `date: none` is an error for every PDF/A value of `output.pdf_standard`.
 - Embedded Typst fonts stay enabled: `pgm` never passes `--ignore-embedded-fonts` (D-14). The pinned binary fixes them, so they are reproducible and a safe last fallback. Font priority in Typst: `--font-path`, then system fonts, then embedded fonts.
 - Exit codes of Typst: 1 = at least one error; 0 = success or warnings only; 2 = CLI usage error (e.g. bad `--pdf-standard` value). Exit 0 does not mean "no problems": warnings must still be parsed. Any non-zero exit of `typst compile` gives `pgm` exit code 1; a Typst process that cannot be started after the version check gives exit code 4 (doc 09).
+- Font list: `typst fonts --variants` (doc 10) runs with the build's font flags, the same removal of `TYPST_*` variables and the project as working directory.
+
+### Installing Typst (`pgm setup typst`)
+
+Installs the pinned version to `<home>/bin/typst` (D-42). Assets are `typst-<target>.tar.xz` at `https://github.com/typst/typst/releases/download/v0.15.1/<asset>`; the sha256 of each archive is pinned in the binary:
+
+| Platform | `<target>` | sha256 |
+|---|---|---|
+| linux/amd64 | `x86_64-unknown-linux-musl` | `a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c` |
+| linux/arm64 | `aarch64-unknown-linux-musl` | `5aa8d74a3d906e60ea12a66ac2f37f8eef1b14cbad7182a745e393a10c23dcee` |
+| darwin/amd64 | `x86_64-apple-darwin` | `7f9fdd9584866245de9a79e0add8f9236fae6f40a8a45e2c4771ccc14db4e0fa` |
+| darwin/arm64 | `aarch64-apple-darwin` | `48f62ed034aa3a7978309579ac6ca00045e2ef0da73114e8af27cfd8e74dc05a` |
+
+Order of the steps:
+
+1. Check the platform.
+2. If the target already has the pinned version, print `Typst 0.15.1 is already installed: <path>` and exit 0 without a download. A target of another version or an unreadable one is replaced.
+3. Look up `tar`. It needs `xz` for these archives. macOS `bsdtar` is not verified on a Mac.
+4. Download the archive and verify its sha256.
+5. Run `tar -xOf <archive> typst-<target>/typst` and write its stdout to a temporary directory inside `<home>/bin`; chmod 0755.
+6. Verify the version of the new binary, then rename it over the target. Print `Typst 0.15.1 installed: <path>`.
+
+The temporary directory is always removed. On any failure the old binary stays.
+
+All errors have exit code 3, the prefix `pgm` and a hint; the hint does not name `pgm setup typst`:
+
+| Code | Meaning |
+|---|---|
+| `E-SETUP-PLATFORM` | no pinned asset for this platform (includes Windows); hint: install manually |
+| `E-SETUP-DOWNLOAD` | network error or an HTTP status other than 200; names the URL |
+| `E-SETUP-CHECKSUM` | the sha256 differs; names the expected and the actual value; nothing is installed |
+| `E-SETUP-INSTALL` | `tar` is missing (reported before the download) or fails (with its stderr); a write fails; no home directory is known (hint: set `PGM_HOME`); the new binary fails the version check |
 
 ### Diagnostics
 

@@ -64,6 +64,7 @@ Division of labour: **Go decides everything that is static** (configuration, inh
 | D-39 | Diagnostics for merged styles and locales: an error on merged styles is reported at the declaring key in the highest layer that declares it, or, for box property errors, at a `kind` or `based_on` key of a higher layer that causes the error (doc 04, Positions of merged-style errors); the file path shows the layer, with `(built-in)/` for embedded templates (doc 09). An unknown language is `E-I18N-LANG` and a missing label is `E-I18N-LABEL` (doc 10). Reason: an error must point to a key the user can edit. Owner decision (backlog 043), except the details derived from this reason: the rules for ties and cycles, `based_on` and inherited `kind` as reported keys, the limit to errors found after the merge, the hint of `E-I18N-LABEL`, and the handling of an unset or empty `language`. |
 | D-40 | The emitter never drops content: a node it cannot emit is the error `E-EMIT-UNSUPPORTED` at the node's position (doc 08 INV-BE-8). Reason: the document would otherwise change unnoticed. Rejected: skipping the node; a warning. |
 | D-41 | The output name (`output.file`, or its default from `name`) is one file name that ends in `.pdf`; anything else is `E-CFG-VALUE`, found when the project is loaded (doc 04, pgm.yml defaults). Reason: the PDF is always written to `build/`, under exactly the configured name. Rejected: subfolders; adding the extension automatically; a list of reserved names (the required extension already excludes generated files such as `main.typ`). Refines D-38. |
+| D-42 | `pgm setup typst` installs the pinned Typst to `<home>/bin/typst`. `<home>` is `$PGM_HOME`, default `~/.pgm` (when unset or empty), and is searched by every command that runs Typst. The archive is checked against a sha256 pinned in the binary before the system `tar` extracts the single `typst` file to stdout. Pinned: linux and darwin, amd64 and arm64; other platforms install manually (doc 08, Installing Typst). Reason: no xz dependency, and no archive path reaches the disk. The owner approved the default `~/.pgm` (backlog 036). Rejected: a Go xz library; requiring `PGM_HOME`; installing into a `PATH` directory; a flag or variable for the download URL. |
 
 ## Assumptions to verify with the first real documents
 
@@ -84,6 +85,7 @@ Every invariant has an ID `INV-<AREA>-<n>`; tests are named after the ID.
 - Page layout: doc 06 (`INV-PAGE-*`)
 - Math, refs, bibliography: doc 07 (`INV-REF-*`)
 - Backend: doc 08 (`INV-BE-*`)
+- Fonts: doc 10 (`INV-FONT-*`)
 
 ## Design documents
 

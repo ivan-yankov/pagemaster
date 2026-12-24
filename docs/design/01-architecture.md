@@ -22,6 +22,7 @@ docs/
 - `md` produces IR only; it knows nothing about Typst.
 - `emit` consumes IR + resolved config + the result of `resolve.Check`; it never reads files other than embedded assets.
 - Only `typst` and `fonts` contain platform-specific code.
+- `fonts` may import `typst`, never the reverse.
 - No global mutable state. Every stage is a function: input value in, output value or error out.
 
 ## Stages and contracts

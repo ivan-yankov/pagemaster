@@ -73,13 +73,26 @@ type checkedProject struct {
 	result *resolve.Result
 }
 
-// checkProject loads the project in dir, resolves its configuration over its
-// template and checks the document, collecting every user message as a
-// diagnostic. The document is not read when the configuration has errors
-// (doc 01, error policy). The project is nil when a diagnostic is an error. A
-// non-nil error is an internal error.
+// checkProject loads the configuration of the project in dir and checks the
+// document, collecting every user message as a diagnostic. The document is not
+// read when the configuration has errors (doc 01, error policy). The project is
+// nil when a diagnostic is an error. A non-nil error is an internal error.
 func checkProject(dir string) (*checkedProject, []Diagnostic, error) {
-	var errs config.Errors
+	p, cfg, errs, err := loadConfig(dir)
+	if err != nil {
+		return nil, nil, err
+	}
+	if cfg == nil {
+		return nil, configDiagnostics(dir, errs), nil
+	}
+	return checkDocument(p, cfg)
+}
+
+// loadConfig loads the project in dir and resolves its configuration over its
+// template. It does not read the content files. The project and the
+// configuration are nil when there are config errors. A non-nil err is an
+// internal error.
+func loadConfig(dir string) (p *project.Project, cfg *config.Resolved, errs config.Errors, err error) {
 	collect := func(err error) error {
 		if err == nil {
 			return nil
@@ -92,45 +105,44 @@ func checkProject(dir string) (*checkedProject, []Diagnostic, error) {
 		return nil
 	}
 
-	p, err := project.Load(dir)
+	p, err = project.Load(dir)
 	if err := collect(err); err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	if p == nil && hasCode(errs, project.CodeNoConfig) {
-		return nil, configDiagnostics(dir, errs), nil
+		return nil, nil, errs, nil
 	}
 
 	// The project's layout.yml and styles.yml are decoded even when pgm.yml
 	// has errors, so all problems are reported together.
 	projLayer, ok, err := loadLayer(dir)
 	if err := collect(err); err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 
 	if p != nil {
 		if err := collect(checkLocale(p)); err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 	}
 
-	var cfg *config.Resolved
 	if p != nil && ok {
 		tmpl, tok, err := templateLayer(p)
 		if err := collect(err); err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		if tok {
 			projLayer.PGM = p.Config
 			cfg, err = config.Resolve(tmpl, projLayer)
 			if err := collect(err); err != nil {
-				return nil, nil, err
+				return nil, nil, nil, err
 			}
 		}
 	}
 	if len(errs) > 0 || cfg == nil {
-		return nil, configDiagnostics(dir, errs), nil
+		return nil, nil, errs, nil
 	}
-	return checkDocument(p, cfg)
+	return p, cfg, nil, nil
 }
 
 // checkLocale loads the locale of the project's language with the project's

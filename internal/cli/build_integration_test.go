@@ -114,6 +114,36 @@ func TestIntegrationSeveralStyles(t *testing.T) {
 	}
 }
 
+// TestINV_FONT_1: the PDF embeds every font it uses (doc 10). Only the fonts
+// embedded in Typst are used, so the result does not depend on the machine.
+func TestINV_FONT_1(t *testing.T) {
+	realTypst(t)
+	dir := newProject(t, map[string]string{
+		"pgm.yml": "language: bg\ncontent: [main.md]\nfonts: { ignore_system: true }\n",
+		"styles.yml": `styles:
+  body: { font: { family: "Libertinus Serif" } }
+  h1: { font: { family: "DejaVu Sans Mono" }, bold: true }
+`,
+		"main.md": "# Глава\n\nТекст.\n",
+	})
+	build(t, ExitOK, dir)
+	pdf, err := os.ReadFile(filepath.Join(dir, "build", "document.pdf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, font := range []string{"LibertinusSerif-Regular", "DejaVuSansMono-Bold"} {
+		if !regexp.MustCompile(`/FontName\s*/[A-Z]{6}\+` + font + `\b`).Match(pdf) {
+			t.Errorf("the PDF does not name the font %s", font)
+		}
+	}
+	// A font that is only named has a descriptor without a font file.
+	descriptors := len(regexp.MustCompile(`/Type\s*/FontDescriptor\b`).FindAll(pdf, -1))
+	files := len(regexp.MustCompile(`/FontFile[23]?\s+\d+\s+\d+\s+R\b`).FindAll(pdf, -1))
+	if descriptors < 2 || files != descriptors {
+		t.Errorf("%d font descriptors and %d embedded font files, want the same number, at least 2", descriptors, files)
+	}
+}
+
 // The real Typst reports a missing font family as a warning; the text is kept
 // in a fallback font (doc 10).
 func TestIntegrationMissingFont(t *testing.T) {

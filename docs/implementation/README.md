@@ -118,7 +118,7 @@ Status values: `todo`, `doing`, `done`.
 | 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 049 | todo |
 | 034 | [`pgm add` (optional)](backlog/034-add-command.md) | 033 | todo |
 | 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051 | todo |
-| 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | todo |
+| 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | done |
 | 037 | [User documentation](backlog/037-user-documentation.md) | 035, 036 | todo |
 | 038 | [CI hardening and release](backlog/038-ci-hardening-and-release.md) | 035, 036, 004 | todo |
 

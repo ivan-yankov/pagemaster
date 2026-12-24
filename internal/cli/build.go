@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
 	"path"
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
@@ -66,7 +65,7 @@ func buildProject(e env, opts buildOptions) int {
 		return reportErrors(e, err)
 	}
 
-	bin, code := findTypst(e, opts)
+	bin, code := findTypst(e, opts.typstPath, opts.allowMismatch)
 	if code != ExitOK {
 		return code
 	}
@@ -97,12 +96,8 @@ func buildProject(e env, opts buildOptions) int {
 
 // findTypst returns the Typst binary. The code is ExitOK, or the exit code of
 // the problem it has reported.
-func findTypst(e env, opts buildOptions) (bin string, code int) {
-	bin, err := typst.Locate(opts.typstPath, os.Getenv("PGM_HOME"))
-	var warning *typst.EnvError
-	if err == nil {
-		warning, err = typst.Verify(bin, opts.allowMismatch)
-	}
+func findTypst(e env, typstPath string, allowMismatch bool) (bin string, code int) {
+	bin, warning, err := locateTypst(typstPath, allowMismatch)
 	var envErr *typst.EnvError
 	if errors.As(err, &envErr) {
 		printDiagnostics(e, []Diagnostic{envDiagnostic(envErr, SeverityError)})
@@ -115,6 +110,17 @@ func findTypst(e env, opts buildOptions) (bin string, code int) {
 		printDiagnostics(e, []Diagnostic{envDiagnostic(warning, SeverityWarning)})
 	}
 	return bin, ExitOK
+}
+
+// locateTypst returns the Typst binary after the version check. A problem of
+// the environment is a *typst.EnvError.
+func locateTypst(typstPath string, allowMismatch bool) (bin string, warning *typst.EnvError, err error) {
+	bin, err = typst.Locate(typstPath, typst.Home())
+	if err != nil {
+		return "", nil, err
+	}
+	warning, err = typst.Verify(bin, allowMismatch)
+	return bin, warning, err
 }
 
 func envDiagnostic(err *typst.EnvError, severity Severity) Diagnostic {

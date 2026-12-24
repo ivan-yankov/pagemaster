@@ -115,7 +115,7 @@ func TestBuildTypstPath(t *testing.T) {
 		{"flag", home, []string{"--typst-path", explicit}, explicit},
 		{"flag relative to the current directory", home, []string{"--typst-path", "typst"}, explicit},
 		{"PGM_HOME", home, nil, inHome},
-		{"PATH", "", nil, inPath},
+		{"PATH", t.TempDir(), nil, inPath},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -133,6 +133,25 @@ func TestBuildTypstPath(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// Without PGM_HOME the home directory is ~/.pgm (D-42), also for the build.
+func TestBuildFindsTypstInDefaultHome(t *testing.T) {
+	inPath, inHome := fakeTypst(t, typst.PinnedTypstVersion, ""), fakeTypst(t, typst.PinnedTypstVersion, "")
+	onPath(t, inPath)
+	user := t.TempDir()
+	t.Setenv("HOME", user)
+	t.Setenv("PGM_HOME", "")
+	if err := os.Mkdir(filepath.Join(user, ".pgm"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Dir(inHome), filepath.Join(user, ".pgm", "bin")); err != nil {
+		t.Fatal(err)
+	}
+	build(t, ExitOK, copyProject(t, plainProject))
+	if compileArgs(t, inHome) == nil || compileArgs(t, inPath) != nil {
+		t.Error("the build did not use ~/.pgm/bin/typst")
 	}
 }
 

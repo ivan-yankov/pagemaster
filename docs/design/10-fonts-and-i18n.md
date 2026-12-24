@@ -3,7 +3,21 @@
 ## Fonts
 
 - Resolution order for the build: the directories in `fonts.paths` (default: project `fonts/`) (via `--font-path`), then system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires bundled fonts), then the fonts embedded in the pinned Typst binary (always on, D-14). Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
-- Styles name font families; `font.fallback: [..]` list is supported. A family not found is a warning `W-FONT-MISSING` with the fallback actually used (from `pgm fonts`). Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm` maps that warning (doc 08).
+- Styles name font families; `font.fallback: [..]` list is supported. A family not found is a warning `W-FONT-MISSING`. Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm build` maps that warning (doc 08). The warning does not name the fallback font: Typst chooses fallbacks per character and never reports them.
+- `pgm fonts` lists the fonts visible to the build on stdout, without blank lines. Each family is followed by all its variants (style, weight, stretch, path); embedded fonts show `(embedded)` as path. Families are sorted case-insensitively, variants by style (in the order normal, italic, oblique), weight, stretch, path:
+
+  ```text
+  Ubuntu
+    normal 400 100% /usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf
+    normal 400 100% /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf
+  ```
+
+- After the list, `pgm fonts` compares it with the used families: `font.family` of every resolved style, including `code` (the set that `pgm.typ` measures, INV-BE-2). The match is on the whole name, case-insensitive. Each missing family gives one warning on stderr, sorted by family, with the style names in alphabetical order, without a position. Spellings that differ only in case give one warning, with the spelling of the alphabetically first style:
+
+  ```text
+  pgm: warning W-FONT-MISSING: font family "X" not found; used by styles: body, h1 (hint: ...)
+  ```
+
 - Decision (D-16): `pgm.typ` never sets `fallback: false`. Reason: backlog 001 showed (`spike/001-environment/out/font-path-compile.log`) that with `fallback: false` text in a missing family is dropped silently with only a warning; with the default `fallback: true` the text is kept in another font and `pgm` reports `W-FONT-MISSING`.
 - No usable font at all is the error `E-FONT-NONE` (exit code 1; detection: doc 08, Diagnostics). Hint: `add font files to a directory in fonts.paths, set fonts.ignore_system: false, or install the official Typst 0.15.1`.
 - PageMaster does not bundle fonts. Users put font files in the project `fonts/` directory. Recommended open-licensed families (backlog 001, S0.1):
@@ -29,7 +43,7 @@
   - Typst finds system fonts itself. Linux: it reads the fontconfig configuration files (`$FONTCONFIG_FILE`, `~/.config/fontconfig/fonts.conf`, `/etc/fonts/fonts.conf`) without calling libfontconfig; fallback directories `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.fonts`, `~/.local/share/fonts`. macOS (not verified on a Mac): `/Library/Fonts`, `/System/Library/Fonts`, `/System/Library/AssetsV2/com_apple_MobileAsset_Font*`, `/Network/Library/Fonts`, `~/Library/Fonts`.
   - `internal/fonts` lists fonts by running `typst fonts --variants` with the same `--font-path` and `--ignore-system-fonts` flags as the build. It does not scan OS directories itself, so the list matches what the build sees. Font-related platform code stays only in `internal/fonts`.
   - Ambiguous variants: two files can declare the same family, weight and stretch (e.g. `Ubuntu-C.ttf`, Ubuntu Condensed, declares family Ubuntu like `Ubuntu-R.ttf`). Typst may then pick either (seen in backlog 001: `font: "Ubuntu"` gave Ubuntu Condensed). This is a known risk; `typst fonts --variants` shows such duplicates.
-- INV-FONT-1: PDF embeds all used fonts (engine behaviour; checked in integration test).
+- INV-FONT-1: PDF embeds all used fonts (engine behaviour). An integration test builds with `ignore_system: true` and two embedded families and asserts that each expected `/FontName` is present and that the number of `/Type/FontDescriptor` objects equals the number of `/FontFile` references.
 
 ## Language
 

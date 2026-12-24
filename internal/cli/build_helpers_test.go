@@ -74,12 +74,18 @@ func readTree(t *testing.T, dir string) map[string]string {
 }
 
 // fakeScript stands in for Typst. It records the arguments of a compile run,
-// runs the script on-compile next to it, and writes a fake PDF.
+// runs the script on-compile next to it, and writes a fake PDF. A font listing
+// records its arguments in fonts-args and runs on-fonts instead.
 const fakeScript = `#!/bin/sh
 here=$(dirname "$0")
 case " $* " in
 *" --version "*)
 	cat "$here/version"
+	exit 0
+	;;
+*" --variants "*)
+	printf '%s\n' "$@" > "$here/fonts-args"
+	. "$here/on-fonts"
 	exit 0
 	;;
 esac
@@ -112,7 +118,14 @@ func fakeTypst(t *testing.T, version, onCompile string) string {
 // nil when it did not compile.
 func compileArgs(t *testing.T, bin string) []string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(filepath.Dir(bin), "args"))
+	return recordedArgs(t, bin, "args")
+}
+
+// recordedArgs returns the arguments that a fake Typst wrote to the file name
+// next to it, or nil when there is none.
+func recordedArgs(t *testing.T, bin, name string) []string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(bin), name))
 	if os.IsNotExist(err) {
 		return nil
 	}
@@ -126,21 +139,21 @@ func compileArgs(t *testing.T, bin string) []string {
 // fake needs the standard tools.
 func onPath(t *testing.T, bin string) {
 	t.Helper()
-	t.Setenv("PGM_HOME", "")
+	t.Setenv("PGM_HOME", t.TempDir())
 	t.Setenv("PATH", filepath.Dir(bin)+string(filepath.ListSeparator)+os.Getenv("PATH"))
 }
 
 // noTypst makes sure that no Typst is found without --typst-path.
 func noTypst(t *testing.T) {
 	t.Helper()
-	t.Setenv("PGM_HOME", "")
+	t.Setenv("PGM_HOME", t.TempDir())
 	t.Setenv("PATH", t.TempDir())
 }
 
 // realTypst skips the test when the pinned Typst is not in PATH.
 func realTypst(t *testing.T) {
 	t.Helper()
-	t.Setenv("PGM_HOME", "")
+	t.Setenv("PGM_HOME", t.TempDir())
 	bin, err := exec.LookPath("typst")
 	if err != nil {
 		t.Skipf("Typst is not installed; install version %s to run this test", typst.PinnedTypstVersion)

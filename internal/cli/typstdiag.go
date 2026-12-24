@@ -26,6 +26,8 @@ const noUsableFont = "assertion failed: pgm: no usable font"
 const noUsableFontHint = "add font files to a directory in fonts.paths, set fonts.ignore_system: false, " +
 	"or install the official Typst " + typst.PinnedTypstVersion
 
+const fontMissingHint = "add the font files to a directory in fonts.paths, or use another font.family"
+
 // unknownFont starts the Typst warning about a missing font family.
 const unknownFont = "unknown font family: "
 
@@ -61,7 +63,7 @@ func typstDiagnostics(messages []typst.Diagnostic, sourceMap *emit.SourceMap) []
 			if strings.HasPrefix(m.Message, unknownFont) {
 				d.Code = codeFontMissing
 				if d.Hint == "" {
-					d.Hint = "add the font files to a directory in fonts.paths, or use another font.family"
+					d.Hint = fontMissingHint
 				}
 			}
 		}

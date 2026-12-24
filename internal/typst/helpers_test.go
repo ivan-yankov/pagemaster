@@ -10,7 +10,7 @@ import (
 )
 
 // fakeScript stands in for Typst. It is controlled by files next to it
-// (version, stderr, exit) and records how it was called (args, cwd, env).
+// (version, stderr, exit, fonts) and records how it was called (args, cwd, env).
 const fakeScript = `#!/bin/sh
 here=$(dirname "$0")
 case " $* " in
@@ -24,6 +24,12 @@ pwd -P > "$here/cwd"
 env > "$here/env"
 cat "$here/stderr" >&2
 code=$(cat "$here/exit")
+case " $* " in
+*" --variants "*)
+	cat "$here/fonts"
+	exit "$code"
+	;;
+esac
 if [ "$code" = 0 ]; then
 	for out in "$@"; do :; done
 	printf '%%PDF-fake' > "$out"
@@ -37,6 +43,7 @@ type fakeTypst struct {
 	versionExit string // default "0"
 	stderr      string
 	exit        string // default "0"
+	fonts       string // stdout of the font listing
 }
 
 // install writes the fake into a new directory and returns its path.
@@ -54,7 +61,7 @@ func (f fakeTypst) install(t *testing.T) string {
 	dir := t.TempDir()
 	for name, content := range map[string]string{
 		"version": f.version, "version-exit": f.versionExit,
-		"stderr": f.stderr, "exit": f.exit,
+		"stderr": f.stderr, "exit": f.exit, "fonts": f.fonts,
 	} {
 		writeFile(t, filepath.Join(dir, name), content, 0o644)
 	}
@@ -63,12 +70,12 @@ func (f fakeTypst) install(t *testing.T) string {
 	return bin
 }
 
-// recorded returns what the fake at bin wrote about its last compile run.
+// recorded returns what the fake at bin wrote about its last run.
 func recorded(t *testing.T, bin, name string) string {
 	t.Helper()
 	b, err := os.ReadFile(filepath.Join(filepath.Dir(bin), name))
 	if err != nil {
-		t.Fatalf("the fake typst was not run to compile: %v", err)
+		t.Fatalf("the fake typst was not run: %v", err)
 	}
 	return strings.TrimSuffix(string(b), "\n")
 }
@@ -136,6 +143,10 @@ func checkEnvError(t *testing.T, env *EnvError, code string) {
 	}
 	if !strings.Contains(strings.ToLower(env.Hint), "install") || !strings.Contains(env.Hint, PinnedTypstVersion) {
 		t.Errorf("Hint = %q, want an install hint with version %s", env.Hint, PinnedTypstVersion)
+	}
+	// Doc 08: the hint of both errors also names the install command.
+	if strings.HasPrefix(env.Code, "E-") && !strings.Contains(env.Hint, "pgm setup typst") {
+		t.Errorf("Hint = %q, want it to name `pgm setup typst`", env.Hint)
 	}
 	if strings.ContainsAny(env.Hint, "\r\n") {
 		t.Errorf("Hint = %q, want one line (INV-CLI-3)", env.Hint)
