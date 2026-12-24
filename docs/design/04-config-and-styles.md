@@ -4,7 +4,7 @@
 
 | File | Purpose |
 |---|---|
-| `pgm.yml` | project: name, title, author, language, content order, template, output, fonts |
+| `pgm.yml` | project: name, document metadata (title, subtitle, author, date, keywords), language, content order, template, output, fonts |
 | `layout.yml` | page, margins, columns, named page layouts, headers/footers, numbering, offsets, TOC, refs |
 | `styles.yml` | text and box styles |
 | `locales/<lang>.yml` | optional overrides of localized labels (doc 10) |
@@ -18,9 +18,12 @@ Merge precedence for `layout.yml` and `styles.yml` (low to high): built-in `base
 ## pgm.yml (sketch)
 
 ```yaml
-name: example              # project name, gives the default of output.file, used for the title (pgm init --name, doc 11)
-title: "Example"
-author: "A. Author"        # author in front matter (pgm init --author, doc 11)
+name: example              # project name, gives the default of output.file; only pgm init copies it to title (doc 11)
+title: "Example"           # document metadata: title to keywords, see "Document metadata"
+subtitle: "A subtitle"
+author: "A. Author"        # or a list: ["A. Author", "B. Author"]
+date: 2026-12-23           # any text, kept as written; needs no quotes
+keywords: [typesetting, Markdown]
 language: bg
 template: article          # built-in or ./templates/<name> inside the document project
 content: [chapters/01.md, chapters/02.md]
@@ -55,6 +58,24 @@ The defaults are defined in Go (`internal/config`), not in a base `pgm.yml` (D-3
 | default from `name` | the `name` key | `use a name without "/" or "\", or set output.file` |
 
 `name` is not checked when `output.file` is set.
+
+### Document metadata
+
+`pgm.yml` is the only source of these keys (D-52). In front matter they are the error `E-SRC-FRONTMATTER-KEY` (doc 03, Front matter). All are optional and have no default.
+
+| Key | Type | PDF metadata (doc 08) | Placeholder (doc 06) |
+|---|---|---|---|
+| `title` | string | yes | `{title}` |
+| `subtitle` | string | no | none |
+| `author` | string or list of strings | yes | `{author}` |
+| `date` | any scalar | no (D-37) | `{date}` |
+| `keywords` | list of strings | yes | none |
+
+- The text of `date` is kept as written, without conversion: `date: 2026-12-23` needs no quotes.
+- The other keys take strings only, so a number needs quotes: `title: "2026"`.
+- A wrong type is `E-CFG-TYPE` at the start of the value. For a list item of the wrong type it is the start of the item.
+- A `null` value counts as not set. A `null` list item is `E-CFG-TYPE` at the item, as in every list of strings in the config files.
+- Without `title` the PDF has no title: `name` is not used instead. Only `pgm init` copies `name` to `title` (doc 11).
 
 ## Styles
 
@@ -178,7 +199,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`, including an unknown kind in `refs`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); invalid numbering pattern, or a `refs` format with an unknown token, an unbalanced brace or no `{number}` (`E-CFG-PATTERN`); `reset_on` other than `h1` or `never`, more than six `numbering.heading.levels`, or an empty `numbering.list.ordered` or `numbering.list.bullets` (`E-CFG-VALUE`); `layout.toc.depth` outside 1 to 3, or `layout.toc.leader` other than `dots` or `none` (`E-CFG-VALUE` at the start of the value; a wrong type is `E-CFG-TYPE`); `layout.columns` or `layout.page_layouts.<name>.columns` below 1 (`E-CFG-VALUE`) or not an integer, such as `1.5` or `two` (`E-CFG-TYPE`); an entry named `default` in `layout.page_layouts` (`E-CFG-VALUE`); `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf` (`E-CFG-VALUE`, see "Output name").
+Unknown key (`E-CFG-UNKNOWN-KEY`, including an unknown kind in `refs`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid; types of the metadata keys: see "Document metadata"); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); invalid numbering pattern, or a `refs` format with an unknown token, an unbalanced brace or no `{number}` (`E-CFG-PATTERN`); `reset_on` other than `h1` or `never`, more than six `numbering.heading.levels`, or an empty `numbering.list.ordered` or `numbering.list.bullets` (`E-CFG-VALUE`); `layout.toc.depth` outside 1 to 3, or `layout.toc.leader` other than `dots` or `none` (`E-CFG-VALUE` at the start of the value; a wrong type is `E-CFG-TYPE`); `layout.columns` or `layout.page_layouts.<name>.columns` below 1 (`E-CFG-VALUE`) or not an integer, such as `1.5` or `two` (`E-CFG-TYPE`); an entry named `default` in `layout.page_layouts` (`E-CFG-VALUE`); `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf` (`E-CFG-VALUE`, see "Output name").
 
 ### Config error codes
 

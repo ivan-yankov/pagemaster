@@ -42,7 +42,7 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 	case t == reflect.TypeFor[*Color]():
 		d.color(n, dst, path)
 	case t == reflect.TypeFor[*string]():
-		if d.scalar(n, "!!str", "a string", path, `quote the value, e.g. "text"`) {
+		if d.text(n, path) {
 			v := n.Value
 			if e := cmp.Or(checkNumberingString(path, v), checkTOCLeader(path, v), checkRefFormat(path, v)); e != nil {
 				d.add(n, e.Code, e.Message, e.Hint)
@@ -164,7 +164,32 @@ func (d *decoder) mapping(n *yaml.Node, dst reflect.Value, path string) {
 	dst.Set(m)
 }
 
+// text reports whether n is a string and records an E-CFG-TYPE error
+// otherwise. The metadata key "date" takes any scalar (doc 04, Document
+// metadata). Paths are relative to the file root, so it can only occur in
+// pgm.yml.
+func (d *decoder) text(n *yaml.Node, path string) bool {
+	if path != "date" {
+		return d.scalar(n, "!!str", "a string", path, `quote the value, e.g. "text"`)
+	}
+	if n.Kind == yaml.ScalarNode {
+		return true
+	}
+	d.add(n, CodeType, fmt.Sprintf("%s: expected a single value, got %s", path, describe(n)),
+		"write one value, e.g. 2026-12-23")
+	return false
+}
+
+// stringList decodes a list of strings. The metadata key "author", which can
+// only occur in pgm.yml, also takes one string (doc 04, Document metadata).
 func (d *decoder) stringList(n *yaml.Node, dst reflect.Value, path string) {
+	if path == "author" && n.Kind != yaml.SequenceNode {
+		if d.scalar(n, "!!str", "a string or a list of strings", path,
+			`write a string, e.g. "A. Author", or a list of strings, e.g. ["A. Author", "B. Author"]`) {
+			dst.Set(reflect.ValueOf([]string{n.Value}))
+		}
+		return
+	}
 	if n.Kind != yaml.SequenceNode {
 		d.add(n, CodeType, fmt.Sprintf("%s: expected a list of strings, got %s", path, describe(n)),
 			"write a list, e.g. [a, b]")

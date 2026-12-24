@@ -205,6 +205,15 @@ func array(values []string) string {
 	return "(" + s + ")"
 }
 
+// stringArray returns a Typst array of string literals.
+func stringArray(values []string) string {
+	literals := make([]string, len(values))
+	for i, v := range values {
+		literals[i] = quote(v)
+	}
+	return array(literals)
+}
+
 // dictWriter writes nested Typst dictionaries, one entry per line. Keys and
 // values are Typst code.
 type dictWriter struct {

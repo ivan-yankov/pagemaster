@@ -19,18 +19,14 @@ import (
 
 // Front matter codes (doc 03, Front matter).
 const (
-	CodeFrontMatter = "E-SRC-FRONT-MATTER"
-	CodeUnknownKey  = "W-SRC-UNKNOWN-KEY"
+	CodeFrontMatter    = "E-SRC-FRONT-MATTER"
+	CodeFrontMatterKey = "E-SRC-FRONTMATTER-KEY"
+	CodeUnknownKey     = "W-SRC-UNKNOWN-KEY"
 )
 
 // FrontMatter holds the front matter fields (doc 03, Front matter). A field
-// that is not set is empty.
+// that is not set is empty. The document metadata is in config.PGM (D-52).
 type FrontMatter struct {
-	Title    string
-	Subtitle string
-	Author   []string
-	Date     string
-	Keywords []string
 	Abstract string
 }
 
@@ -211,10 +207,8 @@ func frontMatterError(p ir.Pos, msg, hint string) *config.Error {
 	return &config.Error{File: p.File, Line: p.Line, Col: p.Col, Code: CodeFrontMatter, Message: msg, Hint: hint}
 }
 
-// frontMatterKeys returns the known keys in their documented order.
-func frontMatterKeys() []string {
-	return []string{"title", "subtitle", "author", "date", "keywords", "abstract"}
-}
+// abstractKey is the only key that front matter may set.
+const abstractKey = "abstract"
 
 // mapping reads the keys of the block. Of a repeated key the first is kept.
 func (r *frontMatterReader) mapping(root *yaml.Node) {
@@ -239,34 +233,28 @@ func (r *frontMatterReader) mapping(root *yaml.Node) {
 		}
 		firstLine[name] = r.pos(r.offset(k.Line, k.Column)).Line
 		switch name {
-		case "title":
-			r.fm.Title = r.scalar(name, v)
-		case "subtitle":
-			r.fm.Subtitle = r.scalar(name, v)
-		case "date":
-			r.fm.Date = r.scalar(name, v)
-		case "abstract":
+		case abstractKey:
 			r.fm.Abstract = r.scalar(name, v)
-		case "author":
-			if resolveAlias(v).Kind == yaml.ScalarNode {
-				if !isNullYAML(resolveAlias(v)) {
-					r.fm.Author = []string{resolveAlias(v).Value}
-				}
-				continue
-			}
-			r.fm.Author = r.list(name, v, "a text or a list of texts")
-		case "keywords":
-			r.fm.Keywords = r.list(name, v, "a list of texts")
+		case "title", "subtitle", "author", "date", "keywords":
+			r.movedKey(k, name)
 		default:
 			r.unknownKey(k, strconv.Quote(name))
 		}
 	}
 }
 
+// movedKey reports a key that is set only in pgm.yml. Its value is not checked.
+func (r *frontMatterReader) movedKey(k *yaml.Node, name string) {
+	p := r.pos(r.offset(k.Line, k.Column))
+	r.errs = append(r.errs, &config.Error{File: p.File, Line: p.Line, Col: p.Col, Code: CodeFrontMatterKey,
+		Message: fmt.Sprintf("front matter key %q is not allowed", name),
+		Hint:    "remove it here and set it in pgm.yml"})
+}
+
 func (r *frontMatterReader) unknownKey(k *yaml.Node, name string) {
 	p := r.pos(r.offset(k.Line, k.Column))
-	hint := "allowed keys: " + strings.Join(frontMatterKeys(), ", ")
-	if s := config.Suggest(resolveAlias(k).Value, frontMatterKeys()); s != "" {
+	hint := "allowed keys: " + abstractKey
+	if s := config.Suggest(resolveAlias(k).Value, []string{abstractKey}); s != "" {
 		hint = fmt.Sprintf("did you mean %q?", s)
 	}
 	r.warnings = append(r.warnings, &config.Error{File: p.File, Line: p.Line, Col: p.Col,
@@ -284,30 +272,6 @@ func (r *frontMatterReader) scalar(key string, n *yaml.Node) string {
 		return ""
 	}
 	return v.Value
-}
-
-// list returns the valid items of a list of scalars; null is not set.
-func (r *frontMatterReader) list(key string, n *yaml.Node, want string) []string {
-	v := resolveAlias(n)
-	if isNullYAML(v) {
-		return nil
-	}
-	if v.Kind != yaml.SequenceNode {
-		r.errorAt(n, fmt.Sprintf("%s: expected %s, got %s", key, want, describeYAML(v)),
-			"write a list, e.g. [a, b]")
-		return nil
-	}
-	var out []string
-	for _, item := range v.Content {
-		it := resolveAlias(item)
-		if it.Kind != yaml.ScalarNode || isNullYAML(it) {
-			r.errorAt(item, fmt.Sprintf("%s: expected a text as list item, got %s", key, describeYAML(it)),
-				"write one value per item, or remove the item")
-			continue
-		}
-		out = append(out, it.Value)
-	}
-	return out
 }
 
 func resolveAlias(n *yaml.Node) *yaml.Node {

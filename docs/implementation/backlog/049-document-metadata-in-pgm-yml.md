@@ -55,20 +55,20 @@ All five metadata keys are read from `pgm.yml` only, and a front matter that set
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] Each of `title`, `subtitle`, `author`, `date` and `keywords` in the front matter of the first file is `E-SRC-FRONTMATTER-KEY` at `file:line:col` of the key; the message names the key and the hint says to set it in `pgm.yml`. The test fails before the change
-- [ ] The error is the same when `pgm.yml` sets the same value, another value or none
-- [ ] Several moved keys in one block give one error each, in source order; `abstract` beside them and the body are still read
-- [ ] A moved key with a null or wrong-type value, and a repeated moved key, give what doc 03 says
-- [ ] Front matter with only `abstract` gives no error or warning, and its text is kept as written
-- [ ] An unknown key such as `titel` is still the warning `W-SRC-UNKNOWN-KEY`, and its hint does not offer a moved key as allowed in front matter
-- [ ] The other front matter rules still hold: later file, unclosed block, invalid YAML, byte order mark, positions of the body
-- [ ] A `pgm.yml` with all five keys loads without errors, and every value is in the resolved configuration; `author` and `date` accept the forms of doc 04
-- [ ] A wrong type for each of the five keys is `E-CFG-TYPE` at its position; a misspelt key such as `keyword` is `E-CFG-UNKNOWN-KEY` with a hint
-- [ ] `pgm check` prints `E-SRC-FRONTMATTER-KEY` for a fixture project and exits with 1
-- [ ] Golden test: the generated Typst sets title, author (one and several) and keywords; a key that is not set is not emitted
-- [ ] Values with `"`, `\`, `#`, `$`, `*`, `]` and Cyrillic text reach the metadata unchanged and are never read as Typst markup or code
-- [ ] Integration (skipped without Typst): the PDF built from a project with Cyrillic title, author and keywords holds exactly these values in its metadata; a project without them builds too
-- [ ] `go vet ./... && go test ./...` is green
+- [x] Each of `title`, `subtitle`, `author`, `date` and `keywords` in the front matter of the first file is `E-SRC-FRONTMATTER-KEY` at `file:line:col` of the key; the message names the key and the hint says to set it in `pgm.yml`. The test fails before the change
+- [x] The error is the same when `pgm.yml` sets the same value, another value or none
+- [x] Several moved keys in one block give one error each, in source order; `abstract` beside them and the body are still read
+- [x] A moved key with a null or wrong-type value, and a repeated moved key, give what doc 03 says
+- [x] Front matter with only `abstract` gives no error or warning, and its text is kept as written
+- [x] An unknown key such as `titel` is still the warning `W-SRC-UNKNOWN-KEY`, and its hint does not offer a moved key as allowed in front matter
+- [x] The other front matter rules still hold: later file, unclosed block, invalid YAML, byte order mark, positions of the body
+- [x] A `pgm.yml` with all five keys loads without errors, and every value is in the resolved configuration; `author` and `date` accept the forms of doc 04
+- [x] A wrong type for each of the five keys is `E-CFG-TYPE` at its position; a misspelt key such as `keyword` is `E-CFG-UNKNOWN-KEY` with a hint
+- [x] `pgm check` prints `E-SRC-FRONTMATTER-KEY` for a fixture project and exits with 1
+- [x] Golden test: the generated Typst sets title, author (one and several) and keywords; a key that is not set is not emitted
+- [x] Values with `"`, `\`, `#`, `$`, `*`, `]` and Cyrillic text reach the metadata unchanged and are never read as Typst markup or code
+- [x] Integration (skipped without Typst): the PDF built from a project with Cyrillic title, author and keywords holds exactly these values in its metadata; a project without them builds too
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -79,3 +79,13 @@ INV-CFG-1, INV-SRC-5 and INV-BE-1 (metadata values)
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [ ] later: doc 04 (Document metadata) does not say what an empty string for `title`, `author` or a `keywords` item means; the code emits it (`title: ""`, `author: ("",)`) and the PDF gets an empty author
+- [ ] later: doc 06 (Placeholders) does not say what `{title}`, `{author}` and `{date}` print when the key is not set in `pgm.yml`; needed by task 027
+- [ ] later: doc 11, INV-INIT-6 says that `init` writes `author`, but no value is defined when `--author` is not given; needed by task 033
+- [ ] later: doc 11: the key list of INV-INIT-6 lacks `bibliography` and `fonts`, which the article structure in the same doc lists for `pgm.yml`; needed by task 033
+- [ ] later: a wrong type reached through a YAML alias in `pgm.yml` is reported at the anchor, not at the value of the key: `date: &d 2026` and `title: *d` on line 2 give `pgm.yml:1:7 ... title: expected a string`. Doc 04 (Document metadata) says "at the start of the value"; front matter reports at the alias. The alias handling in `decode` and `stringList` (`internal/config/decode.go`) is older than this task and affects all keys
+- [ ] later: no test for YAML aliases and for multi-line scalars in the metadata keys of `pgm.yml`: without the alias lines in `decode` or `stringList` (`internal/config/decode.go`) all tests of `internal/config` still pass. Checked by hand: both work
+- [ ] later: no test shows that only `date` and `author` have loose types: when `text` also accepts any scalar for `language`, or `stringList` one string for `content` (`internal/config/decode.go`), the tests of `internal/config` (and `internal/project` for `content`) still pass. The code is correct now
+- [ ] later: the hint for a repeated moved key in front matter is "keep only one of the entries", but none may stay; `mapping` in `internal/md/frontmatter.go`
+- [ ] later: the TODO(037) list of `pgm.yml` keys in `docs/user/en/configuration.md` lacks `subtitle`, `date` and `keywords`; task 037

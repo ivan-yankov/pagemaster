@@ -6,7 +6,7 @@
 |---|---|
 | `build/resolved.typ` | Typst dictionary generated from `config.Resolved`: styles, numbering patterns, layout, locale strings, and the gaps inside the table of contents (INV-BE-3) |
 | `build/body.typ` | document content as calls to library functions |
-| `build/main.typ` | imports library, applies page setup, includes `body.typ` |
+| `build/main.typ` | sets the PDF metadata (see Emission rules), imports library, applies page setup, includes `body.typ` |
 | `build/sourcemap.json` | line of `body.typ` -> source file:line |
 
 The Typst library `assets/typst/pgm.typ` is embedded and copied to `build/`. It never reads YAML or user files other than via generated data.
@@ -53,6 +53,10 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 - INV-BE-6: `hyphenate: false` and `smartquote(enabled: false)` are emitted explicitly from config (D-07). `lang` is emitted from `language`; when `language` is not set, no `lang` is emitted and Typst uses its own default, `en` (doc 10, Language).
 - INV-BE-7: Every emitted block records source position in the source map.
 - INV-BE-8: The emitter never drops content. A node it cannot emit is the error `E-EMIT-UNSUPPORTED` at the node's position; all are reported together (D-40), in document order. Only the outermost unsupported node is reported, not the nodes inside it. Hint: `remove it; this version of pgm cannot output it yet`. Exit code 1. `pgm build` emits before it locates Typst, so the error does not need Typst. `pgm check` does not emit and does not report it. A label prints nothing, so a label that is not emitted yet is not dropped content.
+- PDF metadata (D-52): `main.typ` sets `title`, `author` and `keywords` from `pgm.yml` (doc 04, Document metadata) with one `set document(...)`.
+  - Values are string data, never markup: each is emitted as an escaped Typst string literal, so no character of it is read as markup or code (INV-BE-1). `author` and `keywords` are emitted as arrays of strings, also with one item.
+  - A key that is not set, or is an empty list, is not emitted. Without any of the three there is no `set document`.
+  - `subtitle` and `date` are not written to the PDF metadata. `document(date:)` is never set (D-37, see Running Typst).
 - Inline emphasis (doc 03, Elements) is emitted as direct Typst calls, without library functions:
   - Bold is `text(weight: "bold")`, not `strong`: `strong` adds to the current weight and can select a face whose edges were not measured (doc 04, Text edges).
   - Italic is `text(style: "italic")`, not `emph`: `emph` toggles, so italic text inside an italic style would become upright.

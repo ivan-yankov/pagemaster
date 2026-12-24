@@ -3,7 +3,6 @@ package md
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"sort"
 	"strings"
 	"testing"
@@ -70,9 +69,9 @@ func checkErrors(t *testing.T, errs []*config.Error, want ...string) {
 	}
 }
 
-// Acceptance: front matter fields title, subtitle, author (string or list),
-// date, keywords, abstract.
-func TestFrontMatterFields(t *testing.T) {
+// Front matter has only the key abstract, and its text is kept as written. It
+// gives no error and no warning (task 049; doc 03, Front matter).
+func TestFrontMatterAbstract(t *testing.T) {
 	fixture, err := os.ReadFile(filepath.Join("testdata", "frontmatter.md"))
 	if err != nil {
 		t.Fatal(err)
@@ -81,38 +80,19 @@ func TestFrontMatterFields(t *testing.T) {
 		name, src string
 		want      FrontMatter
 	}{
-		{"all fields", string(fixture), FrontMatter{
-			Title:    "Енергия: въведение",
-			Subtitle: "A short study",
-			Author:   []string{"Ivan Petrov", "Maria Ivanova"},
-			Date:     "2026-12-23",
-			Keywords: []string{"energy", "mass"},
-			Abstract: "First line and second line.",
-		}},
-		{"title", "---\ntitle: T\n---\n", FrontMatter{Title: "T"}},
-		{"subtitle", "---\nsubtitle: S\n---\n", FrontMatter{Subtitle: "S"}},
-		{"author string", "---\nauthor: Ivan Petrov\n---\n", FrontMatter{Author: []string{"Ivan Petrov"}}},
-		{"author string with a comma is one author", "---\nauthor: Petrov, Ivan\n---\n",
-			FrontMatter{Author: []string{"Petrov, Ivan"}}},
-		{"author flow list", "---\nauthor: [A, B]\n---\n", FrontMatter{Author: []string{"A", "B"}}},
-		{"author block list", "---\nauthor:\n  - A\n  - B\n---\n", FrontMatter{Author: []string{"A", "B"}}},
-		// YAML types a plain date as a timestamp; the text is kept.
-		{"plain date", "---\ndate: 2026-12-23\n---\n", FrontMatter{Date: "2026-12-23"}},
-		{"date text", "---\ndate: December 2026\n---\n", FrontMatter{Date: "December 2026"}},
-		{"keywords", "---\nkeywords:\n  - k1\n  - k 2\n---\n", FrontMatter{Keywords: []string{"k1", "k 2"}}},
-		{"abstract", "---\nabstract: Short text.\n---\n", FrontMatter{Abstract: "Short text."}},
-		{"byte order mark", bom + "---\ntitle: T\n---\n", FrontMatter{Title: "T"}},
+		{"fixture, folded text", string(fixture), FrontMatter{Abstract: "Кратък текст: first line and second line."}},
+		{"plain", "---\nabstract: Short text.\n---\n", FrontMatter{Abstract: "Short text."}},
+		{"quoted", "---\nabstract: \"a: \\\"b\\\" # c\"\n---\n", FrontMatter{Abstract: `a: "b" # c`}},
+		{"markup characters", "---\nabstract: a *b* _c_ $d$ {@eq:x}\n---\n", FrontMatter{Abstract: "a *b* _c_ $d$ {@eq:x}"}},
+		{"literal block", "---\nabstract: |-\n  a\n\n  b\n---\n", FrontMatter{Abstract: "a\n\nb"}},
+		{"byte order mark", bom + "---\nabstract: T\n---\n", FrontMatter{Abstract: "T"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			c, errs := parseFiles(t, "a.md", tc.src)
 			checkErrors(t, errs)
-			if len(c.Warnings) != 0 {
-				t.Errorf("unexpected warnings: %v", c.Warnings)
-			}
-			if !reflect.DeepEqual(c.FrontMatter, tc.want) {
-				t.Errorf("front matter = %+v, want %+v", c.FrontMatter, tc.want)
-			}
+			checkNoWarnings(t, c)
+			checkFrontMatter(t, c, tc.want)
 		})
 	}
 }
@@ -120,7 +100,7 @@ func TestFrontMatterFields(t *testing.T) {
 // Front matter leaves nothing in the document, and the positions of what
 // follows are the real ones in the file.
 func TestFrontMatterBodyPositions(t *testing.T) {
-	const fm = "---\ntitle: T\n---\n"
+	const fm = "---\nabstract: T\n---\n"
 	tests := []struct {
 		name, src    string
 		blocks, errs []string
@@ -157,19 +137,25 @@ func TestFrontMatterBodyPositions(t *testing.T) {
 	})
 }
 
-// Acceptance: an unknown front matter key is a warning: it is not part of
-// the error, and the known keys and the body are still read.
+// An unknown front matter key is a warning: it is not part of the error, and
+// the known key and the body are still read. The hint offers only abstract as an
+// allowed key, never a key that is set in pgm.yml (doc 03, D-52).
 func TestUnknownFrontMatterKeyIsWarning(t *testing.T) {
 	tests := []struct {
 		name, src string
 		// want lists "key@position" in source order.
-		want  []string
-		title string
+		want     []string
+		abstract string
 	}{
-		{"one", "---\ntitle: T\ntitel: X\n---\npar\n", []string{"titel@a.md:3:1"}, "T"},
-		{"two in source order", "---\nzeta: 1\ntitle: T\nalpha: [x]\n---\npar\n",
+		{"one", "---\nabstract: T\ntitel: X\n---\npar\n", []string{"titel@a.md:3:1"}, "T"},
+		{"two in source order", "---\nzeta: 1\nabstract: T\nalpha: [x]\n---\npar\n",
 			[]string{"zeta@a.md:2:1", "alpha@a.md:4:1"}, "T"},
 		{"byte order mark", bom + "---\nfoo: x\n---\npar\n", []string{"foo@a.md:2:1"}, ""},
+		{"like the moved keys", "---\ntitel: a\nsubtitel: b\nautor: c\ndatee: d\nkeyword: e\n---\npar\n",
+			[]string{"titel@a.md:2:1", "subtitel@a.md:3:1", "autor@a.md:4:1", "datee@a.md:5:1", "keyword@a.md:6:1"}, ""},
+		// Keys are case sensitive.
+		{"a moved key in another case", "---\nTitle: a\n---\npar\n", []string{"Title@a.md:2:1"}, ""},
+		{"like abstract", "---\nabstrakt: a\n---\npar\n", []string{"abstrakt@a.md:2:1"}, ""},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -189,10 +175,16 @@ func TestUnknownFrontMatterKeyIsWarning(t *testing.T) {
 				if !strings.Contains(w.Message, key) {
 					t.Errorf("warning %d: Message %q does not name the key %q", i, w.Message, key)
 				}
+				if !strings.Contains(w.Hint, "abstract") {
+					t.Errorf("warning %d: Hint %q does not offer abstract", i, w.Hint)
+				}
+				for _, moved := range movedKeys {
+					if strings.Contains(w.Hint, moved) {
+						t.Errorf("warning %d: Hint %q offers %q, which is not allowed in front matter", i, w.Hint, moved)
+					}
+				}
 			}
-			if c.FrontMatter.Title != tc.title {
-				t.Errorf("Title = %q, want %q", c.FrontMatter.Title, tc.title)
-			}
+			checkFrontMatter(t, c, FrontMatter{Abstract: tc.abstract})
 			if len(c.Doc.Children) != 1 {
 				t.Errorf("got %d blocks, want the body paragraph", len(c.Doc.Children))
 			}
@@ -216,7 +208,7 @@ func TestParseFilesConcatenates(t *testing.T) {
 			"  Paragraph @a.md:1:1", `    Text "one" @a.md:1:1`,
 			"  Paragraph @b.md:1:1", `    Text "two" @b.md:1:1`}, nil},
 		{"front matter in the first file only shifts that file", []string{
-			"a.md", "---\ntitle: T\n---\none\n", "b.md", "two\n"}, []string{
+			"a.md", "---\nabstract: T\n---\none\n", "b.md", "two\n"}, []string{
 			"  Paragraph @a.md:4:1", `    Text "one" @a.md:4:1`,
 			"  Paragraph @b.md:1:1", `    Text "two" @b.md:1:1`}, nil},
 		{"empty file adds nothing", []string{"a.md", "one\n", "e.md", "", "b.md", "two\n"}, []string{

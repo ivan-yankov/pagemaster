@@ -201,15 +201,15 @@ func TestPGMNameAuthor(t *testing.T) {
 		got, want any
 	}{
 		{"name loaded", val(p.Name), "example"},
-		{"author loaded", val(p.Author), "A. Author"},
+		{"author loaded", metadata(t, p, "author"), []string{"A. Author"}},
 		{"name after Resolve", val(resolved.Name), "example"},
-		{"author after Resolve", val(resolved.Author), "A. Author"},
+		{"author after Resolve", metadata(t, resolved, "author"), []string{"A. Author"}},
 		{"unset name stays unset", val(unset.Name), nil},
-		{"unset author stays unset", val(unset.Author), nil},
+		{"unset author stays unset", metadata(t, unset, "author"), nil},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if tc.got != tc.want {
+			if !reflect.DeepEqual(tc.got, tc.want) {
 				t.Errorf("got %#v, want %#v", tc.got, tc.want)
 			}
 		})

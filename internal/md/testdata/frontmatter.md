@@ -1,13 +1,6 @@
 ---
-title: "Енергия: въведение"
-subtitle: A short study
-author:
-  - Ivan Petrov
-  - Maria Ivanova
-date: "2026-12-23"
-keywords: [energy, mass]
 abstract: >-
-  First line
+  Кратък текст: first line
   and second line.
 ---
 

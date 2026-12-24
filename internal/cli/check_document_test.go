@@ -45,6 +45,11 @@ func wantDocDiags(t *testing.T, stderr string, want []docDiag) {
 	}
 }
 
+// movedKeyText is the message and the hint for a key that belongs in pgm.yml.
+func movedKeyText(key string) string {
+	return `front matter key "` + key + `" is not allowed (hint: remove it here and set it in pgm.yml)`
+}
+
 // Expected messages of the fixtures, in output order.
 func docErrorsWant() []docDiag {
 	return []docDiag{
@@ -79,6 +84,15 @@ func TestCheckDocument(t *testing.T) {
 		{"doc-warnings", ExitOK, docWarningsWant()},
 		{"unknown-front-matter-key", ExitOK, []docDiag{
 			docWarn("main.md", 3, 1, "W-SRC-UNKNOWN-KEY", "titel"),
+		}},
+		// Task 049: metadata keys in front matter. pgm.yml sets the same title,
+		// another author and none of the other keys.
+		{"moved-front-matter-keys", ExitUser, []docDiag{
+			docErr("main.md", 2, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("title")),
+			docErr("main.md", 3, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("subtitle")),
+			docErr("main.md", 5, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("author")),
+			docErr("main.md", 6, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("date")),
+			docErr("main.md", 7, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("keywords")),
 		}},
 		{"duplicate-labels", ExitUser, []docDiag{
 			docErr("chapters/01.md", 1, 1, "E-SRC-LABEL-DUPLICATE", "main.md:3:1"),

@@ -2,6 +2,7 @@ package project
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -57,8 +58,8 @@ func TestParseContentOrder(t *testing.T) {
 	if got := blockPositions(c); !reflect.DeepEqual(got, want) {
 		t.Errorf("blocks at %q, want %q", got, want)
 	}
-	if fm := c.FrontMatter; fm.Title != "Multi" || !reflect.DeepEqual(fm.Author, []string{"Ivan Petrov"}) {
-		t.Errorf("front matter = %+v, want title Multi and author Ivan Petrov", fm)
+	if want := (md.FrontMatter{Abstract: "Няколко файла"}); !reflect.DeepEqual(c.FrontMatter, want) {
+		t.Errorf("front matter = %+v, want %+v", c.FrontMatter, want)
 	}
 	for label, want := range map[string]string{
 		"sec:front": "z-front.md:5:1", "sec:two": "chapters/02.md:1:1", "sec:one": "chapters/01.md:2:1",
@@ -99,6 +100,48 @@ func TestParseContentUnknownFrontMatterKey(t *testing.T) {
 	}
 	if got := c.Warnings[0].Code; got != "W-SRC-UNKNOWN-KEY" {
 		t.Errorf("Code = %q, want W-SRC-UNKNOWN-KEY", got)
+	}
+}
+
+// A moved key in front matter is the same error when pgm.yml sets the same value,
+// another value or none (doc 03, Front matter; D-52).
+func TestParseContentMovedFrontMatterKey(t *testing.T) {
+	const front = "---\nabstract: A\ntitle: T\nsubtitle: T\nauthor: T\ndate: T\nkeywords: [T]\n---\ntext\n"
+	for _, tc := range []struct{ name, metadata string }{
+		{"same", "title: T\nsubtitle: T\nauthor: T\ndate: T\nkeywords: [T]\n"},
+		{"another", "title: X\nsubtitle: X\nauthor: [X, Y]\ndate: 2026-12-23\nkeywords: [X]\n"},
+		{"none", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			writeFile(t, filepath.Join(dir, "pgm.yml"), tc.metadata+"language: en\ncontent: [main.md]\n")
+			writeFile(t, filepath.Join(dir, "main.md"), front)
+			p, err := Load(dir)
+			if err != nil {
+				t.Fatalf("Load: %v", err)
+			}
+			c, err := p.ParseContent()
+			list := errorList(t, err)
+			keys := []string{"title", "subtitle", "author", "date", "keywords"}
+			if len(list) != len(keys) {
+				t.Fatalf("got %d errors, want %d:\n%v", len(list), len(keys), list)
+			}
+			for i, key := range keys {
+				e := list[i]
+				if want := fmt.Sprintf("main.md:%d:1", 3+i); e.Code != "E-SRC-FRONTMATTER-KEY" || errPos(e) != want {
+					t.Errorf("got %s at %s, want E-SRC-FRONTMATTER-KEY at %s", e.Code, errPos(e), want)
+				}
+				if want := fmt.Sprintf("front matter key %q is not allowed", key); e.Message != want {
+					t.Errorf("Message = %q, want %q", e.Message, want)
+				}
+				if want := "remove it here and set it in pgm.yml"; e.Hint != want {
+					t.Errorf("Hint = %q, want %q", e.Hint, want)
+				}
+			}
+			if want := (md.FrontMatter{Abstract: "A"}); !reflect.DeepEqual(c.FrontMatter, want) {
+				t.Errorf("front matter = %+v, want %+v", c.FrontMatter, want)
+			}
+		})
 	}
 }
 

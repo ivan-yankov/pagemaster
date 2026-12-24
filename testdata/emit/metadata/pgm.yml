@@ -1,0 +1,10 @@
+# The date and the subtitle are not PDF metadata.
+name: metadata
+title: 'Енергия "E" \ #a $b$ *c* ]'
+subtitle: Подзаглавие
+author: ["Иван Петров", "Ivanova, Maria"]
+date: 2026-12-23
+keywords: [енергия]
+language: bg
+content: [main.md]
+fonts: { ignore_system: true }   # only the fonts embedded in Typst

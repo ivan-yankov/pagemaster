@@ -38,15 +38,15 @@ func TestFrontMatterDelimiters(t *testing.T) {
 		want      FrontMatter
 		blocks    []string
 	}{
-		{"whitespace after the opening line", "--- \t \ntitle: T\n---\n# H\n", FrontMatter{Title: "T"}, headingH("4")},
-		{"whitespace after the closing line", "---\ntitle: T\n---\t \n# H\n", FrontMatter{Title: "T"}, headingH("4")},
-		{"CRLF", "---\r\ntitle: T\r\nsubtitle: S\r\n---\r\n# H", FrontMatter{Title: "T", Subtitle: "S"}, headingH("5")},
-		{"CRLF, whitespace and byte order mark", bom + "--- \r\ntitle: T\r\n---\t\r\n# H", FrontMatter{Title: "T"}, headingH("4")},
-		{"closing line without a line end", "---\ntitle: T\n---", FrontMatter{Title: "T"}, nil},
-		{"dots do not close", "---\ntitle: T\n...\n---\n# H\n", FrontMatter{Title: "T"}, headingH("5")},
+		{"whitespace after the opening line", "--- \t \nabstract: T\n---\n# H\n", FrontMatter{Abstract: "T"}, headingH("4")},
+		{"whitespace after the closing line", "---\nabstract: T\n---\t \n# H\n", FrontMatter{Abstract: "T"}, headingH("4")},
+		{"CRLF", "---\r\n# c\r\nabstract: T\r\n---\r\n# H", FrontMatter{Abstract: "T"}, headingH("5")},
+		{"CRLF, whitespace and byte order mark", bom + "--- \r\nabstract: T\r\n---\t\r\n# H", FrontMatter{Abstract: "T"}, headingH("4")},
+		{"closing line without a line end", "---\nabstract: T\n---", FrontMatter{Abstract: "T"}, nil},
+		{"dots do not close", "---\nabstract: T\n...\n---\n# H\n", FrontMatter{Abstract: "T"}, headingH("5")},
 		{"indented dashes are content", "---\nabstract: |-\n  a\n  ---\n  b\n---\n# H\n",
 			FrontMatter{Abstract: "a\n---\nb"}, headingH("7")},
-		{"only the first block is front matter", "---\ntitle: T\n---\n\n---\n\n# H\n", FrontMatter{Title: "T"},
+		{"only the first block is front matter", "---\nabstract: T\n---\n\n---\n\n# H\n", FrontMatter{Abstract: "T"},
 			append([]string{"  Paragraph @a.md:5:1", `    Text "---" @a.md:5:1`}, headingH("7")...)},
 
 		// No front matter: the first line has another form.
@@ -72,32 +72,36 @@ func TestFrontMatterDelimiters(t *testing.T) {
 	}
 }
 
-// Scalars are kept as written, without conversion; null is not set. Each
-// case also sets the subtitle, to show that the block was read.
+// Scalars are kept as written, without conversion; null is not set. Each case
+// also has an unknown key, whose warning shows that the block was read.
 func TestFrontMatterValues(t *testing.T) {
-	tests := []struct {
-		name, yaml string
-		want       FrontMatter
-	}{
-		{"integer", "title: 2026", FrontMatter{Title: "2026"}},
-		{"trailing zero", "title: 1.10", FrontMatter{Title: "1.10"}},
-		{"leading zero", "title: 007", FrontMatter{Title: "007"}},
-		{"boolean", "title: yes\nabstract: True", FrontMatter{Title: "yes", Abstract: "True"}},
-		{"plain date", "date: 2026-12-23", FrontMatter{Date: "2026-12-23"}},
-		{"year", "date: 2026", FrontMatter{Date: "2026"}},
-		{"author scalar", "author: 1984", FrontMatter{Author: []string{"1984"}}},
-		{"list items", "author: [1984, B]\nkeywords: [1.10, true, 2026-12-23]",
-			FrontMatter{Author: []string{"1984", "B"}, Keywords: []string{"1.10", "true", "2026-12-23"}}},
-		{"quoted null is text", `title: "null"`, FrontMatter{Title: "null"}},
-		{"null values", "title:\ndate: ~\nabstract: null\nauthor:\nkeywords: ~", FrontMatter{}},
+	tests := []struct{ name, value, want string }{
+		{"integer", "2026", "2026"},
+		{"trailing zero", "1.10", "1.10"},
+		{"leading zero", "007", "007"},
+		{"boolean", "True", "True"},
+		{"boolean word", "yes", "yes"},
+		{"plain date", "2026-12-23", "2026-12-23"},
+		{"text with a comma", "Petrov, Ivan", "Petrov, Ivan"},
+		{"quoted null is text", `"null"`, "null"},
+		{"alias", "*x", "probe"},
+		{"empty value", "", ""},
+		{"tilde", "~", ""},
+		{"null", "null", ""},
+		{"alias of null", "*n", ""},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			c, errs := parseFiles(t, "a.md", "---\n"+tc.yaml+"\nsubtitle: S\n---\n")
+			c, errs := parseFiles(t, "a.md", "---\nfoo: &x probe\nbar: &n ~\nabstract: "+tc.value+"\n---\n")
 			checkErrors(t, errs)
-			checkNoWarnings(t, c)
-			tc.want.Subtitle = "S"
-			checkFrontMatter(t, c, tc.want)
+			var got []string
+			for _, w := range c.Warnings {
+				got = append(got, w.Code+"@"+posOf(w))
+			}
+			if want := []string{codeUnknownKey + "@a.md:2:1", codeUnknownKey + "@a.md:3:1"}; !reflect.DeepEqual(got, want) {
+				t.Errorf("warnings = %q, want %q", got, want)
+			}
+			checkFrontMatter(t, c, FrontMatter{Abstract: tc.want})
 		})
 	}
 }
@@ -120,31 +124,27 @@ func TestFrontMatterEmptyBlock(t *testing.T) {
 }
 
 // Errors in the content of the block. An error at column 0 has a line only.
-// The date is read whenever the error is limited to other keys.
 func TestFrontMatterContentErrors(t *testing.T) {
 	tests := []struct {
 		name, yaml string
 		errs       []string // positions
-		date       string
+		warnings   int
+		abstract   string
 	}{
-		{"invalid YAML", "title: T\nfoo: a: b", []string{"3:0"}, ""},
+		{"invalid YAML", "abstract: T\nfoo: a: b", []string{"3:0"}, 0, ""},
 		// The YAML library gives no line number for its first line.
-		{"invalid YAML on the first line", "foo: a: b", []string{"2:0"}, ""},
-		{"two documents", "title: T\n--- {subtitle: S}", []string{"3:0"}, ""},
-		{"root is a list", "- a\n- b", []string{"2:1"}, ""},
-		{"root is a scalar", "\nhello", []string{"3:1"}, ""},
-		{"title list", "title: [a]\ndate: D", []string{"2:8"}, "D"},
-		{"title block list", "title:\n  - a\ndate: D", []string{"3:3"}, "D"},
-		{"subtitle mapping", "date: D\nsubtitle: {a: b}", []string{"3:11"}, "D"},
-		{"abstract list", "abstract: [a]\ndate: D", []string{"2:11"}, "D"},
-		{"author mapping", "author: {name: A}\ndate: D", []string{"2:9"}, "D"},
-		{"author item is a list", "author: [A, [B]]\ndate: D", []string{"2:13"}, "D"},
-		{"author item is null", "author:\n  - A\n  - ~\ndate: D", []string{"4:5"}, "D"},
-		{"keywords scalar", "keywords: energy\ndate: D", []string{"2:11"}, "D"},
-		{"keywords item is a mapping", "keywords: [a, {b: c}]\ndate: D", []string{"2:15"}, "D"},
-		{"keywords item is null", "keywords: [a, null, b]\ndate: D", []string{"2:15"}, "D"},
-		{"repeated key", "title: A\ndate: D\ntitle: B", []string{"4:1"}, "D"},
-		{"every error is reported", "title: [a]\ndate: D\nkeywords: k", []string{"2:8", "4:11"}, "D"},
+		{"invalid YAML on the first line", "foo: a: b", []string{"2:0"}, 0, ""},
+		{"two documents", "abstract: T\n--- {foo: S}", []string{"3:0"}, 0, ""},
+		{"root is a list", "- a\n- b", []string{"2:1"}, 0, ""},
+		{"root is a scalar", "\nhello", []string{"3:1"}, 0, ""},
+		{"root is null", "~", []string{"2:1"}, 0, ""},
+		{"abstract list", "abstract: [a]", []string{"2:11"}, 0, ""},
+		{"abstract block list", "abstract:\n  - a", []string{"3:3"}, 0, ""},
+		{"abstract mapping", "abstract: {a: b}", []string{"2:11"}, 0, ""},
+		{"repeated abstract keeps the first", "abstract: A\nabstract: B", []string{"3:1"}, 0, "A"},
+		{"repeated abstract, the first is null", "abstract: ~\nabstract: B", []string{"3:1"}, 0, ""},
+		{"repeated unknown key", "foo: 1\nfoo: 2\nabstract: A", []string{"3:1"}, 1, "A"},
+		{"every error is reported", "abstract: [a]\nabstract: B\nabstract: C", []string{"2:11", "3:1", "4:1"}, 0, ""},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -154,10 +154,10 @@ func TestFrontMatterContentErrors(t *testing.T) {
 				want = append(want, codeFrontMatter+"@a.md:"+p)
 			}
 			checkErrors(t, errs, want...)
-			checkNoWarnings(t, c)
-			if tc.date != "" && c.FrontMatter.Date != tc.date {
-				t.Errorf("Date = %q, want %q", c.FrontMatter.Date, tc.date)
+			if len(c.Warnings) != tc.warnings {
+				t.Errorf("warnings = %v, want %d", c.Warnings, tc.warnings)
 			}
+			checkFrontMatter(t, c, FrontMatter{Abstract: tc.abstract})
 		})
 	}
 }
@@ -165,8 +165,8 @@ func TestFrontMatterContentErrors(t *testing.T) {
 // A wrong value, an unknown key and an error in the body are all reported,
 // and the body is still in the document.
 func TestFrontMatterErrorKeepsBody(t *testing.T) {
-	c, errs := parseFiles(t, "a.md", "---\ntitle: [a]\nfoo: {a: [b]}\n---\n# H\n\n:::\n")
-	checkErrors(t, errs, codeFrontMatter+"@a.md:2:8", codeDivUnopened+"@a.md:7:1")
+	c, errs := parseFiles(t, "a.md", "---\nabstract: [a]\nfoo: {a: [b]}\n---\n# H\n\n:::\n")
+	checkErrors(t, errs, codeFrontMatter+"@a.md:2:11", codeDivUnopened+"@a.md:7:1")
 	if len(c.Warnings) != 1 || c.Warnings[0].Code != codeUnknownKey || posOf(c.Warnings[0]) != "a.md:3:1" {
 		t.Errorf("warnings = %v, want one %s at a.md:3:1", c.Warnings, codeUnknownKey)
 	}
@@ -205,7 +205,8 @@ func TestFrontMatterUnclosed(t *testing.T) {
 }
 
 // A block in a later file is one error at its opening line. Its content is
-// not read or checked; the text after it is.
+// not read or checked, so a moved key in it is no error of its own; the text
+// after it is read.
 func TestFrontMatterInLaterFile(t *testing.T) {
 	for _, tc := range []struct{ name, src string }{
 		{"valid", "---\ntitle: Second\n---\n"},
@@ -215,10 +216,10 @@ func TestFrontMatterInLaterFile(t *testing.T) {
 		{"byte order mark", bom + "---\ntitle: Second\n---\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, errs := parseFiles(t, "0.md", "---\ntitle: First\n---\n", "a.md", tc.src+"# H {#sec:h}\n")
+			c, errs := parseFiles(t, "0.md", "---\nabstract: First\n---\n", "a.md", tc.src+"# H {#sec:h}\n")
 			checkErrors(t, errs, codeFrontMatter+"@a.md:1:1")
 			checkNoWarnings(t, c)
-			checkFrontMatter(t, c, FrontMatter{Title: "First"})
+			checkFrontMatter(t, c, FrontMatter{Abstract: "First"})
 			checkBlocks(t, c, headingH("4")...)
 			if l, ok := c.Labels.Lookup("sec:h"); !ok || l.Pos.String() != "a.md:4:1" {
 				t.Errorf("Lookup(sec:h) = %v, %v; want position a.md:4:1", l, ok)
@@ -243,7 +244,7 @@ func TestFrontMatterInLaterFile(t *testing.T) {
 // Only one byte order mark, at the start of a file, is ignored. Any other
 // U+FEFF is text, so it also keeps a marker behind it literal (doc 03).
 func TestParseFilesIgnoresOneByteOrderMark(t *testing.T) {
-	const fm = "---\ntitle: T\n---\n"
+	const fm = "---\nabstract: T\n---\n"
 	markedText := func(line, text string) []string {
 		return []string{"  Paragraph @a.md:" + line + ":1", fmt.Sprintf("    Text %q @a.md:%s:1", bom+text, line)}
 	}
@@ -255,12 +256,12 @@ func TestParseFilesIgnoresOneByteOrderMark(t *testing.T) {
 		firstOnly bool
 	}{
 		{"one mark", bom + "# H\n", FrontMatter{}, headingH("1"), false},
-		{"one mark and front matter", bom + fm + "# H\n", FrontMatter{Title: "T"}, headingH("4"), true},
+		{"one mark and front matter", bom + fm + "# H\n", FrontMatter{Abstract: "T"}, headingH("4"), true},
 		{"two marks", bom + bom + "# H\n", FrontMatter{}, markedText("1", "# H"), false},
 		{"two marks before dashes", bom + bom + "---\n\n# H\n", FrontMatter{},
 			append(markedText("1", "---"), headingH("3")...), false},
-		{"mark after front matter", fm + bom + "# H\n", FrontMatter{Title: "T"}, markedText("4", "# H"), true},
-		{"marks before and after front matter", bom + fm + bom + "# H\n", FrontMatter{Title: "T"}, markedText("4", "# H"), true},
+		{"mark after front matter", fm + bom + "# H\n", FrontMatter{Abstract: "T"}, markedText("4", "# H"), true},
+		{"marks before and after front matter", bom + fm + bom + "# H\n", FrontMatter{Abstract: "T"}, markedText("4", "# H"), true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name+"/first file", func(t *testing.T) {

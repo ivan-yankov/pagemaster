@@ -1,5 +1,5 @@
 ---
-title: Multi
-author: Ivan Petrov
+abstract: >-
+  Няколко файла
 ---
 # Front {#sec:front}

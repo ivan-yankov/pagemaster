@@ -40,6 +40,8 @@ The document's own layout is the top-level `page` and `margins` and `layout.colu
 
 Placeholders: `{page}`, `{pages}`, `{title}`, `{author}`, `{date}`, `{chapter}`. Unknown placeholders are errors.
 
+`{title}`, `{author}` and `{date}` are the values of `title`, `author` and `date` in `pgm.yml` (doc 04, Document metadata). A list of authors is printed in its order, separated by a comma and a space: `A. Author, B. Author`. `{date}` is the text as written.
+
 `{chapter}` (in v1, D-22) is the text of the first level-1 heading that starts on the current page; if no level-1 heading starts on the page, the text of the last level-1 heading before the page; empty before the first level-1 heading. The text is the heading text without footnotes and without the heading number. Implementation: after each level-1 heading the emitter writes `#metadata(<plain text without footnotes>)<pm-chapter>`, and the header queries `<pm-chapter>` with this rule. The header never renders `heading.body`: a copy of the body duplicates footnotes in the heading and shifts their numbers (backlog 004, S0.10). The rule "last level-1 heading before the top of the page" is wrong when a chapter starts on the page.
 
 - INV-PAGE-1: Page size and margins always come from the active layout; there is no per-page override other than `{layout name}`.
@@ -73,7 +75,7 @@ Entries in the table of contents show the heading text, and entries in the lists
 
 ## Title page, abstract, keywords
 
-Title page and abstract are fenced divs with same-named styles. Keywords come from front matter and go to the PDF metadata (doc 03). There is no directive that prints them; to show them, write them as text, for example in the `abstract` div.
+Title page and abstract are fenced divs with same-named styles. Keywords come from `keywords` in `pgm.yml` (doc 04, Document metadata) and go to the PDF metadata (doc 08). There is no directive that prints them; to show them, write them as text, for example in the `abstract` div.
 
 ## Footnotes
 

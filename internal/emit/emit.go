@@ -49,10 +49,32 @@ type Output struct {
 	SourceMap *SourceMap
 }
 
-const mainTyp = `#import "pgm.typ": pm-setup
+const mainBody = `#import "pgm.typ": pm-setup
 #show: pm-setup
 #include "body.typ"
 `
+
+// mainTyp returns main.typ. The metadata comes first.
+func mainTyp(p *config.PGM) string { return metadata(p) + mainBody }
+
+// metadata returns the line that sets the PDF metadata (doc 08, "PDF
+// metadata"), or "" when none of its keys has a value.
+func metadata(p *config.PGM) string {
+	var args []string
+	if p.Title != nil {
+		args = append(args, "title: "+quote(*p.Title))
+	}
+	if len(p.Author) > 0 {
+		args = append(args, "author: "+stringArray(p.Author))
+	}
+	if len(p.Keywords) > 0 {
+		args = append(args, "keywords: "+stringArray(p.Keywords))
+	}
+	if len(args) == 0 {
+		return ""
+	}
+	return "#set document(" + strings.Join(args, ", ") + ")\n"
+}
 
 // Typst generates the files of build/ in a fixed order. Nodes that cannot be
 // emitted give config.Errors in document order and no output (INV-BE-8). res is
@@ -75,7 +97,7 @@ func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output
 		Files: []File{
 			{"resolved.typ", []byte(resolvedTyp(cfg))},
 			{bodyFile, []byte(b.out.String())},
-			{"main.typ", []byte(mainTyp)},
+			{"main.typ", []byte(mainTyp(cfg.PGM))},
 			{"pgm.typ", library},
 			{"sourcemap.json", sourceMap},
 		},

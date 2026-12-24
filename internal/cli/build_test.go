@@ -215,7 +215,7 @@ var noFontMessage = `pgm: error E-FONT-NONE: .+ ` + regexp.QuoteMeta("(hint: add
 func TestBuildMapsTypstMessages(t *testing.T) {
 	files := map[string]string{
 		"pgm.yml":        "language: en\ncontent: [main.md, chapters/01.md]\n",
-		"main.md":        "---\ntitle: T\n---\nfirst\n\nALPHA text\n",
+		"main.md":        "---\nabstract: T\n---\nfirst\n\nALPHA text\n",
 		"chapters/01.md": "one\n\ntwo\n\n\nBETA text\n",
 	}
 	const lineOf = `line=$(grep -n %WORD% build/body.typ | head -n 1 | cut -d: -f1)

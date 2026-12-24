@@ -5,11 +5,15 @@ package config
 // config.Resolve applies defaults and merges templates (INV-CFG-2).
 // The yaml tag is the config key; the loader rejects keys without a field.
 
-// PGM is the content of pgm.yml.
+// PGM is the content of pgm.yml. Title, Subtitle, Author, Date and Keywords are
+// the document metadata (doc 04, Document metadata).
 type PGM struct {
 	Name         *string  `yaml:"name"`
 	Title        *string  `yaml:"title"`
-	Author       *string  `yaml:"author"`
+	Subtitle     *string  `yaml:"subtitle"`
+	Author       []string `yaml:"author"`
+	Date         *string  `yaml:"date"`
+	Keywords     []string `yaml:"keywords"`
 	Language     *string  `yaml:"language"`
 	Template     *string  `yaml:"template"`
 	Content      []string `yaml:"content"`
