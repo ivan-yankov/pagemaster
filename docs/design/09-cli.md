@@ -6,7 +6,7 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 |---|---|
 | `pgm init <type> [dir]` | create a new document project (article, book, or local template); flags in doc 11 |
 | `pgm add chapter\|appendix <slug>` | optional: add a content file and register it in `pgm.yml` (doc 11) |
-| `pgm build [dir]` | validate, emit, compile to PDF |
+| `pgm build [--typst-path <file>] [--allow-typst-mismatch] [dir]` | validate, emit, compile to PDF |
 | `pgm check [--strict] [dir]` | validate config, locale (doc 10), labels, refs, citations; no Typst needed |
 | `pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]` | list fonts visible to the build; report missing families |
 | `pgm doctor [--typst-path <file>]` | report Typst presence/version, fonts dirs, platform |
@@ -18,7 +18,7 @@ Common flags: `--strict`, `--verbose`, `--typst-path`, `--out`, `--keep-build`.
 
 `pgm build` and `pgm fonts` also take `--allow-typst-mismatch` (development only): a wrong Typst version is the warning `W-TYPST-VERSION` instead of an error (doc 08).
 
-The flags of `pgm check` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
+The flags of `pgm build` and `pgm check` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
 
 ## Environment commands
 

@@ -21,6 +21,7 @@ Reliable CI and releasable binaries.
 - [ ] A written checklist (in the task's Results) mapping every MUST requirement to the test or example that covers it
 - [ ] Release artifacts run `pgm version` and `pgm doctor` on a clean machine
 - [ ] Test: each allowed `output.pdf_standard` value (`null`, `a-2b`, `a-2u`, `a-3b`, `a-3u`, `a-4`) is accepted and reaches the Typst invocation (`--pdf-standard` only when not `null`)
+- [ ] Integration test: real Typst runs once per allowed `output.pdf_standard` value and writes a PDF (skipped without Typst)
 - [ ] Test: a value outside the list (e.g. `a-1a`, `ua-1`) is rejected with `E-CFG-VALUE`
 
 ## Done when

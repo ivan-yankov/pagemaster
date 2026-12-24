@@ -11,7 +11,7 @@ Remaining layout features.
 ## Scope
 
 - `{layout name}` named page layouts (landscape), columns for whole document and `.columns`, `{colbreak}`
-- `keep_with_next`, `keep_together` from styles
+- `keep_with_next`, `keep_together` from styles: already implemented by 023 in `pm-draw` (now in `pm-block`, which it calls); only the integration test is left, including the keep flags of a heading
 - `{lof}`, `{lot}`
 
 ## Acceptance (each item is a test or a verifiable result)

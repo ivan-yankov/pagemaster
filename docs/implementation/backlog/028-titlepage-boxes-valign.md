@@ -20,6 +20,8 @@ Title page and boxes with valign; abstract; table cell styles.
 - [ ] Title page does not consume page 1 unless configured
 - [ ] `valign` on a paragraph style is rejected with `E-CFG-VALIGN` (config test)
 - [ ] Box padding and border appear in output
+- [ ] The gap after `{toc}` is tested with headings inside containers (`lastTOCStyle`, `internal/emit/emit.go`)
+- [ ] A test shows which `base` a heading inside a container leaves for the text after the container (doc 05, Layout model)
 
 ## Invariants covered
 

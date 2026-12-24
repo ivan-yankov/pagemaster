@@ -10,7 +10,7 @@ internal/     all logic (cli, project, config, style, md, ir, resolve, numbering
 assets/       embedded via go:embed: templates/, typst/, locales/
 examples/     article/, book/ (also integration tests)
 testdata/     golden inputs and outputs
-spike/        experiments of the spike tasks (backlog 001-004)
+spike/        experiments with Typst, one directory per backlog task
 docs/
 ```
 
@@ -32,7 +32,7 @@ docs/
 2. **config.Resolve(project)** returns `Resolved` (strict YAML, defaults, template merge, style flattening). Errors are collected, not fail-fast.
 3. **md.ParseFiles(files)** returns the content: `ir.Document` with source positions on every node, front matter, label table and warnings. The IR has the nodes `Blockquote` and `Code` (inline code), and `List` has a start number `Start`.
 4. **resolve.Check(doc, labels, bib, Resolved)** validates labels, refs, citations, `{continue}`, the layout name of `{layout}`, a second `{appendix}`, `{colbreak}` without columns or inside a `keep_together` block, directives in containers where they are not allowed (doc 03, Context checks), and the classes and keys of fenced divs (doc 03, Classes and keys) (D-49). It also checks numbered headings of a level without a pattern (`E-NUM-LEVEL`, doc 05 INV-NUM-13) and elements that need a locale label when `language` is not set (`E-I18N-LANG`, doc 10) (D-46). It returns the start number of every ordered list and the warnings; it reads no files (`bib` is the list of entries already read).
-5. **emit.Typst(doc, Resolved, check result)** returns generated files + source map, or the errors for nodes it cannot emit (doc 08 INV-BE-8). `Resolved` also carries the locale labels (doc 10).
+5. **emit.Typst(doc, Resolved, check result)** returns generated files + source map, or the errors for nodes it cannot emit (doc 08 INV-BE-8). `Resolved` also carries the locale labels (doc 10): `loadConfig` in `internal/cli` fills `Resolved.Labels`, not `config.Resolve`, because `i18n` imports `config`.
 6. **typst.Compile(files, opts)** returns PDF path or diagnostics mapped to source.
 
 ## Error policy
@@ -45,7 +45,7 @@ docs/
 
 ## Generated files
 
-`build/` inside the project (git-ignored): `resolved.typ` (data), `body.typ`, `main.typ`, `sourcemap.json`, `<output.file>` (default `<name>.pdf`, doc 04). Never edited by hand.
+`build/` inside the project (git-ignored): `resolved.typ` (data), `body.typ`, `main.typ`, `pgm.typ` (copy of the embedded library), `sourcemap.json`, `<output.file>` (default `<name>.pdf`, doc 04). Never edited by hand.
 
 ## Invariants
 

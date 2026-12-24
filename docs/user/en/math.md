@@ -2,7 +2,7 @@
 
 Status: template. Content is written in task 037 (`docs/implementation/backlog/037-user-documentation.md`).
 Source of truth (for the author, not the reader): `docs/design/` documents 07.
-Matching file in the other language: `../en/math.md`. Same structure.
+Matching file in the other language: `../bg/math.md`. Same structure.
 
 How to write equations using Typst syntax.
 

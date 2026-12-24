@@ -18,6 +18,7 @@ Rich article and book examples that double as end-to-end tests.
 - [ ] Both examples build to PDF
 - [ ] Extracted text contains expected numbering strings (e.g. `1.1.`, `(2.1)`) when a text-extraction tool is available
 - [ ] Golden Typst output stable across two runs (determinism)
+- [ ] Two builds of each example give byte-identical PDFs (D-37; skipped without Typst)
 - [ ] Every `{...}` directive and every numbering kind appears in at least one example
 
 ## Invariants covered

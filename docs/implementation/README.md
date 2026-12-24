@@ -115,7 +115,7 @@ Status values: `todo`, `doing`, `done`.
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 049 | todo |
+| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 025, 028, 029, 030, 031, 049 | todo |
 | 034 | [`pgm add` (optional)](backlog/034-add-command.md) | 033 | todo |
 | 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051 | todo |
 | 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | done |
@@ -138,5 +138,5 @@ Status values: `todo`, `doing`, `done`.
 | 048 | [Directive and fenced div checks](backlog/048-directive-and-div-checks.md) | 006, 007, 008, 014, 015, 020 | done |
 | 049 | [Document metadata in pgm.yml](backlog/049-document-metadata-in-pgm-yml.md) | 018, 020, 022, 042 | todo |
 | 050 | [Crossref and xdata parents reported as unused](backlog/050-crossref-parents-reported-unused.md) | 020 | todo |
-| 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022 | todo |
+| 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022, 025, 028 | todo |
 | 052 | [Inline emphasis output](backlog/052-inline-emphasis-output.md) | 022, 023 | done |

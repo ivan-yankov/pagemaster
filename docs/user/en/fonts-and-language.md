@@ -2,7 +2,7 @@
 
 Status: template. Content is written in task 037 (`docs/implementation/backlog/037-user-documentation.md`).
 Source of truth (for the author, not the reader): `docs/design/` documents 10.
-Matching file in the other language: `../en/fonts-and-language.md`. Same structure.
+Matching file in the other language: `../bg/fonts-and-language.md`. Same structure.
 
 How to get correct Bulgarian text and suitable fonts.
 

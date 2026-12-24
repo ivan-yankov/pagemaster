@@ -19,7 +19,7 @@
   ```
 
 - Decision (D-16): `pgm.typ` never sets `fallback: false`. Reason: backlog 001 showed (`spike/001-environment/out/font-path-compile.log`) that with `fallback: false` text in a missing family is dropped silently with only a warning; with the default `fallback: true` the text is kept in another font and `pgm` reports `W-FONT-MISSING`.
-- No usable font at all is the error `E-FONT-NONE` (exit code 1; detection: doc 08, Diagnostics). Hint: `add font files to a directory in fonts.paths, set fonts.ignore_system: false, or install the official Typst 0.15.1`.
+- No usable font at all is the error `E-FONT-NONE` (exit code 1; detection: doc 08, Diagnostics). Hint: `add font files to a directory in fonts.paths, set fonts.ignore_system: false, or install the official Typst <version>`, where `<version>` is the pinned version (D-14).
 - PageMaster does not bundle fonts. Users put font files in the project `fonts/` directory. Recommended open-licensed families (backlog 001, S0.1):
 
   | Family | Licence | Bulgarian forms (`locl` for `cyrl/BGR`) | Status |
@@ -32,7 +32,7 @@
   | Noto Serif/Sans/Sans Mono | OFL-1.1 | not confirmed; Russian forms in the tested Noto Sans Mono | verified: Noto Serif; candidate: Noto Sans, Noto Sans Mono |
   | PT Serif | OFL-1.1 | not confirmed | candidate |
 
-  A candidate becomes verified after it passes the zero-gap matrix of spike 040; edges are measured for any font automatically, verification only confirms it.
+  A candidate becomes verified after it passes the zero-gap matrix of spike 040; edges are measured for any font automatically, verification only confirms it. The matrix covers regular text with the edges of the regular variant only, so "verified" says nothing about bold and italic text or about the four-variant method of D-18.
 
   Typst's default font, Libertinus Serif, has no Bulgarian forms. The three "reported" families must be checked by eye before user documentation recommends them for Bulgarian forms.
 

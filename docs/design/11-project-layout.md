@@ -20,6 +20,8 @@ flags:  --name <name>        project name, used for output file and title (defau
         --dry-run            print the files that would be created
 ```
 
+The name given by `--name` must satisfy the output name rule of doc 04 (D-41), because it also gives the default `output.file`, `<name>.pdf`.
+
 - INV-INIT-1: `init` writes only into `dir`; it refuses a non-empty `dir` without `--force`; it never overwrites an existing file without `--overwrite`.
 - INV-INIT-2: Works offline: all scaffold files come from embedded assets.
 - INV-INIT-3: Deterministic: same arguments give byte-identical files (no timestamps).

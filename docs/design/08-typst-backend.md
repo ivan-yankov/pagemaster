@@ -19,7 +19,7 @@ Format of `sourcemap.json`:
 
 Entries are in ascending order of `line`. Every generated line that belongs to a block has one entry, which points to the first source line of the block; other lines have no entry. The line of a gap (`v`) stands alone, belongs to no block and has no entry. `pgm` maps diagnostics from the same data in memory; the file is for inspection.
 
-Writing the files: `pgm` replaces each generated file and the PDF instead of writing into an existing one, so a link inside `build/` is never followed. If `build` is a symbolic link or not a directory, or a file in it cannot be replaced, the build stops before Typst compiles, with exit code 1:
+Writing the files: `pgm` replaces each generated file and the PDF instead of writing into an existing one, so a link inside `build/` is never followed. The old PDF is deleted before Typst runs, so there is no PDF after a failed Typst run; a build that stops earlier keeps the old one. If `build` is a symbolic link or not a directory, or a file in it cannot be replaced, the build stops before Typst compiles, with exit code 1 (D-51):
 
 | Code | Meaning |
 |---|---|
@@ -27,7 +27,7 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 
 ## Library responsibilities (pgm.typ)
 
-`pm-setup`, `pm-p(style, indent: false)[...]` (`indent: true` adds one `tab_size` first-line indent, INV-NUM-9), `pm-heading(level)[...]`, `pm-item(marker, markers, offset)[...]` (`markers`: all markers of the list, INV-NUM-8; `offset`: `marker_x`, computed in Go; an empty body draws the marker alone), `pm-equation`, `pm-figure`, `pm-table`, `pm-box(style)[...]`, `pm-toc`, `pm-lof`, `pm-lot`, `pm-bibliography`, header/footer builders, page-layout switch. Keep each small; style lookups only through `resolved.typ`.
+`pm-setup`, `pm-p(style, base: 0pt, indent: false)[...]` (`base`: the offset of the scope, doc 05; `indent: true` adds one `tab_size` first-line indent, INV-NUM-9), `pm-heading(level, numbered: true, label: none)[...]` (`numbered: false` for `{-}`), `pm-appendix-start()` (prints nothing, INV-BE-4), `pm-ref(kind, label)` (a reference in the format `refs.<kind>`), `pm-item(marker, markers, offset)[...]` (`markers`: all markers of the list, INV-NUM-8; `offset`: `marker_x`, computed in Go; an empty body draws the marker alone), `pm-equation`, `pm-figure`, `pm-table`, `pm-box(style)[...]`, `pm-toc`, `pm-lof`, `pm-lot`, `pm-bibliography`, header/footer builders, page-layout switch. Keep each small; style lookups only through `resolved.typ`. `layout.scope_indent` is not in `resolved.typ`: Go applies it when it computes `base`.
 
 ### How blocks are drawn
 
@@ -64,8 +64,9 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 
 ## Running Typst (`internal/typst`)
 
-- Locate: `--typst-path`, then `<home>/bin/typst`, then `PATH`. `<home>` is `$PGM_HOME`, default `~/.pgm` (when unset or empty; D-42). If no home directory is known, that step is skipped. Verify the Typst version equals the version pinned in the `pgm` binary: constant `PinnedTypstVersion = "0.15.1"` (D-14), compared with the second whitespace-separated field of `typst --version` (output form: `typst 0.15.1 (9dfd3a08)`). Mismatch = error `E-TYPST-VERSION` with install hint; `--allow-typst-mismatch` for development prints the warning `W-TYPST-VERSION` instead. Missing Typst is the error `E-TYPST-MISSING`. The hint of `E-TYPST-MISSING` and `E-TYPST-VERSION` also names `pgm setup typst` (see Installing Typst).
+- Locate: `--typst-path`, then `<home>/bin/typst`, then `PATH`. `<home>` is `$PGM_HOME`, default `~/.pgm` (when unset or empty; D-42). If no home directory is known, that step is skipped. An unusable `--typst-path` is the error `E-TYPST-MISSING`; the next locations are not tried. Verify the Typst version equals the version pinned in the `pgm` binary: constant `PinnedTypstVersion = "0.15.1"` (D-14), compared with the second whitespace-separated field of `typst --version` (output form: `typst 0.15.1 (9dfd3a08)`). Mismatch = error `E-TYPST-VERSION` with install hint; `--allow-typst-mismatch` for development prints the warning `W-TYPST-VERSION` instead. Missing Typst is the error `E-TYPST-MISSING`. The hint of `E-TYPST-MISSING` and `E-TYPST-VERSION` also names `pgm setup typst` (see Installing Typst).
 - Invocation: `typst --color never compile --root <project> --creation-timestamp 0 --font-path <fonts...> [--ignore-system-fonts] [--pdf-standard <std>] build/main.typ build/<output.file>`. `<fonts...>` is `fonts.paths` (doc 04). Flag names confirmed against 0.15.1 (backlog task 001). `--color` is a global flag and goes before `compile`; `never` gives plain text even on a terminal. `--font-path` may be repeated. The input file must be inside `--root`, otherwise Typst fails. `output.pdf_standard` (doc 04) is passed as `--pdf-standard <std>` when it is not `null`.
+- Environment: Typst runs with the project root as working directory. `TYPST_*` variables are removed from its environment, because Typst reads options from them, which would be hidden inputs (INV-ARCH-1).
 - Date: `pgm` always passes `--creation-timestamp 0` (D-37), so the PDF dates are 1970-01-01T00:00:00Z and `datetime.today()` in raw Typst returns 1970-01-01. The flag overrides an inherited `SOURCE_DATE_EPOCH`. The emitter never sets `document(date:)`: `date: none` is an error for every PDF/A value of `output.pdf_standard`.
 - Embedded Typst fonts stay enabled: `pgm` never passes `--ignore-embedded-fonts` (D-14). The pinned binary fixes them, so they are reproducible and a safe last fallback. Font priority in Typst: `--font-path`, then system fonts, then embedded fonts.
 - Exit codes of Typst: 1 = at least one error; 0 = success or warnings only; 2 = CLI usage error (e.g. bad `--pdf-standard` value). Exit 0 does not mean "no problems": warnings must still be parsed. Any non-zero exit of `typst compile` gives `pgm` exit code 1; a Typst process that cannot be started after the version check gives exit code 4 (doc 09).
@@ -114,7 +115,7 @@ All errors have exit code 3, the prefix `pgm` and a hint; the hint does not name
 - Some diagnostics have no location (no `┌─` line), e.g. PDF standard errors; they can still carry hints. They are reported without a source position, with the prefix `pgm`.
 - Positions: lines are 1-based; columns are 0-based and count Unicode code points (not bytes, not display width; a tab counts 1). `pgm` adds 1 to the column before printing (doc 09 uses 1-based columns). Paths are relative to the current directory of the Typst process, not to `--root`.
 - Typst stops evaluation at the first error, so one run may report fewer errors than the file contains.
-- Mapping: map the location through the source map (see Generated files). If the location is in `pgm.typ`, walk the trace to the first frame in `build/body.typ` and map that frame.
+- Mapping: map the location through the source map (see Generated files). If the location is in `pgm.typ`, walk the trace to the first frame in `build/body.typ` and map that frame. Limit: an error raised while `pm-draw` runs has no such frame, because a show rule calls it, so it is reported at `build/pgm.typ`. No Markdown source is known to cause one; errors in the content of a block map to the right line.
 - Codes: a Typst message without a code of its own is `E-TYPST-COMPILE` (error) or `W-TYPST-COMPILE` (warning). Several Typst hints are joined with `; `; without hints none is printed. The form depends on the location:
 
   | Case | Output |
@@ -125,7 +126,7 @@ All errors have exit code 3, the prefix `pgm` and a hint; the hint does not name
   | Typst failed, but no error was parsed (also when only warnings were parsed) | `pgm: error E-TYPST-COMPILE: typst failed with exit code 101: <stderr on one line>` |
 
 - Font warnings: Typst reports a missing family as `warning: unknown font family: <lowercased name>` and exits 0. `pgm` turns it into `W-FONT-MISSING` (doc 10).
-- No usable font: if Typst finds no font at all, it gives no message, exits 0 and writes a PDF without text. This cannot happen with the official binary, which embeds fonts (D-14), but the version check also accepts other builds of the same version. `pm-setup` therefore measures one letter and fails if its width is 0pt. `pgm` reports this assertion as `E-FONT-NONE` with the prefix `pgm` and no position; no PDF is written.
+- No usable font: if Typst finds no font at all, it gives no message, exits 0 and writes a PDF without text. This cannot happen with the official binary, which embeds fonts (D-14), but the version check also accepts other builds of the same version. `pm-setup` therefore measures the letter `x` and fails if its width is 0pt. `pgm` reports this assertion as `E-FONT-NONE` with the prefix `pgm` and no position; no PDF is written. Limit: only `x` is measured, so a build without embedded fonts also gives `E-FONT-NONE` when the only font lacks `x`, although it could print other letters.
 
 ## Static vs dynamic
 
