@@ -102,6 +102,11 @@ func checkCases() []checkCase {
 			{file: "pgm.yml", line: 4, code: "E-PRJ-MISSING-FILE"},
 			{file: "styles.yml", line: 3, col: 19, code: "E-CFG-UNIT"},
 		}},
+		{name: "numbering-errors", wantCode: ExitUser, want: []diagPos{
+			{file: "layout.yml", line: 10, col: 9, code: "E-CFG-VALUE"},
+			{file: "layout.yml", line: 11, col: 24, code: "E-CFG-PATTERN"},
+			{file: "layout.yml", line: 12, col: 23, code: "E-CFG-VALUE"},
+		}},
 	}
 }
 

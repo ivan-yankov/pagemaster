@@ -63,26 +63,57 @@ type Margins struct {
 
 // Offsets is layout.yml `layout` (doc 05, "Global offsets").
 type Offsets struct {
-	IndentStep *Length `yaml:"indent_step"`
+	IndentStep  *Length `yaml:"indent_step"`
+	ScopeIndent *bool   `yaml:"scope_indent"`
 }
 
-// Numbering is layout.yml `numbering` (doc 05). It has only the lengths so
-// far; the patterns and reset rules are not in the schema yet.
+// Numbering is layout.yml `numbering` (doc 05). Patterns and reset rules are
+// kept as written; Resolved has them parsed.
 type Numbering struct {
-	Heading *HeadingNumbering `yaml:"heading"`
-	List    *ListNumbering    `yaml:"list"`
+	Heading  *HeadingNumbering   `yaml:"heading"`
+	Appendix *AppendixNumbering  `yaml:"appendix"`
+	Equation *EquationNumbering  `yaml:"equation"`
+	Figure   *CaptionedNumbering `yaml:"figure"`
+	Table    *CaptionedNumbering `yaml:"table"`
+	Scheme   *CaptionedNumbering `yaml:"scheme"`
+	List     *ListNumbering      `yaml:"list"`
 }
 
 // HeadingNumbering is layout.yml `numbering.heading`.
+// Levels[k-1] is the pattern of level k; an empty list defines no levels and
+// differs from nil, which is unset (INV-NUM-13).
 type HeadingNumbering struct {
-	Gap      *Length `yaml:"gap"`
-	MinWidth *Length `yaml:"min_width"`
+	Levels   []string `yaml:"levels"`
+	Gap      *Length  `yaml:"gap"`
+	MinWidth *Length  `yaml:"min_width"`
 }
 
-// ListNumbering is layout.yml `numbering.list`.
+// AppendixNumbering is layout.yml `numbering.appendix`.
+type AppendixNumbering struct {
+	Pattern *string `yaml:"pattern"`
+}
+
+// EquationNumbering is layout.yml `numbering.equation`.
+type EquationNumbering struct {
+	Pattern *string `yaml:"pattern"`
+	ResetOn *string `yaml:"reset_on"`
+}
+
+// CaptionedNumbering is layout.yml `numbering.figure`, `numbering.table` and
+// `numbering.scheme`. CaptionSep is literal text.
+type CaptionedNumbering struct {
+	Pattern    *string `yaml:"pattern"`
+	ResetOn    *string `yaml:"reset_on"`
+	CaptionSep *string `yaml:"caption_sep"`
+}
+
+// ListNumbering is layout.yml `numbering.list`. Ordered holds patterns,
+// Bullets literal text, both per nesting level.
 type ListNumbering struct {
-	Gap            *Length `yaml:"gap"`
-	MarkerMinWidth *Length `yaml:"marker_min_width"`
+	Ordered        []string `yaml:"ordered"`
+	Bullets        []string `yaml:"bullets"`
+	Gap            *Length  `yaml:"gap"`
+	MarkerMinWidth *Length  `yaml:"marker_min_width"`
 }
 
 // Styles is the content of styles.yml. Keys are style names; user-defined

@@ -19,6 +19,7 @@ docs/
 - `scaffold` is the only package that writes new project files; it reads embedded assets only.
 - `config`, `style`, `ir` do not import `md`, `emit`, or `typst`.
 - `config.Error` / `config.Errors` is the shared diagnostic type, for document errors too (`ir`, `md`, `resolve` and `project` use it), so `config` never imports `ir`.
+- `config` may import `numbering` (to check and parse patterns). `numbering` imports no other internal package, in its tests too, because `ir` imports `config`.
 - `md` produces IR only; it knows nothing about Typst.
 - `emit` consumes IR + resolved config + the result of `resolve.Check`; it never reads files other than embedded assets.
 - Only `typst` and `fonts` contain platform-specific code.

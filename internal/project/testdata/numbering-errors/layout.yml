@@ -1,0 +1,12 @@
+numbering:
+  heading:
+    levels:
+      - "{h1}."
+      - "{h1}.{h2}."
+      - "{h1}.{h2}.{h3}."
+      - "{h4}."
+      - "{h5}."
+      - "{h6}."
+      - "{n}."
+  equation: { pattern: "({h1}.{m})", reset_on: h1 }
+  figure: { reset_on: h2 }

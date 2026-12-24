@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/ivan-yankov/pagemaster/internal/numbering"
 )
 
 // decoder walks a yaml.Node tree into the schema structs and collects
@@ -41,6 +43,10 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 	case t == reflect.TypeFor[*string]():
 		if d.scalar(n, "!!str", "a string", path, `quote the value, e.g. "text"`) {
 			v := n.Value
+			if e := checkNumberingString(path, v); e != nil {
+				d.add(n, e.Code, e.Message, e.Hint)
+				return
+			}
 			dst.Set(reflect.ValueOf(&v))
 		}
 	case t == reflect.TypeFor[*bool]():
@@ -155,12 +161,22 @@ func (d *decoder) stringList(n *yaml.Node, dst reflect.Value, path string) {
 			"write a list, e.g. [a, b]")
 		return
 	}
+	if e := checkNumberingCount(path, len(n.Content)); e != nil {
+		at := n
+		if len(n.Content) > numbering.MaxLevel {
+			at = n.Content[numbering.MaxLevel] // the first item too many
+		}
+		d.add(at, e.Code, e.Message, e.Hint)
+	}
 	list := make([]string, 0, len(n.Content))
 	for i, item := range n.Content {
 		if item.Kind == yaml.AliasNode && item.Alias != nil {
 			item = item.Alias
 		}
 		if d.scalar(item, "!!str", "a string", fmt.Sprintf("%s[%d]", path, i), `quote the value, e.g. "text"`) {
+			if _, e := parseNumberingItem(path, i, item.Value); e != nil {
+				d.add(item, e.Code, e.Message, e.Hint)
+			}
 			list = append(list, item.Value)
 		}
 	}

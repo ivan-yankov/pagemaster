@@ -5,6 +5,7 @@ import (
 	"reflect"
 
 	"github.com/ivan-yankov/pagemaster/assets"
+	"github.com/ivan-yankov/pagemaster/internal/numbering"
 )
 
 // Layer is one merge layer: the decoded files of the base template, the
@@ -21,10 +22,17 @@ type Layer struct {
 // applies to a style has a concrete value. In PGM, Text, Fonts and Output are
 // non-nil and all their properties are set, except that a nil
 // Output.PDFStandard means plain PDF; the other PGM keys may be unset.
+//
+// Numbering and OrderedPatterns are parsed from Layout.Numbering:
+// numbering.New accepts Numbering, whose element kinds are equation, figure,
+// table and scheme, and OrderedPatterns holds list.ordered in order.
 type Resolved struct {
 	PGM    *PGM
 	Layout *Layout
 	Styles map[string]*Style
+
+	Numbering       numbering.Config
+	OrderedPatterns []numbering.Pattern
 }
 
 // Embedded paths of the base template (doc 02, "assets/").
@@ -81,6 +89,9 @@ func decodeAsset[T any](path string) (*T, error) {
 // style is relative to its own flattened font size, em in the layout to the
 // body font size.
 //
+// Last, the numbering patterns are parsed (doc 05). Loaded files are already
+// checked, so errors there come from layers built in Go and have no position.
+//
 // Errors on the merged styles are reported at the key that declares the
 // offending value, in the file of its layer (D-39).
 func Resolve(template, project Layer) (*Resolved, error) {
@@ -96,6 +107,9 @@ func Resolve(template, project Layer) (*Resolved, error) {
 	}
 	if err := convertLengths(out, merged, decls); err != nil {
 		return nil, err
+	}
+	if errs := resolveNumbering(out); len(errs) > 0 {
+		return nil, errs
 	}
 	return out, nil
 }

@@ -178,7 +178,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); numbering pattern uses unknown token; `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf` (`E-CFG-VALUE`, see "Output name").
+Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); invalid numbering pattern (`E-CFG-PATTERN`); `reset_on` other than `h1` or `never`, more than six `numbering.heading.levels`, or an empty `numbering.list.ordered` or `numbering.list.bullets` (`E-CFG-VALUE`); `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf` (`E-CFG-VALUE`, see "Output name").
 
 ### Config error codes
 
@@ -194,10 +194,22 @@ Positions of errors found on the merged styles: see "Positions of merged-style e
 | `E-CFG-PARENT` | the merged styles have no `body` style, missing `based_on` on a style other than `body`, `based_on` on `body`, or unknown or cyclic `based_on` |
 | `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |
 | `E-CFG-BOX` | `border` or `padding` on a style that is not a box, or a box style without `border.width`, `padding` or `valign` after flattening (one error per style, naming all offending or missing properties) |
-| `E-CFG-VALUE` | value not allowed for this key |
+| `E-CFG-VALUE` | value not allowed for this key, including too many or too few list entries (see the checklist) |
+| `E-CFG-PATTERN` | invalid numbering pattern (doc 05): unknown token, unknown number style, unbalanced `{` or `}`, `{h1}`..`{h6}` in `numbering.list.ordered`, or `numbering.appendix.pattern` without `{n}` |
 | `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
 | `E-CFG-SYNTAX` | the file, a config file or a locale file (doc 10), is not valid YAML (position: line only) |
 | `E-CFG-READ` | the config file cannot be read (no position) |
+
+### Positions of numbering errors
+
+These errors are found by the file loader, in every layer, and reported in the file that contains the value.
+
+- `E-CFG-PATTERN`: the start of the YAML value, or of the list item. One error per pattern, for its first problem. The message names the key, the pattern and the character inside the pattern (1-based, counted in characters), because quotes and escapes make a column inside the value unreliable. A missing `{n}` has no character.
+- `E-CFG-VALUE` for `reset_on`: the start of the value.
+- `E-CFG-VALUE` for more than six levels: the start of the seventh item, one error per list. The patterns from the seventh item on are not checked.
+- `E-CFG-VALUE` for an empty list: the start of the list.
+
+The same errors in a layer built in Go have no position.
 
 ### Project error codes
 

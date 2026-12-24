@@ -1,0 +1,10 @@
+numbering:
+  list:
+    ordered: ["{n})", "{h1})"]
+    bullets: []
+  figure: { reset_no: h1, reset_on: h2, pattern: "{n" }
+  appendix: { pattern: "App" }
+  heading:
+    levels: ["{h1}.", "{x}", 3, "{h4}", "{h5}", "{h6}", "{y}", "{z}"]
+layout:
+  scope_indent: 1

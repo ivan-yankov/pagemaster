@@ -9,11 +9,12 @@ import (
 	"unicode/utf8"
 )
 
-// maxLevel is the deepest heading level a pattern can name ({h6}).
-const maxLevel = 6
+// MaxLevel is the deepest heading level: the last one a pattern can name
+// ({h6}) and the largest number of heading patterns (INV-NUM-13).
+const MaxLevel = 6
 
-// ownCounter is the part.counter value of {n}; 1..maxLevel are {h1}..{h6}.
-const ownCounter = maxLevel + 1
+// ownCounter is the part.counter value of {n}; 1..MaxLevel are {h1}..{h6}.
+const ownCounter = MaxLevel + 1
 
 // Pattern is a parsed number pattern. The zero value formats to "".
 type Pattern struct {
@@ -29,7 +30,7 @@ type part struct {
 
 // Values are the counter values a pattern is formatted with.
 type Values struct {
-	H [maxLevel]int // H[k-1] is the counter of heading level k
+	H [MaxLevel]int // H[k-1] is the counter of heading level k
 	N int           // the element's own counter
 }
 
@@ -49,6 +50,21 @@ func (e *PatternError) Error() string {
 // Parse parses a pattern (doc 05, "Pattern language"). A non-nil error is a
 // *PatternError for the first problem in the pattern.
 func Parse(pattern string) (Pattern, error) {
+	return parse(pattern, true)
+}
+
+// ParseListItem parses a pattern of an ordered list, where {n} is the only
+// token (doc 05, "Pattern language"). Errors are those of Parse.
+func ParseListItem(pattern string) (Pattern, error) {
+	return parse(pattern, false)
+}
+
+// parse implements Parse; without headings, {h1}..{h6} are errors too.
+func parse(pattern string, headings bool) (Pattern, error) {
+	want := "n"
+	if headings {
+		want = "h1 to h6 or n"
+	}
 	fail := func(at int, format string, args ...any) (Pattern, error) {
 		return Pattern{}, &PatternError{
 			Pattern: pattern,
@@ -78,7 +94,10 @@ func Parse(pattern string) (Pattern, error) {
 		name, styleName, hasStyle := strings.Cut(body[:end], ":")
 		counter, ok := parseCounter(name)
 		if !ok {
-			return fail(pos, "unknown token %q: want h1 to h6 or n", name)
+			return fail(pos, "unknown token %q: want %s", name, want)
+		}
+		if counter != ownCounter && !headings {
+			return fail(pos, "token %q is not allowed here: want %s", name, want)
 		}
 		st := styleArabic
 		if hasStyle {
@@ -97,7 +116,7 @@ func parseCounter(name string) (int, bool) {
 	if name == "n" {
 		return ownCounter, true
 	}
-	if len(name) == 2 && name[0] == 'h' && name[1] >= '1' && name[1] <= '0'+maxLevel {
+	if len(name) == 2 && name[0] == 'h' && name[1] >= '1' && name[1] <= '0'+MaxLevel {
 		return int(name[1] - '0'), true
 	}
 	return 0, false
@@ -117,6 +136,12 @@ func (p Pattern) Format(v Values) string {
 		}
 	}
 	return b.String()
+}
+
+// HasOwnCounter reports whether p has an {n} token.
+func (p Pattern) HasOwnCounter() bool {
+	_, ok := p.ownStyle()
+	return ok
 }
 
 // ownStyle returns the style of the first {n} token.

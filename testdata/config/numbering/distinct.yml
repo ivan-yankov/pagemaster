@@ -1,0 +1,16 @@
+# Every key has a value of its own, different from the base default, so a
+# value that ends up under the wrong key is noticed.
+numbering:
+  heading:
+    levels: ["{h1:roman}", "{h2:alpha}"]
+  appendix: { pattern: "App {n:alpha_upper}" }
+  equation: { pattern: "E{n}", reset_on: never }
+  figure: { pattern: "F{n}", reset_on: never, caption_sep: " f " }
+  table: { pattern: "T{n}", reset_on: h1, caption_sep: " t " }
+  scheme: { pattern: "S{n}", reset_on: never, caption_sep: " s " }
+  list:
+    ordered: ["{n:roman}.", "{n:alpha})"]
+    # Bullets and caption_sep are literal text, braces included.
+    bullets: ["{", "}", "{x}", "{n:greek}"]
+layout:
+  scope_indent: false

@@ -211,3 +211,19 @@ func TestCheckLocale(t *testing.T) {
 		})
 	}
 }
+
+// TestCheckNumberingTemplateLayer (task 046): numbering errors are found in
+// every layer and reported in the file that contains the value, also when the
+// project overrides that value (doc 04, "Positions of numbering errors").
+func TestCheckNumberingTemplateLayer(t *testing.T) {
+	dir := writeProject(t, map[string]string{
+		"pgm.yml":                    "language: en\ntemplate: mytpl\ncontent: [main.md]\n",
+		"layout.yml":                 "numbering:\n  figure: { pattern: \"{n}\" }\n",
+		"templates/mytpl/layout.yml": "numbering:\n  figure: { pattern: \"{x}\" }\n",
+	})
+	code, _, stderr := run([]string{"check", dir}, testVersion)
+	if code != ExitUser {
+		t.Errorf("exit code = %d, want %d", code, ExitUser)
+	}
+	wantLinePrefixes(t, stderr, []string{"templates/mytpl/layout.yml:2:22: error E-CFG-PATTERN: "})
+}

@@ -12,8 +12,12 @@ A pattern is a string with tokens:
 | `{n}` | the element's own counter (for headings: the counter of its own level) |
 | `{x:style}` | token with number style: `arabic` (default), `roman` (I, II), `roman_lower`, `alpha`, `alpha_upper` |
 
-Any other characters are literal (enclosures, dots, spaces). Unknown tokens are errors. An unbalanced `{` or `}` is an error, so a literal brace cannot be written. `numbering.appendix.pattern` must contain `{n}`.
+Any other characters are literal (enclosures, dots, spaces). Unknown tokens and unknown number styles are errors (`E-CFG-PATTERN`, doc 04). Names are case-sensitive and contain no spaces. An unbalanced `{` or `}` is also `E-CFG-PATTERN`, so a literal brace cannot be written. `numbering.appendix.pattern` must contain `{n}`; without it, it is `E-CFG-PATTERN`.
 
+Patterns are `heading.levels`, `list.ordered` and the `pattern` keys. `list.bullets` and `caption_sep` are literal text: `{` and `}` have no meaning there.
+
+- `numbering.list.ordered` accepts only the token `{n}` (with any number style), the number of the item. `{h1}`..`{h6}` there are an error `E-CFG-PATTERN`. `{n}` is required only in `numbering.appendix.pattern`.
+- `numbering.list.ordered` and `numbering.list.bullets` must have at least one entry; an empty list is `E-CFG-VALUE` (doc 04).
 - A counter can be 0: an element before the first level-1 heading or right after `{appendix}`, or a skipped level. Zero is shown as `0` in the arabic and alpha styles, `N` in `roman` and `n` in `roman_lower`, equal to Typst 0.15.1. Typst warns that zero in alpha will become an error in a future version.
 - Limit: roman numbers computed in Go (list numbers) repeat `M` from 4000 on (`MMMM`), while Typst 0.15.1 draws overlined letters. 0 to 3999 are equal.
 
@@ -43,12 +47,14 @@ refs:
   figure:   "{name} {number}"
 ```
 
+The values in the `numbering:` block above, and in the `layout:` block under Global offsets, are the defaults of the base template. The commented variants and the `refs` block are not. By default there are three heading levels, so a numbered level-4 heading is `E-NUM-LEVEL`; a project that needs more levels sets `numbering.heading.levels`.
+
 - INV-NUM-1: A numbered level-k heading increments counter k and resets counters k+1.. . An unnumbered heading (`{-}`), at any level, shows no number and changes no counter: neither the heading counters nor the element counters (INV-NUM-2), in the main part and inside an appendix. A numbered heading after it continues the current counters: after `# A`, `## A1` (1.1) and `# B {-}`, the next numbered level-2 heading is 1.2. INV-NUM-10 and INV-NUM-11 apply to unnumbered headings too.
 - INV-NUM-2: `reset_on: h1` resets the element counter at each numbered level-1 heading (and at each appendix start). An unnumbered level-1 heading does not reset it, because `{h1}` does not change and the numbers would repeat. `never` is document-global. Typst does not reset element counters at headings by itself (backlog 002, `spike/002-numbering/out/t2-noreset.txt`), so `pgm` emits the resets explicitly: before each numbered level-1 heading and at the appendix start, one counter reset per element kind with `reset_on: h1` (doc 08).
 - INV-NUM-3: Inside `{appendix}` the level-1 counter uses `numbering.appendix`; dependent patterns using `{h1}` show the appendix number in the number style of the `{n}` token of `numbering.appendix`. The style written in the `{h1}` token is ignored there: `{h1:roman}` shows `A` when the appendix pattern is `{n:alpha_upper}`.
 - INV-NUM-4: Enclosure characters belong to the pattern; the reference text uses the displayed number as is. This includes trailing literals: with heading pattern `{h1}.{h2}.` a reference reads `Section 1.1.` (known limitation, accepted; a separate reference number form is not supported).
 - INV-NUM-5: A display equation is numbered unless `{-}`; label optional.
-- INV-NUM-13: `numbering.heading.levels` defines heading levels 1..len(levels). A numbered heading of a deeper level is an error `E-NUM-LEVEL`; patterns never repeat for deeper levels (a repeated pattern would keep its literal `{hK}` tokens and show wrong numbers).
+- INV-NUM-13: `numbering.heading.levels` defines heading levels 1..len(levels). A numbered heading of a deeper level is an error `E-NUM-LEVEL`; patterns never repeat for deeper levels (a repeated pattern would keep its literal `{hK}` tokens and show wrong numbers). An empty list is allowed: it defines no levels, so every numbered heading is `E-NUM-LEVEL` and only `{-}` headings can be used. It does not switch numbering off. At most six entries are allowed (`E-CFG-VALUE`, doc 04).
 
 ## Global offsets
 

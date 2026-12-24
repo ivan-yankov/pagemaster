@@ -15,6 +15,11 @@ const (
 	ResetNever Reset = "never" // document-global
 )
 
+// Valid reports whether r is one of the reset rules.
+func (r Reset) Valid() bool {
+	return r == ResetH1 || r == ResetNever
+}
+
 // Element is the numbering of one element kind, e.g. equation or figure.
 type Element struct {
 	Pattern Pattern
@@ -36,7 +41,7 @@ type State struct {
 	resetOn  map[string]Reset
 
 	inAppendix bool
-	headings   [maxLevel]int
+	headings   [MaxLevel]int
 	elements   map[string]int
 }
 
@@ -50,8 +55,8 @@ type patterns struct {
 // six heading levels, an unknown reset rule, or an appendix pattern without
 // {n}, which would leave the style of the appendix number undefined.
 func New(cfg Config) (*State, error) {
-	if len(cfg.Headings) > maxLevel {
-		return nil, fmt.Errorf("numbering: %d heading levels, at most %d are supported", len(cfg.Headings), maxLevel)
+	if len(cfg.Headings) > MaxLevel {
+		return nil, fmt.Errorf("numbering: %d heading levels, at most %d are supported", len(cfg.Headings), MaxLevel)
 	}
 	h1Style, ok := cfg.Appendix.ownStyle()
 	if !ok {
@@ -73,7 +78,7 @@ func New(cfg Config) (*State, error) {
 		s.appendix.headings = append(s.appendix.headings, p.withH1Style(h1Style))
 	}
 	for kind, e := range cfg.Elements {
-		if e.ResetOn != ResetH1 && e.ResetOn != ResetNever {
+		if !e.ResetOn.Valid() {
 			return nil, fmt.Errorf("numbering: %s: unknown reset rule %q: want %s or %s", kind, e.ResetOn, ResetH1, ResetNever)
 		}
 		s.main.elements[kind] = e.Pattern
@@ -109,7 +114,7 @@ func (s *State) Heading(level int, unnumbered bool) (string, error) {
 // counters start again and elements with ResetH1 are reset.
 func (s *State) StartAppendix() {
 	s.inAppendix = true
-	s.headings = [maxLevel]int{}
+	s.headings = [MaxLevel]int{}
 	s.resetElements()
 }
 

@@ -8,13 +8,25 @@ margins:
   bottom: 25mm
   left: 25mm
   right: 25mm
-# Numbering lengths (doc 05). em is relative to the body font size.
+# Numbering and offsets (doc 05). em is relative to the body font size.
 layout:
   indent_step: 1.2em          # offset added per nesting level
+  scope_indent: true          # body text follows the offset of its numbered item
 numbering:
   heading:
+    levels:                   # one pattern per heading level, at most six
+      - "{h1}."
+      - "{h1}.{h2}."
+      - "{h1}.{h2}.{h3}."
     gap: 0.5em                # space between number and title
     min_width: 0pt
+  appendix: { pattern: "{n}" }
+  equation: { pattern: "({h1}.{n})", reset_on: h1 }
+  figure: { pattern: "{h1}.{n}", reset_on: h1, caption_sep: ". " }
+  table: { pattern: "{h1}.{n}", reset_on: h1, caption_sep: ". " }
+  scheme: { pattern: "{h1}.{n}", reset_on: h1, caption_sep: ". " }
   list:
+    ordered: ["{n})", "{n})", "{n})"]  # per nesting level, last repeats
+    bullets: ["●", "○", "–"]  # per nesting level, cycle
     gap: 0.5em
     marker_min_width: 1.5em

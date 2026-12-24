@@ -3,8 +3,6 @@ package numbering
 import (
 	"strings"
 	"testing"
-
-	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
 
 // Tests for task 019: counter state machine (doc 05, INV-NUM-1..5).
@@ -219,24 +217,25 @@ func TestINV_NUM_4(t *testing.T) {
 
 // TestINV_NUM_5 covers the counter part of INV-NUM-5: a display equation is
 // numbered unless {-}, with or without a label. An unnumbered equation shows
-// no number and does not use one up. Parsing of {-} is tested in package md.
+// no number and does not use one up. A label never reaches this package, so
+// the caller's {-} flag is a plain bool here (importing ir would be a cycle:
+// ir -> config -> numbering). Parsing of {-} is tested in package md.
 func TestINV_NUM_5(t *testing.T) {
 	st := newState(t, setup{})
 	runSteps(t, st, []step{{"h1", "1."}})
 	tests := []struct {
-		name  string
-		attrs ir.Attrs
-		want  string
+		name       string
+		unnumbered bool
+		want       string
 	}{
-		{"no attributes", ir.Attrs{}, "(1.1)"},
-		{"label", ir.Attrs{ID: "eq:a"}, "(1.2)"},
-		{"unnumbered", ir.Attrs{Unnumbered: true}, ""},
-		{"unnumbered with label", ir.Attrs{ID: "eq:b", Unnumbered: true}, ""},
-		{"next numbered one has no gap", ir.Attrs{}, "(1.3)"},
+		{"first", false, "(1.1)"},
+		{"second", false, "(1.2)"},
+		{"unnumbered", true, ""},
+		{"unnumbered again", true, ""},
+		{"next numbered one has no gap", false, "(1.3)"},
 	}
 	for _, tc := range tests {
-		eq := &ir.MathDisplay{Source: "x", Attrs: tc.attrs}
-		got, err := st.Element("equation", eq.Attrs.Unnumbered)
+		got, err := st.Element("equation", tc.unnumbered)
 		if err != nil {
 			t.Fatalf("%s: %v", tc.name, err)
 		}

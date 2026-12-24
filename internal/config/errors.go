@@ -14,6 +14,7 @@ const (
 	CodeUnit         = "E-CFG-UNIT"
 	CodeColor        = "E-CFG-COLOR"
 	CodeValue        = "E-CFG-VALUE"
+	CodePattern      = "E-CFG-PATTERN"
 	CodeParent       = "E-CFG-PARENT"
 	CodeValign       = "E-CFG-VALIGN"
 	CodeBox          = "E-CFG-BOX"

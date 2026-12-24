@@ -1,0 +1,23 @@
+# The numbering: and layout: blocks of doc 05 (Pattern language, Global
+# offsets). They are also the defaults of the base template.
+numbering:
+  heading:
+    levels:
+      - "{h1}."
+      - "{h1}.{h2}."
+      - "{h1}.{h2}.{h3}."
+    gap: 0.5em
+    min_width: 0pt
+  appendix: { pattern: "{n}" }
+  equation: { pattern: "({h1}.{n})", reset_on: h1 }
+  figure:   { pattern: "{h1}.{n}", reset_on: h1, caption_sep: ". " }
+  table:    { pattern: "{h1}.{n}", reset_on: h1, caption_sep: ". " }
+  scheme:   { pattern: "{h1}.{n}", reset_on: h1, caption_sep: ". " }
+  list:
+    ordered: ["{n})", "{n})", "{n})"]
+    bullets: ["●", "○", "–"]
+    marker_min_width: 1.5em
+    gap: 0.5em
+layout:
+  indent_step: 1.2em
+  scope_indent: true
