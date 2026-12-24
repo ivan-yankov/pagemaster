@@ -99,4 +99,8 @@ INV-SRC-5, INV-BE-1, INV-BE-7, INV-CLI-1, INV-CLI-2
 
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
+## Open points
+
+- A heading written in raw Typst is unknown to Go, so the gap after `{toc}` can be wrong: Go chooses it from the style of the last entry it knows (doc 08 INV-BE-3).
+
 ## Follow-ups

@@ -1,6 +1,7 @@
 package config
 
 import (
+	"cmp"
 	"fmt"
 	"reflect"
 	"sort"
@@ -43,7 +44,7 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 	case t == reflect.TypeFor[*string]():
 		if d.scalar(n, "!!str", "a string", path, `quote the value, e.g. "text"`) {
 			v := n.Value
-			if e := checkNumberingString(path, v); e != nil {
+			if e := cmp.Or(checkNumberingString(path, v), checkTOCLeader(path, v)); e != nil {
 				d.add(n, e.Code, e.Message, e.Hint)
 				return
 			}
@@ -56,6 +57,8 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 				dst.Set(reflect.ValueOf(&v))
 			}
 		}
+	case t == reflect.TypeFor[*int]():
+		d.integer(n, dst, path)
 	case t == reflect.TypeFor[[]string]():
 		d.stringList(n, dst, path)
 	case t.Kind() == reflect.Map:
@@ -181,6 +184,23 @@ func (d *decoder) stringList(n *yaml.Node, dst reflect.Value, path string) {
 		}
 	}
 	dst.Set(reflect.ValueOf(list))
+}
+
+func (d *decoder) integer(n *yaml.Node, dst reflect.Value, path string) {
+	const hint = "write a whole number without quotes, e.g. 3"
+	if !d.scalar(n, "!!int", "a whole number", path, hint) {
+		return
+	}
+	var v int
+	if err := n.Decode(&v); err != nil {
+		d.add(n, CodeValue, fmt.Sprintf("%s: %s is not a valid whole number", path, n.Value), hint)
+		return
+	}
+	if e := checkTOCDepth(path, v); e != nil {
+		d.add(n, e.Code, e.Message, e.Hint)
+		return
+	}
+	dst.Set(reflect.ValueOf(&v))
 }
 
 func (d *decoder) length(n *yaml.Node, dst reflect.Value, path string) {

@@ -1,0 +1,35 @@
+#import "pgm.typ": pm-p, pm-heading, pm-toc
+
+#pm-heading(1)[Introduction]
+
+#v(22pt, weak: true)
+
+#pm-heading(2)[Motivation]
+
+#v(6pt, weak: true)
+
+#pm-heading(2)[Overview]
+
+#v(24pt, weak: true)
+
+#pm-heading(1)[Methods]
+
+#v(22pt, weak: true)
+
+#pm-heading(2)[Sampling]
+
+#v(24pt, weak: true)
+
+#pm-heading(1, numbered: false)[Preface]
+
+#v(22pt, weak: true)
+
+#pm-heading(2)[Analysis]
+
+#v(24pt, weak: true)
+
+#pm-heading(1)[Results]
+
+#v(6pt, weak: true)
+
+#pm-heading(1)[Discussion]

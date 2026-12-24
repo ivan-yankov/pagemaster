@@ -1,0 +1,7 @@
+rule=on
+  gaps before, between and after the entries: (5pt, 7pt, 11pt, 3pt, 9pt)
+  glue: titles whose page number is on another line than the last word: 0
+  glue: page numbers not at the right edge: 0
+  align: distance of the number from the left of its box, center and right: (0pt, 0pt)
+  glue: word joiners in the text of the PDF: 0
+rule=off

@@ -40,7 +40,7 @@ var doc05Values = map[string]any{
 }
 
 // layoutValue returns the value at a dotted path of yaml keys: a string, a
-// bool, a []string, or nil when the key is unset. A key that is not in the
+// bool, an int, a []string, or nil when the key is unset. A key that is not in the
 // schema fails the test. Looking it up by key keeps the tests independent of
 // the Go field names.
 func layoutValue(t *testing.T, l *Layout, path string) any {
@@ -62,6 +62,9 @@ func layoutValue(t *testing.T, l *Layout, path string) any {
 	}
 	if v.Kind() == reflect.Pointer {
 		v = v.Elem()
+	}
+	if v.CanInt() {
+		return int(v.Int())
 	}
 	return v.Interface()
 }

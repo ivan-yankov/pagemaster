@@ -1,0 +1,4 @@
+name: headings
+language: en
+content: [main.md]
+fonts: { ignore_system: true }   # only the fonts embedded in Typst

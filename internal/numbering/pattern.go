@@ -138,6 +138,29 @@ func (p Pattern) Format(v Values) string {
 	return b.String()
 }
 
+// Part is one piece of a pattern: a token, or literal text when Token is "".
+type Part struct {
+	Literal string
+	Token   string // name as written in the pattern: h1 to h6, or n
+	Style   string // number style of the token, e.g. arabic
+}
+
+// Parts returns the pieces of p in order, for the emitter (doc 08, INV-BE-4).
+func (p Pattern) Parts() []Part {
+	var out []Part
+	for _, t := range p.parts {
+		switch t.counter {
+		case 0:
+			out = append(out, Part{Literal: t.literal})
+		case ownCounter:
+			out = append(out, Part{Token: "n", Style: string(t.style)})
+		default:
+			out = append(out, Part{Token: fmt.Sprintf("h%d", t.counter), Style: string(t.style)})
+		}
+	}
+	return out
+}
+
 // HasOwnCounter reports whether p has an {n} token.
 func (p Pattern) HasOwnCounter() bool {
 	_, ok := p.ownStyle()

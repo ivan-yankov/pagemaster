@@ -47,11 +47,16 @@ func emitProject(t *testing.T, dir string) *Output {
 // emitFiles parses Markdown files and emits them with the base configuration.
 func emitFiles(t *testing.T, files ...md.File) *Output {
 	t.Helper()
+	return emitFilesWith(t, resolved(t, config.Layer{}), files...)
+}
+
+func emitFilesWith(t *testing.T, cfg *config.Resolved, files ...md.File) *Output {
+	t.Helper()
 	c, err := md.ParseFiles(files)
 	if err != nil {
 		t.Fatalf("the test source has source errors: %v", err)
 	}
-	return emitContent(t, c, resolved(t, config.Layer{}))
+	return emitContent(t, c, cfg)
 }
 
 func emitContent(t *testing.T, c *md.Content, cfg *config.Resolved) *Output {
@@ -193,6 +198,7 @@ const probeLibrary = `
 }
 #let pm-p(..args) = [#metadata(plain(args.pos().last()))<probe>]
 #let pm-heading = pm-p
+#let pm-toc(..args) = none // body.typ may import it
 `
 
 // probeMain replaces main.typ and compares the paragraphs with want.json.

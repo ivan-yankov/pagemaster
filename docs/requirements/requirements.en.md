@@ -58,7 +58,7 @@ Number parts are separated by spaces in formats, not commas (example formats bel
 | R-NUM-7 | Bullet lists with hierarchy: filled dot, hollow dot, dash. | MUST |
 | R-NUM-8 | Offsets of lower levels are fixed, unconditional, configured globally for the whole project. Level 1 of headings has no indent. | MUST |
 | R-NUM-9 | Rendering depends only on level and configuration, never on source whitespace. Applies to all numberings and bullets, in monospace and proportional fonts. | MUST |
-| R-NUM-10 | Long items use a hanging indent: continuation lines align with the text, not the number. Consistent and predictable. | MUST |
+| R-NUM-10 | Long items use a hanging indent: continuation lines align with the text, not the number. Consistent and predictable. Exception: headings and table of contents entries aligned center or right have no hanging indent. | MUST |
 
 Normative rendering example (schematic; real offsets are length units from configuration). Both source variants (indented or not) must render this way:
 

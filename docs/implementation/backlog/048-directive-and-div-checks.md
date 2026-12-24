@@ -67,7 +67,7 @@ Reproduce: run `pgm check` on a project whose content file has each of these in 
 ## Scope
 
 - `internal/config/schema.go`: `layout.columns` and `layout.page_layouts` (a map by name, with `columns` and the other keys doc 06 lists)
-- `internal/config/decode.go`: decoding of integers, which the decoder does not support yet (it panics on an unsupported field type), and the check of the value
+- `internal/config`: the check of the `columns` value. Decoding of integers in `decode.go` is delivered by task 024
 - `assets/templates/base/layout.yml`: the default `columns: 1`
 - `internal/resolve/`: a new file with the directive and div checks, called from `Check` in `resolve.go`; the appendix state in `labels.go`
 - Tests in `internal/config` and `internal/resolve`. The sources in `internal/resolve/continue_test.go` use `::: {.note}`, so their configuration needs a style `note`
@@ -77,7 +77,7 @@ Reproduce: run `pgm check` on a project whose content file has each of these in 
 
 - Any change to `docs/design/` (`doc-keeper` does it before the task starts)
 - Emitting directives, layouts, columns and divs (tasks 026-029)
-- Other doc 06 keys: header, footer, `page_numbering`, `toc`, named page sizes for the whole document
+- Other doc 06 keys: header, footer, `page_numbering`, `toc` (task 024), named page sizes for the whole document
 - Parsing of fences and attribute sets in `internal/md`, and the whitespace rule for `:::` (task 044)
 - Repeated classes and keys on other elements
 - Checks of `{continue}` (`E-NUM-CONTINUE`, task 020)

@@ -118,7 +118,7 @@ A line consisting only of `{name args}` is a directive. `name` is a letter follo
 | `{layout name}` | switch to a named page layout; starts a new page; exactly one name |
 | `{colbreak}` | column break; only inside `.columns` or where the active page layout has more than one column |
 
-The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: an unknown layout name, `{colbreak}` without columns, and a directive in a container where it is not allowed are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor, or without an ordered list directly after it, is `E-NUM-CONTINUE` (doc 05).
+The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: an unknown layout name, `{colbreak}` without columns, and a directive in a container where it is not allowed are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor, or without an ordered list directly after it, is `E-NUM-CONTINUE` (doc 05); `{toc}` when `language` is not set is `E-I18N-LANG` (doc 10).
 `{pagebreak odd}` stays reserved: an `E-SRC-DIRECTIVE` error saying "reserved for future use".
 
 ## Fenced divs (Pandoc/Quarto style)

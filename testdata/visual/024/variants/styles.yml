@@ -1,0 +1,5 @@
+styles:
+  h1: { align: center }
+  h2: { align: right }
+  toc_1: { align: left }
+  toc_title: { align: center }

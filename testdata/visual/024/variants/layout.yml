@@ -1,0 +1,7 @@
+layout:
+  scope_indent: false
+  toc: { depth: 2, leader: none }
+numbering:
+  heading:
+    levels: ["{h1:roman}.", "{h2}.", "{h3}."]
+    min_width: 40pt

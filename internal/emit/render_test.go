@@ -30,6 +30,11 @@ func styled(t *testing.T, stylesYML string) *config.Resolved {
 
 func styledText(t *testing.T, stylesYML string, text *config.Text) *config.Resolved {
 	t.Helper()
+	return resolved(t, config.Layer{PGM: &config.PGM{Text: text}, Styles: loadStyles(t, stylesYML)})
+}
+
+func loadStyles(t *testing.T, stylesYML string) *config.Styles {
+	t.Helper()
 	path := filepath.Join(t.TempDir(), "styles.yml")
 	if err := os.WriteFile(path, []byte(stylesYML), 0o644); err != nil {
 		t.Fatal(err)
@@ -38,7 +43,7 @@ func styledText(t *testing.T, stylesYML string, text *config.Text) *config.Resol
 	if err != nil {
 		t.Fatal(err)
 	}
-	return resolved(t, config.Layer{PGM: &config.PGM{Text: text}, Styles: styles})
+	return styles
 }
 
 // block is a block with plain text: a paragraph, or a heading when level > 0.
@@ -54,6 +59,9 @@ func (b block) style() string {
 	return "h" + strconv.Itoa(b.level)
 }
 
+// emitBlocks emits blocks for the tests of styles and spacing. The headings are
+// unnumbered: their ink is only the given text, and every level is allowed
+// (INV-NUM-13). Numbered headings are tested in heading_test.go.
 func emitBlocks(t *testing.T, cfg *config.Resolved, blocks ...block) *Output {
 	t.Helper()
 	doc := &ir.Document{}
@@ -63,7 +71,9 @@ func emitBlocks(t *testing.T, cfg *config.Resolved, blocks ...block) *Output {
 		if b.level == 0 {
 			doc.Children = append(doc.Children, &ir.Paragraph{Pos: pos, Children: children})
 		} else {
-			doc.Children = append(doc.Children, &ir.Heading{Pos: pos, Level: b.level, Children: children})
+			doc.Children = append(doc.Children, &ir.Heading{
+				Pos: pos, Level: b.level, Attrs: ir.Attrs{Unnumbered: true}, Children: children,
+			})
 		}
 	}
 	return emitDoc(t, doc, cfg, &resolve.Result{})

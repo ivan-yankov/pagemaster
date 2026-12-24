@@ -1,0 +1,10 @@
+# The document has headings of six levels; the base template numbers three.
+numbering:
+  heading:
+    levels:
+      - "{h1}."
+      - "{h1}.{h2}."
+      - "{h1}.{h2}.{h3}."
+      - "{h1}.{h2}.{h3}.{h4}."
+      - "{h1}.{h2}.{h3}.{h4}.{h5}."
+      - "{h1}.{h2}.{h3}.{h4}.{h5}.{h6}."

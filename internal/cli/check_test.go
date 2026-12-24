@@ -22,7 +22,7 @@ func projectFixture(name string) string {
 }
 
 // diagLine matches one standard message line (doc 09, "Error format").
-var diagLine = regexp.MustCompile(`^([^:\s][^:]*):(\d+):(\d+): (error|warning) ([EW]-[A-Z]+(?:-[A-Z]+)*): (.+)$`)
+var diagLine = regexp.MustCompile(`^([^:\s][^:]*):(\d+):(\d+): (error|warning) ([EW]-[A-Z0-9]+(?:-[A-Z0-9]+)*): (.+)$`)
 
 // diagPos is the stable part of one message: where and which code.
 // Col 0 means "any column > 0".

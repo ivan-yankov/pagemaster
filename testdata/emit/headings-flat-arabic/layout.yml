@@ -1,0 +1,2 @@
+# Every level shows only its own counter.
+numbering: { heading: { levels: ["{h1}.", "{h2}."] } }

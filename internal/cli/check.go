@@ -88,8 +88,8 @@ func checkProject(dir string) (*checkedProject, []Diagnostic, error) {
 	return checkDocument(p, cfg)
 }
 
-// loadConfig loads the project in dir and resolves its configuration over its
-// template. It does not read the content files. The project and the
+// loadConfig loads the project in dir, resolves its configuration over its
+// template and adds the locale labels. It does not read the content files. The project and the
 // configuration are nil when there are config errors. A non-nil err is an
 // internal error.
 func loadConfig(dir string) (p *project.Project, cfg *config.Resolved, errs config.Errors, err error) {
@@ -120,8 +120,10 @@ func loadConfig(dir string) (p *project.Project, cfg *config.Resolved, errs conf
 		return nil, nil, nil, err
 	}
 
+	var labels config.Labels
 	if p != nil {
-		if err := collect(checkLocale(p)); err != nil {
+		labels, err = loadLabels(p)
+		if err := collect(err); err != nil {
 			return nil, nil, nil, err
 		}
 	}
@@ -142,22 +144,27 @@ func loadConfig(dir string) (p *project.Project, cfg *config.Resolved, errs conf
 	if len(errs) > 0 || cfg == nil {
 		return nil, nil, errs, nil
 	}
+	cfg.Labels = labels
 	return p, cfg, nil, nil
 }
 
-// checkLocale loads the locale of the project's language with the project's
-// override file, when present. Without a language there is nothing to load
-// (doc 10, "Locale error codes").
-func checkLocale(p *project.Project) error {
+// loadLabels returns the labels of the project's language, with the project's
+// override file applied when present. Without a language there is nothing to
+// load (doc 10, "Locale error codes").
+func loadLabels(p *project.Project) (labels config.Labels, err error) {
 	if p.Config.Language == nil {
-		return nil
+		return labels, nil
 	}
 	override := filepath.Join(p.Dir, localesDir, p.Language+".yml")
 	if !exists(override) {
 		override = ""
 	}
-	_, err := i18n.Load(p.Language, p.LanguagePos, override)
-	return err
+	locale, err := i18n.Load(p.Language, p.LanguagePos, override)
+	if err != nil {
+		return labels, err
+	}
+	labels.Contents, err = locale.Label("names.contents")
+	return labels, err
 }
 
 // configDiagnostics converts config errors, whose files are paths below dir,

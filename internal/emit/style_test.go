@@ -248,8 +248,8 @@ func TestINV_BE_2(t *testing.T) {
 		}
 	})
 
-	// Headings are native, so that the outline can use them; numbers are added
-	// by backlog 024.
+	// Headings are native, so that the outline can use them. These are
+	// unnumbered; TestINV_BE_4 tests the numbers.
 	t.Run("headings", func(t *testing.T) {
 		change := map[string]props{}
 		var blocks []block
@@ -273,14 +273,15 @@ func TestINV_BE_2(t *testing.T) {
 		compile(t, typstBin(t), out, replace)
 	})
 
-	// Labels (backlog 026) and {-} (024) print nothing and are no error (INV-BE-8).
-	t.Run("attributes of a heading", func(t *testing.T) {
+	// Labels (backlog 026) print nothing and are no error (INV-BE-8). {-} is
+	// tested by TestUnnumberedHeading.
+	t.Run("label of a heading", func(t *testing.T) {
 		body := func(src string) string {
 			return generated(t, emitFiles(t, md.File{Name: "main.md", Src: []byte(src)}), "body.typ")
 		}
-		plain := body("# alfa\n\n## bravo\n\n# charlie\n")
-		if got := body("# alfa {#sec:intro}\n\n## bravo {-}\n\n# charlie {#sec:end -}\n"); got != plain {
-			t.Errorf("body.typ with attributes:\n%s\nwithout:\n%s", got, plain)
+		plain := body("# alfa\n\n## bravo {-}\n\n# charlie\n")
+		if got := body("# alfa {#sec:intro}\n\n## bravo {#sec:mid -}\n\n# charlie {#sec:end}\n"); got != plain {
+			t.Errorf("body.typ with labels:\n%s\nwithout:\n%s", got, plain)
 		}
 	})
 

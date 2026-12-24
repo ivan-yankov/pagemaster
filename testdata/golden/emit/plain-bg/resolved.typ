@@ -5,6 +5,9 @@
     smart_quotes: false,
     edge_probe_extra: "",
   ),
+  names: (
+    contents: "",
+  ),
   page: (
     width: 595.275591pt,
     height: 841.889764pt,
@@ -17,9 +20,40 @@
   ),
   layout: (
     indent_step: 14.4pt,
+    toc: (
+      depth: 3,
+      leader: "dots",
+      gaps: (
+        toc_title: (
+          toc_1: 8pt,
+          toc_2: 8pt,
+          toc_3: 8pt,
+        ),
+        toc_1: (
+          toc_1: 3pt,
+          toc_2: 6pt,
+          toc_3: 6pt,
+        ),
+        toc_2: (
+          toc_1: 6pt,
+          toc_2: 3pt,
+          toc_3: 6pt,
+        ),
+        toc_3: (
+          toc_1: 6pt,
+          toc_2: 6pt,
+          toc_3: 3pt,
+        ),
+      ),
+    ),
   ),
   numbering: (
     heading: (
+      levels: (
+        ((token: "h1", style: "1"), "."),
+        ((token: "h1", style: "1"), ".", (token: "h2", style: "1"), "."),
+        ((token: "h1", style: "1"), ".", (token: "h2", style: "1"), ".", (token: "h3", style: "1"), "."),
+      ),
       gap: 6pt,
       min_width: 0pt,
     ),

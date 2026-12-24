@@ -5,8 +5,9 @@ Covers R-PAGE-*, R-STR-1/5/7.
 ## layout.yml (sketch)
 
 ```yaml
+page: { width: 210mm, height: 297mm }    # A4
+margins: { top: 25mm, bottom: 25mm, left: 25mm, right: 25mm }
 layout:
-  page: { size: A4, margins: { top: 25mm, right: 20mm, bottom: 25mm, left: 20mm } }
   columns: 1
   indent_step: 1.2em
   scope_indent: true
@@ -42,7 +43,19 @@ Open point (keep rules): a `keep_together` block taller than the page body canno
 
 ## TOC, lists of figures and tables
 
-Placed by `{toc}`, `{lof}`, `{lot}`. Entry styles `toc_1..toc_3`, title style `toc_title`. Numbers shown in entries are the displayed heading numbers. Page numbers come from Typst. Depth configurable. Entries in the lists of figures and tables show the caption without footnotes, for the same reason as `{chapter}` (D-22): a footnote rendered twice takes a second number.
+Placed by `{toc}`, `{lof}`, `{lot}`. Page numbers come from Typst.
+
+Table of contents (D-45):
+
+- Configuration: `layout.toc.depth` (1 to 3, default 3) and `layout.toc.leader` (`dots` or `none`, default `dots`). Invalid values: doc 04, Config validation checklist.
+- `{toc}` prints the label `names.contents` (doc 10) in style `toc_title`, then one entry in style `toc_<k>` for every heading of the document with level k <= `depth`, in document order. Without entries, only the title is printed. When `language` is not set, `{toc}` is an error (`E-I18N-LANG`, doc 10).
+- Numbers shown in entries are the displayed heading numbers. An unnumbered heading has an entry without a number.
+- The title is not a heading: it has no number and no entry, opens or closes no scope, and does not clear the list history.
+- The table ignores the scope offset. An entry starts at `(k-1) * indent_step` and is laid out like a heading (doc 05), with its own number measured in the entry's style, using `numbering.heading.gap` and `min_width`. `align` of `toc_1..3` works as for headings (doc 05 INV-NUM-7, D-47): `center` and `right` align each line between `marker_x` and the right edge, without hanging indent. The last line is always filled by the leader space and the page number, so `align` shows only on the lines before it; with `center` and `right` the last line starts at `marker_x`, also when `leader` is `none`.
+- The page number is at the right edge of the last line, after the leader; with `leader: none` the space is empty. When the last word of the title fits on its line but not together with the page number, the page number goes to a line of its own, at the right edge; it never leaves the text area.
+- Gaps before, inside and after the table: doc 08 INV-BE-3.
+
+Entries in the lists of figures and tables show the caption without footnotes, for the same reason as `{chapter}` (D-22): a footnote rendered twice takes a second number.
 
 ## Title page, abstract, keywords
 

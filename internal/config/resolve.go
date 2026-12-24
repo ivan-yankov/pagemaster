@@ -33,6 +33,16 @@ type Resolved struct {
 
 	Numbering       numbering.Config
 	OrderedPatterns []numbering.Pattern
+
+	// Labels are the locale labels (doc 10). Resolve leaves them empty, because
+	// i18n imports config; the caller that loads the locale sets them. They stay
+	// empty when PGM.Language is nil.
+	Labels Labels
+}
+
+// Labels are the locale labels that the emitter prints.
+type Labels struct {
+	Contents string // names.contents, the title of {toc}
 }
 
 // Embedded paths of the base template (doc 02, "assets/").

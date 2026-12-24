@@ -28,3 +28,7 @@ INV-PAGE-4, INV-PAGE-5
 ## Done when
 
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
+
+## Open points
+
+- Does a heading inside `.titlepage` get a TOC entry? Doc 06 gives an entry to every heading of the document up to `layout.toc.depth`.

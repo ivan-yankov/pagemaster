@@ -1,0 +1,2 @@
+# The flat roman variant of doc 05.
+numbering: { heading: { levels: ["{h1:roman}.", "{h2}."] } }

@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading
+#import "pgm.typ": pm-p, pm-heading, pm-toc
 
 #pm-p("body")[alfa]
 

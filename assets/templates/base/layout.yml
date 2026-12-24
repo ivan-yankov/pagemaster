@@ -12,6 +12,9 @@ margins:
 layout:
   indent_step: 1.2em          # offset added per nesting level
   scope_indent: true          # body text follows the offset of its numbered item
+  toc:                        # table of contents (doc 06)
+    depth: 3                  # heading levels with an entry, 1 to 3
+    leader: dots              # dots or none
 numbering:
   heading:
     levels:                   # one pattern per heading level, at most six

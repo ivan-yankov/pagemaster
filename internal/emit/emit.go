@@ -5,6 +5,7 @@ package emit
 import (
 	"fmt"
 	"io/fs"
+	"strconv"
 	"strings"
 
 	"github.com/ivan-yankov/pagemaster/assets"
@@ -22,6 +23,12 @@ const unsupportedHint = "remove it; this version of pgm cannot output it yet"
 // paragraphStyle is the style of a plain paragraph (doc 04, "Markdown element
 // to style").
 const paragraphStyle = "body"
+
+// tocTitleStyle is the style of the title of {toc} (doc 06).
+const tocTitleStyle = "toc_title"
+
+func headingStyle(level int) string  { return fmt.Sprintf("h%d", level) }
+func tocEntryStyle(level int) string { return fmt.Sprintf("toc_%d", level) }
 
 // File is one generated file. Name is relative to build/.
 type File struct {
@@ -46,7 +53,7 @@ const mainTyp = `#import "pgm.typ": pm-setup
 //
 // The result of resolve.Check is not used yet: it has the list numbers.
 func Typst(doc *ir.Document, cfg *config.Resolved, _ *resolve.Result) (*Output, error) {
-	b := bodyWriter{styles: cfg.Styles}
+	b := bodyWriter{cfg: cfg}
 	b.document(doc)
 	if len(b.errs) > 0 {
 		return nil, b.errs
@@ -73,8 +80,9 @@ func Typst(doc *ir.Document, cfg *config.Resolved, _ *resolve.Result) (*Output, 
 
 // bodyWriter writes body.typ and collects the source map and the errors.
 type bodyWriter struct {
-	styles    map[string]*config.Style
-	prev      string // style of the last block, "" at the start of the flow
+	cfg       *config.Resolved
+	base      config.Length // offset of the current scope (doc 05, Layout model)
+	prev      string        // style of the last block, "" at the start of the flow
 	out       strings.Builder
 	line      int // number of complete lines in out
 	sourceMap SourceMap
@@ -82,7 +90,8 @@ type bodyWriter struct {
 }
 
 func (b *bodyWriter) document(doc *ir.Document) {
-	b.write("#import \"pgm.typ\": pm-p, pm-heading\n")
+	b.base = config.Length{Unit: config.UnitPt}
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-toc\n")
 	for _, n := range doc.Children {
 		switch n := n.(type) {
 		case *ir.Paragraph:
@@ -90,15 +99,54 @@ func (b *bodyWriter) document(doc *ir.Document) {
 				b.unsupported(n)
 				continue
 			}
-			b.block(paragraphStyle, n.Pos, fmt.Sprintf("#pm-p(%s)[%s]", quote(paragraphStyle), b.text(n.Children)))
+			b.paragraph(n)
 		case *ir.Heading:
-			// The library derives the style name from the level. The attributes
-			// print nothing; they are used from backlog 024 and 026 on.
-			b.block(fmt.Sprintf("h%d", n.Level), n.Pos, fmt.Sprintf("#pm-heading(%d)[%s]", n.Level, b.text(n.Children)))
+			b.heading(n)
+		case *ir.Directive:
+			if n.Name != "toc" {
+				b.unsupported(n)
+				continue
+			}
+			b.flowBlock(tocTitleStyle, b.lastTOCStyle(doc), n.Pos, "#pm-toc()")
 		default:
 			b.unsupported(n)
 		}
 	}
+}
+
+func (b *bodyWriter) paragraph(n *ir.Paragraph) {
+	args := quote(paragraphStyle)
+	if b.base.Value != 0 {
+		args += ", base: " + length(b.base)
+	}
+	b.block(paragraphStyle, n.Pos, fmt.Sprintf("#pm-p(%s)[%s]", args, b.text(n.Children)))
+}
+
+// heading writes a heading and opens its scope. The library derives the style
+// name and the offset of the heading from the level. The label prints nothing;
+// it is used from backlog 026 on.
+func (b *bodyWriter) heading(n *ir.Heading) {
+	args := strconv.Itoa(n.Level)
+	if n.Attrs.Unnumbered {
+		args += ", numbered: false"
+	}
+	b.block(headingStyle(n.Level), n.Pos, fmt.Sprintf("#pm-heading(%s)[%s]", args, b.text(n.Children)))
+	if offsets := b.cfg.Layout.Layout; *offsets.ScopeIndent {
+		b.base.Value = float64(n.Level-1) * offsets.IndentStep.Value
+	}
+}
+
+// lastTOCStyle returns the style of the last block of {toc}: that of its last
+// entry, or of the title if there is none (INV-BE-3).
+func (b *bodyWriter) lastTOCStyle(doc *ir.Document) string {
+	last := tocTitleStyle
+	ir.Walk(doc, func(n ir.Node) bool {
+		if h, ok := n.(*ir.Heading); ok && h.Level <= *b.cfg.Layout.Layout.TOC.Depth {
+			last = tocEntryStyle(h.Level)
+		}
+		return true
+	})
+	return last
 }
 
 // text returns the markup of the inline content of one block.
@@ -132,23 +180,29 @@ func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
 	}
 }
 
-// block writes the code of one block of the named style after a blank line, and
-// maps its lines to pos (INV-BE-7). Between two blocks it first writes their gap
-// on a line of its own (INV-BE-3).
+// block writes the code of one block of the named style, see flowBlock.
 func (b *bodyWriter) block(name string, pos ir.Pos, code string) {
+	b.flowBlock(name, name, pos, code)
+}
+
+// flowBlock writes code that draws one or more blocks after a blank line, and
+// maps its lines to pos (INV-BE-7). first and last are the styles its neighbours
+// see. Between two blocks it first writes their gap on a line of its own
+// (INV-BE-3).
+func (b *bodyWriter) flowBlock(first, last string, pos ir.Pos, code string) {
 	if b.prev != "" {
-		gap := style.Gap(b.named(b.prev), b.named(name))
+		gap := style.Gap(b.named(b.prev), b.named(first))
 		b.write(fmt.Sprintf("\n#v(%s, weak: true)\n", length(gap)))
 	}
-	b.prev = name
+	b.prev = last
 	b.write("\n")
-	first := b.line + 1
+	start := b.line + 1
 	b.write(code + "\n")
-	b.sourceMap.add(first, b.line, pos)
+	b.sourceMap.add(start, b.line, pos)
 }
 
 func (b *bodyWriter) named(name string) style.Named {
-	return style.Named{Name: name, Style: b.styles[name]}
+	return style.Named{Name: name, Style: b.cfg.Styles[name]}
 }
 
 func (b *bodyWriter) write(s string) {

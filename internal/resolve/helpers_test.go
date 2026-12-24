@@ -16,14 +16,21 @@ import (
 func file(name, src string) md.File { return md.File{Name: name, Src: []byte(src)} }
 
 // checkFiles parses the files, which must be free of source errors, and
-// checks the document against the .bib source.
+// checks the document against the .bib source. The configuration has a language
+// and a pattern for every heading level.
 func checkFiles(t *testing.T, bib string, files ...md.File) (*md.Content, *Result, config.Errors) {
+	t.Helper()
+	cfg := testConfig(t, "en", []string{"{n}", "{n}", "{n}", "{n}", "{n}", "{n}"})
+	return checkFilesWith(t, cfg, bib, files...)
+}
+
+func checkFilesWith(t *testing.T, cfg *config.Resolved, bib string, files ...md.File) (*md.Content, *Result, config.Errors) {
 	t.Helper()
 	c, err := md.ParseFiles(files)
 	if err != nil {
 		t.Fatalf("the test source has source errors: %v", err)
 	}
-	res, err := Check(c.Doc, c.Labels, BibEntries([]byte(bib), "refs.bib"), &config.Resolved{})
+	res, err := Check(c.Doc, c.Labels, BibEntries([]byte(bib), "refs.bib"), cfg)
 	if res == nil {
 		t.Fatalf("Check returned no result (err %v); it must return one also with errors", err)
 	}

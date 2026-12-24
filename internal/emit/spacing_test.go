@@ -204,4 +204,14 @@ func TestINV_STY_6(t *testing.T) {
 			compile(t, typstBin(t), out, replace)
 		})
 	}
+
+	// The number of a heading adds no height either.
+	t.Run("numbered headings", func(t *testing.T) {
+		out := emitFilesWith(t, cfg, md.File{Name: "main.md", Src: []byte("# x\n\n# x\n\nx\n\n# x\n")})
+		replace := harness(t, out, "", fmt.Sprintf(`
+#context near("height of the flow", height(include "flow.typ"), 4 * %gpt + 45pt)
+`, (serifTop+serifBottom)*size))
+		replace["flow.typ"] = generated(t, out, "body.typ")
+		compile(t, typstBin(t), out, replace)
+	})
 }

@@ -65,6 +65,14 @@ type Margins struct {
 type Offsets struct {
 	IndentStep  *Length `yaml:"indent_step"`
 	ScopeIndent *bool   `yaml:"scope_indent"`
+	TOC         *TOC    `yaml:"toc"`
+}
+
+// TOC is layout.yml `layout.toc` (doc 06). Depth is 1 to 3, Leader is "dots" or
+// "none".
+type TOC struct {
+	Depth  *int    `yaml:"depth"`
+	Leader *string `yaml:"leader"`
 }
 
 // Numbering is layout.yml `numbering` (doc 05). Patterns and reset rules are

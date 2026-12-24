@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
+	"github.com/ivan-yankov/pagemaster/internal/numbering"
+	"github.com/ivan-yankov/pagemaster/internal/style"
 )
 
 // resolvedTyp returns resolved.typ: one dictionary with the resolved
@@ -27,7 +29,8 @@ func resolvedTyp(cfg *config.Resolved) string {
 		field(w, "smart_quotes", cfg.PGM.Text.SmartQuotes, strconv.FormatBool)
 		field(w, "edge_probe_extra", cfg.PGM.Text.EdgeProbeExtra, quote)
 	})
-	w.layout(cfg.Layout)
+	w.dict("names", func() { w.raw("contents", quote(cfg.Labels.Contents)) })
+	w.layout(cfg)
 	w.dict("styles", func() {
 		names := make([]string, 0, len(cfg.Styles))
 		for name := range cfg.Styles {
@@ -43,7 +46,8 @@ func resolvedTyp(cfg *config.Resolved) string {
 	return w.b.String()
 }
 
-func (w *dictWriter) layout(l *config.Layout) {
+func (w *dictWriter) layout(cfg *config.Resolved) {
+	l := cfg.Layout
 	w.dict("page", func() {
 		field(w, "width", l.Page.Width, length)
 		field(w, "height", l.Page.Height, length)
@@ -56,9 +60,15 @@ func (w *dictWriter) layout(l *config.Layout) {
 	})
 	w.dict("layout", func() {
 		field(w, "indent_step", l.Layout.IndentStep, length)
+		w.dict("toc", func() {
+			field(w, "depth", l.Layout.TOC.Depth, strconv.Itoa)
+			field(w, "leader", l.Layout.TOC.Leader, quote)
+			w.dict("gaps", func() { w.tocGaps(cfg.Styles) })
+		})
 	})
 	w.dict("numbering", func() {
 		w.dict("heading", func() {
+			w.patterns("levels", cfg.Numbering.Headings)
 			field(w, "gap", l.Numbering.Heading.Gap, length)
 			field(w, "min_width", l.Numbering.Heading.MinWidth, length)
 		})
@@ -66,6 +76,51 @@ func (w *dictWriter) layout(l *config.Layout) {
 			field(w, "gap", l.Numbering.List.Gap, length)
 			field(w, "marker_min_width", l.Numbering.List.MarkerMinWidth, length)
 		})
+	})
+}
+
+// tocGaps writes the gaps inside the table of contents: gaps.at(a).at(b) is the
+// gap between a block of style a and the following one of style b (INV-BE-3).
+// The title is never the second one.
+func (w *dictWriter) tocGaps(styles map[string]*config.Style) {
+	entries := []string{tocEntryStyle(1), tocEntryStyle(2), tocEntryStyle(3)}
+	for _, a := range append([]string{tocTitleStyle}, entries...) {
+		w.dict(a, func() {
+			for _, b := range entries {
+				w.raw(b, length(style.Gap(style.Named{Name: a, Style: styles[a]}, style.Named{Name: b, Style: styles[b]})))
+			}
+		})
+	}
+}
+
+// typstNumberStyle maps the number styles of doc 05 to those of Typst.
+var typstNumberStyle = map[string]string{
+	"arabic": "1", "roman": "I", "roman_lower": "i", "alpha": "a", "alpha_upper": "A",
+}
+
+// patterns writes a list of number patterns as data (INV-BE-4). A pattern is an
+// array of parts: a string is literal text, a dictionary is a token.
+func (w *dictWriter) patterns(key string, patterns []numbering.Pattern) {
+	if len(patterns) == 0 {
+		w.raw(key, "()")
+		return
+	}
+	w.dict(key, func() {
+		for _, p := range patterns {
+			var parts []string
+			for _, part := range p.Parts() {
+				if part.Token == "" {
+					parts = append(parts, quote(part.Literal))
+				} else {
+					parts = append(parts, fmt.Sprintf("(token: %s, style: %s)", quote(part.Token), quote(typstNumberStyle[part.Style])))
+				}
+			}
+			value := strings.Join(parts, ", ")
+			if len(parts) == 1 {
+				value += "," // without it, "(x)" is not an array
+			}
+			w.item("(" + value + ")")
+		}
 	})
 }
 
@@ -112,7 +167,12 @@ func (w *dictWriter) raw(key, value string) {
 	fmt.Fprintf(&w.b, "%s%s: %s,\n", strings.Repeat("  ", w.depth), key, value)
 }
 
-// dict writes a nested dictionary. entries must write at least one entry,
+// item writes one entry of an array.
+func (w *dictWriter) item(value string) {
+	fmt.Fprintf(&w.b, "%s%s,\n", strings.Repeat("  ", w.depth), value)
+}
+
+// dict writes a nested dictionary, or an array when entries are items. entries must write at least one entry,
 // because "()" is an empty array in Typst.
 func (w *dictWriter) dict(key string, entries func()) {
 	indent := strings.Repeat("  ", w.depth)

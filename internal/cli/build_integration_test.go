@@ -108,7 +108,7 @@ func TestIntegrationSeveralStyles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const want = "Глава Първи абзац. Втори абзац. Раздел Трети абзац. Точка Край."
+	const want = "1. Глава Първи абзац. Втори абзац. 1.1. Раздел Трети абзац. 1.1.1. Точка Край."
 	if got := strings.Join(strings.Fields(string(text)), " "); !strings.HasPrefix(got, want) {
 		t.Errorf("text = %q, want %q", got, want)
 	}
