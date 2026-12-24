@@ -51,8 +51,8 @@ type Heading struct {
 	Children []Node
 }
 
-// Paragraph is a block of inline content. Indent is set when the source line
-// starts with a single TAB (INV-SRC-2).
+// Paragraph is a block of inline content. Indent is the first-line-indent
+// flag; INV-SRC-2 defines when it is set.
 type Paragraph struct {
 	Pos      Pos
 	Indent   bool

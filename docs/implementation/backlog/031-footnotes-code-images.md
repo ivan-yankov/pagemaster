@@ -21,6 +21,7 @@ Footnotes, highlighted code blocks, images with width.
 - [ ] Unknown code language falls back to plain with a warning
 - [ ] Missing image file is an error with position
 - [ ] Image width in `%` and absolute lengths
+- [ ] A code block as the first block of a list item: the marker stands alone at `marker_x` and the block follows below at the item's `text_x` (doc 05). Replaces the code case of `TestListItemStartsWithUnsupportedBlock`
 
 ## Done when
 

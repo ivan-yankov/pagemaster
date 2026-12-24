@@ -41,6 +41,25 @@
   calc.max(heading.min_width, measure(number).width + heading.gap)
 }
 
+// The width of the box of a list marker: the widest of the markers of its list
+// decides, so the texts of one list start at the same x (doc 05, INV-NUM-8).
+// Needs the context of the text style of the items.
+#let pm-marker-width(markers) = {
+  let list = resolved.numbering.list
+  calc.max(list.marker_min_width, ..markers.map(m => measure(m).width + list.gap))
+}
+
+// The free width of the first line of a paragraph in a region of the given
+// width. paragraph(start) returns the paragraph with start before its text. A box
+// of 1fr is as wide as the free width; its height carries that width out of
+// measure(). Needs context.
+#let pm-first-line-rest(width, paragraph) = {
+  let height(factor) = measure(width: width, paragraph(
+    box(width: 1fr, layout(size => box(height: 1000pt + factor * size.width))),
+  )).height
+  height(1) - height(0)
+}
+
 // Puts tail, which ends at the right edge, after body. The last word of body
 // stays with it, unless the two are wider than a line: then tail has a line of
 // its own (doc 06). height returns the height of such content in the block. The
@@ -59,12 +78,17 @@
 // Draws a block of text with the properties of the named style. Box properties
 // are not applied yet (backlog 028). The text starts at offset; indent adds a
 // first-line indent of one tab_size. A number (none: no number) stands before
-// the text, in a box as wide as the number and the gap, or min_width;
-// the other lines start at the text of the first one (doc 05, INV-NUM-7). tail
-// ends the last line, see pm-add-tail. dest makes the text a link; the link is
-// inside the paragraph, because around a block it breaks the sticky rule of the
-// block before it.
-#let pm-draw(style, edges, offset: 0pt, indent: false, number: none, tail: none, dest: none, body) = {
+// the text, in a box of the width that number-width returns for it; the other
+// lines start at the text of the first one (doc 05, INV-NUM-7). With align center
+// or right, the number is aligned together with the text, and there is no hanging
+// indent; with pinned, the number stays at offset, and all lines are aligned
+// between the end of its box and the right edge. tail ends the last line, see
+// pm-add-tail. dest makes the text a link; the link is inside the paragraph,
+// because around a block it breaks the sticky rule of the block before it.
+#let pm-draw(
+  style, edges, offset: 0pt, indent: false, number: none, number-width: pm-number-width,
+  pinned: false, tail: none, dest: none, body,
+) = {
   let s = resolved.styles.at(style)
   let edge = edges.at(s.font.family)
   set text(
@@ -78,20 +102,32 @@
     leading: s.line_gap, justify: s.align == "justify",
     first-line-indent: (amount: if indent { s.tab_size } else { 0pt }, all: true),
   )
-  let lines(hang, body) = {
+  let at-start = s.align in ("left", "justify")
+  let paragraph(hang, body) = {
     let body = if s.underline { underline(body) } else { body }
-    pad(left: offset, par(
-      hanging-indent: if s.align in ("left", "justify") { hang } else { 0pt },
+    par(
+      hanging-indent: if at-start or pinned { hang } else { 0pt },
       if dest == none { body } else { link(dest, body) },
-    ))
+    )
   }
   // The number is measured in the text style set above.
-  let numbered(body) = if number == none { lines(0pt, body) } else {
+  let numbered(body) = pad(left: offset, if number == none { paragraph(0pt, body) } else {
     context {
-      let width = pm-number-width(number)
-      lines(width, [#box(width: width, { set std.align(left); number })#body])
+      let width = number-width(number)
+      // start stands before the box; shift moves the number to the left.
+      let line(start: none, shift: 0pt) = paragraph(width, [#start#box(
+        width: width, { set std.align(left); move(dx: -shift, number) },
+      )#body])
+      if at-start or not pinned { line() } else {
+        // Typst aligns the box together with the text of the first line, so the
+        // number moves back by the free width to the left of the box.
+        layout(size => {
+          let rest = pm-first-line-rest(size.width, start => line(start: start))
+          line(shift: if s.align == "center" { rest / 2 } else { rest })
+        })
+      }
     }
-  }
+  })
   let content = if tail == none { numbered(body) } else {
     layout(size => {
       // Without justification a line breaks only where the next word does not fit.
@@ -110,6 +146,11 @@
 // indent adds a first-line indent of one tab_size. The show rule in pm-setup
 // draws it, because the edges are known only there (spike/023-block-styles).
 #let pm-p(style, base: 0pt, indent: false, body) = [#metadata((style, base, indent, body))<pm-p>]
+
+// A list item in the style list_item: its marker at offset, then the text. markers
+// are all markers of the list, for the common start of the texts. An empty body
+// draws the marker alone.
+#let pm-item(marker, markers, offset, body) = [#metadata((marker, markers, offset, body))<pm-item>]
 
 // Formats a pattern of resolved.typ. A part is literal text or a token: h1 to
 // h6 is a counter of counts, n is the last one.
@@ -188,6 +229,13 @@
     show <pm-p>: it => {
       let (style, base, indent, body) = it.value
       pm-draw(style, edges, offset: base, indent: indent, body)
+    }
+    show <pm-item>: it => {
+      let (marker, markers, offset, body) = it.value
+      pm-draw(
+        "list_item", edges, offset: offset, number: marker,
+        number-width: _ => pm-marker-width(markers), pinned: true, body,
+      )
     }
     show heading: it => pm-draw(
       "h" + str(it.level), edges, offset: pm-heading-offset(it.level),

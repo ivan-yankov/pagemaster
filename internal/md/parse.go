@@ -237,7 +237,9 @@ func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Con
 		node, st = t.BlockParser.Open(asked, reader, pc)
 		// The list item parser reads the same marker next, from the
 		// original position, so it can add the skipped width.
-		restore()
+		if restore != nil {
+			restore()
+		}
 	case kindListItem, kindQuote:
 		restore := skipIndent(reader, line, w, ws, t.kind == kindListItem)
 		if t.kind == kindListItem {
@@ -245,7 +247,9 @@ func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Con
 		}
 		node, st = t.BlockParser.Open(parent, reader, pc)
 		if node == nil {
-			restore()
+			if restore != nil {
+				restore()
+			}
 		} else if li, ok := node.(*ast.ListItem); ok && restore != nil {
 			// Offset is the content column relative to the container;
 			// goldmark counted it from the marker.
@@ -281,10 +285,10 @@ func (t *trackingParser) Open(parent ast.Node, reader text.Reader, pc parser.Con
 // a function that restores the reader, or nil when nothing was skipped.
 func skipIndent(reader text.Reader, line []byte, w, ws int, tabs bool) func() {
 	if ws >= len(line) || line[ws] == '\n' {
-		return func() {}
+		return nil
 	}
 	if w <= 3 && !(tabs && bytes.IndexByte(line[:ws], '\t') >= 0) {
-		return func() {}
+		return nil
 	}
 	l, seg := reader.Position()
 	reader.Advance(ws)
@@ -513,7 +517,15 @@ func (c *converter) block(n ast.Node) ir.Node {
 		}
 		return l
 	case *ast.ListItem:
-		return &ir.ListItem{Pos: c.pos(c.blockPos(n)), Children: c.blocks(n)}
+		item := &ir.ListItem{Pos: c.pos(c.blockPos(n)), Children: c.blocks(n)}
+		// A paragraph that is the first block of an item is the text of the
+		// item and never gets the flag (INV-SRC-2).
+		if len(item.Children) > 0 {
+			if p, ok := item.Children[0].(*ir.Paragraph); ok {
+				p.Indent = false
+			}
+		}
+		return item
 	case *ast.Blockquote:
 		return &ir.Blockquote{Pos: c.pos(c.blockPos(n)), Children: c.blocks(n)}
 	case *divNode:
@@ -544,7 +556,8 @@ func (c *converter) block(n ast.Node) ir.Node {
 // gets the first-line-indent flag (INV-SRC-2): the whitespace before it,
 // counted from the line start or after the last blockquote marker and one
 // optional space, ends in a TAB. Any other character before it (a list
-// marker on the same line) means no flag.
+// marker on the same line) means no flag. That the first paragraph of a list
+// item never gets the flag is handled by the caller, block.
 func (c *converter) indent(off int) bool {
 	if off <= 0 || off > len(c.src) {
 		return false

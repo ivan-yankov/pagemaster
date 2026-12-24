@@ -115,11 +115,7 @@ func (w *dictWriter) patterns(key string, patterns []numbering.Pattern) {
 					parts = append(parts, fmt.Sprintf("(token: %s, style: %s)", quote(part.Token), quote(typstNumberStyle[part.Style])))
 				}
 			}
-			value := strings.Join(parts, ", ")
-			if len(parts) == 1 {
-				value += "," // without it, "(x)" is not an array
-			}
-			w.item("(" + value + ")")
+			w.item(array(parts))
 		}
 	})
 }
@@ -154,6 +150,15 @@ func (w *dictWriter) style(s *config.Style) {
 		w.dict("border", func() { field(w, "width", s.Border.Width, length) })
 	}
 	field(w, "padding", s.Padding, length)
+}
+
+// array returns a Typst array of values, which are Typst code.
+func array(values []string) string {
+	s := strings.Join(values, ", ")
+	if len(values) == 1 {
+		s += "," // without it, "(x)" is not an array
+	}
+	return "(" + s + ")"
 }
 
 // dictWriter writes nested Typst dictionaries, one entry per line. Keys and

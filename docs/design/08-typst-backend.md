@@ -27,7 +27,7 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 
 ## Library responsibilities (pgm.typ)
 
-`pm-setup`, `pm-p(style, indent: false)[...]` (`indent: true` adds one `tab_size` first-line indent, INV-NUM-9), `pm-heading(level)[...]`, `pm-item(level, marker)[...]`, `pm-equation`, `pm-figure`, `pm-table`, `pm-box(style)[...]`, `pm-toc`, `pm-lof`, `pm-lot`, `pm-bibliography`, header/footer builders, page-layout switch. Keep each small; style lookups only through `resolved.typ`.
+`pm-setup`, `pm-p(style, indent: false)[...]` (`indent: true` adds one `tab_size` first-line indent, INV-NUM-9), `pm-heading(level)[...]`, `pm-item(marker, markers, offset)[...]` (`markers`: all markers of the list, INV-NUM-8; `offset`: `marker_x`, computed in Go; an empty body draws the marker alone), `pm-equation`, `pm-figure`, `pm-table`, `pm-box(style)[...]`, `pm-toc`, `pm-lof`, `pm-lot`, `pm-bibliography`, header/footer builders, page-layout switch. Keep each small; style lookups only through `resolved.typ`.
 
 ### How blocks are drawn
 

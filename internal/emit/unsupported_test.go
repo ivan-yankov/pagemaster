@@ -81,13 +81,15 @@ func TestNotEmittedYet(t *testing.T) {
 		}}},
 		// Only the outermost node is reported.
 		{"blockquote with an unsupported node inside", &ir.Blockquote{Pos: outer, Children: children}},
-		{"list with an unsupported node inside", &ir.List{Pos: outer, Children: []ir.Node{&ir.ListItem{Pos: inner, Children: children}}}},
+		// The list, the item and the paragraph are emitted, so the node inside is
+		// reported.
+		{"unsupported node in a list item", &ir.List{Pos: inner, Children: []ir.Node{&ir.ListItem{Pos: inner, Children: []ir.Node{
+			&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner), unknownNode{outer}}},
+		}}}}},
+		{"unsupported node in an indented paragraph", &ir.Paragraph{Pos: inner, Indent: true, Children: []ir.Node{unknownNode{outer}}}},
 		// Task 029. {toc} is emitted since task 024.
 		{"directive lof", &ir.Directive{Pos: outer, Name: "lof"}},
 		{"directive lot", &ir.Directive{Pos: outer, Name: "lot"}},
-		// Task 025.
-		{"indented paragraph", &ir.Paragraph{Pos: outer, Indent: true, Children: []ir.Node{textNode(inner)}}},
-		{"indented paragraph with an unsupported node inside", &ir.Paragraph{Pos: outer, Indent: true, Children: []ir.Node{unknownNode{inner}}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) { wantUnsupported(t, []ir.Node{tc.node}, outer) })
 	}

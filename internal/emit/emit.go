@@ -5,12 +5,14 @@ package emit
 import (
 	"fmt"
 	"io/fs"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/ivan-yankov/pagemaster/assets"
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
+	"github.com/ivan-yankov/pagemaster/internal/numbering"
 	"github.com/ivan-yankov/pagemaster/internal/resolve"
 	"github.com/ivan-yankov/pagemaster/internal/style"
 )
@@ -23,6 +25,10 @@ const unsupportedHint = "remove it; this version of pgm cannot output it yet"
 // paragraphStyle is the style of a plain paragraph (doc 04, "Markdown element
 // to style").
 const paragraphStyle = "body"
+
+// itemStyle is the style of the text of a list item and of a marker alone on its
+// line. Later paragraphs of the item have paragraphStyle.
+const itemStyle = "list_item"
 
 // tocTitleStyle is the style of the title of {toc} (doc 06).
 const tocTitleStyle = "toc_title"
@@ -49,11 +55,10 @@ const mainTyp = `#import "pgm.typ": pm-setup
 `
 
 // Typst generates the files of build/ in a fixed order. Nodes that cannot be
-// emitted give config.Errors in document order and no output (INV-BE-8).
-//
-// The result of resolve.Check is not used yet: it has the list numbers.
-func Typst(doc *ir.Document, cfg *config.Resolved, _ *resolve.Result) (*Output, error) {
-	b := bodyWriter{cfg: cfg}
+// emitted give config.Errors in document order and no output (INV-BE-8). res is
+// the result of resolve.Check for doc; the list numbers come from it.
+func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output, error) {
+	b := bodyWriter{cfg: cfg, listStart: res.ListStart}
 	b.document(doc)
 	if len(b.errs) > 0 {
 		return nil, b.errs
@@ -81,7 +86,10 @@ func Typst(doc *ir.Document, cfg *config.Resolved, _ *resolve.Result) (*Output, 
 // bodyWriter writes body.typ and collects the source map and the errors.
 type bodyWriter struct {
 	cfg       *config.Resolved
+	listStart map[*ir.List]int
 	base      config.Length // offset of the current scope (doc 05, Layout model)
+	listBase  config.Length // base where the outermost open list starts
+	listDepth int           // number of open lists
 	prev      string        // style of the last block, "" at the start of the flow
 	out       strings.Builder
 	line      int // number of complete lines in out
@@ -91,23 +99,29 @@ type bodyWriter struct {
 
 func (b *bodyWriter) document(doc *ir.Document) {
 	b.base = config.Length{Unit: config.UnitPt}
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-toc\n")
-	for _, n := range doc.Children {
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-toc\n")
+	b.blocks(doc, doc.Children)
+}
+
+// blocks writes the blocks of one parent.
+func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node) {
+	for _, n := range nodes {
 		switch n := n.(type) {
 		case *ir.Paragraph:
-			if n.Indent {
-				b.unsupported(n)
-				continue
-			}
 			b.paragraph(n)
 		case *ir.Heading:
 			b.heading(n)
+		case *ir.List:
+			b.list(doc, n)
 		case *ir.Directive:
-			if n.Name != "toc" {
+			switch n.Name {
+			case "toc":
+				b.flowBlock(tocTitleStyle, b.lastTOCStyle(doc), n.Pos, "#pm-toc()")
+			case "continue":
+				// Prints nothing: resolve.Check has applied it to the list numbers.
+			default:
 				b.unsupported(n)
-				continue
 			}
-			b.flowBlock(tocTitleStyle, b.lastTOCStyle(doc), n.Pos, "#pm-toc()")
 		default:
 			b.unsupported(n)
 		}
@@ -119,7 +133,71 @@ func (b *bodyWriter) paragraph(n *ir.Paragraph) {
 	if b.base.Value != 0 {
 		args += ", base: " + length(b.base)
 	}
+	if n.Indent {
+		args += ", indent: true"
+	}
 	b.block(paragraphStyle, n.Pos, fmt.Sprintf("#pm-p(%s)[%s]", args, b.text(n.Children)))
+}
+
+// list writes the items of a list and the blocks in them as siblings with
+// absolute offsets (doc 05, Layout model).
+func (b *bodyWriter) list(doc *ir.Document, n *ir.List) {
+	offsets := b.cfg.Layout.Layout
+	if b.listDepth == 0 {
+		b.listBase = b.base
+	}
+	markerX := b.listBase
+	markerX.Value += float64(b.listDepth) * offsets.IndentStep.Value
+	markers := b.markers(n)
+	// Every item gets the markers of the whole list (INV-NUM-8). Equal neighbours,
+	// such as bullets, are passed once.
+	var all []string
+	for _, m := range slices.Compact(slices.Clone(markers)) {
+		all = append(all, quote(m))
+	}
+
+	b.listDepth++
+	for i, child := range n.Children {
+		item, ok := child.(*ir.ListItem)
+		if !ok {
+			b.unsupported(child)
+			continue
+		}
+		// An item that does not start with text has its marker alone on a line.
+		text, rest := "", item.Children
+		if len(rest) > 0 {
+			if p, ok := rest[0].(*ir.Paragraph); ok {
+				text, rest = b.text(p.Children), rest[1:]
+			}
+		}
+		b.block(itemStyle, item.Pos, fmt.Sprintf("#pm-item(%s, %s, %s)[%s]", quote(markers[i]), array(all), length(markerX), text))
+
+		// The item is a scope until it ends, also for a heading in it (INV-NUM-10).
+		outer := b.base
+		if *offsets.ScopeIndent {
+			b.base = markerX
+		}
+		b.blocks(doc, rest)
+		b.base = outer
+	}
+	b.listDepth--
+}
+
+// markers returns the marker of every item of n. The nesting depth selects the
+// pattern, of which the last one repeats, or the bullet, which cycle.
+func (b *bodyWriter) markers(n *ir.List) []string {
+	markers := make([]string, len(n.Children))
+	for i := range markers {
+		if n.Ordered {
+			patterns := b.cfg.OrderedPatterns
+			pattern := patterns[min(b.listDepth, len(patterns)-1)]
+			markers[i] = pattern.Format(numbering.Values{N: b.listStart[n] + i})
+		} else {
+			bullets := b.cfg.Layout.Numbering.List.Bullets
+			markers[i] = bullets[b.listDepth%len(bullets)]
+		}
+	}
+	return markers
 }
 
 // heading writes a heading and opens its scope. The library derives the style
@@ -221,15 +299,8 @@ func (b *bodyWriter) unsupported(n ir.Node) {
 // describe names a node in the words of the user documentation.
 func describe(n ir.Node) string {
 	switch n := n.(type) {
-	case *ir.Paragraph:
-		if n.Indent {
-			return "a paragraph indented with a TAB"
-		}
-		return "a paragraph here"
 	case *ir.Code:
 		return "inline code"
-	case *ir.List:
-		return "a list"
 	case *ir.Blockquote:
 		return "a block quote"
 	case *ir.MathInline:

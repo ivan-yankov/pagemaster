@@ -1,0 +1,4 @@
+# The numbers of the example in requirements.en.md, section 4. A list pattern
+# has no token for the parent item, so the first part of 1.1. is literal here.
+layout: { indent_step: 2em }
+numbering: { list: { ordered: ["{n}.", "1.{n}."], marker_min_width: 25pt, gap: 5pt } }

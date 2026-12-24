@@ -23,6 +23,7 @@ Numbered display equations, captioned figures and tables, appendices, cross-refe
 - [ ] Labelled and unlabelled equations both numbered; only labelled ones referenceable
 - [ ] Appendix numbering and dependent counters
 - [ ] No element reset is emitted before an unnumbered level-1 heading
+- [ ] A display equation, figure or table as the first block of a list item: the marker stands alone at `marker_x` and the block follows below at the item's `text_x` (doc 05). Replaces the display math and figure cases of `TestListItemStartsWithUnsupportedBlock`
 
 ## Invariants covered
 

@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-toc
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-toc
 
 #pm-heading(1)[Introduction]
 

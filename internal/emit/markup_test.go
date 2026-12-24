@@ -36,10 +36,10 @@ func at(s []string, i int) string {
 }
 
 // blockCall starts a call that draws a block of text.
-var blockCall = regexp.MustCompile(`#pm-(p|heading)\(`)
+var blockCall = regexp.MustCompile(`#pm-(p|heading|item)\(`)
 
-// readParagraphs returns the text of every call `#pm-p(...)[text]` and
-// `#pm-heading(...)[text]` (doc 08). Emphasis is given as in markedText.
+// readParagraphs returns the text of every call `#pm-p(...)[text]`,
+// `#pm-heading(...)[text]` and `#pm-item(...)[text]` (doc 08). Emphasis is given as in markedText.
 func readParagraphs(body string) ([]string, error) {
 	var out []string
 	for {

@@ -1,0 +1,3 @@
+# The numbers of the example in requirements.en.md, section 4.
+layout: { indent_step: 2em }
+numbering: { heading: { levels: ["{h1}.", "{h1}.{h2}."] } }

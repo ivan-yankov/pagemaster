@@ -119,8 +119,8 @@ func TestINV_SRC_2(t *testing.T) {
 
 	// Containers. Whitespace is counted from the line start or after the
 	// blockquote marker (`>` and one optional space). It may place the
-	// paragraph inside a list item and also set the flag; the first
-	// paragraph of an item on the marker line never gets the flag.
+	// paragraph inside a list item and also set the flag. The first block of an
+	// item never gets it, on the marker line or below it.
 	nested := []struct {
 		name string
 		src  string
@@ -170,6 +170,14 @@ func TestINV_SRC_2(t *testing.T) {
 			"    ListItem",
 			"      Paragraph",
 			"        Text \"Text\"")},
+		{"tab paragraph below a bullet marker", "-\n\tText", docOf(item(pText("Text")))},
+		{"tab paragraph below an ordered marker", "1.\n\tText", docOf(
+			node("List ordered start=1", node("ListItem", pText("Text"))))},
+		{"tab paragraph below a marker in blockquote", "> -\n> \tText", docOf(node("Blockquote", item(pText("Text"))))},
+		{"tab paragraphs below a marker", "-\n\ta\n\n\tb", docOf(
+			item(pText("a"), node("Paragraph indent", txt("b"))))},
+		{"tab paragraph after a heading in an item", "- # h\n\n\tb", docOf(
+			item(node("Heading level=1", txt("h")), node("Paragraph indent", txt("b"))))},
 		{"tab in blockquote", "> \tx", lines(
 			"Document",
 			"  Blockquote",
@@ -311,6 +319,90 @@ func TestINV_SRC_3(t *testing.T) {
 			})
 		}
 	}
+}
+
+// INV-SRC-3, INV-SRC-8: a list whose marker is indented by one to three columns
+// gives the same IR as the list without the indentation. The content column of
+// an item counts the indentation of its marker once.
+func TestINV_SRC_3_IndentedMarker(t *testing.T) {
+	orderedItem := func(children ...[]string) []string {
+		return node("List ordered start=1", node("ListItem", children...))
+	}
+	checkDivs(t, []divCase{
+		{"paragraph in an ordered item", " 1. a\n\n    b", docOf(orderedItem(pText("a"), pText("b")))},
+		{"list in an ordered item", "   1) a\n      - c", docOf(orderedItem(pText("a"), item(pText("c"))))},
+		{"paragraph in a bullet item", " - a\n\n   b", docOf(item(pText("a"), pText("b")))},
+	})
+
+	same := func(t *testing.T, src, ref string) {
+		t.Helper()
+		got, want := dump(mustParse(t, src, "t.md"), false), dump(mustParse(t, ref, "t.md"), false)
+		if got != want {
+			t.Errorf("the indentation changes the IR\nsource: %q\ngot:\n%s\nwant (as %q):\n%s", src, got, ref, want)
+		}
+	}
+	// M is the marker with its space, C the same number of spaces.
+	bodies := []struct{ name, src string }{
+		{"paragraph", "Ma\n\nCb\n"},
+		{"paragraph, one column less", "Ma\n\nB\n"},
+		{"list", "Ma\nC- b\n"},
+		{"list after a blank line", "Ma\n\nC1. b\n\nCc\n"},
+		{"three levels", "Ma\nC- b\n\nC  c\n\nC  1) d\n\nC     e\n\nC  f\n\nCg\n"},
+		{"several items", "Ma\n\nCb\nMc\nC- d\nMe\n\nCf\n\ng\n"},
+		{"item below its marker", "M\nCa\n\nCb\n"},
+		{"code", "Ma\n\nC```\nC  x\nC```\n\nCb\n"},
+	}
+	for _, marker := range []string{"- ", "* ", "1. ", "1) ", "10. ", "-   "} {
+		column := strings.Repeat(" ", len(marker))
+		for _, b := range bodies {
+			ref := strings.NewReplacer("M", marker, "C", column, "B", column[1:]+"b").Replace(b.src)
+			for indent := 1; indent <= 3; indent++ {
+				for _, in := range []struct{ name, outer string }{
+					{"", ""}, {" in an item", "  "}, {" in a blockquote", "> "},
+				} {
+					t.Run(fmt.Sprintf("%s/%q by %d%s", b.name, marker, indent, in.name), func(t *testing.T) {
+						src, want := prefixLines(ref, in.outer+strings.Repeat(" ", indent)), prefixLines(ref, in.outer)
+						if in.outer == "  " {
+							src, want = "- x\n\n"+src, "- x\n\n"+want
+						}
+						same(t, src, want)
+					})
+				}
+			}
+		}
+	}
+
+	// In an item, a TAB up to the marker can be only one to three columns wide.
+	for _, tc := range []struct{ name, marker, tab string }{
+		{"one column", "1. ", "\t"}, {"two columns", "- ", "\t"}, {"three columns", "100. ", "\t\t"},
+		{"a space and a tab", "- ", "  \t"},
+	} {
+		column := strings.Repeat(" ", len(tc.marker))
+		for _, inner := range []string{"- ", "1. "} {
+			body := "T" + inner + "b\n\nT" + strings.Repeat(" ", len(inner)) + "c\n\nT" + strings.Repeat(" ", len(inner)) + "- d\n\n" +
+				// One column less than the text of the inner item: in the outer item.
+				"T" + strings.Repeat(" ", len(inner)-1) + "e\n"
+			t.Run("tab/"+tc.name+"/"+inner, func(t *testing.T) {
+				same(t, tc.marker+"a\n\n"+strings.ReplaceAll(body, "T", tc.tab), tc.marker+"a\n\n"+strings.ReplaceAll(body, "T", column))
+			})
+		}
+	}
+}
+
+// prefixLines puts prefix in front of every line, without trailing spaces on
+// empty lines.
+func prefixLines(src, prefix string) string {
+	var b strings.Builder
+	for _, line := range strings.SplitAfter(src, "\n") {
+		switch line {
+		case "":
+		case "\n":
+			b.WriteString(strings.TrimRight(prefix, " ") + line)
+		default:
+			b.WriteString(prefix + line)
+		}
+	}
+	return b.String()
 }
 
 // INV-SRC-4. Acceptance: `1.` and `1)` give identical IR, positions

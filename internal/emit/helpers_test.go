@@ -198,6 +198,7 @@ const probeLibrary = `
 }
 #let pm-p(..args) = [#metadata(plain(args.pos().last()))<probe>]
 #let pm-heading = pm-p
+#let pm-item = pm-p
 #let pm-toc(..args) = none // body.typ may import it
 `
 
