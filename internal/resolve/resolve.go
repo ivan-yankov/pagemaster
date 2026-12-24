@@ -43,13 +43,13 @@ type Result struct {
 // Check checks the document. Errors are returned as config.Errors in
 // document order, together with the result.
 func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Resolved) (*Result, error) {
-	errs := checkLabels(doc, labels)
+	errs, refs := checkLabels(doc, labels)
 	citeErrs, warnings := checkCitations(doc, bib, cfg)
 	errs = append(errs, citeErrs...)
 	starts, listErrs := numberLists(doc)
 	errs = append(errs, listErrs...)
 	errs = append(errs, checkHeadingLevels(doc, cfg)...)
-	errs = append(errs, checkLanguage(doc, cfg)...)
+	errs = append(errs, checkLanguage(doc, cfg, refs)...)
 	errs = append(errs, checkContext(doc, cfg)...)
 
 	res := &Result{ListStart: starts, Warnings: warnings}
@@ -58,6 +58,19 @@ func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Reso
 		return res, errs
 	}
 	return res, nil
+}
+
+// walkParts visits the nodes of doc like ir.Walk and tells visit whether the
+// node is in the appendix. Only an {appendix} at the top level starts it
+// (doc 03, Context checks).
+func walkParts(doc *ir.Document, visit func(n ir.Node, appendix bool) bool) {
+	appendix := false
+	for _, block := range doc.Children {
+		if d, ok := block.(*ir.Directive); ok && d.Name == "appendix" {
+			appendix = true
+		}
+		ir.Walk(block, func(n ir.Node) bool { return visit(n, appendix) })
+	}
 }
 
 // sortByDocument orders errs by content file, in the order of the document,

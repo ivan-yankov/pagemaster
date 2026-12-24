@@ -2,6 +2,7 @@
 # locales/bg.yml overrides single keys.
 names:
   chapter: "Глава"
+  section: "Раздел"
   appendix: "Приложение"
   figure: "Фигура"
   table: "Таблица"

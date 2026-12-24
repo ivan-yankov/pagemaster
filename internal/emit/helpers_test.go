@@ -199,8 +199,27 @@ const probeLibrary = `
 #let pm-p(..args) = [#metadata(plain(args.pos().last()))<probe>]
 #let pm-heading = pm-p
 #let pm-item = pm-p
-#let pm-toc(..args) = none // body.typ may import it
 `
+
+var libraryImport = regexp.MustCompile(`(?m)^#import "pgm\.typ": (.+)$`)
+
+// probeFor returns probeLibrary with a function that does nothing for every
+// other name that body.typ imports; the probe is only for paragraphs, headings
+// and items.
+func probeFor(t *testing.T, body string) string {
+	t.Helper()
+	m := libraryImport.FindStringSubmatch(body)
+	if m == nil {
+		t.Fatalf("body.typ does not import the library:\n%s", body)
+	}
+	library := probeLibrary
+	for _, name := range strings.Split(m[1], ",") {
+		if name = strings.TrimSpace(name); !strings.Contains(probeLibrary, "#let "+name+"(") && !strings.Contains(probeLibrary, "#let "+name+" =") {
+			library += "#let " + name + "(..args) = none\n"
+		}
+	}
+	return library
+}
 
 // probeMain replaces main.typ and compares the paragraphs with want.json.
 const probeMain = `
@@ -234,7 +253,7 @@ func checkWithTypst(t *testing.T, bin string, out *Output, want []string) {
 		t.Fatal(err)
 	}
 	compile(t, bin, out, map[string]string{
-		"pgm.typ": probeLibrary, "main.typ": probeMain, "want.json": string(data),
+		"pgm.typ": probeFor(t, generated(t, out, "body.typ")), "main.typ": probeMain, "want.json": string(data),
 		"body.typ": probeBody + generated(t, out, "body.typ"),
 	})
 }

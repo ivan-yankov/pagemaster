@@ -1,0 +1,27 @@
+caption counter of figure [0]: "<1>"
+caption counter of figure [1]: "<2>"
+number at the reference: "<2>"
+start of the formula, around: 97.14pt
+start of the formula, show-set: 50pt
+image, wide: (
+  area: (width: 160pt, height: 160pt),
+  image: (width: 160pt, height: 40pt),
+)
+image, wide, pages before and after: (3, 3)
+image, tall: (
+  area: (width: 160pt, height: 160pt),
+  image: (width: 40pt, height: 160pt),
+)
+image, tall, pages before and after: (4, 5)
+image, tall, width 100%: (
+  area: (width: 160pt, height: 160pt),
+  image: (width: 160pt, height: 160pt),
+)
+image, tall, width 100%, pages before and after: (6, 7)
+pages of the first and last row, default: (8, 8)
+pages of the first and last row, breakable: (9, 10)
+pages of a sticky block and the next one: (12, 12)
+area of the figure: (width: 150pt, height: 160pt)
+pages of a sticky block and the figure after it: (14, 14)
+image in a larger block: (width: 15pt, height: 7.5pt)
+image in a larger block, set rule: (width: 80pt, height: 40pt)

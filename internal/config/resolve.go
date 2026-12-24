@@ -34,15 +34,29 @@ type Resolved struct {
 	Numbering       numbering.Config
 	OrderedPatterns []numbering.Pattern
 
+	// Refs are the parsed reference formats of Layout.Refs. The keys are
+	// heading, appendix, equation, figure, table and scheme; RefKind gives the
+	// key of a label kind.
+	Refs map[string]RefFormat
+
 	// Labels are the locale labels (doc 10). Resolve leaves them empty, because
 	// i18n imports config; the caller that loads the locale sets them. They stay
 	// empty when PGM.Language is nil.
 	Labels Labels
+
+	// ContentDirs are the directories, relative to the project directory and with
+	// forward slashes, of the content files that pgm.yml names with an absolute
+	// path. The keys are the names in pgm.yml. The caller sets them, because
+	// symbolic links must be resolved for it.
+	ContentDirs map[string]string
 }
 
 // Labels are the locale labels that the emitter prints.
 type Labels struct {
 	Contents string // names.contents, the title of {toc}
+	// Kinds are the words of captions, appendix headings and references, with
+	// the keys of Resolved.Refs. The word of heading is names.section.
+	Kinds map[string]string
 }
 
 // Embedded paths of the base template (doc 02, "assets/").
@@ -102,7 +116,7 @@ func decodeAsset[T any](path string) (*T, error) {
 // style is relative to its own flattened font size, em in the layout to the
 // body font size.
 //
-// Last, the numbering patterns are parsed (doc 05). Loaded files are already
+// Last, the numbering patterns and reference formats are parsed (doc 05). Loaded files are already
 // checked, so errors there come from layers built in Go and have no position.
 //
 // Errors on the merged styles are reported at the key that declares the
@@ -122,7 +136,7 @@ func Resolve(template, project Layer) (*Resolved, error) {
 	if err := convertLengths(out, merged, decls); err != nil {
 		return nil, err
 	}
-	if errs := resolveNumbering(out); len(errs) > 0 {
+	if errs := append(resolveNumbering(out), resolveRefs(out)...); len(errs) > 0 {
 		return nil, errs
 	}
 	return out, nil

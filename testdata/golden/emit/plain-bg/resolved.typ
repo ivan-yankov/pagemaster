@@ -7,6 +7,12 @@
   ),
   names: (
     contents: "",
+    heading: "",
+    appendix: "",
+    equation: "",
+    figure: "",
+    table: "",
+    scheme: "",
   ),
   page: (
     width: 595.275591pt,
@@ -57,10 +63,40 @@
       gap: 6pt,
       min_width: 0pt,
     ),
+    appendix: (
+      pattern: ((token: "n", style: "1"),),
+    ),
+    equation: (
+      pattern: ("(", (token: "h1", style: "1"), ".", (token: "n", style: "1"), ")"),
+      reset_on: "h1",
+    ),
+    figure: (
+      pattern: ((token: "h1", style: "1"), ".", (token: "n", style: "1")),
+      reset_on: "h1",
+      caption_sep: ". ",
+    ),
+    table: (
+      pattern: ((token: "h1", style: "1"), ".", (token: "n", style: "1")),
+      reset_on: "h1",
+      caption_sep: ". ",
+    ),
+    scheme: (
+      pattern: ((token: "h1", style: "1"), ".", (token: "n", style: "1")),
+      reset_on: "h1",
+      caption_sep: ". ",
+    ),
     list: (
       gap: 6pt,
       marker_min_width: 18pt,
     ),
+  ),
+  refs: (
+    heading: ((token: "name"), " ", (token: "number")),
+    appendix: ((token: "name"), " ", (token: "number")),
+    equation: ((token: "number"),),
+    figure: ((token: "name"), " ", (token: "number")),
+    table: ((token: "name"), " ", (token: "number")),
+    scheme: ((token: "name"), " ", (token: "number")),
   ),
   styles: (
     "abstract": (
@@ -152,7 +188,7 @@
       ),
       line_gap: 1.7pt,
       tab_size: 15pt,
-      keep_with_next: false,
+      keep_with_next: true,
       keep_together: false,
     ),
     "code": (

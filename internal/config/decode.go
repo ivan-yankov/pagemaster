@@ -44,7 +44,7 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 	case t == reflect.TypeFor[*string]():
 		if d.scalar(n, "!!str", "a string", path, `quote the value, e.g. "text"`) {
 			v := n.Value
-			if e := cmp.Or(checkNumberingString(path, v), checkTOCLeader(path, v)); e != nil {
+			if e := cmp.Or(checkNumberingString(path, v), checkTOCLeader(path, v), checkRefFormat(path, v)); e != nil {
 				d.add(n, e.Code, e.Message, e.Hint)
 				return
 			}

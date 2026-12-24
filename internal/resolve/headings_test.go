@@ -35,6 +35,7 @@ func TestINV_NUM_13(t *testing.T) {
 		{"six patterns", []string{"{n}", "{n}", "{n}", "{n}", "{n}", "{n}"}, six, nil},
 		{"one pattern", []string{"{n}"}, "# a\n\n## b\n", []string{at("m.md:3:1", codeLevel)}},
 		{"no patterns", []string{}, "# a\n\n# b {-}\n", []string{at("m.md:1:1", codeLevel)}},
+		{"appendix, no patterns", []string{}, "{appendix}\n\n# a\n\n# b {-}\n", []string{at("m.md:3:1", codeLevel)}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, _, errs := checkFilesWith(t, testConfig(t, "en", tc.levels), "", file("m.md", tc.src))

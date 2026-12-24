@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-toc
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start
 
 #pm-p("body")[alfa]
 

@@ -2,6 +2,7 @@
 # locales/en.yml overrides single keys.
 names:
   chapter: "Chapter"
+  section: "Section"
   appendix: "Appendix"
   figure: "Figure"
   table: "Table"

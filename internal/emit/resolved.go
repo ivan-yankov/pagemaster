@@ -29,8 +29,18 @@ func resolvedTyp(cfg *config.Resolved) string {
 		field(w, "smart_quotes", cfg.PGM.Text.SmartQuotes, strconv.FormatBool)
 		field(w, "edge_probe_extra", cfg.PGM.Text.EdgeProbeExtra, quote)
 	})
-	w.dict("names", func() { w.raw("contents", quote(cfg.Labels.Contents)) })
+	w.dict("names", func() {
+		w.raw("contents", quote(cfg.Labels.Contents))
+		for _, kind := range refKinds {
+			w.raw(kind, quote(cfg.Labels.Kinds[kind]))
+		}
+	})
 	w.layout(cfg)
+	w.dict("refs", func() {
+		for _, kind := range refKinds {
+			w.raw(kind, refFormat(cfg.Refs[kind]))
+		}
+	})
 	w.dict("styles", func() {
 		names := make([]string, 0, len(cfg.Styles))
 		for name := range cfg.Styles {
@@ -44,6 +54,22 @@ func resolvedTyp(cfg *config.Resolved) string {
 
 	w.b.WriteString(")\n")
 	return w.b.String()
+}
+
+// refKinds are the keys of `refs` and of the locale words (doc 05).
+var refKinds = []string{"heading", "appendix", "equation", "figure", "table", "scheme"}
+
+// refFormat returns a reference format as data, in the form of a pattern.
+func refFormat(f config.RefFormat) string {
+	var parts []string
+	for _, part := range f {
+		if part.Token == "" {
+			parts = append(parts, quote(part.Literal))
+		} else {
+			parts = append(parts, fmt.Sprintf("(token: %s)", quote(part.Token)))
+		}
+	}
+	return array(parts)
 }
 
 func (w *dictWriter) layout(cfg *config.Resolved) {
@@ -72,6 +98,19 @@ func (w *dictWriter) layout(cfg *config.Resolved) {
 			field(w, "gap", l.Numbering.Heading.Gap, length)
 			field(w, "min_width", l.Numbering.Heading.MinWidth, length)
 		})
+		w.dict("appendix", func() { w.raw("pattern", pattern(cfg.Numbering.Appendix)) })
+		element := func(kind string, captionSep *string) {
+			w.dict(kind, func() {
+				e := cfg.Numbering.Elements[kind]
+				w.raw("pattern", pattern(e.Pattern))
+				w.raw("reset_on", quote(string(e.ResetOn)))
+				field(w, "caption_sep", captionSep, quote)
+			})
+		}
+		element("equation", nil)
+		element("figure", l.Numbering.Figure.CaptionSep)
+		element("table", l.Numbering.Table.CaptionSep)
+		element("scheme", l.Numbering.Scheme.CaptionSep)
 		w.dict("list", func() {
 			field(w, "gap", l.Numbering.List.Gap, length)
 			field(w, "marker_min_width", l.Numbering.List.MarkerMinWidth, length)
@@ -98,8 +137,21 @@ var typstNumberStyle = map[string]string{
 	"arabic": "1", "roman": "I", "roman_lower": "i", "alpha": "a", "alpha_upper": "A",
 }
 
-// patterns writes a list of number patterns as data (INV-BE-4). A pattern is an
-// array of parts: a string is literal text, a dictionary is a token.
+// pattern returns a number pattern as data (INV-BE-4): an array of parts, where a
+// string is literal text and a dictionary is a token.
+func pattern(p numbering.Pattern) string {
+	var parts []string
+	for _, part := range p.Parts() {
+		if part.Token == "" {
+			parts = append(parts, quote(part.Literal))
+		} else {
+			parts = append(parts, fmt.Sprintf("(token: %s, style: %s)", quote(part.Token), quote(typstNumberStyle[part.Style])))
+		}
+	}
+	return array(parts)
+}
+
+// patterns writes a list of number patterns.
 func (w *dictWriter) patterns(key string, patterns []numbering.Pattern) {
 	if len(patterns) == 0 {
 		w.raw(key, "()")
@@ -107,15 +159,7 @@ func (w *dictWriter) patterns(key string, patterns []numbering.Pattern) {
 	}
 	w.dict(key, func() {
 		for _, p := range patterns {
-			var parts []string
-			for _, part := range p.Parts() {
-				if part.Token == "" {
-					parts = append(parts, quote(part.Literal))
-				} else {
-					parts = append(parts, fmt.Sprintf("(token: %s, style: %s)", quote(part.Token), quote(typstNumberStyle[part.Style])))
-				}
-			}
-			w.item(array(parts))
+			w.item(pattern(p))
 		}
 	})
 }

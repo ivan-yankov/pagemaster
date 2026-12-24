@@ -13,7 +13,7 @@ var langPos = config.Position{File: "some/dir/pgm.yml", Line: 7, Col: 3}
 
 // labelKeys are the keys of the locale file sketch in doc 10, "Locale files".
 var labelKeys = []string{
-	"names.chapter", "names.appendix", "names.figure", "names.table",
+	"names.chapter", "names.section", "names.appendix", "names.figure", "names.table",
 	"names.scheme", "names.equation", "names.contents",
 	"names.list_of_figures", "names.list_of_tables", "names.bibliography",
 	"names.abstract", "names.keywords",
@@ -41,6 +41,7 @@ func TestLocaleLabels(t *testing.T) {
 	want := map[string]map[string]string{
 		"bg": {
 			"names.chapter":         "Глава",
+			"names.section":         "Раздел",
 			"names.appendix":        "Приложение",
 			"names.figure":          "Фигура",
 			"names.table":           "Таблица",
@@ -55,6 +56,7 @@ func TestLocaleLabels(t *testing.T) {
 		},
 		"en": {
 			"names.chapter": "Chapter",
+			"names.section": "Section",
 			"names.figure":  "Figure",
 			"names.table":   "Table",
 		},

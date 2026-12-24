@@ -45,6 +45,7 @@ type Layout struct {
 	Margins   *Margins   `yaml:"margins"`
 	Layout    *Offsets   `yaml:"layout"`
 	Numbering *Numbering `yaml:"numbering"`
+	Refs      *Refs      `yaml:"refs"`
 }
 
 // Page is layout.yml `page`.
@@ -134,6 +135,17 @@ type ListNumbering struct {
 	Bullets        []string `yaml:"bullets"`
 	Gap            *Length  `yaml:"gap"`
 	MarkerMinWidth *Length  `yaml:"marker_min_width"`
+}
+
+// Refs is layout.yml `refs`: the format of the references to each kind of
+// element (doc 05), as written; Resolved has them parsed.
+type Refs struct {
+	Heading  *string `yaml:"heading"`
+	Appendix *string `yaml:"appendix"`
+	Equation *string `yaml:"equation"`
+	Figure   *string `yaml:"figure"`
+	Table    *string `yaml:"table"`
+	Scheme   *string `yaml:"scheme"`
 }
 
 // Styles is the content of styles.yml. Keys are style names; user-defined

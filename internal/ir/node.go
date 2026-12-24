@@ -3,7 +3,10 @@
 // source position. The package holds no global mutable state.
 package ir
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Pos is a 1-based source position.
 type Pos struct {
@@ -128,12 +131,24 @@ type MathDisplay struct {
 	Attrs  Attrs
 }
 
-// Figure is an image `![Caption](path){...}`. Caption may be nil.
+// Figure is an image `![Caption](path){...}`. Caption may be nil. Path is as
+// written, relative to the directory of the content file Pos.File, which is
+// itself named as in pgm.yml.
 type Figure struct {
 	Pos     Pos
 	Path    string
 	Attrs   Attrs
 	Caption *Caption
+}
+
+// Kind returns the element kind that selects the counter, caption word and
+// reference format: "scheme" for a label of kind sch, otherwise "figure"
+// (doc 03, Figures).
+func (n *Figure) Kind() string {
+	if strings.HasPrefix(n.Attrs.ID, "sch:") {
+		return "scheme"
+	}
+	return "figure"
 }
 
 // Align is the column alignment set by a table's delimiter row (doc 03,

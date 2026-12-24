@@ -487,13 +487,12 @@ func TestINV_NUM_10_HeadingInItem(t *testing.T) {
 }
 
 // An item whose body starts with a block that is not emitted yet is an error at
-// that block; the item itself is not reported. Tasks 026 (display math, figure)
-// and 031 (code) must replace these cases by a check of the position: the marker
-// alone on its line and the block below it at text_x (doc 05, Layout model).
+// that block; the item itself is not reported. Task 031 (code) must replace the
+// case by a check of the position: the marker alone on its line and the block
+// below it at text_x (doc 05, Layout model). For display math, figures and tables
+// that is TestIntegrationMarkerAloneElements in internal/cli.
 func TestListItemStartsWithUnsupportedBlock(t *testing.T) {
 	for _, tc := range []struct{ name, src string }{
-		{"display math", "1) a\n2) $$ x $$\n"},
-		{"figure", "1) a\n2) ![C](a.png)\n"},
 		{"code", "1) a\n2) ```\n   x\n   ```\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

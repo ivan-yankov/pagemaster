@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -273,15 +274,16 @@ func TestINV_BE_2(t *testing.T) {
 		compile(t, typstBin(t), out, replace)
 	})
 
-	// Labels (backlog 026) print nothing and are no error (INV-BE-8). {-} is
-	// tested by TestUnnumberedHeading.
+	// A label prints nothing. That it is on the heading is tested by
+	// TestINV_BE_4_Labels, {-} by TestUnnumberedHeading.
 	t.Run("label of a heading", func(t *testing.T) {
-		body := func(src string) string {
-			return generated(t, emitFiles(t, md.File{Name: "main.md", Src: []byte(src)}), "body.typ")
+		pages := func(src string) []*image.NRGBA {
+			cfg := styled(t, plainStyles(libertinus.family, 10, nil))
+			return render(t, typstBin(t), emitFilesWith(t, cfg, md.File{Name: "main.md", Src: []byte(src)}), nil, 2)
 		}
-		plain := body("# alfa\n\n## bravo {-}\n\n# charlie\n")
-		if got := body("# alfa {#sec:intro}\n\n## bravo {#sec:mid -}\n\n# charlie {#sec:end}\n"); got != plain {
-			t.Errorf("body.typ with labels:\n%s\nwithout:\n%s", got, plain)
+		plain := pages("# alfa\n\n## bravo {-}\n\n# charlie\n")
+		if got := pages("# alfa {#sec:intro}\n\n## bravo {#sec:mid -}\n\n# charlie {#sec:end}\n"); !reflect.DeepEqual(got, plain) {
+			t.Error("the pages with labels differ from those without")
 		}
 	})
 

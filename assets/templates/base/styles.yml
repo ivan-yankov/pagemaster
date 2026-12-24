@@ -62,6 +62,7 @@ styles:
     based_on: body
     font: { size: 10pt }
     align: center
+    keep_with_next: true
     spacing: { before_other: 4pt }
   equation:
     based_on: body

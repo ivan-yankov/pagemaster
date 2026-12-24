@@ -98,7 +98,7 @@ Status values: `todo`, `doing`, `done`.
 | 023 | [Spacing and text styles in output](backlog/023-emit-spacing-and-text-styles.md) | 022, 009, 039, 040, 042 | done |
 | 024 | [Heading numbering and table of contents](backlog/024-heading-numbering-and-toc.md) | 023, 019, 002, 003, 046, 047, 052 | done |
 | 025 | [Lists and offsets](backlog/025-lists-and-offsets.md) | 024, 020, 003, 046 | done |
-| 026 | [Equations, figures, tables, appendices, references](backlog/026-equations-figures-tables-appendices-refs.md) | 024, 020, 016, 017, 046, 047, 048 | todo |
+| 026 | [Equations, figures, tables, appendices, references](backlog/026-equations-figures-tables-appendices-refs.md) | 024, 020, 016, 017, 046, 047, 048 | done |
 
 ### E. Page layout
 

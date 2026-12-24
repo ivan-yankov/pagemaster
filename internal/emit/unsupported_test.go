@@ -87,6 +87,14 @@ func TestNotEmittedYet(t *testing.T) {
 			&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner), unknownNode{outer}}},
 		}}}}},
 		{"unsupported node in an indented paragraph", &ir.Paragraph{Pos: inner, Indent: true, Children: []ir.Node{unknownNode{outer}}}},
+		// The figure and the table are emitted, so the node inside is reported.
+		{"inline code in a figure caption", &ir.Figure{Pos: inner, Path: "a.png", Caption: &ir.Caption{Pos: inner, Children: []ir.Node{
+			textNode(inner), &ir.Code{Pos: outer, Text: "x"},
+		}}}},
+		{"inline code in a table cell", &ir.Table{Pos: inner, Align: []ir.Align{ir.AlignDefault},
+			Header: &ir.TableRow{Pos: inner, Cells: []*ir.TableCell{{Pos: inner, Children: []ir.Node{textNode(inner)}}}},
+			Rows:   []*ir.TableRow{{Pos: inner, Cells: []*ir.TableCell{{Pos: inner, Children: []ir.Node{&ir.Code{Pos: outer, Text: "x"}}}}}},
+		}},
 		// Task 029. {toc} is emitted since task 024.
 		{"directive lof", &ir.Directive{Pos: outer, Name: "lof"}},
 		{"directive lot", &ir.Directive{Pos: outer, Name: "lot"}},

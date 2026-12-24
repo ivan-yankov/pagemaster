@@ -7,7 +7,7 @@ Everything below is deliberately NOT in v1. The architecture must not block any 
 | FW-01 | Syllable hyphenation | config `text.hyphenation: false` |
 | FW-02 | Typographic quotes (e.g. Bulgarian low-high quotes) | config `text.smart_quotes: false` |
 | FW-03 | Book print layout: odd/even pages, inner/outer margins, running head by chapter, chapters starting on odd pages | directive `{pagebreak odd}` reserved; margins schema allows `inner`/`outer` later |
-| FW-04 | Extended pagination: widows/orphans, long tables across pages with repeated header rows | style properties reserved by name |
+| FW-04 | Extended pagination: widows/orphans, long tables across pages | style properties reserved by name |
 | FW-05 | Tests and exams module: variants A/B from one source, answer fields and lines, scoring, answer key | fenced-div classes and styles are extensible |
 | FW-06 | LaTeX to Typst math converter | single emitter function `internal/emit/math.go` |
 | FW-07 | DOCX export (first try: Pandoc from the same Markdown; or own writer from the IR) | IR is renderer-independent |

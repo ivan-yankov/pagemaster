@@ -1,0 +1,127 @@
+package emit
+
+import (
+	"path"
+	"strconv"
+	"strings"
+
+	"github.com/ivan-yankov/pagemaster/internal/config"
+	"github.com/ivan-yankov/pagemaster/internal/ir"
+)
+
+// The styles of the block of a figure or scheme and of a table. The caption is
+// part of the block (doc 05, Captions).
+const (
+	figureStyle = "figure"
+	tableStyle  = "table"
+)
+
+// figure writes an image with its caption. place is the argument for its offset.
+func (b *bodyWriter) figure(n *ir.Figure, place string) {
+	args := quote(n.Kind()) + ", image(" + quote(b.imagePath(n)) + ")"
+	for _, p := range n.Attrs.Pairs {
+		if p.Key == "width" {
+			args += ", width: " + imageWidth(p.Value)
+		}
+	}
+	b.block(figureStyle, n.Pos, "#pm-figure("+args+numberArgs(n.Attrs)+place+b.captionArg(n.Caption)+")")
+}
+
+// imagePath returns the path of the image for body.typ. The path in the source is
+// relative to the content file; body.typ is in a folder of the project. A path that
+// leaves the project keeps its "..", so Typst rejects it.
+func (b *bodyWriter) imagePath(n *ir.Figure) string {
+	dir, ok := b.cfg.ContentDirs[n.Pos.File]
+	if !ok {
+		dir = path.Dir(n.Pos.File)
+	}
+	return path.Join("..", dir, n.Path)
+}
+
+// ptPerUnit are the units of an image width (doc 03, Figures).
+var ptPerUnit = map[config.Unit]float64{
+	config.UnitPt: 1, config.UnitMM: 72 / 25.4, config.UnitCM: 72 / 2.54, config.UnitIn: 72,
+}
+
+// imageWidth returns a width that internal/md has checked: a length in pt, or a
+// percentage of the area the figure is placed in.
+func imageWidth(s string) string {
+	percent, isPercent := strings.CutSuffix(s, "%")
+	if isPercent {
+		s = percent + string(config.UnitPt)
+	}
+	l, err := config.ParseLength(s)
+	if err != nil || ptPerUnit[l.Unit] == 0 {
+		panic("emit: figure width " + strconv.Quote(s) + " was not checked")
+	}
+	pt := length(config.Length{Value: l.Value * ptPerUnit[l.Unit], Unit: config.UnitPt})
+	if isPercent {
+		return strings.TrimSuffix(pt, "pt") + "%"
+	}
+	return pt
+}
+
+// typstAlign maps the alignment of a column. The default is that of the style.
+var typstAlign = map[ir.Align]string{
+	ir.AlignDefault: "auto", ir.AlignLeft: `"left"`, ir.AlignCenter: `"center"`, ir.AlignRight: `"right"`,
+}
+
+// table writes a table with one row on a line, and its caption. place is the
+// argument for its offset.
+func (b *bodyWriter) table(n *ir.Table, place string) {
+	aligns := make([]string, len(n.Header.Cells))
+	for i := range aligns {
+		aligns[i] = typstAlign[n.Align[i]]
+	}
+	var code strings.Builder
+	code.WriteString("#pm-table(" + array(aligns) + ",\n  " + b.row(n.Header) + ",\n  (")
+	for _, r := range n.Rows {
+		code.WriteString("\n    " + b.row(r) + ",")
+	}
+	if len(n.Rows) > 0 {
+		code.WriteString("\n  ")
+	}
+	code.WriteString(")" + numberArgs(n.Attrs) + place + b.captionArg(n.Caption) + ")")
+	b.block(tableStyle, n.Pos, code.String())
+}
+
+func (b *bodyWriter) row(r *ir.TableRow) string {
+	cells := make([]string, len(r.Cells))
+	for i, c := range r.Cells {
+		cells[i] = "[" + b.text(c.Children) + "]"
+	}
+	return array(cells)
+}
+
+// captionArg returns the argument for the text of a caption, if there is any.
+func (b *bodyWriter) captionArg(c *ir.Caption) string {
+	if c == nil {
+		return ""
+	}
+	text := b.text(c.Children)
+	if text == "" {
+		return ""
+	}
+	return ", caption: [" + text + "]"
+}
+
+// numberArgs returns the arguments for the number and the label of an element.
+func numberArgs(a ir.Attrs) string {
+	if a.Unnumbered {
+		return ", numbered: false" + labelArg(a)
+	}
+	return labelArg(a)
+}
+
+func labelArg(a ir.Attrs) string {
+	if a.ID == "" {
+		return ""
+	}
+	return ", label: " + typstLabel(a.ID)
+}
+
+// typstLabel returns the Typst label of a label of the source (INV-REF-4). The
+// characters of a label need no escaping (doc 03, Labels).
+func typstLabel(label string) string {
+	return "<pm-" + strings.Replace(label, ":", "-", 1) + ">"
+}

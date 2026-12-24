@@ -99,13 +99,18 @@ type bodyWriter struct {
 
 func (b *bodyWriter) document(doc *ir.Document) {
 	b.base = config.Length{Unit: config.UnitPt}
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-toc\n")
-	b.blocks(doc, doc.Children)
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start\n")
+	b.blocks(doc, doc.Children, "")
 }
 
-// blocks writes the blocks of one parent.
-func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node) {
-	for _, n := range nodes {
+// blocks writes the blocks of one parent. lead is the place argument of the first
+// block when it stands below a marker alone on its line, otherwise "".
+func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
+	for i, n := range nodes {
+		place := b.place()
+		if i == 0 && lead != "" {
+			place = lead
+		}
 		switch n := n.(type) {
 		case *ir.Paragraph:
 			b.paragraph(n)
@@ -113,10 +118,19 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node) {
 			b.heading(n)
 		case *ir.List:
 			b.list(doc, n)
+		case *ir.MathDisplay:
+			b.equation(n, place)
+		case *ir.Figure:
+			b.figure(n, place)
+		case *ir.Table:
+			b.table(n, place)
 		case *ir.Directive:
 			switch n.Name {
 			case "toc":
 				b.flowBlock(tocTitleStyle, b.lastTOCStyle(doc), n.Pos, "#pm-toc()")
+			case "appendix":
+				// Not a block: it prints nothing and has no gap.
+				b.write("\n#pm-appendix-start()\n")
 			case "continue":
 				// Prints nothing: resolve.Check has applied it to the list numbers.
 			default:
@@ -128,11 +142,17 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node) {
 	}
 }
 
-func (b *bodyWriter) paragraph(n *ir.Paragraph) {
-	args := quote(paragraphStyle)
-	if b.base.Value != 0 {
-		args += ", base: " + length(b.base)
+// place returns the argument for the offset of a block in the current scope. It
+// follows other arguments.
+func (b *bodyWriter) place() string {
+	if b.base.Value == 0 {
+		return ""
 	}
+	return ", base: " + length(b.base)
+}
+
+func (b *bodyWriter) paragraph(n *ir.Paragraph) {
+	args := quote(paragraphStyle) + b.place()
 	if n.Indent {
 		args += ", indent: true"
 	}
@@ -164,10 +184,13 @@ func (b *bodyWriter) list(doc *ir.Document, n *ir.List) {
 			continue
 		}
 		// An item that does not start with text has its marker alone on a line.
+		// An element below it starts at the text of the item, which only Typst can
+		// measure.
 		text, rest := "", item.Children
+		lead := fmt.Sprintf(", base: %s, markers: %s", length(markerX), array(all))
 		if len(rest) > 0 {
 			if p, ok := rest[0].(*ir.Paragraph); ok {
-				text, rest = b.text(p.Children), rest[1:]
+				text, rest, lead = b.text(p.Children), rest[1:], ""
 			}
 		}
 		b.block(itemStyle, item.Pos, fmt.Sprintf("#pm-item(%s, %s, %s)[%s]", quote(markers[i]), array(all), length(markerX), text))
@@ -177,7 +200,7 @@ func (b *bodyWriter) list(doc *ir.Document, n *ir.List) {
 		if *offsets.ScopeIndent {
 			b.base = markerX
 		}
-		b.blocks(doc, rest)
+		b.blocks(doc, rest, lead)
 		b.base = outer
 	}
 	b.listDepth--
@@ -201,13 +224,13 @@ func (b *bodyWriter) markers(n *ir.List) []string {
 }
 
 // heading writes a heading and opens its scope. The library derives the style
-// name and the offset of the heading from the level. The label prints nothing;
-// it is used from backlog 026 on.
+// name and the offset of the heading from the level.
 func (b *bodyWriter) heading(n *ir.Heading) {
 	args := strconv.Itoa(n.Level)
 	if n.Attrs.Unnumbered {
 		args += ", numbered: false"
 	}
+	args += labelArg(n.Attrs)
 	b.block(headingStyle(n.Level), n.Pos, fmt.Sprintf("#pm-heading(%s)[%s]", args, b.text(n.Children)))
 	if offsets := b.cfg.Layout.Layout; *offsets.ScopeIndent {
 		b.base.Value = float64(n.Level-1) * offsets.IndentStep.Value
@@ -252,6 +275,9 @@ func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
 			emphasized(`text(weight: "bold")`, n.Children)
 		case *ir.Underline:
 			emphasized("underline", n.Children)
+		case *ir.Ref:
+			kind, _, _ := strings.Cut(n.Label, ":")
+			w.call(fmt.Sprintf("pm-ref(%s, %s)", quote(config.RefKind(kind)), typstLabel(n.Label)))
 		default:
 			b.unsupported(n)
 		}
@@ -305,18 +331,10 @@ func describe(n ir.Node) string {
 		return "a block quote"
 	case *ir.MathInline:
 		return "inline math"
-	case *ir.MathDisplay:
-		return "display math"
-	case *ir.Figure:
-		return "a figure"
-	case *ir.Table:
-		return "a table"
 	case *ir.Footnote:
 		return "a footnote"
 	case *ir.Citation:
 		return "a citation"
-	case *ir.Ref:
-		return "a cross-reference"
 	case *ir.Div:
 		return "a fenced div"
 	case *ir.Directive:

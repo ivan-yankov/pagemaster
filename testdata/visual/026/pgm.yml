@@ -1,0 +1,3 @@
+name: demo-elements
+language: en   # scripts/demo-elements.sh also builds a copy with bg
+content: [main.md]

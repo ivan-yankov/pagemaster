@@ -1,0 +1,2 @@
+numbering:
+  appendix: { pattern: "{n:alpha_upper}" }

@@ -4,11 +4,12 @@
 
 - Syntax is Typst math, passed through unchanged except for the wrapper (D-02). There is no converter in v1: `internal/emit/math.go` is the single place where math text is handled, so a LaTeX converter (FW-06) is added there.
 - `$x$` (no inner leading/trailing space rule from doc 03) emits Typst inline math.
-- `$$ x $$` emits a block equation in style `equation`, centred, numbered via `numbering.equation`.
+- `$$ x $$` emits a block equation in style `equation`, centred by default (doc 05, Layout model), numbered via `numbering.equation`.
+- The rows of a multi-line formula are separated by Typst's own row gap of `0.65em`. The `line_gap` of the style `equation` does not apply between them, because rows of tall formulas nearly touch with `line_gap` (doc 04, Spacing model).
 - `$$ x $$ {#eq:name}` adds a label. `$$ x $$ {-}` is unnumbered. `{-#...}` is not valid (`E-SRC-MATH-SYNTAX`); write `{#eq:name -}`.
 - A label on display math must have kind `eq`. Another known kind is a kind mismatch, reported by `resolve` (INV-REF-3).
 - INV-REF-1: An unlabelled display formula is numbered but cannot be referenced.
-- INV-REF-2: The number is placed at the right margin, vertically centred on the formula.
+- INV-REF-2: The number ends at the right margin. For a formula of one line it stands on the baseline of the formula; for a formula of several lines it is vertically centred on the formula. This is the native Typst placement.
 - Documentation must include a short Typst-vs-LaTeX math cheat sheet (user guide).
 
 ## Cross-references
@@ -16,9 +17,9 @@
 - `{@label}` resolves to the displayed number per `refs.<kind>` (doc 05). Syntax and syntax errors: doc 03, Cross-references.
 - A label on a figure must have kind `fig` or `sch`, a label on a table kind `tbl`. Another known kind is a kind mismatch, reported by `resolve` (INV-REF-3). `internal/md` registers these labels and reports syntax and duplicate errors at the start of the figure or table (doc 03, Labels).
 - A label on a level-1 heading after `{appendix}` must have kind `app`, numbered or not. A label on any other heading, including deeper headings in an appendix, must have kind `sec`. Another known kind is a kind mismatch (INV-REF-3).
-- A `{@label}` to an unnumbered (`{-}`) heading or equation is an error `E-REF-UNNUMBERED`, because there is no number to show. It is reported at the `{` of every such reference: also when a label is referenced several times, for forward references, and across content files. The error is on the reference: a label on an unnumbered element that nothing refers to is valid.
+- A `{@label}` to an unnumbered (`{-}`) heading, equation, figure, scheme or table is an error `E-REF-UNNUMBERED`, because there is no number to show. It is reported at the `{` of every such reference: also when a label is referenced several times, for forward references, and across content files. The error is on the reference: a label on an unnumbered element that nothing refers to is valid.
 - The label kind selects the counter: `sch` makes an image a scheme; an image without a label is a figure.
-- INV-REF-3: Unknown label, duplicate label, kind mismatch, or a reference to an unnumbered heading or equation is an error before rendering (R-TOOL-4). Duplicate labels are reported by `internal/md` as `E-SRC-LABEL-DUPLICATE` (doc 03, Labels); `resolve` does not report them again.
+- INV-REF-3: Unknown label, duplicate label, kind mismatch, or a reference to an unnumbered heading, equation, figure, scheme or table is an error before rendering (R-TOOL-4). Duplicate labels are reported by `internal/md` as `E-SRC-LABEL-DUPLICATE` (doc 03, Labels); `resolve` does not report them again.
 - INV-REF-4: References are dynamic in Typst (counters), so they follow renumbering. Labels are emitted as Typst labels with a deterministic mangling `pm-<kind>-<name>`.
 - Optional later: page references `{@sec:x page}`.
 
@@ -39,7 +40,7 @@
 |---|---|---|
 | `E-REF-UNKNOWN` | reference to an undefined label | the `{` |
 | `E-REF-KIND` | label kind does not fit its element | the start of the element |
-| `E-REF-UNNUMBERED` | reference to an unnumbered heading or equation; every such reference is reported | the `{` |
+| `E-REF-UNNUMBERED` | reference to an unnumbered heading, equation, figure, scheme or table; every such reference is reported | the `{` |
 | `E-CITE-UNKNOWN` | key not in the `.bib` file; every citation that has the missing key is reported, a key repeated within one citation once | the `[` of the citation |
 | `W-CITE-UNUSED` | `.bib` entry never cited | the `@` of the entry |
 

@@ -62,6 +62,14 @@ func (w *markupWriter) close() {
 	w.b.WriteString("];")
 }
 
+// call writes a call that prints something but has no content block, for example
+// a reference. White space next to it stays.
+func (w *markupWriter) call(code string) {
+	w.endSpace()
+	w.printed = true
+	w.b.WriteString("#" + code + ";")
+}
+
 // endSpace writes the pending white space, unless it is at the start of the
 // block or continues a run that is already written.
 func (w *markupWriter) endSpace() {

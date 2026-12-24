@@ -11,7 +11,8 @@ import (
 )
 
 // TestINV_REF_3: an unknown label, a duplicate label, a kind mismatch or a
-// reference to an unnumbered heading or equation is an error before rendering
+// reference to an unnumbered heading, equation, figure, scheme or table is an
+// error before rendering
 // (doc 07). Duplicates are found by md (doc 03, Labels); see the subtest
 // "duplicate label".
 func TestINV_REF_3(t *testing.T) {
@@ -119,6 +120,17 @@ func testUnnumberedRefs(t *testing.T) {
 			want:  []string{at("m.md:5:5", CodeUnnumbered), at("m.md:5:18", CodeUnnumbered)}, labels: []string{"sec:a", "eq:b"}},
 		{name: "equation in a container", files: []md.File{file("m.md", "> $$ x $$ {#eq:b -}\n\n{@eq:b}\n")},
 			want: []string{at("m.md:3:1", CodeUnnumbered)}, labels: []string{"eq:b"}},
+		{name: "figure, scheme and table",
+			files: []md.File{file("m.md", "![a](a.png){#fig:a -}\n\n![](b.png){#sch:b -}\n\n| c |\n|---|\n\n: {#tbl:c -}\n\n{@fig:a} {@sch:b} {@tbl:c}\n")},
+			want:  []string{at("m.md:10:1", CodeUnnumbered), at("m.md:10:10", CodeUnnumbered), at("m.md:10:19", CodeUnnumbered)}, labels: []string{"fig:a", "sch:b", "tbl:c"}},
+		{name: "figure and table, forward from another file and twice",
+			files: []md.File{file("m.md", "{@tbl:c} {@fig:a} {@fig:a}\n"), file("n.md", "> ![a](a.png){#fig:a -}\n\n| c |\n|---|\n\n: d {#tbl:c -}\n")},
+			want:  []string{at("m.md:1:1", CodeUnnumbered), at("m.md:1:10", CodeUnnumbered), at("m.md:1:19", CodeUnnumbered)}, labels: []string{"tbl:c", "fig:a", "fig:a"}},
+		{name: "wrong kind on an unnumbered figure and table",
+			files: []md.File{file("m.md", "![a](a.png){#tbl:a -}\n\n| c |\n|---|\n\n: d {#fig:c -}\n\n{@tbl:a} {@fig:c}\n")},
+			want:  []string{at("m.md:1:1", CodeLabelKind), at("m.md:3:1", CodeLabelKind)}},
+		{name: "numbered figure, scheme and table, and unnumbered ones without a reference",
+			files: []md.File{file("m.md", "![a](a.png){#fig:a}\n\n![](b.png){#sch:b}\n\n| c |\n|---|\n\n: {#tbl:c}\n\n![](d.png){#fig:d -}\n\n{@fig:a} {@sch:b} {@tbl:c}\n")}},
 		{name: "level 2 heading", files: []md.File{file("m.md", "# A\n\n## B {#sec:b -}\n\nSee {@sec:b}.\n")},
 			want: []string{at("m.md:5:5", CodeUnnumbered)}, labels: []string{"sec:b"}},
 		{name: "level 6 heading", files: []md.File{file("m.md", "# A\n\n###### B {#sec:b -}\n\nSee {@sec:b}.\n")},

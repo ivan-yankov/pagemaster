@@ -8,7 +8,7 @@ margins:
   bottom: 25mm
   left: 25mm
   right: 25mm
-# Columns (doc 06), numbering and offsets (doc 05). em is relative to the body font size.
+# Columns (doc 06), numbering, offsets and references (doc 05). em is relative to the body font size.
 layout:
   columns: 1                  # text columns of the page, 1 or more
   indent_step: 1.2em          # offset added per nesting level
@@ -34,3 +34,10 @@ numbering:
     bullets: ["●", "○", "–"]  # per nesting level, cycle
     gap: 0.5em
     marker_min_width: 1.5em
+refs:                         # {name} is the locale word, {number} the displayed number
+  heading: "{name} {number}"
+  appendix: "{name} {number}"
+  equation: "{number}"        # the number already has its enclosure
+  figure: "{name} {number}"
+  table: "{name} {number}"
+  scheme: "{name} {number}"

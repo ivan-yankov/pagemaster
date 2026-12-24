@@ -21,21 +21,3 @@ func checkHeadingLevels(doc *ir.Document, cfg *config.Resolved) config.Errors {
 	})
 	return errs
 }
-
-// checkLanguage reports every element that prints a locale label when the
-// language is not set (D-46).
-func checkLanguage(doc *ir.Document, cfg *config.Resolved) config.Errors {
-	if cfg.PGM.Language != nil {
-		return nil
-	}
-	var errs config.Errors
-	ir.Walk(doc, func(n ir.Node) bool {
-		if d, ok := n.(*ir.Directive); ok && d.Name == "toc" {
-			errs = append(errs, newError(d.Pos, CodeNoLanguage,
-				"{toc} prints a title in the language of the document, but language is not set",
-				"set language in pgm.yml, e.g. language: en"))
-		}
-		return true
-	})
-	return errs
-}

@@ -1,0 +1,3 @@
+numbering:
+  appendix: { pattern: "{n:alpha_upper}" }
+  equation: { pattern: "({n})", reset_on: never }

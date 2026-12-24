@@ -59,6 +59,7 @@
 ```yaml
 names:
   chapter: "Глава"
+  section: "Раздел"
   appendix: "Приложение"
   figure: "Фигура"
   table: "Таблица"
@@ -72,13 +73,14 @@ names:
   keywords: "Ключови думи"
 ```
 
+- `names.section` (en "Section", bg "Раздел") is used by references to headings of every level, except level-1 appendix headings, which use `names.appendix` (doc 05, `refs`).
 - INV-I18N-1: No user-visible label is hard-coded in Go or Typst; everything comes from locale keys. A missing key is an error (`E-I18N-LABEL`).
 
 ### Locale error codes
 
 `pgm check` loads the locale of the set `language`, including the project override, so it reports `E-I18N-LANG` and errors in the locale file. An empty string counts as set and is an unknown language.
 
-When `language` is not set, no locale is loaded. An element that prints a label (`{toc}`; captions from backlog 026) is then `E-I18N-LANG` at that element, reported by `resolve.Check` (D-46). For a document without such an element nothing is reported.
+When `language` is not set, no locale is loaded. An element that prints a label is then `E-I18N-LANG` at that element, reported by `resolve.Check` (D-46). These elements are `{toc}`, a numbered figure, scheme or table, a numbered level-1 appendix heading, and a reference whose format contains `{name}` (doc 05). A reference that already has another error is not reported again. For a document without such an element nothing is reported.
 
 | Code | Meaning | Position |
 |---|---|---|
