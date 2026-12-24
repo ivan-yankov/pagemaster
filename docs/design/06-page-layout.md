@@ -22,9 +22,21 @@ layout:
     style: footer
   page_numbering: { format: arabic, start: 1 }
   page_layouts:
-    landscape: { size: A4, orientation: landscape }
+    landscape: { page: { width: 297mm, height: 210mm } }   # example; base defines no entries
   toc: { depth: 3, leader: dots }
 ```
+
+## Page layouts
+
+The document's own layout is the top-level `page` and `margins` and `layout.columns`. `layout.page_layouts` is a map of named layouts, selected with `{layout name}` (doc 03, Context checks; D-49).
+
+- `layout.columns` is a whole number, 1 or more; the base default is 1.
+- An entry accepts `columns`, `page: { width, height }` and `margins: { top, bottom, left, right }`, with the shape and value checks of the document's own keys. Any other key is `E-CFG-UNKNOWN-KEY`.
+- A value the entry does not set, also a single `width` or `top`, comes from the document's own layout, never from the layout that was active before.
+- Entries merge by name and by key across base, template and project, like other maps (doc 04, Files). Unset values are filled after the merge.
+- An entry with a `null` value (`wide:`) is the same as `wide: {}`: it declares the entry and sets nothing (doc 04, Files).
+- `{layout default}` returns to the document's own layout. `default` is a reserved name: an entry called `default`, also with a `null` value, is `E-CFG-VALUE` at that key.
+- Error codes and positions: doc 04, Config validation checklist and Positions of page layout errors.
 
 Placeholders: `{page}`, `{pages}`, `{title}`, `{author}`, `{date}`, `{chapter}`. Unknown placeholders are errors.
 
@@ -36,8 +48,8 @@ Placeholders: `{page}`, `{pages}`, `{title}`, `{author}`, `{date}`, `{chapter}`.
 - `{pagebreak}`, `{pages}` and `{layout}` are allowed only at the top level of a content file (doc 03, Block directives), because Typst cannot start a page inside a container.
 - INV-PAGE-4: The title page (`.titlepage`) has no header/footer and does not consume page number 1 unless `titlepage.counts: true`.
 - INV-PAGE-5: `valign` is honoured only for boxes, table cells and the title page (R-STY-6). The title page is a box whose height is the page body.
-- INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them. Mapping: `keep_with_next` -> `block(sticky: true)`, `keep_together` -> `block(breakable: false)`; both may be set on one block. Typst headings keep with the next block by default, so heading styles default to `keep_with_next: true`.
-- INV-PAGE-7: `columns > 1` is allowed for the whole document or `.columns n=N` divs. Figures and display equations span one column by default. Spanning all columns is possible only as a float at the top or bottom of the page (inside a `.columns` div: of that div), never in-flow at the source position: `figure(placement: top|bottom, scope: "parent")` for figures, `place(top|bottom, scope: "parent", float: true)` for display equations. Floats keep source-order numbers, so the visible order can differ from the numbering (Fig. 2 above Fig. 1 on a page).
+- INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them. Mapping: `keep_with_next` -> `block(sticky: true)`, `keep_together` -> `block(breakable: false)`; both may be set on one block. Typst headings keep with the next block by default, so heading styles default to `keep_with_next: true`. `{colbreak}` anywhere inside a `keep_together` block is an error (doc 03, Context checks), because Typst ignores a column break in an unbreakable block. The blocks that count are divs (by the style of their class; `.columns` has none), list items (style `list_item`) and blockquotes (style `quote`), with the flattened value, so a `keep_together` inherited through `based_on` counts.
+- INV-PAGE-7: `columns > 1` is allowed for the whole document, for a page layout (an entry of `page_layouts`) or for `.columns n=N` divs. Figures and display equations span one column by default. Spanning all columns is possible only as a float at the top or bottom of the page (inside a `.columns` div: of that div), never in-flow at the source position: `figure(placement: top|bottom, scope: "parent")` for figures, `place(top|bottom, scope: "parent", float: true)` for display equations. Floats keep source-order numbers, so the visible order can differ from the numbering (Fig. 2 above Fig. 1 on a page).
 
 Open point (keep rules): a `keep_together` block taller than the page body cannot be honoured. Typst starts it on a new page and the part below the page bottom is lost, without any diagnostic (backlog 004, S0.6). This is a known limitation; whether and how `pgm` can warn about it is not decided.
 

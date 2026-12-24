@@ -43,6 +43,8 @@ Reproduce: run `pgm check` on a project whose content file has each of these in 
 
 ## Before starting
 
+The design docs were updated for this task (docs 01, 03, 04 and 06; decision D-49 in doc 00).
+
 `doc-keeper` must change the design docs first. Do not start the task until they say:
 
 - Doc 03, Block directives: decisions 3 and 4 (decisions 2 and 5 are already there), all `E-SRC-DIRECTIVE`. Also:
@@ -86,33 +88,43 @@ Reproduce: run `pgm check` on a project whose content file has each of these in 
 
 Configuration:
 
-- [ ] `layout: { columns: 2, page_layouts: { wide: { columns: 3 } } }` loads, and the values are in the resolved configuration. The test fails before the change
-- [ ] With no project `layout.yml`, `columns` is 1. `page_layouts` merges by name and by key across base, template and project
-- [ ] `columns` of 0, -1, 1.5 and `two`, at both places, give the doc 04 codes at the value and do not panic; a misspelt key in a `page_layouts` entry is `E-CFG-UNKNOWN-KEY` with a hint
+- [x] `layout: { columns: 2, page_layouts: { wide: { columns: 3 } } }` loads, and the values are in the resolved configuration. The test fails before the change
+- [x] With no project `layout.yml`, `columns` is 1. `page_layouts` merges by name and by key across base, template and project
+- [x] `columns` of 0, -1, 1.5 and `two`, at both places, give the doc 04 codes at the value and do not panic; a misspelt key in a `page_layouts` entry is `E-CFG-UNKNOWN-KEY` with a hint
+- [x] `page` and `margins` in a `page_layouts` entry load with the value checks of the top-level keys; values the entry does not set, also a single `width` or `top`, and `columns`, come from the document's own layout
+- [x] An entry named `default` in `page_layouts` is `E-CFG-VALUE` at the key, also with a null value
+- [x] An entry with a null value (`wide:`) is declared like `wide: {}`: `{layout wide}` is accepted, and all its values come from lower layers or the document's own layout
+- [x] A user style named `columns` loads without an error and can be a `based_on` parent
 
 Directives (all `E-SRC-DIRECTIVE` at the `{`, with a fix hint):
 
-- [ ] An unknown `{layout}` name is an error, with a did-you-mean hint when a name is close; a known name is not
-- [ ] A second `{appendix}` is an error that names the position of the first, also when it is in another content file
-- [ ] `{pagebreak}`, `{pages}`, `{layout}` and `{appendix}` are errors in a div, a list item and a blockquote, and in nested containers; at the top level they are not
-- [ ] An `{appendix}` in a container changes the label kinds of later headings only if doc 03 says so
-- [ ] `{colbreak}` is accepted inside `.columns`, in a list item or div inside `.columns`, with document `columns: 2`, and after a `{layout}` whose entry has more than one column, also across content files
-- [ ] `{colbreak}` is an error with one column, after a closed `.columns` div, and after a switch from a layout with columns to one with a single column
-- [ ] `{colbreak}` inside a `keep_together` block is an error for each kind of block doc 06 names, also when `keep_together` is inherited through `based_on`
-- [ ] `{colbreak}` after an unknown `{layout}` name gives what doc 03 says
+- [x] An unknown `{layout}` name is an error, with a did-you-mean hint when a name is close; a known name is not
+- [x] A second `{appendix}` is an error that names the position of the first, also when it is in another content file
+- [x] `{pagebreak}`, `{pages}`, `{layout}` and `{appendix}` are errors in a div, a list item and a blockquote, and in nested containers; at the top level they are not
+- [x] An `{appendix}` in a container changes the label kinds of later headings only if doc 03 says so
+- [x] `{colbreak}` is accepted inside `.columns`, in a list item or div inside `.columns`, with document `columns: 2`, and after a `{layout}` whose entry has more than one column, also across content files
+- [x] `{colbreak}` is an error with one column, after a closed `.columns` div, and after a switch from a layout with columns to one with a single column
+- [x] `{colbreak}` inside a `keep_together` block is an error for each kind of block doc 06 names, also when `keep_together` is inherited through `based_on`
+- [x] `{colbreak}` after an unknown `{layout}` name gives what doc 03 says
+- [x] `{layout default}` is accepted without an entry, and the document's own `columns` then decide whether `{colbreak}` is allowed
+- [x] A `{layout}` in a container gives one error, also with an unknown name, and does not change the active layout
+- [x] `{colbreak}` in a `.columns` div with a missing or invalid `n` gives no error of its own; in a `keep_together` block without columns it gives one error, the `keep_together` one
+- [x] `{colbreak}` anywhere inside a div with no, several, repeated or unknown classes, or with an `E-SRC-DIV-SYNTAX` fence, gives no missing-columns error; `keep_together` of a class of that div does not count, but that of another enclosing block does
 
 Fenced divs (doc 03 codes, at the opening fence, with a fix hint):
 
-- [ ] `titlepage`, `abstract`, `columns` with `n=2`, and a style from the project's or the template's `styles.yml` are accepted
-- [ ] An unknown class is an error, with a did-you-mean hint when a name is close
-- [ ] No class (`{k=v}`), several classes (`{.a .b}`), a repeated class (`{.a .a}`) and a repeated key (`{.columns n=2 n=3}`) are errors, also in nested divs
-- [ ] `n` of 0, 1, -2, 2.5, `x` and an empty value are errors; 2 and 3 are not; a missing `n` and an unused key give what doc 03 says
+- [x] `titlepage`, `abstract`, `columns` with `n=2`, and a style from the project's or the template's `styles.yml` are accepted
+- [x] An unknown class is an error, with a did-you-mean hint when a name is close
+- [x] No class (`{k=v}`), several classes (`{.a .b}`), a repeated class (`{.a .a}`) and a repeated key (`{.columns n=2 n=3}`) are errors, also in nested divs
+- [x] `n` of 0, 1, -2, 2.5, `x` and an empty value are errors; 2 and 3 are not; a missing `n` and an unused key give what doc 03 says
+- [x] The number of errors per div is as doc 03 says: at most one class error, one key error per key name, and only repeated keys checked when the class is in error
+- [x] With a user style named `columns`, `.columns` is still the multi-column div: it requires `n`, and `keep_together` of that style does not count for `{colbreak}`
 
 Together:
 
-- [ ] All errors of one document are reported together, in document order with the other errors of `resolve.Check`
-- [ ] `pgm check` on the new fixture prints a directive error and a div error at the right `file:line:col` and exits with 1; the existing valid fixtures still pass
-- [ ] `go vet ./... && go test ./...` is green
+- [x] All errors of one document are reported together, in document order with the other errors of `resolve.Check`
+- [x] `pgm check` on the new fixture prints a directive error and a div error at the right `file:line:col` and exits with 1; the existing valid fixtures still pass
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -123,3 +135,12 @@ INV-CFG-1, INV-PAGE-6 and INV-PAGE-7 (check side only; task 029 covers the outpu
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [ ] later: `page_layouts` entry names that `{layout}` can never select load without an error: a name with a space, a tab, `=`, `{` or `}`, one that starts with `#` or `.`, and `-`
+- [ ] later: "margins larger than page" (doc 04, Config validation checklist) has no code and no check, and negative `page` and `margins` values are not rejected; both hold for the document's own layout and for `page_layouts` entries
+- [x] (fixed) fix-now: doc 03, Classes and keys, accepts every `n` of digits only that is "2 or more", but `isColumnCount` (`internal/resolve/directives.go`) rejects one that does not fit an integer: `::: {.columns n=99999999999999999999}` is `E-SRC-DIV-KEY`, and the hint "use a whole number, 2 or more, written with digits only" describes exactly what was written. `TestDivKeys` fixes the code's behaviour. State the upper limit in doc 03 (also for `start` of `{pages}`, which has the same gap) and name it in the message or hint
+- [ ] later: a `columns` value in `layout.yml` that does not fit an integer (`columns: 99999999999999999999999`) gives `E-CFG-TYPE` "expected a whole number, got number 99999999999999999999999", which misleads; `integer` in `internal/config/decode.go`
+- [ ] later: no test for a null entry reached through a YAML alias (`wide: *n`, with `&n` on a null value): without the alias lines in `mapping` (`internal/config/decode.go`) all tests of `config`, `resolve` and `cli` still pass, but `{layout wide}` becomes an unknown layout. The same lines also change style names
+- [ ] later: the rule for the argument of `{layout}` is written twice, in `isLayoutName` (`internal/resolve/directives.go`) and `checkLayout` (`internal/md/directives.go`), and no test compares them; a change of one would leave a wrong active layout or a second error
+- [ ] later: doc 06: the new heading "Page layouts" was put before the paragraphs on placeholders and `{chapter}` and before INV-PAGE-1 to INV-PAGE-7, so they now read as part of that section; give them their own heading
+- [ ] later: a `start` of `{pages}` above the 64-bit limit is reported, but its hint does not say that the number is too large, unlike the hint for `n` of `.columns`; `checkPages` in `internal/md/directives.go`

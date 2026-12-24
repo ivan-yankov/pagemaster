@@ -29,7 +29,7 @@ func TestINV_NUM_13(t *testing.T) {
 		{"deeper levels", nil, six, []string{at("m.md:7:1", codeLevel), at("m.md:9:1", codeLevel), at("m.md:11:1", codeLevel)}},
 		{"same level twice", nil, "#### a\n\n#### b\n", []string{at("m.md:1:1", codeLevel), at("m.md:3:1", codeLevel)}},
 		{"unnumbered", nil, "#### a {-}\n\n###### b {#sec:b -}\n", nil},
-		{"in a container", nil, "> #### a\n\n::: {.x}\n#### b\n:::\n", []string{at("m.md:1:3", codeLevel), at("m.md:4:1", codeLevel)}},
+		{"in a container", nil, "> #### a\n\n::: {.note}\n#### b\n:::\n", []string{at("m.md:1:3", codeLevel), at("m.md:4:1", codeLevel)}},
 		{"in document order with other errors", nil, "{@sec:x}\n\n#### a\n\n{@sec:y}\n",
 			[]string{at("m.md:1:1", CodeUnknownLabel), at("m.md:3:1", codeLevel), at("m.md:5:1", CodeUnknownLabel)}},
 		{"six patterns", []string{"{n}", "{n}", "{n}", "{n}", "{n}", "{n}"}, six, nil},
@@ -51,7 +51,7 @@ func TestINV_NUM_13(t *testing.T) {
 // Acceptance: {toc} without language is E-I18N-LANG at the directive. Without
 // {toc} nothing is reported (doc 10).
 func TestTOCNeedsLanguage(t *testing.T) {
-	const src = "# a\n\n{toc}\n\n::: {.x}\n  {toc}\n:::\n"
+	const src = "# a\n\n{toc}\n\n::: {.note}\n  {toc}\n:::\n"
 	for _, tc := range []struct {
 		name, language, src string
 		want                []string
@@ -72,11 +72,16 @@ func TestTOCNeedsLanguage(t *testing.T) {
 	}
 }
 
-// testConfig returns the base configuration with a language, "" for none, and
-// with other heading patterns unless levels is nil.
+// testConfig returns the base configuration with a language, "" for none, with
+// other heading patterns unless levels is nil, and with a style "note" for the
+// fenced divs of the test sources.
 func testConfig(t *testing.T, language string, levels []string) *config.Resolved {
 	t.Helper()
-	layer := config.Layer{PGM: &config.PGM{}}
+	parent := "body"
+	layer := config.Layer{
+		PGM:    &config.PGM{},
+		Styles: &config.Styles{Styles: map[string]*config.Style{"note": {BasedOn: &parent}}},
+	}
 	if language != "" {
 		layer.PGM.Language = &language
 	}

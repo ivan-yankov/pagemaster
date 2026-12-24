@@ -29,12 +29,8 @@ func checkLabels(doc *ir.Document, labels *ir.Labels) config.Errors {
 	var refs []*ir.Ref
 	unnumbered := map[string]string{} // label -> "heading" or "equation"
 	appendix := false
-	ir.Walk(doc, func(n ir.Node) bool {
+	visit := func(n ir.Node) bool {
 		switch n := n.(type) {
-		case *ir.Directive:
-			if n.Name == "appendix" {
-				appendix = true
-			}
 		case *ir.Heading:
 			element, allowed := "a section heading", "sec"
 			if appendix && n.Level == 1 {
@@ -65,7 +61,15 @@ func checkLabels(doc *ir.Document, labels *ir.Labels) config.Errors {
 			}
 		}
 		return true
-	})
+	}
+	for _, block := range doc.Children {
+		// Only an {appendix} at the top level starts the appendix (doc 03,
+		// Context checks).
+		if d, ok := block.(*ir.Directive); ok && d.Name == "appendix" {
+			appendix = true
+		}
+		ir.Walk(block, visit)
+	}
 	for _, r := range refs {
 		if element, ok := unnumbered[r.Label]; ok {
 			errs = append(errs, newError(r.Pos, CodeUnnumbered,

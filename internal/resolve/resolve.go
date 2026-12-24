@@ -1,7 +1,8 @@
 // Package resolve makes the semantic checks on the whole document before
 // rendering (doc 01, stage 4): labels and references, citation keys, heading
-// levels, the language, and the numbering of ordered lists with {continue}. It
-// reads no files.
+// levels, the language, the numbering of ordered lists with {continue}, the
+// context of directives, and the classes and keys of fenced divs. It reads no
+// files.
 package resolve
 
 import (
@@ -12,7 +13,8 @@ import (
 )
 
 // Codes of the semantic checks (doc 07, Reference and citation codes; doc 05,
-// INV-NUM-13, Ordered lists and {continue}; doc 10, Locale error codes).
+// INV-NUM-13, Ordered lists and {continue}; doc 10, Locale error codes; doc 03,
+// Context checks, Classes and keys).
 const (
 	CodeUnknownLabel    = "E-REF-UNKNOWN"
 	CodeLabelKind       = "E-REF-KIND"
@@ -24,6 +26,10 @@ const (
 	// CodeNoLanguage: an element prints a locale label, but language is not set
 	// (doc 10). i18n uses the same code for an unknown language.
 	CodeNoLanguage = "E-I18N-LANG"
+	// CodeDirective: md uses the same code for errors in the directive itself.
+	CodeDirective = "E-SRC-DIRECTIVE"
+	CodeDivClass  = "E-SRC-DIV-CLASS"
+	CodeDivKey    = "E-SRC-DIV-KEY"
 )
 
 // Result is what the later stages need from the checks.
@@ -44,6 +50,7 @@ func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Reso
 	errs = append(errs, listErrs...)
 	errs = append(errs, checkHeadingLevels(doc, cfg)...)
 	errs = append(errs, checkLanguage(doc, cfg)...)
+	errs = append(errs, checkContext(doc, cfg)...)
 
 	res := &Result{ListStart: starts, Warnings: warnings}
 	if len(errs) > 0 {

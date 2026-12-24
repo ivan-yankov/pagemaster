@@ -96,7 +96,7 @@ A fenced code block still open at the end of its container or content file is `E
 
 ## Attributes
 
-Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. No item may start with `@`. A repeated `-` (`{- -}`) is allowed and means the same as one. On a heading, a malformed set (`{#}`, `{.}`, `{#sec:a word}`) or a set with two ids (`{#a #b}`) is not an attribute set and stays literal text without an error for the set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). After display math or a figure, anything other than one attribute set is also an error (see Math capture rules, Figures). Figures and table captions accept only some of the items. A `{...}` that starts with `{@` is never an attribute set (see Cross-references).
+Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. No item may start with `@`. A repeated `-` (`{- -}`) is allowed and means the same as one. On a heading, a malformed set (`{#}`, `{.}`, `{#sec:a word}`) or a set with two ids (`{#a #b}`) is not an attribute set and stays literal text without an error for the set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). The limit to one class and the errors for repeated classes and keys given there apply to fenced divs only. After display math or a figure, anything other than one attribute set is also an error (see Math capture rules, Figures). Figures and table captions accept only some of the items. A `{...}` that starts with `{@` is never an attribute set (see Cross-references).
 
 ## Block directives
 
@@ -104,7 +104,7 @@ A line consisting only of `{name args}` is a directive. `name` is a letter follo
 
 - Spaces and tabs before and after the directive, and just inside the braces, are not significant. The directive ends at the `}` that matches its opening `{`. Any other text on the line, including a second `{...}` or an extra `}`, makes the whole line ordinary text. Braces inside the args are never valid: `{layout {x}}` is `E-SRC-DIRECTIVE`.
 - No blank line is needed around a directive. It ends an open paragraph and is never a lazy continuation line; inside a multi-line inline code span it also ends the paragraph and splits the span. Inside a code block or display math it is content.
-- Containment follows INV-SRC-8: a directive that is not indented to the item's content column ends the list. `{pagebreak}`, `{pages}`, `{layout}` and `{appendix}` are allowed only at the top level of a content file, not inside a list item, blockquote or div (including `.titlepage` and `.columns`). The other directives may stand in any of these; `{colbreak}` also needs columns (see the table).
+- Containment follows INV-SRC-8: a directive that is not indented to the item's content column ends the list. `{pagebreak}`, `{pages}`, `{layout}` and `{appendix}` are allowed only at the top level of a content file, not inside a list item, blockquote or div (including `.titlepage` and `.columns`). The other directives may stand in any of these; `{colbreak}` also needs columns (see Context checks).
 
 | Directive | Meaning |
 |---|---|
@@ -113,13 +113,27 @@ A line consisting only of `{name args}` is a directive. `name` is a letter follo
 | `{toc}` `{lof}` `{lot}` | table of contents, lists of figures, tables |
 | `{bibliography}` | place bibliography |
 | `{index}` | place alphabetical index; terms marked inline as `[term]{.idx}` |
-| `{appendix}` | following level-1 headings are appendices |
-| `{pages format=roman start=1}` | start a new page and restart page numbering; both arguments are required, in any order. `format`: `arabic` or `roman`; `start`: a whole number, 1 or more; `start=007` is accepted and stays in the IR as written |
-| `{layout name}` | switch to a named page layout; starts a new page; exactly one name |
-| `{colbreak}` | column break; only inside `.columns` or where the active page layout has more than one column |
+| `{appendix}` | following level-1 headings are appendices; at most once per document |
+| `{pages format=roman start=1}` | start a new page and restart page numbering; both arguments are required, in any order. `format`: `arabic` or `roman`; `start`: a whole number, 1 or more; `start=007` is accepted and stays in the IR as written; a value above 9223372036854775807 (64-bit signed integer) is invalid |
+| `{layout name}` | switch to a named page layout (doc 06, Page layouts); starts a new page; exactly one name. `{layout default}` returns to the document's own layout |
+| `{colbreak}` | column break; only inside `.columns` or where the active page layout has more than one column, and never inside a `keep_together` block |
 
-The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: an unknown layout name, `{colbreak}` without columns, and a directive in a container where it is not allowed are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor, or without an ordered list directly after it, is `E-NUM-CONTINUE` (doc 05); `{toc}` when `language` is not set is `E-I18N-LANG` (doc 10).
+The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: those under Context checks are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor, or without an ordered list directly after it, is `E-NUM-CONTINUE` (doc 05); `{toc}` when `language` is not set is `E-I18N-LANG` (doc 10).
 `{pagebreak odd}` stays reserved: an `E-SRC-DIRECTIVE` error saying "reserved for future use".
+
+### Context checks
+
+All are `E-SRC-DIRECTIVE` at the `{`, reported by `resolve.Check` (D-49). A container is a div, a list item or a blockquote.
+
+- `{pagebreak}`, `{pages}`, `{layout}` or `{appendix}` in a container is one error per directive, and the directive has no other effect on the checks: a `{layout}` there does not change the active layout and its name is not checked; an `{appendix}` there does not start the appendix and does not count as the first one.
+- A second `{appendix}` at the top level, in any content file, is an error that names the position of the first. So is every further one.
+- A `{layout}` name that is neither an entry of `page_layouts` nor `default` is an error.
+- The active layout is the document's own until the first `{layout}`, and it carries across content files.
+- `{colbreak}` needs an enclosing div with the class `columns`, or an active layout with more than one column. A div with the class `columns` counts also when its `n` is missing or invalid, so its own error causes no second one.
+- `{colbreak}` anywhere inside a div with a class error (see Classes and keys) or an `E-SRC-DIV-SYNTAX` opening fence is not checked for columns, because the author may have meant `.columns`. Such a div has no style, so it is not a `keep_together` block; another enclosing `keep_together` block still gives the error.
+- After an unknown `{layout}` name at the top level, or a `{layout}` with invalid arguments, the active layout is unknown: `{colbreak}` is not checked for columns until the next valid `{layout}`.
+- `{colbreak}` anywhere inside a `keep_together` block is an error, whether the `.columns` div is inside or outside that block (doc 06 INV-PAGE-6 names the blocks). This check does not depend on the active layout.
+- One `{colbreak}` gives at most one error; the `keep_together` error comes before the error for missing columns.
 
 ## Fenced divs (Pandoc/Quarto style)
 
@@ -130,7 +144,7 @@ Author
 :::
 ```
 
-The class names a style from `styles.yml`. A style of `kind: box` makes the div a box (border, padding, background, valign); a paragraph-kind style applies to the paragraphs inside. Built-in classes: `titlepage`, `abstract`, `columns` (with `n=2`), plus any user-defined style. Fenced divs are a Pandoc/Quarto convention, not CommonMark: implement as a custom goldmark block parser.
+A div has exactly one class. It names a style from `styles.yml` or is the built-in class `columns` (see Classes and keys). A style of `kind: box` makes the div a box (border, padding, background, valign); a paragraph-kind style applies to the paragraphs inside. Fenced divs are a Pandoc/Quarto convention, not CommonMark: implement as a custom goldmark block parser.
 
 - A line that starts with three or more colons, after optional whitespace, is a div fence. It is never paragraph text and never a lazy continuation line; no blank line is needed before it. Inside a code block or display math it is content. `\:::` is literal text.
 - Before the colons, after them and after the attribute set, only spaces and tabs are whitespace. Any other character before the colons, for example U+00A0, makes the line ordinary paragraph text; after the colons or the set it is "anything else" (next rule). The line end (LF or CRLF) is not part of the line.
@@ -139,6 +153,18 @@ The class names a style from `styles.yml`. A style of `kind: box` makes the div 
 - Containment follows INV-SRC-8: a div opened inside a list item or blockquote can be closed only by a line that belongs to that item or blockquote, and a closing fence that belongs to an item or blockquote cannot close a div opened outside it.
 - A closing fence with no open div to close is `E-SRC-DIV-UNOPENED`. A div still open when its container or its content file ends is `E-SRC-DIV-UNCLOSED`, reported at its opening fence; every unclosed div is reported.
 - An empty div is allowed.
+
+### Classes and keys
+
+Checked by `resolve.Check` (D-49), also in nested divs. All errors are reported at the opening fence.
+
+- The class is a style in the merged styles (base, template, project), which always include `titlepage` and `abstract`, or `columns`, the only built-in class that is not a style.
+- `.columns` always means the multi-column div. A user style named `columns` loads without an error and can be a `based_on` parent, but `.columns` does not apply it and still requires `n`.
+- `.columns` requires the key `n`, the number of columns: a whole number, 2 or more, written with digits only, as for `start` of `{pages}`. A value above 9223372036854775807 (64-bit signed integer) is an invalid `n`, and the hint says that the number is too large. No other class uses a key.
+- `E-SRC-DIV-CLASS`, at most one per div: no class, more than one class (also the same class repeated), or an unknown class. A div with this error has no style, also when one of its classes names one.
+- `E-SRC-DIV-KEY`, one per wrong key name: a repeated key, a key the class does not use (`{.abstract n=2}`), an invalid `n`, or a missing `n` on `.columns`. A repeated key is reported once and its values are not checked.
+- When the class is in error, only repeated keys are checked, because the class decides which keys are allowed.
+- A div whose opening fence is `E-SRC-DIV-SYNTAX` has no attributes, so it has no style either, and gets neither error.
 
 ## Labels
 

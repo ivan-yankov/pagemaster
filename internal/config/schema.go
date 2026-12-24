@@ -61,11 +61,23 @@ type Margins struct {
 	Right  *Length `yaml:"right"`
 }
 
-// Offsets is layout.yml `layout` (doc 05, "Global offsets").
+// Offsets is layout.yml `layout`: the offsets (doc 05, "Global offsets"), the
+// columns and the named page layouts (doc 06).
 type Offsets struct {
-	IndentStep  *Length `yaml:"indent_step"`
-	ScopeIndent *bool   `yaml:"scope_indent"`
-	TOC         *TOC    `yaml:"toc"`
+	Columns     *int                   `yaml:"columns"`
+	IndentStep  *Length                `yaml:"indent_step"`
+	ScopeIndent *bool                  `yaml:"scope_indent"`
+	PageLayouts map[string]*PageLayout `yaml:"page_layouts"`
+	TOC         *TOC                   `yaml:"toc"`
+}
+
+// PageLayout is one entry of layout.yml `layout.page_layouts` (doc 06, "Page
+// layouts"). In Resolved every value is set; those that the entry leaves out
+// are the document's own.
+type PageLayout struct {
+	Columns *int     `yaml:"columns"`
+	Page    *Page    `yaml:"page"`
+	Margins *Margins `yaml:"margins"`
 }
 
 // TOC is layout.yml `layout.toc` (doc 06). Depth is 1 to 3, Leader is "dots" or

@@ -8,8 +8,9 @@ margins:
   bottom: 25mm
   left: 25mm
   right: 25mm
-# Numbering and offsets (doc 05). em is relative to the body font size.
+# Columns (doc 06), numbering and offsets (doc 05). em is relative to the body font size.
 layout:
+  columns: 1                  # text columns of the page, 1 or more
   indent_step: 1.2em          # offset added per nesting level
   scope_indent: true          # body text follows the offset of its numbered item
   toc:                        # table of contents (doc 06)

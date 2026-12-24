@@ -5,11 +5,11 @@
 | File | Purpose |
 |---|---|
 | `pgm.yml` | project: name, title, author, language, content order, template, output, fonts |
-| `layout.yml` | page, margins, headers/footers, numbering, offsets, TOC, refs |
+| `layout.yml` | page, margins, columns, named page layouts, headers/footers, numbering, offsets, TOC, refs |
 | `styles.yml` | text and box styles |
 | `locales/<lang>.yml` | optional overrides of localized labels (doc 10) |
 
-Merge precedence for `layout.yml` and `styles.yml` (low to high): built-in `base` template, selected template, project files. `pgm.yml` exists only in the project: templates have none (doc 11), and its values are laid over the code defaults (see "pgm.yml defaults"). Merge is by key (maps merge, lists replace). A property set to YAML `null` counts as not set and adds nothing to the merge: the value from the lower layer stays. A higher layer therefore cannot reset a value that a lower layer sets back to none; for example, `font: { background: null }` in the project does not remove a `font.background` set by the template. A style name in `styles.yml` with a `null` value (`x:`) is the same as `x: {}`: it declares the style in that layer and sets no properties. The properties from lower layers stay, and the style name key counts as declared in that layer (see "Positions of merged-style errors"). In `pgm.yml`, a `null` value gives the code default.
+Merge precedence for `layout.yml` and `styles.yml` (low to high): built-in `base` template, selected template, project files. `pgm.yml` exists only in the project: templates have none (doc 11), and its values are laid over the code defaults (see "pgm.yml defaults"). Merge is by key (maps merge, lists replace). A property set to YAML `null` counts as not set and adds nothing to the merge: the value from the lower layer stays. A higher layer therefore cannot reset a value that a lower layer sets back to none; for example, `font: { background: null }` in the project does not remove a `font.background` set by the template. A style name in `styles.yml` with a `null` value (`x:`) is the same as `x: {}`: it declares the style in that layer and sets no properties. The properties from lower layers stay, and the style name key counts as declared in that layer (see "Positions of merged-style errors"). An entry of `layout.page_layouts` with a `null` value (`wide:`) is likewise the same as `wide: {}`: it declares the entry and sets nothing. In `pgm.yml`, a `null` value gives the code default.
 
 - INV-CFG-1: YAML is parsed strictly; unknown keys are errors (`E-CFG-UNKNOWN-KEY`) with a "did you mean" hint.
 - INV-CFG-2: After `config.Resolve`, every property that applies to a style has a concrete value. The common properties apply to every style. The box properties apply as stated under "Kind-specific properties". Properties that do not apply are unset, and later stages never read them. Every `text.*`, `fonts.*` and `output.*` property has the value set in the project's `pgm.yml`, otherwise its default from the table "pgm.yml defaults". The only property whose default is "none" is `output.pdf_standard`: unset means plain PDF, and this is a valid final value. Other `pgm.yml` keys (such as `name`, `title`, `language`) have no default and may be unset.
@@ -97,7 +97,7 @@ styles:
 
 ### Built-in style names
 
-`body h1 h2 h3 h4 h5 h6 list_item caption equation figure table table_header table_cell code quote footnote header footer toc_title toc_1 toc_2 toc_3 bibliography titlepage abstract`. Users add others freely.
+`body h1 h2 h3 h4 h5 h6 list_item caption equation figure table table_header table_cell code quote footnote header footer toc_title toc_1 toc_2 toc_3 bibliography titlepage abstract`. Users add others freely. A user style named `columns` is allowed, but the div class `.columns` never applies it (doc 03, Classes and keys).
 
 ### Markdown element to style
 
@@ -178,7 +178,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); invalid numbering pattern (`E-CFG-PATTERN`); `reset_on` other than `h1` or `never`, more than six `numbering.heading.levels`, or an empty `numbering.list.ordered` or `numbering.list.bullets` (`E-CFG-VALUE`); `layout.toc.depth` outside 1 to 3, or `layout.toc.leader` other than `dots` or `none` (`E-CFG-VALUE` at the start of the value; a wrong type is `E-CFG-TYPE`); `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf` (`E-CFG-VALUE`, see "Output name").
+Unknown key (`E-CFG-UNKNOWN-KEY`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); missing font family (warning, see doc 10); invalid numbering pattern (`E-CFG-PATTERN`); `reset_on` other than `h1` or `never`, more than six `numbering.heading.levels`, or an empty `numbering.list.ordered` or `numbering.list.bullets` (`E-CFG-VALUE`); `layout.toc.depth` outside 1 to 3, or `layout.toc.leader` other than `dots` or `none` (`E-CFG-VALUE` at the start of the value; a wrong type is `E-CFG-TYPE`); `layout.columns` or `layout.page_layouts.<name>.columns` below 1 (`E-CFG-VALUE`) or not an integer, such as `1.5` or `two` (`E-CFG-TYPE`); an entry named `default` in `layout.page_layouts` (`E-CFG-VALUE`); `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf` (`E-CFG-VALUE`, see "Output name").
 
 ### Config error codes
 
@@ -194,7 +194,7 @@ Positions of errors found on the merged styles: see "Positions of merged-style e
 | `E-CFG-PARENT` | the merged styles have no `body` style, missing `based_on` on a style other than `body`, `based_on` on `body`, or unknown or cyclic `based_on` |
 | `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |
 | `E-CFG-BOX` | `border` or `padding` on a style that is not a box, or a box style without `border.width`, `padding` or `valign` after flattening (one error per style, naming all offending or missing properties) |
-| `E-CFG-VALUE` | value not allowed for this key, including too many or too few list entries, `layout.toc.depth` outside 1 to 3, and `layout.toc.leader` other than `dots` or `none` (see the checklist) |
+| `E-CFG-VALUE` | value not allowed for this key, including too many or too few list entries, `layout.toc.depth` outside 1 to 3, `layout.toc.leader` other than `dots` or `none`, `columns` below 1, and the reserved entry name `default` in `layout.page_layouts` (see the checklist) |
 | `E-CFG-PATTERN` | invalid numbering pattern (doc 05): unknown token, unknown number style, unbalanced `{` or `}`, `{h1}`..`{h6}` in `numbering.list.ordered`, or `numbering.appendix.pattern` without `{n}` |
 | `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
 | `E-CFG-SYNTAX` | the file, a config file or a locale file (doc 10), is not valid YAML (position: line only) |
@@ -210,6 +210,13 @@ These errors are found by the file loader, in every layer, and reported in the f
 - `E-CFG-VALUE` for an empty list: the start of the list.
 
 The same errors in a layer built in Go have no position.
+
+### Positions of page layout errors
+
+Found by the file loader, in every layer, and reported in the file that contains the value (doc 06, Page layouts).
+
+- `E-CFG-TYPE` and `E-CFG-VALUE` for `columns`, in `layout` and in an entry of `page_layouts`: the start of the value.
+- `E-CFG-VALUE` for an entry named `default`: the key `default`.
 
 ### Project error codes
 

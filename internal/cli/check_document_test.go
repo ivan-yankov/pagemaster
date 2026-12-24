@@ -99,6 +99,14 @@ func TestCheckDocument(t *testing.T) {
 			docErr("main.md", 6, 23, "E-REF-UNNUMBERED", `"eq:draft"`),
 			docErr("main.md", 6, 39, "E-REF-UNNUMBERED", `"app:notes"`),
 		}},
+		// Task 048: directives in the wrong place and invalid fenced divs. The
+		// fixture also has a valid div, layout and column breaks.
+		{"directive-errors", ExitUser, []docDiag{
+			docErr("chapters/02.md", 1, 1, "E-SRC-DIRECTIVE", `did you mean "wide"?`),
+			docErr("chapters/02.md", 3, 3, "E-SRC-DIV-CLASS", `did you mean "note"?`),
+			docErr("chapters/02.md", 7, 1, "E-SRC-DIV-KEY", ""),
+			docErr("main.md", 17, 3, "E-SRC-DIRECTIVE", "pagebreak"),
+		}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

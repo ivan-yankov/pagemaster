@@ -315,7 +315,8 @@ func declaresEmFontSize(decl *Style) bool {
 }
 
 // convertIn converts every set Length reachable from v to pt, with em
-// relative to emPt.
+// relative to emPt. It writes through pointers and maps, so the caller must own
+// everything reachable from v.
 func convertIn(v reflect.Value, emPt float64) {
 	switch v.Kind() {
 	case reflect.Pointer:
@@ -329,6 +330,14 @@ func convertIn(v reflect.Value, emPt float64) {
 		}
 		for i := 0; i < v.NumField(); i++ {
 			convertIn(v.Field(i), emPt)
+		}
+	case reflect.Map:
+		// Map elements are not settable, so each one is converted in a copy.
+		for iter := v.MapRange(); iter.Next(); {
+			elem := reflect.New(v.Type().Elem()).Elem()
+			elem.Set(iter.Value())
+			convertIn(elem, emPt)
+			v.SetMapIndex(iter.Key(), elem)
 		}
 	}
 }

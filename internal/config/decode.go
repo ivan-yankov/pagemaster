@@ -132,7 +132,7 @@ func (d *decoder) unquotedColor(k, val *yaml.Node, path string) bool {
 	return true
 }
 
-// mapping decodes a mapping with free string keys (style names).
+// mapping decodes a mapping with free string keys (style and page layout names).
 // A null entry becomes an empty value so that "name:" declares the name.
 func (d *decoder) mapping(n *yaml.Node, dst reflect.Value, path string) {
 	if !d.isMapping(n, path) {
@@ -146,6 +146,12 @@ func (d *decoder) mapping(n *yaml.Node, dst reflect.Value, path string) {
 		key, ok := d.key(k, path, seen)
 		if !ok {
 			continue
+		}
+		if e := checkEntryName(path, key); e != nil {
+			d.add(k, e.Code, e.Message, e.Hint)
+		}
+		if val.Kind == yaml.AliasNode && val.Alias != nil {
+			val = val.Alias // an alias of null declares the name too
 		}
 		elem := reflect.New(t.Elem()).Elem()
 		if isNull(val) && t.Elem().Kind() == reflect.Pointer {
@@ -196,7 +202,7 @@ func (d *decoder) integer(n *yaml.Node, dst reflect.Value, path string) {
 		d.add(n, CodeValue, fmt.Sprintf("%s: %s is not a valid whole number", path, n.Value), hint)
 		return
 	}
-	if e := checkTOCDepth(path, v); e != nil {
+	if e := cmp.Or(checkTOCDepth(path, v), checkColumns(path, v)); e != nil {
 		d.add(n, e.Code, e.Message, e.Hint)
 		return
 	}

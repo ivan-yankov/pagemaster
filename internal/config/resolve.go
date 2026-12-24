@@ -93,6 +93,9 @@ func decodeAsset[T any](path string) (*T, error) {
 // layer sets get their code defaults (doc 04, "pgm.yml defaults"); an explicit
 // empty list counts as set.
 //
+// Values that an entry of layout.page_layouts does not set are then filled from
+// the document's own layout (doc 06, "Page layouts").
+//
 // Then styles are flattened along based_on and validated on the
 // merged result (D-24, D-25, INV-STY-1..3), so every style property is set
 // (INV-CFG-2). Then every length is converted to pt (INV-CFG-3): em in a
@@ -111,6 +114,7 @@ func Resolve(template, project Layer) (*Resolved, error) {
 	}
 	out := mergeLayers(base, template, project)
 	out.PGM = withPGMDefaults(out.PGM)
+	fillPageLayouts(out.Layout)
 	merged, decls := out.Styles, mergeDeclarations(base, template, project)
 	if out.Styles, err = flattenDeclared(merged, decls); err != nil {
 		return nil, err
