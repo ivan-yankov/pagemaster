@@ -90,6 +90,15 @@ func TestCheckDocument(t *testing.T) {
 			docErr("chapters/02.md", 3, 1, "E-SRC-DIRECTIVE", "nosuch"),
 			docWarn("main.md", 2, 1, "W-SRC-UNKNOWN-KEY", "titel"),
 		}},
+		// Task 047: references to unnumbered headings and equations. The
+		// fixture also has numbered elements with references and unnumbered
+		// ones without.
+		{"unnumbered-refs", 1, []docDiag{
+			docErr("chapters/02.md", 3, 7, "E-REF-UNNUMBERED", `"sec:preface"`),
+			docErr("main.md", 6, 5, "E-REF-UNNUMBERED", `"sec:preface"`),
+			docErr("main.md", 6, 23, "E-REF-UNNUMBERED", `"eq:draft"`),
+			docErr("main.md", 6, 39, "E-REF-UNNUMBERED", `"app:notes"`),
+		}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

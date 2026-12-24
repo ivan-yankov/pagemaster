@@ -72,7 +72,7 @@ Division of labour: **Go decides everything that is static** (configuration, inh
 | ID | Assumption |
 |---|---|
 | A-01 | The numbered-structure example in the requirements (R-NUM, section 4) describes Markdown headings (`#` = level 1) and nested lists; both follow the same layout rule. |
-| A-02 | Body paragraphs under a numbered heading/point are indented to that item's level offset (config `layout.scope_indent: true`). Switchable. |
+| A-02 | Body paragraphs under a heading, numbered or not, or under an item are indented to the offset of its level (config `layout.scope_indent: true`). Switchable. |
 | A-03 | Hanging indent aligns continuation lines to the text start of the first line. |
 | A-04 | Numbering patterns express flat vs hierarchical headings; there is no separate "mode" switch. |
 

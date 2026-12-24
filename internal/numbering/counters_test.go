@@ -129,6 +129,34 @@ func TestINV_NUM_1(t *testing.T) {
 			{"h1-", ""}, {"h3", "1.1.2."}, {"h2", "1.2."},
 			{"h2-", ""}, {"h3", "1.2.1."}, {"h1", "2."}, {"h2", "2.1."},
 		}},
+		// Every level is followed by the deepest one, then each counter goes
+		// on from its own value.
+		{"unnumbered headings of all levels", setup{levels: []string{
+			"{h1}", "{h1}.{h2}", "{h1}.{h2}.{h3}", "{h1}.{h2}.{h3}.{h4}",
+			"{h1}.{h2}.{h3}.{h4}.{h5}", "{h1}.{h2}.{h3}.{h4}.{h5}.{h6}",
+		}}, []step{
+			{"h1", "1"}, {"h2", "1.1"}, {"h3", "1.1.1"}, {"h4", "1.1.1.1"}, {"h5", "1.1.1.1.1"}, {"h6", "1.1.1.1.1.1"},
+			{"h1-", ""}, {"h6", "1.1.1.1.1.2"},
+			{"h2-", ""}, {"h6", "1.1.1.1.1.3"},
+			{"h3-", ""}, {"h6", "1.1.1.1.1.4"},
+			{"h4-", ""}, {"h6", "1.1.1.1.1.5"},
+			{"h5-", ""}, {"h6", "1.1.1.1.1.6"},
+			{"h6-", ""}, {"h6", "1.1.1.1.1.7"},
+			{"h5", "1.1.1.1.2"}, {"h4", "1.1.1.2"}, {"h3", "1.1.2"}, {"h2", "1.2"}, {"h1", "2"},
+		}},
+		{"unnumbered headings of all levels in the appendix", setup{appendix: "{n:alpha_upper}", levels: []string{
+			"{h1}", "{h1}.{h2}", "{h1}.{h2}.{h3}", "{h1}.{h2}.{h3}.{h4}",
+			"{h1}.{h2}.{h3}.{h4}.{h5}", "{h1}.{h2}.{h3}.{h4}.{h5}.{h6}",
+		}}, []step{
+			{"h1", "1"}, {"h1", "2"}, {"appendix", ""}, {"h1", "A"}, {"h2", "A.1"}, {"h3", "A.1.1"}, {"h4", "A.1.1.1"}, {"h5", "A.1.1.1.1"}, {"h6", "A.1.1.1.1.1"},
+			{"h1-", ""}, {"h6", "A.1.1.1.1.2"},
+			{"h2-", ""}, {"h6", "A.1.1.1.1.3"},
+			{"h3-", ""}, {"h6", "A.1.1.1.1.4"},
+			{"h4-", ""}, {"h6", "A.1.1.1.1.5"},
+			{"h5-", ""}, {"h6", "A.1.1.1.1.6"},
+			{"h6-", ""}, {"h6", "A.1.1.1.1.7"},
+			{"h5", "A.1.1.1.2"}, {"h4", "A.1.1.2"}, {"h3", "A.1.2"}, {"h2", "A.2"}, {"h1", "B"},
+		}},
 	})
 }
 
@@ -164,6 +192,14 @@ func TestINV_NUM_2(t *testing.T) {
 		{"unnumbered h1 does not reset in the appendix", setup{appendix: "{n:alpha_upper}"}, []step{
 			{"appendix", ""}, {"h1", "A"}, {"eq", "(A.1)"},
 			{"h1-", ""}, {"eq", "(A.2)"}, {"h2", "A.1."}, {"h1", "B"}, {"eq", "(B.1)"},
+		}},
+		{"unnumbered deeper headings do not reset", setup{}, []step{
+			{"h1", "1."}, {"eq", "(1.1)"}, {"h2-", ""}, {"eq", "(1.2)"}, {"h3-", ""}, {"eq", "(1.3)"},
+			{"h4-", ""}, {"eq", "(1.4)"}, {"h5-", ""}, {"eq", "(1.5)"}, {"h6-", ""}, {"eq", "(1.6)"}, {"fig", "1.1"},
+		}},
+		{"unnumbered headings do not change a counter that never resets", setup{equation: "({n})", reset: ResetNever}, []step{
+			{"h1", "1."}, {"eq", "(1)"}, {"h1-", ""}, {"eq", "(2)"}, {"h2-", ""}, {"eq", "(3)"},
+			{"appendix", ""}, {"h1-", ""}, {"eq", "(4)"}, {"h2-", ""}, {"eq", "(5)"},
 		}},
 	})
 }
@@ -243,6 +279,23 @@ func TestINV_NUM_5(t *testing.T) {
 			t.Errorf("%s: number = %q, want %q", tc.name, got, tc.want)
 		}
 	}
+
+	runStateCases(t, []stateCase{
+		{"unnumbered equations change no other counter", setup{}, []step{
+			{"h1", "1."}, {"h2", "1.1."}, {"fig", "1.1"},
+			{"eq-", ""}, {"fig", "1.2"}, {"h3", "1.1.1."}, {"eq-", ""}, {"h2", "1.2."}, {"eq", "(1.1)"},
+			{"eq-", ""}, {"h1", "2."}, {"eq-", ""}, {"eq", "(2.1)"},
+		}},
+		{"unnumbered equations in the appendix", setup{appendix: "{n:alpha_upper}"}, []step{
+			{"h1", "1."}, {"eq", "(1.1)"},
+			{"appendix", ""}, {"eq-", ""}, {"h1", "A"}, {"eq-", ""}, {"eq", "(A.1)"}, {"eq-", ""}, {"eq", "(A.2)"},
+			{"fig", "A.1"}, {"eq-", ""}, {"h2", "A.1."}, {"h1", "B"}, {"eq-", ""}, {"eq", "(B.1)"},
+		}},
+		{"unnumbered equations with a counter that never resets", setup{equation: "({n})", reset: ResetNever}, []step{
+			{"eq-", ""}, {"eq", "(1)"}, {"h1", "1."}, {"eq-", ""}, {"eq", "(2)"},
+			{"appendix", ""}, {"eq-", ""}, {"eq", "(3)"},
+		}},
+	})
 }
 
 // TestHeadingLevelWithoutPattern: a numbered heading deeper than the

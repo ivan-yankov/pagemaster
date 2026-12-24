@@ -16,8 +16,9 @@
 - `{@label}` resolves to the displayed number per `refs.<kind>` (doc 05). Syntax and syntax errors: doc 03, Cross-references.
 - A label on a figure must have kind `fig` or `sch`, a label on a table kind `tbl`. Another known kind is a kind mismatch, reported by `resolve` (INV-REF-3). `internal/md` registers these labels and reports syntax and duplicate errors at the start of the figure or table (doc 03, Labels).
 - A label on a level-1 heading after `{appendix}` must have kind `app`, numbered or not. A label on any other heading, including deeper headings in an appendix, must have kind `sec`. Another known kind is a kind mismatch (INV-REF-3).
+- A `{@label}` to an unnumbered (`{-}`) heading or equation is an error `E-REF-UNNUMBERED`, because there is no number to show. It is reported at the `{` of every such reference: also when a label is referenced several times, for forward references, and across content files. The error is on the reference: a label on an unnumbered element that nothing refers to is valid.
 - The label kind selects the counter: `sch` makes an image a scheme; an image without a label is a figure.
-- INV-REF-3: Unknown label, duplicate label, or kind mismatch is an error before rendering (R-TOOL-4). Duplicate labels are reported by `internal/md` as `E-SRC-LABEL-DUPLICATE` (doc 03, Labels); `resolve` does not report them again.
+- INV-REF-3: Unknown label, duplicate label, kind mismatch, or a reference to an unnumbered heading or equation is an error before rendering (R-TOOL-4). Duplicate labels are reported by `internal/md` as `E-SRC-LABEL-DUPLICATE` (doc 03, Labels); `resolve` does not report them again.
 - INV-REF-4: References are dynamic in Typst (counters), so they follow renumbering. Labels are emitted as Typst labels with a deterministic mangling `pm-<kind>-<name>`.
 - Optional later: page references `{@sec:x page}`.
 
@@ -38,7 +39,8 @@
 |---|---|---|
 | `E-REF-UNKNOWN` | reference to an undefined label | the `{` |
 | `E-REF-KIND` | label kind does not fit its element | the start of the element |
+| `E-REF-UNNUMBERED` | reference to an unnumbered heading or equation; every such reference is reported | the `{` |
 | `E-CITE-UNKNOWN` | key not in the `.bib` file; every citation that has the missing key is reported, a key repeated within one citation once | the `[` of the citation |
 | `W-CITE-UNUSED` | `.bib` entry never cited | the `@` of the entry |
 
-Keys are case-sensitive. A reference to a label that has the wrong kind is not a second error.
+Keys are case-sensitive. A reference to a label that has the wrong kind is not a second error. This also holds when the element is unnumbered: only the element's `E-REF-KIND` is reported, no `E-REF-UNNUMBERED`.

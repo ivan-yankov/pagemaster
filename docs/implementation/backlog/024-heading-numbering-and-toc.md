@@ -23,6 +23,7 @@ Until this task is done, a numbered heading prints no number (023), so no releas
 - [ ] TOC entries show the same numbers as headings (integration test with text extraction when available)
 - [ ] TOC title comes from the locale file
 - [ ] An unnumbered heading shows no number and does not advance the counters
+- [ ] The title of an unnumbered heading starts at the `marker_x` of its level (`gap` and `min_width` do not apply), continuation lines start at the same x, and text under it starts at the `base` of its level
 
 ## Invariants covered
 

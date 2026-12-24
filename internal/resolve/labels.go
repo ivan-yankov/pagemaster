@@ -9,18 +9,25 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
 
-// checkLabels checks that every reference has a label and that the kind of
-// every label fits its element (INV-REF-3). A reference to a label of the
-// wrong kind is not a second error, so references are looked up by the label
-// as written.
+// checkLabels checks that every reference has a label, that the kind of every
+// label fits its element, and that no reference is to an unnumbered heading or
+// equation (INV-REF-3). A reference to a label of the wrong kind is not a
+// second error, so references are looked up by the label as written. The
+// errors are not in document order; Check sorts them.
 func checkLabels(doc *ir.Document, labels *ir.Labels) config.Errors {
 	var errs config.Errors
 	known := labels.Names()
-	kind := func(pos ir.Pos, label, element string, allowed ...string) {
-		if e := kindError(pos, label, element, allowed); e != nil {
+	kind := func(pos ir.Pos, label, element string, allowed ...string) bool {
+		e := kindError(pos, label, element, allowed)
+		if e != nil {
 			errs = append(errs, e)
 		}
+		return e == nil
 	}
+	// A reference can come before its element, so the references are compared
+	// with the unnumbered elements after the walk.
+	var refs []*ir.Ref
+	unnumbered := map[string]string{} // label -> "heading" or "equation"
 	appendix := false
 	ir.Walk(doc, func(n ir.Node) bool {
 		switch n := n.(type) {
@@ -29,18 +36,25 @@ func checkLabels(doc *ir.Document, labels *ir.Labels) config.Errors {
 				appendix = true
 			}
 		case *ir.Heading:
+			element, allowed := "a section heading", "sec"
 			if appendix && n.Level == 1 {
-				kind(n.Pos, n.Attrs.ID, "an appendix heading", "app")
-			} else {
-				kind(n.Pos, n.Attrs.ID, "a section heading", "sec")
+				element, allowed = "an appendix heading", "app"
+			}
+			if kind(n.Pos, n.Attrs.ID, element, allowed) && n.Attrs.Unnumbered {
+				unnumbered[n.Attrs.ID] = "heading"
 			}
 		case *ir.MathDisplay:
-			kind(n.Pos, n.Attrs.ID, "an equation", "eq")
+			if kind(n.Pos, n.Attrs.ID, "an equation", "eq") && n.Attrs.Unnumbered {
+				unnumbered[n.Attrs.ID] = "equation"
+			}
+		// Figures and tables can be unnumbered too, but doc 07 does not define
+		// a reference to such an element yet, so it is not checked here.
 		case *ir.Figure:
 			kind(n.Pos, n.Attrs.ID, "a figure", "fig", "sch")
 		case *ir.Table:
 			kind(n.Pos, n.Attrs.ID, "a table", "tbl")
 		case *ir.Ref:
+			refs = append(refs, n)
 			if _, ok := labels.Lookup(n.Label); !ok {
 				hint := "define the label on its element, or correct the reference"
 				if s := config.Suggest(n.Label, known); s != "" {
@@ -52,6 +66,13 @@ func checkLabels(doc *ir.Document, labels *ir.Labels) config.Errors {
 		}
 		return true
 	})
+	for _, r := range refs {
+		if element, ok := unnumbered[r.Label]; ok {
+			errs = append(errs, newError(r.Pos, CodeUnnumbered,
+				fmt.Sprintf("reference to unnumbered %s %q", element, r.Label),
+				fmt.Sprintf("remove \"-\" from the attributes of the %s, or replace the reference with text", element)))
+		}
+	}
 	return errs
 }
 

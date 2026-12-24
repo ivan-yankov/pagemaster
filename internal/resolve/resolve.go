@@ -15,6 +15,7 @@ import (
 const (
 	CodeUnknownLabel    = "E-REF-UNKNOWN"
 	CodeLabelKind       = "E-REF-KIND"
+	CodeUnnumbered      = "E-REF-UNNUMBERED"
 	CodeUnknownCitation = "E-CITE-UNKNOWN"
 	CodeUnusedEntry     = "W-CITE-UNUSED"
 	CodeContinue        = "E-NUM-CONTINUE"

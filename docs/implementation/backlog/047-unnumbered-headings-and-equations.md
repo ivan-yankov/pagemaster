@@ -57,15 +57,15 @@ The docs define unnumbered headings and equations completely, and `pgm check` re
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] A reference to an unnumbered heading and one to an unnumbered equation each give the doc 07 code at the `{`, with a message that names the label and a fix hint. The test fails before the change
-- [ ] The same error for: a deeper heading, an unnumbered appendix heading (`app`), a forward reference, and a reference in another content file
-- [ ] Every such reference is reported, also when a label is referenced twice; the errors are in document order with the other errors of `resolve.Check`
-- [ ] References to numbered headings and equations give no error; a label on an unnumbered element without a reference gives no error
-- [ ] An unknown label is still only `E-REF-UNKNOWN`; a reference to an unnumbered element whose label has the wrong kind gives what doc 07 says
-- [ ] Unnumbered headings of any level and unnumbered equations change no counter, in the main part and in an appendix (existing tests in `internal/numbering` are kept; missing cases are added)
-- [ ] An unnumbered heading of any level clears the list history: `{continue}` after it is `E-NUM-CONTINUE` (existing tests in `internal/resolve` are kept; missing cases are added)
-- [ ] `pgm check` on the new fixture prints the error at the right `file:line:col` for a heading and an equation, and exits with 1
-- [ ] `go vet ./... && go test ./...` is green
+- [x] A reference to an unnumbered heading and one to an unnumbered equation each give the doc 07 code at the `{`, with a message that names the label and a fix hint. The test fails before the change
+- [x] The same error for: a deeper heading, an unnumbered appendix heading (`app`), a forward reference, and a reference in another content file
+- [x] Every such reference is reported, also when a label is referenced twice; the errors are in document order with the other errors of `resolve.Check`
+- [x] References to numbered headings and equations give no error; a label on an unnumbered element without a reference gives no error
+- [x] An unknown label is still only `E-REF-UNKNOWN`; a reference to an unnumbered element whose label has the wrong kind gives what doc 07 says
+- [x] Unnumbered headings of any level and unnumbered equations change no counter, in the main part and in an appendix (existing tests in `internal/numbering` are kept; missing cases are added)
+- [x] An unnumbered heading of any level clears the list history: `{continue}` after it is `E-NUM-CONTINUE` (existing tests in `internal/resolve` are kept; missing cases are added)
+- [x] `pgm check` on the new fixture prints the error at the right `file:line:col` for a heading and an equation, and exits with 1
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -76,3 +76,10 @@ INV-REF-3, INV-NUM-1, INV-NUM-2, INV-NUM-5, INV-NUM-11
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [x] (fixed) fix-now: doc 05, Typst primitives says "backlog 024 tests it" of the unnumbered heading layout, but the acceptance list of task 024 only has "shows no number and does not advance the counters". No item covers the title at the `marker_x` of its level, continuation lines at the same x, or text under it at the `base` of its level. Add the item to `024-heading-numbering-and-toc.md`
+- [x] (fixed) fix-now: doc 00 A-02 and the `scope_indent` comment in doc 05 (Global offsets) still limit the indent to text under a "numbered" heading or item; doc 05, Layout model and INV-NUM-9 now say "numbered or not"
+- [ ] new-task: a reference to an unnumbered figure, scheme or table (`![C](a.png){#fig:a -}` with `{@fig:a}`, or a caption `: Cap {#tbl:c -}` with `{@tbl:c}`) gives no message and exit code 0 in `pgm check`, although there is no number to show. Doc 07, Cross-references does not define it. Decide it and check it before task 026 emits references
+- [ ] new-task: doc 05, Layout model does not define `base` for the list item scope (only for document level and headings), but INV-NUM-9 places paragraphs after an item at the `base` of that scope. The scope is a "top-level list item", while the example in requirements section 4 indents text under a nested item. It is also not said what `scope_indent: false` does for items, or that the `base` in `marker_x(k)` is 0 for headings (the Typst primitives use `(k-1) * indent_step`). Settle before task 025, whose acceptance depends on it
+- [ ] later: the owner decisions of this task that are new (a reference to an unnumbered heading or equation is an error; layout and scope of an unnumbered heading) have no `D-` entry in doc 00; D-35 covers only the counters
+- [ ] later: doc 05, Layout model gives `base` under a heading only for `scope_indent: true`; the value for `false` is not stated. The new acceptance item in task 024 (text under an unnumbered heading at the `base` of its level) assumes the default `true`

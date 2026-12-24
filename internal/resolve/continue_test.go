@@ -1,6 +1,10 @@
 package resolve
 
-import "testing"
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
 
 // continueCase is a document with an ordered list whose first item is
 // "target". start is the wanted number of that item; 0 means it is not checked.
@@ -108,7 +112,7 @@ func TestContinueNextBlock(t *testing.T) {
 // list history: a list that starts before the heading cannot be continued
 // after it, so {continue} is E-NUM-CONTINUE.
 func TestINV_NUM_11(t *testing.T) {
-	runContinue(t, []continueCase{
+	tests := []continueCase{
 		{name: "same level", src: "# A\n\n1) a\n\n# B\n\n{continue}\n1) target\n",
 			errs: []string{at("m.md:7:1", CodeContinue)}},
 		{name: "higher level", src: "# A\n\n## A1\n\n1) a\n\n# B\n\n{continue}\n1) target\n",
@@ -129,6 +133,28 @@ func TestINV_NUM_11(t *testing.T) {
 			errs: []string{at("m.md:5:1", CodeContinue)}},
 		{name: "history starts again after the heading",
 			src: "# A\n\n1) a\n2) b\n3) c\n\n# B\n\n1) d\n\nT.\n\n{continue}\n1) target\n", start: 2},
+		{name: "history starts again after an unnumbered heading",
+			src: "# A\n\n1) a\n2) b\n3) c\n\n## B {-}\n\n1) d\n\nT.\n\n{continue}\n1) target\n", start: 2},
+		{name: "unnumbered heading inside a div", src: "1) a\n\n::: {.note}\n## H {-}\n:::\n\n{continue}\n1) target\n",
+			errs: []string{at("m.md:7:1", CodeContinue)}},
+		{name: "labelled unnumbered heading", src: "1) a\n\n# H {#sec:h -}\n\n{continue}\n1) target\n",
+			errs: []string{at("m.md:5:1", CodeContinue)}},
+	}
+	for level := 1; level <= 6; level++ {
+		heading := strings.Repeat("#", level) + " H {-}"
+		tests = append(tests,
+			continueCase{name: fmt.Sprintf("unnumbered level %d", level),
+				src:  "# A\n\n1) a\n\n" + heading + "\n\n{continue}\n1) target\n",
+				errs: []string{at("m.md:7:1", CodeContinue)}},
+			continueCase{name: fmt.Sprintf("unnumbered level %d in an appendix", level),
+				src:  "{appendix}\n\n# A\n\n1) a\n\n" + heading + "\n\n{continue}\n1) target\n",
+				errs: []string{at("m.md:9:1", CodeContinue)}})
+	}
+	runContinue(t, tests)
+
+	t.Run("unnumbered heading in the next content file", func(t *testing.T) {
+		_, _, errs := checkFiles(t, "", file("m.md", "1) a\n"), file("n.md", "# B {-}\n\n{continue}\n1) target\n"))
+		wantPlaces(t, errs, []string{at("n.md:3:1", CodeContinue)})
 	})
 }
 

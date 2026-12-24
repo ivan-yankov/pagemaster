@@ -10,9 +10,10 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/md"
 )
 
-// TestINV_REF_3: an unknown label, a duplicate label or a kind mismatch is
-// an error before rendering (doc 07). Duplicates are found by md (doc 03,
-// Labels); see the last subtest.
+// TestINV_REF_3: an unknown label, a duplicate label, a kind mismatch or a
+// reference to an unnumbered heading or equation is an error before rendering
+// (doc 07). Duplicates are found by md (doc 03, Labels); see the subtest
+// "duplicate label".
 func TestINV_REF_3(t *testing.T) {
 	const table = "| a |\n|---|\n\n"
 	tests := []struct {
@@ -97,6 +98,109 @@ func TestINV_REF_3(t *testing.T) {
 			t.Errorf("message %q does not name the first definition", errs[0].Message)
 		}
 	})
+
+	t.Run("unnumbered", testUnnumberedRefs)
+}
+
+// testUnnumberedRefs is the part of INV-REF-3 about elements marked {-}.
+func testUnnumberedRefs(t *testing.T) {
+	tests := []struct {
+		name   string
+		files  []md.File
+		want   []string
+		labels []string // the label that each CodeUnnumbered message must name
+	}{
+		{name: "heading", files: []md.File{file("m.md", "# A {#sec:a -}\n\nSee {@sec:a}.\n")},
+			want: []string{at("m.md:3:5", CodeUnnumbered)}, labels: []string{"sec:a"}},
+		{name: "equation", files: []md.File{file("m.md", "$$ x $$ {#eq:b -}\n\nSee {@eq:b}.\n")},
+			want: []string{at("m.md:3:5", CodeUnnumbered)}, labels: []string{"eq:b"}},
+		{name: "heading and equation in one paragraph",
+			files: []md.File{file("m.md", "# A {#sec:a -}\n\n$$ x $$ {#eq:b -}\n\nSee {@sec:a} and {@eq:b}.\n")},
+			want:  []string{at("m.md:5:5", CodeUnnumbered), at("m.md:5:18", CodeUnnumbered)}, labels: []string{"sec:a", "eq:b"}},
+		{name: "equation in a container", files: []md.File{file("m.md", "> $$ x $$ {#eq:b -}\n\n{@eq:b}\n")},
+			want: []string{at("m.md:3:1", CodeUnnumbered)}, labels: []string{"eq:b"}},
+		{name: "level 2 heading", files: []md.File{file("m.md", "# A\n\n## B {#sec:b -}\n\nSee {@sec:b}.\n")},
+			want: []string{at("m.md:5:5", CodeUnnumbered)}, labels: []string{"sec:b"}},
+		{name: "level 6 heading", files: []md.File{file("m.md", "# A\n\n###### B {#sec:b -}\n\nSee {@sec:b}.\n")},
+			want: []string{at("m.md:5:5", CodeUnnumbered)}, labels: []string{"sec:b"}},
+		{name: "appendix heading", files: []md.File{file("m.md", "{appendix}\n\n# B {#app:b -}\n\nSee {@app:b}.\n")},
+			want: []string{at("m.md:5:5", CodeUnnumbered)}, labels: []string{"app:b"}},
+		{name: "deeper heading and equation in an appendix",
+			files: []md.File{file("m.md", "{appendix}\n\n# B\n\n## C {#sec:c -}\n\n$$ x $$ {#eq:d -}\n\n{@sec:c} {@eq:d}\n")},
+			want:  []string{at("m.md:9:1", CodeUnnumbered), at("m.md:9:10", CodeUnnumbered)}, labels: []string{"sec:c", "eq:d"}},
+
+		{name: "forward references",
+			files: []md.File{file("m.md", "{@sec:a} {@eq:b} {@app:c}\n\n# A {#sec:a -}\n\n$$ x $$ {#eq:b -}\n\n{appendix}\n\n# C {#app:c -}\n")},
+			want: []string{at("m.md:1:1", CodeUnnumbered), at("m.md:1:10", CodeUnnumbered),
+				at("m.md:1:18", CodeUnnumbered)}, labels: []string{"sec:a", "eq:b", "app:c"}},
+		// The files are in document order, not in the order of their names.
+		{name: "in another content file, both directions",
+			files: []md.File{file("b.md", "# A {#sec:a -}\n\nSee {@eq:b}.\n"), file("a.md", "$$ x $$ {#eq:b -}\n\nAs in {@sec:a}.\n")},
+			want:  []string{at("b.md:3:5", CodeUnnumbered), at("a.md:3:7", CodeUnnumbered)}, labels: []string{"eq:b", "sec:a"}},
+		{name: "a label referenced twice",
+			files: []md.File{file("m.md", "{@sec:a}\n\n# A {#sec:a -}\n\n{@sec:a} and {@sec:a}\n"), file("n.md", "{@sec:a}\n")},
+			want: []string{at("m.md:1:1", CodeUnnumbered), at("m.md:5:1", CodeUnnumbered),
+				at("m.md:5:14", CodeUnnumbered), at("n.md:1:1", CodeUnnumbered)},
+			labels: []string{"sec:a", "sec:a", "sec:a", "sec:a"}},
+		{name: "in a heading, item, caption, cell and footnote",
+			files: []md.File{file("m.md", "# T {@eq:b}\n\n- {@eq:b}\n\n![C {@eq:b}](a.png)\n\n| {@eq:b} |\n|---|\n\nx[^1]\n\n[^1]: {@eq:b}\n\n$$ x $$ {#eq:b -}\n")},
+			want: []string{at("m.md:1:5", CodeUnnumbered), at("m.md:3:3", CodeUnnumbered), at("m.md:5:5", CodeUnnumbered),
+				at("m.md:7:3", CodeUnnumbered), at("m.md:12:7", CodeUnnumbered)},
+			labels: []string{"eq:b", "eq:b", "eq:b", "eq:b", "eq:b"}},
+		{name: "document order with the other errors",
+			files: []md.File{file("m.md", "# A {#sec:a -}\n\n{@sec:a} {@eq:none} [@k] {@sec:a}\n\n{continue}\n\nText {@eq:b}.\n\n$$ x $$ {#eq:b -}\n\n# C {#eq:c}\n\n{@eq:b}\n")},
+			want: []string{at("m.md:3:1", CodeUnnumbered), at("m.md:3:10", CodeUnknownLabel),
+				at("m.md:3:21", CodeUnknownCitation), at("m.md:3:26", CodeUnnumbered),
+				at("m.md:5:1", CodeContinue), at("m.md:7:6", CodeUnnumbered),
+				at("m.md:11:1", CodeLabelKind), at("m.md:13:1", CodeUnnumbered)},
+			labels: []string{"sec:a", "sec:a", "eq:b", "eq:b"}},
+		{name: "only the references to unnumbered elements",
+			files: []md.File{file("m.md", "# A {#sec:a}\n\n# B {#sec:b -}\n\n$$ x $$ {#eq:a}\n\n$$ y $$ {#eq:b -}\n\n{@sec:a} {@sec:b} {@eq:a} {@eq:b}\n")},
+			want:  []string{at("m.md:9:10", CodeUnnumbered), at("m.md:9:27", CodeUnnumbered)}, labels: []string{"sec:b", "eq:b"}},
+
+		{name: "numbered elements",
+			files: []md.File{file("m.md", "{@sec:a} {@sec:b} {@eq:a} {@app:c}\n\n# A {#sec:a}\n\n## B {#sec:b}\n\n$$ x $$ {#eq:a}\n\n{appendix}\n\n# C {#app:c}\n")}},
+		{name: "numbered elements under an unnumbered heading",
+			files: []md.File{file("m.md", "# A {-}\n\n## B {#sec:b}\n\n$$ x $$ {#eq:a}\n\n{@sec:b} {@eq:a}\n")}},
+		{name: "labels without a reference",
+			files: []md.File{file("m.md", "# A {#sec:a -}\n\n## B {#sec:b -}\n\n$$ x $$ {#eq:b -}\n\n{appendix}\n\n# C {#app:c -}\n")}},
+
+		{name: "unknown label next to an unnumbered element",
+			files: []md.File{file("m.md", "# A {#sec:a -}\n\n{@sec:ab}\n")},
+			want:  []string{at("m.md:3:1", CodeUnknownLabel)}},
+		{name: "wrong kind on an unnumbered heading",
+			files: []md.File{file("m.md", "# A {#eq:a -}\n\n{@eq:a}\n")},
+			want:  []string{at("m.md:1:1", CodeLabelKind)}},
+		{name: "wrong kind on an unnumbered equation",
+			files: []md.File{file("m.md", "$$ x $$ {#sec:b -}\n\n{@sec:b}\n")},
+			want:  []string{at("m.md:1:1", CodeLabelKind)}},
+		{name: "wrong kind on an unnumbered appendix heading",
+			files: []md.File{file("m.md", "{appendix}\n\n# B {#sec:b -}\n\n{@sec:b}\n")},
+			want:  []string{at("m.md:3:1", CodeLabelKind)}},
+		{name: "wrong kind on a deeper unnumbered appendix heading",
+			files: []md.File{file("m.md", "{appendix}\n\n# B\n\n## C {#app:c -}\n\n{@app:c}\n")},
+			want:  []string{at("m.md:5:1", CodeLabelKind)}},
+		{name: "wrong kind, forward reference from another file",
+			files: []md.File{file("m.md", "{@eq:a}\n"), file("n.md", "# A {#eq:a -}\n")},
+			want:  []string{at("n.md:1:1", CodeLabelKind)}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, _, errs := checkFiles(t, "", tc.files...)
+			wantPlaces(t, errs, tc.want)
+			wantHints(t, errs)
+			i := 0
+			for _, e := range errs {
+				if e.Code != CodeUnnumbered {
+					continue
+				}
+				if i < len(tc.labels) && !strings.Contains(e.Message, `"`+tc.labels[i]+`"`) {
+					t.Errorf("message %q does not name the label %q", e.Message, tc.labels[i])
+				}
+				i++
+			}
+		})
+	}
 }
 
 // Several labels are equally near: the suggestion must not depend on map
