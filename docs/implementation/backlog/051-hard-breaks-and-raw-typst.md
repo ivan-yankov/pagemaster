@@ -1,7 +1,7 @@
 # 051. Hard line breaks and raw Typst output
 
 **Type:** change  
-**Depends on:** 012, 017, 022, 025, 028  
+**Depends on:** 012, 017, 022, 025, 028, 057  
 **Read (design docs):** `docs/design/03-source-format.md` (Dialect rules, Elements, Math capture rules, Citations, Raw Typst), `docs/design/08-typst-backend.md` (Generated files, Emission rules, Diagnostics), `docs/design/09-cli.md`, `docs/design/01-architecture.md` (Dependency rules, Stages and contracts, Error policy), `docs/design/04-config-and-styles.md` (Spacing model), `docs/design/12-testing.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 
@@ -101,7 +101,7 @@ All acceptance items pass, `go vet ./... && go test ./...` is green, `design-rev
 
 ## Open points
 
-- The golden test of a raw block in a blockquote also needs block quote output. No task has it yet; until then a block quote is `E-EMIT-UNSUPPORTED`.
+- The golden test of a raw block in a blockquote also needs block quote output (task 057); until then a block quote is `E-EMIT-UNSUPPORTED`.
 - A heading written in raw Typst is unknown to Go, so the gap after `{toc}` can be wrong: Go chooses it from the style of the last entry it knows (doc 08 INV-BE-3).
 
 ## Follow-ups

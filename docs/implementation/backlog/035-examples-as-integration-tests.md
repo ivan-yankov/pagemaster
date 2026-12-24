@@ -1,6 +1,6 @@
 # 035. Examples as integration tests
 
-**Depends on:** 033, 029, 030, 031, 051  
+**Depends on:** 033, 029, 030, 031, 051, 056  
 **Read (design docs):** `docs/design/11-project-layout.md`, `docs/design/12-testing.md`  
 **Agents:** test-writer -> go-implementer -> design-reviewer
 

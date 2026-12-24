@@ -1,6 +1,6 @@
 # 033. Templates and `pgm init`
 
-**Depends on:** 022, 020, 025, 028, 029, 030, 031, 049  
+**Depends on:** 022, 020, 025, 028, 029, 030, 031, 049, 056  
 **Read (design docs):** `docs/design/11-project-layout.md`, `docs/design/09-cli.md`, `docs/design/02-repository-structure.md`  
 **Agents:** test-writer -> go-implementer -> design-reviewer
 

@@ -115,9 +115,9 @@ Status values: `todo`, `doing`, `done`.
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 025, 028, 029, 030, 031, 049 | todo |
+| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 025, 028, 029, 030, 031, 049, 056 | todo |
 | 034 | [`pgm add` (optional)](backlog/034-add-command.md) | 033 | todo |
-| 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051 | todo |
+| 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051, 056 | todo |
 | 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | done |
 | 037 | [User documentation](backlog/037-user-documentation.md) | 035, 036 | todo |
 | 038 | [CI hardening and release](backlog/038-ci-hardening-and-release.md) | 035, 036, 004 | todo |
@@ -138,5 +138,10 @@ Status values: `todo`, `doing`, `done`.
 | 048 | [Directive and fenced div checks](backlog/048-directive-and-div-checks.md) | 006, 007, 008, 014, 015, 020 | done |
 | 049 | [Document metadata in pgm.yml](backlog/049-document-metadata-in-pgm-yml.md) | 018, 020, 022, 042 | todo |
 | 050 | [Crossref and xdata parents reported as unused](backlog/050-crossref-parents-reported-unused.md) | 020 | todo |
-| 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022, 025, 028 | todo |
+| 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022, 025, 028, 057 | todo |
 | 052 | [Inline emphasis output](backlog/052-inline-emphasis-output.md) | 022, 023 | done |
+| 053 | [Typst diagnostics and CLI cleanup](backlog/053-typst-diagnostics-and-cli-cleanup.md) | 021, 022, 023, 036 | todo |
+| 054 | [Output names and source files in build/](backlog/054-output-names-and-build-paths.md) | 010, 018, 020, 022, 026 | todo |
+| 055 | [Unclosed raw text in math](backlog/055-unclosed-raw-text-in-math.md) | 016, 026, 045 | todo |
+| 056 | [Inline math output](backlog/056-inline-math-output.md) | 026 | todo |
+| 057 | [Block quote output](backlog/057-block-quote-output.md) | 025, 026 | todo |

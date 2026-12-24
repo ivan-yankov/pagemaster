@@ -22,6 +22,7 @@ Footnotes, highlighted code blocks, images.
 - [ ] Unknown code language falls back to plain with a warning
 - [ ] Missing image file is an error with position
 - [ ] A content file outside the project that points to an image inside it gives an error, never a wrong image
+- [ ] An image path that leads into `build/` gives `E-PRJ-BUILD-PATH`, using the same function as task 054
 - [ ] A code block as the first block of a list item: the marker stands alone at `marker_x` and the block follows below at the item's `text_x` (doc 05). Replaces the code case of `TestListItemStartsWithUnsupportedBlock`
 
 ## Done when
