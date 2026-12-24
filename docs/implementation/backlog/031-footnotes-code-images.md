@@ -1,6 +1,6 @@
 # 031. Footnotes, code blocks, images
 
-**Depends on:** 026  
+**Depends on:** 026, 054  
 **Read (design docs):** `docs/design/03-source-format.md`, `docs/design/05-numbering-and-lists.md`, `docs/design/06-page-layout.md`  
 **Agents:** test-writer -> typst-engineer (+ go-implementer for Go parts) -> design-reviewer
 
