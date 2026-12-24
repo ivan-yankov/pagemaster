@@ -3,7 +3,7 @@
 ## Fonts
 
 - Resolution order for the build: the directories in `fonts.paths` (default: project `fonts/`) (via `--font-path`), then system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires bundled fonts), then the fonts embedded in the pinned Typst binary (always on, D-14). Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
-- Styles name font families; `font.fallback: [..]` list is supported. A family not found is a warning `W-FONT-MISSING`. Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm build` maps that warning (doc 08). The warning does not name the fallback font: Typst chooses fallbacks per character and never reports them.
+- A style names one font family (`font.family`). A family not found is a warning `W-FONT-MISSING`. Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm build` maps that warning (doc 08). The warning does not name the fallback font: Typst chooses fallbacks per character and never reports them.
 - `pgm fonts` lists the fonts visible to the build on stdout, without blank lines. Each family is followed by all its variants (style, weight, stretch, path); embedded fonts show `(embedded)` as path. Families are sorted case-insensitively, variants by style (in the order normal, italic, oblique), weight, stretch, path:
 
   ```text
