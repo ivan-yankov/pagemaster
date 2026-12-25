@@ -70,11 +70,25 @@ func TestINV_BE_8(t *testing.T) {
 func TestNotEmittedYet(t *testing.T) {
 	outer, inner := srcPos("main.md", 2, 1), srcPos("main.md", 2, 3)
 	children := []ir.Node{&ir.Paragraph{Pos: inner, Children: []ir.Node{unknownNode{inner}}}}
+	columns := ir.Attrs{Classes: []string{"columns"}, Pairs: []ir.Attr{{Key: "n", Value: "2"}}}
 	for _, tc := range []struct {
 		name string
 		node ir.Node
 	}{
-		{"fenced div", &ir.Div{Pos: outer, Children: []ir.Node{&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner)}}}}},
+		// Task 029. The other divs are emitted since task 028, so the node inside is
+		// reported.
+		{"columns div", &ir.Div{Pos: outer, Attrs: columns, Children: []ir.Node{&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner)}}}}},
+		{"columns div in a div", &ir.Div{Pos: inner, Attrs: ir.Attrs{Classes: []string{"abstract"}}, Children: []ir.Node{
+			&ir.Div{Pos: outer, Attrs: columns, Children: children},
+		}}},
+		{"unsupported node in a title page", &ir.Div{Pos: inner, Attrs: ir.Attrs{Classes: []string{"titlepage"}}, Children: []ir.Node{
+			&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner), unknownNode{outer}}},
+		}}},
+		// Task 031.
+		{"code block", &ir.CodeBlock{Pos: outer, Text: "x"}},
+		{"code block in a div", &ir.Div{Pos: inner, Attrs: ir.Attrs{Classes: []string{"abstract"}}, Children: []ir.Node{
+			&ir.CodeBlock{Pos: outer, Text: "x"},
+		}}},
 		// The heading itself is emitted, so the node inside is reported.
 		{"inline code in a heading", &ir.Heading{Pos: inner, Level: 1, Children: []ir.Node{
 			textNode(inner), &ir.Code{Pos: outer, Text: "x"},

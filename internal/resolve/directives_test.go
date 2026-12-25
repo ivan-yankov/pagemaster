@@ -183,7 +183,7 @@ var containers = []struct{ name, src, pos string }{
 	{"bullet item", "- a\n\n  %s\n", "3:3"},
 	{"ordered item", "1) a\n\n   %s\n", "3:4"},
 	{"blockquote", "> %s\n", "1:3"},
-	{"div in a div", "::: {.note}\n::: {.titlepage}\n%s\n:::\n:::\n", "3:1"},
+	{"div in a div", "::: {.note}\n::: {.abstract}\n%s\n:::\n:::\n", "3:1"},
 	{"div in a blockquote", "> ::: {.note}\n> %s\n> :::\n", "2:3"},
 	{"item in a div", "::: {.note}\n- a\n\n  %s\n:::\n", "4:3"},
 	{"blockquote in an item", "- a\n\n  > %s\n", "3:5"},

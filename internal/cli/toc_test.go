@@ -549,6 +549,8 @@ func TestINV_BE_3_TOC(t *testing.T) {
 		{"depth 1", 1, "first", "last", allPairs, []string{"body", "toc_title", "toc_1", "toc_1", "toc_1", "body"}},
 		{"no headings", 3, "first", "last", "", []string{"body", "toc_title", "body"}},
 		{"all headings are too deep", 1, "first", "last", "\n### x\n", []string{"body", "toc_title", "body"}},
+		{"the last heading is in a list item", 3, "first", "last", "\n# x\n\n- a\n\n  ## x\n", []string{"body", "toc_title", "toc_1", "toc_2", "body"}},
+		{"the last heading is in a div", 3, "first", "last", "\n# x\n\n::: {.abstract}\n## x\n:::\n", []string{"body", "toc_title", "toc_1", "toc_2", "body"}},
 		{"between headings", 1, "## x", "# x", "", []string{"h2", "toc_title", "toc_1", "h1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -6,7 +6,6 @@ import (
 	"image/png"
 	"math"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -25,19 +24,9 @@ const (
 // that was built.
 func renderedImages(t *testing.T, dir string) [][]box {
 	t.Helper()
-	out := t.TempDir()
-	cmd := exec.Command("typst", "--color", "never", "compile", "--root", dir, "--ignore-system-fonts",
-		"--ppi", fmt.Sprint(72*renderScale), filepath.Join(dir, "build", "main.typ"), filepath.Join(out, "page-{0p}.png"))
-	if msg, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("typst: %v\n%s", err, msg)
-	}
-	files, err := filepath.Glob(filepath.Join(out, "page-*.png"))
-	if err != nil || len(files) == 0 {
-		t.Fatalf("no pages were rendered (%v)", err)
-	}
 	var pages [][]box
-	for _, name := range files { // Glob sorts them
-		pages = append(pages, redBoxes(decodePNG(t, name)))
+	for _, img := range renderedPages(t, dir) {
+		pages = append(pages, redBoxes(img))
 	}
 	return pages
 }

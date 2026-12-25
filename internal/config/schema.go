@@ -73,8 +73,8 @@ type Margins struct {
 }
 
 // Offsets is layout.yml `layout`: the offsets (doc 05, "Global offsets"), the
-// columns, the header and footer, the page numbering and the named page layouts
-// (doc 06).
+// columns, the header and footer, the page numbering, the named page layouts,
+// the table of contents and the title pages (doc 06).
 type Offsets struct {
 	Columns       *int                   `yaml:"columns"`
 	IndentStep    *Length                `yaml:"indent_step"`
@@ -84,6 +84,7 @@ type Offsets struct {
 	PageNumbering *PageNumbering         `yaml:"page_numbering"`
 	PageLayouts   map[string]*PageLayout `yaml:"page_layouts"`
 	TOC           *TOC                   `yaml:"toc"`
+	TitlePage     *TitlePage             `yaml:"titlepage"`
 }
 
 // HeaderFooter is layout.yml `layout.header` or `layout.footer` (doc 06). The
@@ -118,6 +119,12 @@ type PageLayout struct {
 type TOC struct {
 	Depth  *int    `yaml:"depth"`
 	Leader *string `yaml:"leader"`
+}
+
+// TitlePage is layout.yml `layout.titlepage` (doc 06). Counts tells whether title
+// pages use page numbers.
+type TitlePage struct {
+	Counts *bool `yaml:"counts"`
 }
 
 // Numbering is layout.yml `numbering` (doc 05). Patterns and reset rules are

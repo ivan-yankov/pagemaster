@@ -22,12 +22,12 @@ const CodeUnsupported = "E-EMIT-UNSUPPORTED"
 
 const unsupportedHint = "remove it; this version of pgm cannot output it yet"
 
-// paragraphStyle is the style of a plain paragraph (doc 04, "Markdown element
-// to style").
+// paragraphStyle is the style of a plain paragraph outside of every div (doc 04,
+// "Markdown element to style").
 const paragraphStyle = "body"
 
 // itemStyle is the style of the text of a list item and of a marker alone on its
-// line. Later paragraphs of the item have paragraphStyle.
+// line. Later paragraphs of the item are plain paragraphs.
 const itemStyle = "list_item"
 
 // tocTitleStyle is the style of the title of {toc} (doc 06).
@@ -109,26 +109,38 @@ func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output
 type bodyWriter struct {
 	cfg       *config.Resolved
 	listStart map[*ir.List]int
-	base      config.Length // offset of the current scope (doc 05, Layout model)
-	listBase  config.Length // base where the outermost open list starts
-	listDepth int           // number of open lists
-	prev      string        // style of the last block, "" at the start of the flow
+	container      // the innermost open one
+	pageEnded bool // after a title page: what follows starts on a new page
 	out       strings.Builder
 	line      int // number of complete lines in out
 	sourceMap SourceMap
 	errs      config.Errors
 }
 
+// container is the state of the document or of a fenced div: each is a flow and an
+// area of its own (doc 05, Layout model).
+type container struct {
+	paragraphs string        // style of the plain paragraphs
+	base       config.Length // offset of the current scope
+	listBase   config.Length // base where the outermost open list starts
+	listDepth  int           // number of open lists
+	prev       string        // style of the last block, "" at the start of the flow
+}
+
+func newContainer(paragraphs string) container {
+	return container{paragraphs: paragraphs, base: config.Length{Unit: config.UnitPt}}
+}
+
 func (b *bodyWriter) document(doc *ir.Document) {
-	b.base = config.Length{Unit: config.UnitPt}
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start, pm-pages\n")
+	b.container = newContainer(paragraphStyle)
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-appendix-start, pm-pages\n")
 	b.blocks(doc, doc.Children, "")
 }
 
 // blocks writes the blocks of one parent. lead is the place argument of the first
 // block when it stands below a marker alone on its line, otherwise "".
 func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
-	for i, n := range nodes {
+	for i, n := range withoutEmptyDivs(nodes) {
 		place := b.place()
 		if i == 0 && lead != "" {
 			place = lead
@@ -146,6 +158,8 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 			b.figure(n, place)
 		case *ir.Table:
 			b.table(n, place)
+		case *ir.Div:
+			b.div(doc, n, place)
 		case *ir.Directive:
 			switch n.Name {
 			case "toc":
@@ -173,6 +187,14 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 func (b *bodyWriter) pageBreak() {
 	b.write("\n#pagebreak()\n")
 	b.prev = ""
+	b.pageEnded = false
+}
+
+// freshPage starts a new page unless the current one is empty.
+func (b *bodyWriter) freshPage() {
+	if b.prev != "" || b.pageEnded {
+		b.pageBreak()
+	}
 }
 
 // pages starts a section of page numbers, on a new page unless the current one is
@@ -180,9 +202,7 @@ func (b *bodyWriter) pageBreak() {
 // the document, and drops the empty page between it and a {pagebreak}
 // (spike/027-page-sections).
 func (b *bodyWriter) pages(n *ir.Directive) {
-	if b.prev != "" {
-		b.pageBreak()
-	}
+	b.freshPage()
 	var format, start string
 	for _, arg := range n.Args {
 		switch key, value, _ := strings.Cut(arg, "="); key {
@@ -209,11 +229,11 @@ func (b *bodyWriter) place() string {
 }
 
 func (b *bodyWriter) paragraph(n *ir.Paragraph) {
-	args := quote(paragraphStyle) + b.place()
+	args := quote(b.paragraphs) + b.place()
 	if n.Indent {
 		args += ", indent: true"
 	}
-	b.block(paragraphStyle, n.Pos, fmt.Sprintf("#pm-p(%s)[%s]", args, b.text(n.Children)))
+	b.block(b.paragraphs, n.Pos, fmt.Sprintf("#pm-p(%s)[%s]", args, b.text(n.Children)))
 }
 
 // list writes the items of a list and the blocks in them as siblings with
@@ -243,7 +263,7 @@ func (b *bodyWriter) list(doc *ir.Document, n *ir.List) {
 		// An item that does not start with text has its marker alone on a line.
 		// An element below it starts at the text of the item, which only Typst can
 		// measure.
-		text, rest := "", item.Children
+		text, rest := "", withoutEmptyDivs(item.Children)
 		lead := fmt.Sprintf(", base: %s, markers: %s", length(markerX), array(all))
 		if len(rest) > 0 {
 			if p, ok := rest[0].(*ir.Paragraph); ok {
@@ -379,12 +399,26 @@ func (b *bodyWriter) block(name string, pos ir.Pos, code string) {
 // see. Between two blocks it first writes their gap on a line of its own
 // (INV-BE-3).
 func (b *bodyWriter) flowBlock(first, last string, pos ir.Pos, code string) {
-	if b.prev != "" {
-		gap := style.Gap(b.named(b.prev), b.named(first))
-		b.write(fmt.Sprintf("\n#v(%s, weak: true)\n", length(gap)))
-	}
+	b.boundary(first)
 	b.prev = last
 	b.write("\n")
+	b.mapped(pos, code)
+}
+
+// boundary writes what stands between the last block and one of the named style: the
+// gap, or the page break after a title page.
+func (b *bodyWriter) boundary(next string) {
+	if b.pageEnded {
+		b.pageBreak()
+	}
+	if b.prev != "" {
+		gap := style.Gap(b.named(b.prev), b.named(next))
+		b.write(fmt.Sprintf("\n#v(%s, weak: true)\n", length(gap)))
+	}
+}
+
+// mapped writes lines of code and maps them to pos.
+func (b *bodyWriter) mapped(pos ir.Pos, code string) {
 	start := b.line + 1
 	b.write(code + "\n")
 	b.sourceMap.add(start, b.line, pos)

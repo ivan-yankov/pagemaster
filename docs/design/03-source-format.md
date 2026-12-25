@@ -136,7 +136,7 @@ All are `E-SRC-DIRECTIVE` at the `{`, reported by `resolve.Check` (D-49). A cont
 - A `{layout}` name that is neither an entry of `page_layouts` nor `default` is an error.
 - The active layout is the document's own until the first `{layout}`, and it carries across content files.
 - `{colbreak}` needs an enclosing div with the class `columns`, or an active layout with more than one column. A div with the class `columns` counts also when its `n` is missing or invalid, so its own error causes no second one.
-- `{colbreak}` anywhere inside a div with a class error (see Classes and keys) or an `E-SRC-DIV-SYNTAX` opening fence is not checked for columns, because the author may have meant `.columns`. Such a div has no style, so it is not a `keep_together` block; another enclosing `keep_together` block still gives the error.
+- `{colbreak}` anywhere inside a div with a class error (see Classes and keys; a misplaced `.titlepage` does not count here) or an `E-SRC-DIV-SYNTAX` opening fence is not checked for columns, because the author may have meant `.columns`. Such a div has no style, so it is not a `keep_together` block; another enclosing `keep_together` block still gives the error.
 - After an unknown `{layout}` name at the top level, or a `{layout}` with invalid arguments, the active layout is unknown: `{colbreak}` is not checked for columns until the next valid `{layout}`.
 - `{colbreak}` anywhere inside a `keep_together` block is an error, whether the `.columns` div is inside or outside that block (doc 06 INV-PAGE-6 names the blocks). This check does not depend on the active layout.
 - One `{colbreak}` gives at most one error; the `keep_together` error comes before the error for missing columns.
@@ -145,12 +145,16 @@ All are `E-SRC-DIRECTIVE` at the `{`, reported by `resolve.Check` (D-49). A cont
 
 ```md
 ::: {.titlepage}
-# Title
+::: {.doctitle}
+Title
+:::
 Author
 :::
 ```
 
-A div has exactly one class. It names a style from `styles.yml` or is the built-in class `columns` (see Classes and keys). A style of `kind: box` makes the div a box (border, padding, background, valign); a paragraph-kind style applies to the paragraphs inside. Fenced divs are a Pandoc/Quarto convention, not CommonMark: implement as a custom goldmark block parser.
+Here `doctitle` is a style that the project defines in `styles.yml`. A heading in a div is an ordinary heading (doc 05, doc 06). Write the document title as a paragraph with its own style.
+
+A div has exactly one class. It names a style from `styles.yml` or is the built-in class `columns` (see Classes and keys). The paragraphs inside have the style of the class; a `kind: box` style also draws a border and padding (doc 04, Spacing model; D-54). Fenced divs are a Pandoc/Quarto convention, not CommonMark: implement as a custom goldmark block parser.
 
 - A line that starts with three or more colons, after optional whitespace, is a div fence. It is never paragraph text and never a lazy continuation line; no blank line is needed before it. Inside a code block or display math it is content. `\:::` is literal text.
 - Before the colons, after them and after the attribute set, only spaces and tabs are whitespace. Any other character before the colons, for example U+00A0, makes the line ordinary paragraph text; after the colons or the set it is "anything else" (next rule). The line end (LF or CRLF) is not part of the line.
@@ -158,7 +162,7 @@ A div has exactly one class. It names a style from `styles.yml` or is the built-
 - Closing fence: colons only (trailing whitespace allowed). It closes the innermost open div; the number of colons need not match the opening fence.
 - Containment follows INV-SRC-8: a div opened inside a list item or blockquote can be closed only by a line that belongs to that item or blockquote, and a closing fence that belongs to an item or blockquote cannot close a div opened outside it.
 - A closing fence with no open div to close is `E-SRC-DIV-UNOPENED`. A div still open when its container or its content file ends is `E-SRC-DIV-UNCLOSED`, reported at its opening fence; every unclosed div is reported.
-- An empty div is allowed.
+- An empty div is allowed. It prints nothing (doc 04, Spacing model).
 
 ### Classes and keys
 
@@ -166,10 +170,11 @@ Checked by `resolve.Check` (D-49), also in nested divs. All errors are reported 
 
 - The class is a style in the merged styles (base, template, project), which always include `titlepage` and `abstract`, or `columns`, the only built-in class that is not a style.
 - `.columns` always means the multi-column div. A user style named `columns` loads without an error and can be a `based_on` parent, but `.columns` does not apply it and still requires `n`.
+- `.titlepage` is allowed only at the top level of a content file. In a list item, blockquote or div it is `E-SRC-DIV-CLASS` at the fence; its other checks run as usual: its class is known, so it keeps its style, and its keys and the directives in it are checked like those of a title page at the top level.
 - `.columns` requires the key `n`, the number of columns: a whole number, 2 or more, written with digits only. A value above 9223372036854775807 (64-bit signed integer) is an invalid `n`, and the hint says that the number is too large. No other class uses a key.
-- `E-SRC-DIV-CLASS`, at most one per div: no class, more than one class (also the same class repeated), or an unknown class. A div with this error has no style, also when one of its classes names one.
+- `E-SRC-DIV-CLASS`, at most one per div: no class, more than one class (also the same class repeated), an unknown class, or a misplaced `.titlepage`. A div with this error has no style, also when one of its classes names one; the exception is a misplaced `.titlepage`.
 - `E-SRC-DIV-KEY`, one per wrong key name: a repeated key, a key the class does not use (`{.abstract n=2}`), an invalid `n`, or a missing `n` on `.columns`. A repeated key is reported once and its values are not checked.
-- When the class is in error, only repeated keys are checked, because the class decides which keys are allowed.
+- When the class is in error, only repeated keys are checked, because the class decides which keys are allowed. This does not hold for a misplaced `.titlepage`.
 - A div whose opening fence is `E-SRC-DIV-SYNTAX` has no attributes, so it has no style either, and gets neither error.
 
 ## Labels

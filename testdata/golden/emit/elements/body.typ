@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start, pm-pages
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-appendix-start, pm-pages
 
 #pm-p("body")[See #pm-ref("figure", <pm-fig-a>);#pm-ref("scheme", <pm-sch-b>);, #text(style: "italic")[#pm-ref("table", <pm-tbl-c>);]; and #pm-ref("appendix", <pm-app-d>);(x)\.]
 

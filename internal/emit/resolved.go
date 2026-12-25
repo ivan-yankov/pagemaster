@@ -97,6 +97,9 @@ func (w *dictWriter) layout(cfg *config.Resolved) {
 			field(w, "leader", l.Layout.TOC.Leader, quote)
 			w.dict("gaps", func() { w.tocGaps(cfg.Styles) })
 		})
+		w.dict("titlepage", func() {
+			field(w, "counts", l.Layout.TitlePage.Counts, strconv.FormatBool)
+		})
 	})
 	w.dict("numbering", func() {
 		w.dict("heading", func() {

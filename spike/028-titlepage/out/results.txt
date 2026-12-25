@@ -1,0 +1,10 @@
+fits: {"heights":"limited 60pt, unlimited 60pt, free 40pt","marks":"start 2, end 2, after 3"}
+nearly full: {"heights":"limited 99.9pt, unlimited 99.9pt, free 0.1pt","marks":"start 2, end 2, after 3"}
+fits exactly: {"heights":"limited 100pt, unlimited 100pt, free 0pt","marks":"start 2, end 2, after 3"}
+too high by 1pt: {"heights":"limited 100pt, unlimited 101pt, free 0pt","marks":"start 2, end 3, after 4"}
+four pages: {"heights":"limited 100pt, unlimited 390pt, free 0pt","marks":"start 2, end 5, after 6"}
+figure: {"heights":"limited 100pt, unlimited 9999pt, free 0pt","marks":"start 2, end 2, after 3"}
+figure in a box: {"heights":"limited 100pt, unlimited 10019pt, free 0pt","marks":"start 2, end 2, after 3"}
+text and figure: {"heights":"limited 100pt, unlimited 10019pt, free 0pt","marks":"start 2, end 3, after 4"}
+too high in one piece: {"heights":"limited 100pt, unlimited 150pt, free 0pt","marks":"start 2, end 2, after 3"}
+sticky: "plain: page 2, in pad: page 1, inset and outset: page 2"

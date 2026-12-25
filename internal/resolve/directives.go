@@ -15,6 +15,13 @@ import (
 // keys). A user style with this name has no effect on it.
 const columnsClass = "columns"
 
+// titlePageClass is the only div class that is limited to the top level (doc 03,
+// Classes and keys).
+const titlePageClass = "titlepage"
+
+// moveToTopHint is the fix for everything that is allowed only at the top level.
+const moveToTopHint = "move it to the top level, outside every list item, blockquote and div"
+
 // checkContext checks the directives in their context (doc 03, Context checks)
 // and the classes and keys of fenced divs (doc 03, Classes and keys).
 func checkContext(doc *ir.Document, cfg *config.Resolved) config.Errors {
@@ -80,7 +87,7 @@ func (c *contextChecker) directive(d *ir.Directive, s scope) {
 		if s.container != "" {
 			c.add(d.Pos, CodeDirective,
 				fmt.Sprintf("{%s} is not allowed in a %s", d.Name, s.container),
-				"move it to the top level, outside every list item, blockquote and div")
+				moveToTopHint)
 			return
 		}
 	}
@@ -140,6 +147,7 @@ func isLayoutName(a string) bool {
 // div checks the attributes of d, the class before the keys, and returns the
 // scope of its content.
 func (c *contextChecker) div(d *ir.Div, s scope) scope {
+	outer := s.container
 	s.container = "fenced div"
 	if len(d.Attrs.Classes) == 0 && len(d.Attrs.Pairs) == 0 {
 		// An attribute set is never empty, so md has rejected the fence.
@@ -154,6 +162,10 @@ func (c *contextChecker) div(d *ir.Div, s scope) scope {
 		return s
 	}
 	class := d.Attrs.Classes[0]
+	if class == titlePageClass && outer != "" {
+		// The class is known, so the other checks run as at the top level.
+		c.add(d.Pos, CodeDivClass, fmt.Sprintf("class %q is not allowed in a %s", class, outer), moveToTopHint)
+	}
 	c.divKeys(d, class)
 	if class == columnsClass {
 		s.columns = true

@@ -31,6 +31,7 @@ layout:
   toc:                        # table of contents (doc 06)
     depth: 3                  # heading levels with an entry, 1 to 3
     leader: dots              # dots or none
+  titlepage: { counts: false }  # true: title pages use page numbers
 numbering:
   heading:
     levels:                   # one pattern per heading level, at most six

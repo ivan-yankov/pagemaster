@@ -128,7 +128,9 @@ func TestNoOverlapAtZeroGap(t *testing.T) {
 	}
 }
 
-// The code style cannot be emitted yet (backlog 031), so the library is called.
+// The code style cannot be emitted yet (backlog 031), so the library is called. The
+// border and the padding of the style are 0pt here, because the test is about the edges
+// of the text; TestIntegrationBoxLook in internal/cli tests those of a box.
 func TestNoOverlapAtZeroGapCode(t *testing.T) {
 	styles := []string{"body", "code"}
 	for _, font := range []fontCase{libertinus, notoSerif} {
@@ -143,7 +145,9 @@ func TestNoOverlapAtZeroGapCode(t *testing.T) {
 					for i, s := range chain {
 						calls = append(calls, fmt.Sprintf("#pm-p(%q, %s)\n", styles[s], []string{"even", "odd"}[i%2]))
 					}
-					out := emitBlocks(t, styled(t, plainStyles(font.family, size, nil)))
+					out := emitBlocks(t, styled(t, plainStyles(font.family, size, map[string]props{
+						"code": {"border": "{ width: 0pt }", "padding": "0pt"},
+					})))
 					rows := distances(t, out, strings.Join(calls, "#v(0pt, weak: true)\n"), len(chain), size, paths)
 					at0ptGap(t, "code", chain, rows, size)
 				})

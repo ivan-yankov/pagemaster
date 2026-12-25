@@ -70,6 +70,9 @@
         ),
       ),
     ),
+    titlepage: (
+      counts: false,
+    ),
   ),
   numbering: (
     heading: (
