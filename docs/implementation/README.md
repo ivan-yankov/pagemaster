@@ -106,7 +106,7 @@ Status values: `todo`, `doing`, `done`.
 |---|---|---|---|
 | 027 | [Page setup, headers, footers, page numbering](backlog/027-page-setup-headers-footers.md) | 023, 004, 048, 049 | done |
 | 028 | [Title page, boxes, vertical alignment](backlog/028-titlepage-boxes-valign.md) | 027, 048 | done |
-| 029 | [Page layouts, columns, keep rules, lists of figures and tables](backlog/029-layouts-columns-keep-rules-lists-of-figures.md) | 027, 026, 004, 048 | doing |
+| 029 | [Page layouts, columns, keep rules, lists of figures and tables](backlog/029-layouts-columns-keep-rules-lists-of-figures.md) | 027, 026, 004, 048 | done |
 | 030 | [Bibliography and citations](backlog/030-bibliography-and-citations.md) | 026, 004, 020, 050 | todo |
 | 031 | [Footnotes, code blocks, images](backlog/031-footnotes-code-images.md) | 026, 054 | todo |
 | 032 | [Alphabetical index (optional)](backlog/032-alphabetical-index.md) | 026 | todo |
