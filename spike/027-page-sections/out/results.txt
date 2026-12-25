@@ -1,0 +1,14 @@
+section at the start: {"marks":"s 1","headings":[],"pages":1}
+two sections: {"marks":"s 2, t 2","headings":[],"pages":2}
+section, break: {"marks":"s 2, after 2","headings":[],"pages":2}
+strong section, break: {"marks":"s 2, after 3","headings":[],"pages":3}
+strong section, second marker: {"marks":"s 2, t 2","headings":[],"pages":2}
+strong section at the end: {"marks":"s 2","headings":[],"pages":2}
+section at the start, break: {"marks":"s 1, after 2","headings":[],"pages":2}
+break, section: {"marks":"s 2","headings":[],"pages":2}
+two breaks, section: {"marks":"s 3","headings":[],"pages":3}
+break at the end: {"marks":null,"headings":[],"pages":2}
+section at the end: {"marks":"s 1","headings":[],"pages":1}
+break at the start: {"marks":"after 2","headings":[],"pages":2}
+heading at the end of a page: {"marks":"after 2","headings":[1],"pages":2}
+high header: "-35pt -25pt -15pt -5pt 5pt 15pt 25pt 35pt"

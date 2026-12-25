@@ -185,7 +185,7 @@ func TestPageLayoutLengths(t *testing.T) {
 	}{
 		{"page_layouts is not a mapping", "layout:\n  page_layouts: 3\n", 2, 17, "layout.page_layouts"},
 		{"entry is not a mapping", "layout:\n  page_layouts:\n    wide: 3\n", 3, 11, "layout.page_layouts.wide"},
-		{"page is not a mapping", "layout:\n  page_layouts:\n    wide: { page: a4 }\n", 3, 19, "layout.page_layouts.wide.page"},
+		{"page is neither a mapping nor a name", "layout:\n  page_layouts:\n    wide: { page: 3 }\n", 3, 19, "layout.page_layouts.wide.page"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			wantMentions(t, onlyLayoutError(t, tc.src, tc.line, tc.col, CodeType), tc.key)

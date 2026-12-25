@@ -67,7 +67,7 @@ func listProject(t *testing.T, src, list string) string {
 	return newProject(t, map[string]string{
 		"pgm.yml":    "language: en\ncontent: [main.md]\nfonts: { ignore_system: true }\n",
 		"styles.yml": "styles:\n  body: { font: { family: \"Libertinus Serif\", size: 10pt }, align: left }\n",
-		"layout.yml": "layout: { indent_step: 2em }\nnumbering: { list: " + list + " }\n",
+		"layout.yml": "layout: { indent_step: 2em, footer: { center: \"\" } }\nnumbering: { list: " + list + " }\n",
 		"main.md":    src,
 	})
 }

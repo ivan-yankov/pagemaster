@@ -19,6 +19,10 @@ import (
 // Tests for task 026: equations, figures, tables, appendices and references, as
 // they are printed.
 
+// noFooter is layout.yml without the page number of the base footer, for tests that
+// read all of a page.
+const noFooter = "layout: { footer: { center: \"\" } }\n"
+
 // elementProject returns a project with 10pt left-aligned text and a small red
 // image, fig.png. files are added to it or replace its files.
 func elementProject(t *testing.T, src, layout string, files map[string]string) string {
@@ -208,7 +212,7 @@ func TestINV_REF_2(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			// Without parentheses the lower edge of the number is its baseline.
-			dir := elementProject(t, "$$ "+tc.formula+" $$\n", "numbering: { equation: { pattern: \"{n}\" } }\n", nil)
+			dir := elementProject(t, "$$ "+tc.formula+" $$\n", "numbering: { equation: { pattern: \"{n}\" } }\n"+noFooter, nil)
 			build(t, ExitOK, dir)
 			img := renderBuild(t, dir)
 			formula := inkBox(img, isDark, pageLeft, pageRight-40)
@@ -819,7 +823,7 @@ func TestIntegrationCaptionKeep(t *testing.T) {
 	}{{"base style", "", true}, {"without keep_with_next", "  caption: { keep_with_next: false }\n", false}} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			dir := elementProject(t, strings.Repeat("| head |\n|---|\n| cell |\n\n: caption\n\n", 100), "", map[string]string{
+			dir := elementProject(t, strings.Repeat("| head |\n|---|\n| cell |\n\n: caption\n\n", 100), noFooter, map[string]string{
 				"styles.yml": "styles:\n  body: { font: { family: \"Libertinus Serif\", size: 10pt }, align: left }\n" + tc.style,
 			})
 			build(t, ExitOK, dir)
@@ -851,7 +855,7 @@ func TestINV_NUM_5_Elements(t *testing.T) {
 	const src = "![alfa](fig.png){-}\n\n![bravo](fig.png){#sch:b -}\n\n" + table + ": charlie {#tbl:c -}\n\n" +
 		"![](fig.png){-}\n\n![](fig.png){#sch:e -}\n\n" + table + ": {-}\n\n" +
 		"![delta](fig.png)\n\n![echo](fig.png){#sch:echo}\n\n" + table + ": foxtrot\n"
-	dir := elementProject(t, src, "", nil)
+	dir := elementProject(t, src, noFooter, nil)
 	lines := printed(t, dir, "document.pdf")
 	want := []string{"alfa", "bravo", "charlie", "x", "x", "Figure 0.1. delta", "Scheme 0.1. echo", "Table 0.1. foxtrot", "x"}
 	var got []string
@@ -908,7 +912,7 @@ func TestIntegrationImages(t *testing.T) {
 // 5pt from a line to the text.
 func TestIntegrationTableLook(t *testing.T) {
 	realTypst(t)
-	dir := elementProject(t, "| x | y |\n|---|---|\n| a | b |\n\n: {-}\n", "", map[string]string{
+	dir := elementProject(t, "| x | y |\n|---|---|\n| a | b |\n\n: {-}\n", noFooter, map[string]string{
 		"styles.yml": "styles:\n  body: { font: { family: \"Libertinus Serif\", size: 10pt }, align: left }\n  table: { align: left }\n",
 	})
 	lines := printed(t, dir, "document.pdf")
@@ -963,7 +967,7 @@ func TestIntegrationTableLook(t *testing.T) {
 // The header row is printed again on every page of a table, the caption is not.
 func TestIntegrationTableHeaderRepeats(t *testing.T) {
 	realTypst(t)
-	dir := elementProject(t, "| head |\n|---|\n"+strings.Repeat("| cell |\n", 80)+"\n: caption\n", "", nil)
+	dir := elementProject(t, "| head |\n|---|\n"+strings.Repeat("| cell |\n", 80)+"\n: caption\n", noFooter, nil)
 	build(t, ExitOK, dir)
 	pages := pdfPages(t, filepath.Join(dir, "build", "document.pdf"))
 	if len(pages) < 3 {

@@ -1,6 +1,7 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start, pm-pages
 
 #pm-heading(1)[First point]
+#metadata([First point])<pm-chapter>
 
 #v(8pt, weak: true)
 
@@ -21,6 +22,7 @@
 #v(24pt, weak: true)
 
 #pm-heading(1)[Second point]
+#metadata([Second point])<pm-chapter>
 
 #v(8pt, weak: true)
 

@@ -1,6 +1,7 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start, pm-pages
 
 #pm-heading(1)[Introduction]
+#metadata([Introduction])<pm-chapter>
 
 #v(22pt, weak: true)
 
@@ -13,6 +14,7 @@
 #v(24pt, weak: true)
 
 #pm-heading(1)[Methods]
+#metadata([Methods])<pm-chapter>
 
 #v(22pt, weak: true)
 
@@ -21,6 +23,7 @@
 #v(24pt, weak: true)
 
 #pm-heading(1, numbered: false)[Preface]
+#metadata([Preface])<pm-chapter>
 
 #v(22pt, weak: true)
 
@@ -29,7 +32,9 @@
 #v(24pt, weak: true)
 
 #pm-heading(1)[Results]
+#metadata([Results])<pm-chapter>
 
 #v(6pt, weak: true)
 
 #pm-heading(1)[Discussion]
+#metadata([Discussion])<pm-chapter>

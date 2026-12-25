@@ -64,6 +64,7 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
   - Nested emphasis nests the calls. Inside a style that is already bold, italic or underlined, the text stays bold, italic or underlined (checked with Typst 0.15.1).
   - White space at the edges of emphasized parts and between them is kept, and none is added.
   - Text that directly follows an emphasized part is never read as a continuation of the Typst call, for example when it starts with `(`, `[`, `.` or `;` (INV-BE-1).
+- Chapter text (D-22): after each level-1 heading the emitter writes `#metadata(<value>)<pm-chapter>`, the source of `{chapter}` (doc 06, Placeholders). The value is the heading text without number, footnotes and emphasis; inline code is its plain text. It is always content (`[...]`), escaped like the heading (INV-BE-1), so that smart quotes, references and math look as in the heading.
 - The emitter protects the closing `$` of math. It writes a newline before the closing `$` of display math, because a trailing `// comment` or backslash in the source would otherwise swallow the delimiter. Inline math that contains `//` or ends in a backslash likewise gets whitespace or a newline before its closing `$` (a newline after a comment).
 
 ## Running Typst (`internal/typst`)

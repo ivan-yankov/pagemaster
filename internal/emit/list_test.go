@@ -262,6 +262,7 @@ func checkListLines(t *testing.T, out *Output, ids []string, check string) {
 	t.Helper()
 	body := regexp.MustCompile(`\b(`+strings.Join(ids, "|")+`)\b`).ReplaceAllString(
 		generated(t, out, "body.typ"), `#words("$1")`)
+	body = keepChapters(generated(t, out, "body.typ"), body)
 	for _, id := range ids {
 		if !strings.Contains(body, fmt.Sprintf("#words(%q)", id)) {
 			t.Fatalf("body.typ does not contain the text %q:\n%s", id, body)

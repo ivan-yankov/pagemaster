@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -112,8 +113,15 @@ const (
 // library, on pages set up by page, the arguments of Typst's page.
 func harness(t *testing.T, out *Output, page, body string) map[string]string {
 	t.Helper()
+	// After pm-setup, which sets the page from the configuration, with the base
+	// footer (task 027).
+	const include = "#include \"body.typ\""
+	main := generated(t, out, "main.typ")
+	if !strings.Contains(main, include) {
+		t.Fatalf("main.typ does not include body.typ:\n%s", main)
+	}
 	return map[string]string{
-		"main.typ": "#set page(" + page + ")\n" + generated(t, out, "main.typ"),
+		"main.typ": strings.Replace(main, include, "#set page("+page+")\n#set page(header: none, footer: none)\n"+include, 1),
 		"body.typ": harnessPrelude + body,
 	}
 }
@@ -129,8 +137,22 @@ func emittedWith(t *testing.T, out *Output, code map[string]string) string {
 		}
 		body = strings.ReplaceAll(body, word, c)
 	}
-	return body
+	return keepChapters(generated(t, out, "body.typ"), body)
 }
+
+// keepChapters gives the metadata for {chapter} in body, a copy of original with
+// other words, its original text: the words that the tests replace are
+// those of the printed text.
+func keepChapters(original, body string) string {
+	chapters := chapterMetadata.FindAllString(original, -1)
+	return chapterMetadata.ReplaceAllStringFunc(body, func(string) string {
+		chapter := chapters[0]
+		chapters = chapters[1:]
+		return chapter
+	})
+}
+
+var chapterMetadata = regexp.MustCompile(`#metadata\(.*\)<pm-chapter>`)
 
 // render compiles to PNG and returns the pages.
 func render(t *testing.T, bin string, out *Output, replace map[string]string, pixelsPerPt float64, fontPaths ...string) []*image.NRGBA {

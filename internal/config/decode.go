@@ -44,7 +44,7 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 	case t == reflect.TypeFor[*string]():
 		if d.text(n, path) {
 			v := n.Value
-			if e := cmp.Or(checkNumberingString(path, v), checkTOCLeader(path, v), checkRefFormat(path, v)); e != nil {
+			if e := cmp.Or(checkNumberingString(path, v), checkTOCLeader(path, v), checkRefFormat(path, v), checkPageString(path, v)); e != nil {
 				d.add(n, e.Code, e.Message, e.Hint)
 				return
 			}
@@ -61,6 +61,8 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 		d.integer(n, dst, path)
 	case t == reflect.TypeFor[[]string]():
 		d.stringList(n, dst, path)
+	case t == reflect.TypeFor[*Page]() && n.Kind != yaml.MappingNode:
+		d.pageSize(n, dst, path)
 	case t.Kind() == reflect.Map:
 		d.mapping(n, dst, path)
 	case t.Kind() == reflect.Pointer && t.Elem().Kind() == reflect.Struct:
@@ -219,6 +221,11 @@ func (d *decoder) stringList(n *yaml.Node, dst reflect.Value, path string) {
 
 func (d *decoder) integer(n *yaml.Node, dst reflect.Value, path string) {
 	const hint = "write a whole number without quotes, e.g. 3"
+	if path == keyPageStart && isHugeInteger(n) {
+		e := pageStartError(n.Value)
+		d.add(n, e.Code, e.Message, e.Hint)
+		return
+	}
 	if !d.scalar(n, "!!int", "a whole number", path, hint) {
 		return
 	}
@@ -227,7 +234,7 @@ func (d *decoder) integer(n *yaml.Node, dst reflect.Value, path string) {
 		d.add(n, CodeValue, fmt.Sprintf("%s: %s is not a valid whole number", path, n.Value), hint)
 		return
 	}
-	if e := cmp.Or(checkTOCDepth(path, v), checkColumns(path, v)); e != nil {
+	if e := cmp.Or(checkTOCDepth(path, v), checkColumns(path, v), checkPageStart(path, v)); e != nil {
 		d.add(n, e.Code, e.Message, e.Hint)
 		return
 	}
@@ -270,6 +277,21 @@ func (d *decoder) color(n *yaml.Node, dst reflect.Value, path string) {
 		return
 	}
 	dst.Set(reflect.ValueOf(&c))
+}
+
+// pageSize decodes a page that is not a mapping: the name of a size, which sets
+// both the width and the height (doc 06, "Page size").
+func (d *decoder) pageSize(n *yaml.Node, dst reflect.Value, path string) {
+	if !d.scalar(n, "!!str", "a page size name or a mapping of width and height", path,
+		"write a name, e.g. a4, or { width: 210mm, height: 297mm }") {
+		return
+	}
+	page, e := namedPage(path, n.Value)
+	if e != nil {
+		d.add(n, e.Code, e.Message, e.Hint)
+		return
+	}
+	dst.Set(reflect.ValueOf(page))
 }
 
 // boolAllowed checks booleans whose values are restricted in version 1 and

@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start, pm-pages
 
 #pm-p("body")[See #pm-ref("figure", <pm-fig-a>);#pm-ref("scheme", <pm-sch-b>);, #text(style: "italic")[#pm-ref("table", <pm-tbl-c>);]; and #pm-ref("appendix", <pm-app-d>);(x)\.]
 
@@ -59,3 +59,4 @@ $, numbered: false, base: 13.2pt, markers: ("●",))
 #v(30pt, weak: true)
 
 #pm-heading(1, label: <pm-app-d>)[Data]
+#metadata([Data])<pm-chapter>

@@ -60,8 +60,13 @@ func decodeBytes[T any](path string, data []byte) (*T, error) {
 	if len(d.errs) > 0 {
 		return nil, d.errs.sorted()
 	}
-	if s, ok := any(out).(*Styles); ok && root != nil {
-		s.positions = stylePositions(path, root)
+	if root != nil {
+		switch f := any(out).(type) {
+		case *Styles:
+			f.positions = stylePositions(path, root)
+		case *Layout:
+			f.stylePositions = headerStylePositions(path, root)
+		}
 	}
 	return out, nil
 }

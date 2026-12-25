@@ -39,6 +39,11 @@ type Resolved struct {
 	// key of a label kind.
 	Refs map[string]RefFormat
 
+	// Header and Footer are the parsed texts of Layout.Layout.Header and
+	// Layout.Layout.Footer. Their style and first_page are only in Layout.
+	Header PageTexts
+	Footer PageTexts
+
 	// Labels are the locale labels (doc 10). Resolve leaves them empty, because
 	// i18n imports config; the caller that loads the locale sets them. They stay
 	// empty when PGM.Language is nil.
@@ -116,8 +121,10 @@ func decodeAsset[T any](path string) (*T, error) {
 // style is relative to its own flattened font size, em in the layout to the
 // body font size.
 //
-// Last, the numbering patterns and reference formats are parsed (doc 05). Loaded files are already
-// checked, so errors there come from layers built in Go and have no position.
+// Last, the numbering patterns, reference formats (doc 05) and header and footer
+// texts (doc 06) are parsed. Loaded files are already checked, so errors there
+// come from layers built in Go and have no position. The styles of the header
+// and footer are checked here too, because they can come from any layer.
 //
 // Errors on the merged styles are reported at the key that declares the
 // offending value, in the file of its layer (D-39).
@@ -136,7 +143,10 @@ func Resolve(template, project Layer) (*Resolved, error) {
 	if err := convertLengths(out, merged, decls); err != nil {
 		return nil, err
 	}
-	if errs := append(resolveNumbering(out), resolveRefs(out)...); len(errs) > 0 {
+	errs := append(resolveNumbering(out), resolveRefs(out)...)
+	errs = append(errs, resolvePageTexts(out)...)
+	errs = append(errs, checkHeaderStyles(out, merged, decls, base, template, project)...)
+	if len(errs) > 0 {
 		return nil, errs
 	}
 	return out, nil
@@ -178,6 +188,8 @@ var leafStructs = map[reflect.Type]bool{
 //   - pointer to a leaf (string, bool, Length, Color): replaced when set;
 //   - slice: replaced when non-nil (lists replace);
 //   - map: merged by key, each value merged recursively.
+//
+// Unexported fields are skipped: they hold positions in one file, not values.
 func merge(dst, src reflect.Value) {
 	switch src.Kind() {
 	case reflect.Pointer:
@@ -197,7 +209,9 @@ func merge(dst, src reflect.Value) {
 		dst.Set(v)
 	case reflect.Struct:
 		for i := 0; i < src.NumField(); i++ {
-			merge(dst.Field(i), src.Field(i))
+			if src.Type().Field(i).IsExported() {
+				merge(dst.Field(i), src.Field(i))
+			}
 		}
 	case reflect.Slice:
 		if src.IsNil() {

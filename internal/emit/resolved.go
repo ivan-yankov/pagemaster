@@ -38,7 +38,7 @@ func resolvedTyp(cfg *config.Resolved) string {
 	w.layout(cfg)
 	w.dict("refs", func() {
 		for _, kind := range refKinds {
-			w.raw(kind, refFormat(cfg.Refs[kind]))
+			w.raw(kind, textParts(cfg.Refs[kind]))
 		}
 	})
 	w.dict("styles", func() {
@@ -59,10 +59,10 @@ func resolvedTyp(cfg *config.Resolved) string {
 // refKinds are the keys of `refs` and of the locale words (doc 05).
 var refKinds = []string{"heading", "appendix", "equation", "figure", "table", "scheme"}
 
-// refFormat returns a reference format as data, in the form of a pattern.
-func refFormat(f config.RefFormat) string {
+// textParts returns a text with tokens as data, in the form of a pattern.
+func textParts(text []config.TextPart) string {
 	var parts []string
-	for _, part := range f {
+	for _, part := range text {
 		if part.Token == "" {
 			parts = append(parts, quote(part.Literal))
 		} else {
@@ -86,6 +86,12 @@ func (w *dictWriter) layout(cfg *config.Resolved) {
 	})
 	w.dict("layout", func() {
 		field(w, "indent_step", l.Layout.IndentStep, length)
+		w.running("header", cfg.Header, l.Layout.Header, cfg.PGM)
+		w.running("footer", cfg.Footer, l.Layout.Footer, cfg.PGM)
+		w.dict("page_numbering", func() {
+			field(w, "format", l.Layout.PageNumbering.Format, pageFormat)
+			field(w, "start", l.Layout.PageNumbering.Start, strconv.Itoa)
+		})
 		w.dict("toc", func() {
 			field(w, "depth", l.Layout.TOC.Depth, strconv.Itoa)
 			field(w, "leader", l.Layout.TOC.Leader, quote)
@@ -117,6 +123,47 @@ func (w *dictWriter) layout(cfg *config.Resolved) {
 		})
 	})
 }
+
+// running writes the header or the footer. An empty array is a text that is not
+// configured.
+func (w *dictWriter) running(key string, texts config.PageTexts, h *config.HeaderFooter, p *config.PGM) {
+	w.dict(key, func() {
+		w.raw("left", textParts(withMetadata(texts.Left, p)))
+		w.raw("center", textParts(withMetadata(texts.Center, p)))
+		w.raw("right", textParts(withMetadata(texts.Right, p)))
+		field(w, "style", h.Style, quote)
+		field(w, "first_page", h.FirstPage, quote)
+	})
+}
+
+// withMetadata returns text with the values of {title}, {author} and {date} as
+// literal text. A value that is not set is empty text, so the text stays
+// configured (doc 06, Placeholders).
+func withMetadata(text config.PageText, p *config.PGM) []config.TextPart {
+	value := func(s *string) config.TextPart {
+		if s == nil {
+			return config.TextPart{}
+		}
+		return config.TextPart{Literal: *s}
+	}
+	parts := make([]config.TextPart, len(text))
+	for i, part := range text {
+		switch part.Token {
+		case "title":
+			part = value(p.Title)
+		case "author":
+			part = config.TextPart{Literal: strings.Join(p.Author, ", ")}
+		case "date":
+			part = value(p.Date)
+		}
+		parts[i] = part
+	}
+	return parts
+}
+
+// pageFormat returns the Typst numbering of a format of page numbers, arabic or
+// roman, as a string literal.
+func pageFormat(name string) string { return quote(typstNumberStyle[name]) }
 
 // tocGaps writes the gaps inside the table of contents: gaps.at(a).at(b) is the
 // gap between a block of style a and the following one of style b (INV-BE-3).

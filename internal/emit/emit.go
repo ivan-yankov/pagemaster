@@ -121,7 +121,7 @@ type bodyWriter struct {
 
 func (b *bodyWriter) document(doc *ir.Document) {
 	b.base = config.Length{Unit: config.UnitPt}
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start\n")
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start, pm-pages\n")
 	b.blocks(doc, doc.Children, "")
 }
 
@@ -153,6 +153,10 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 			case "appendix":
 				// Not a block: it prints nothing and has no gap.
 				b.write("\n#pm-appendix-start()\n")
+			case "pagebreak":
+				b.pageBreak()
+			case "pages":
+				b.pages(n)
 			case "continue":
 				// Prints nothing: resolve.Check has applied it to the list numbers.
 			default:
@@ -162,6 +166,37 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 			b.unsupported(n)
 		}
 	}
+}
+
+// pageBreak starts a new page, also when the current one is empty (INV-PAGE-2). The
+// next block is the first of its flow, so there is no gap before it.
+func (b *bodyWriter) pageBreak() {
+	b.write("\n#pagebreak()\n")
+	b.prev = ""
+}
+
+// pages starts a section of page numbers, on a new page unless the current one is
+// empty (INV-PAGE-3). A weak page break would not do: Typst drops it at the end of
+// the document, and drops the empty page between it and a {pagebreak}
+// (spike/027-page-sections).
+func (b *bodyWriter) pages(n *ir.Directive) {
+	if b.prev != "" {
+		b.pageBreak()
+	}
+	var format, start string
+	for _, arg := range n.Args {
+		switch key, value, _ := strings.Cut(arg, "="); key {
+		case "format":
+			format = value
+		case "start":
+			start = value
+		}
+	}
+	number, err := strconv.Atoi(start)
+	if err != nil {
+		panic("emit: page number " + strconv.Quote(start) + " was not checked")
+	}
+	b.write(fmt.Sprintf("\n#pm-pages(%s, %d)\n", pageFormat(format), number))
 }
 
 // place returns the argument for the offset of a block in the current scope. It
@@ -253,10 +288,38 @@ func (b *bodyWriter) heading(n *ir.Heading) {
 		args += ", numbered: false"
 	}
 	args += labelArg(n.Attrs)
-	b.block(headingStyle(n.Level), n.Pos, fmt.Sprintf("#pm-heading(%s)[%s]", args, b.text(n.Children)))
+	code := fmt.Sprintf("#pm-heading(%s)[%s]", args, b.text(n.Children))
+	// After an error there is no output, and chapterText would report it again.
+	if n.Level == 1 && len(b.errs) == 0 {
+		code += "\n#metadata(" + b.chapterText(n.Children) + ")<pm-chapter>"
+	}
+	b.block(headingStyle(n.Level), n.Pos, code)
 	if offsets := b.cfg.Layout.Layout; *offsets.ScopeIndent {
 		b.base.Value = float64(n.Level-1) * offsets.IndentStep.Value
 	}
+}
+
+// chapterText returns the value of {chapter} for a level-1 heading (doc 08, Chapter
+// text): the content of the heading without emphasis.
+func (b *bodyWriter) chapterText(nodes []ir.Node) string {
+	var parts []ir.Node
+	var add func(nodes []ir.Node)
+	add = func(nodes []ir.Node) {
+		for _, n := range nodes {
+			switch n := n.(type) {
+			case *ir.Emphasis:
+				add(n.Children)
+			case *ir.Strong:
+				add(n.Children)
+			case *ir.Underline:
+				add(n.Children)
+			default:
+				parts = append(parts, n)
+			}
+		}
+	}
+	add(nodes)
+	return "[" + b.text(parts) + "]"
 }
 
 // lastTOCStyle returns the style of the last block of {toc}: that of its last

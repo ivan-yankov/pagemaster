@@ -127,11 +127,20 @@ func (d declarations) misuse(styles map[string]*Style, name string, keys ...stri
 	for _, key := range keys {
 		list = append(list, d[name][key])
 	}
+	return highest(append(list, d.kindKeys(styles, name)...)...)
+}
+
+// kindKeys returns the declarations of the keys that determine the kind of style
+// name: the based_on keys up to the nearest style that declares kind, and that
+// kind (doc 04, "Positions of merged-style errors"). The based_on graph of styles
+// must be valid.
+func (d declarations) kindKeys(styles map[string]*Style, name string) []declaration {
+	var list []declaration
 	for styles[name].Kind == nil && styles[name].BasedOn != nil {
 		list = append(list, d[name]["based_on"])
 		name = *styles[name].BasedOn
 	}
-	return highest(append(list, d[name]["kind"])...)
+	return append(list, d[name]["kind"])
 }
 
 // incomplete returns the declaration to report for the box style name that

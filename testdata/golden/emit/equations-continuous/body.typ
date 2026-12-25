@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-ref, pm-toc, pm-appendix-start, pm-pages
 
 #pm-p("body")[See #pm-ref("equation", <pm-eq-one>);, #pm-ref("equation", <pm-eq-four>);, #pm-ref("equation", <pm-eq-seven>); and #pm-ref("equation", <pm-eq-nine>);\.]
 
@@ -10,6 +10,7 @@ $)
 #v(24pt, weak: true)
 
 #pm-heading(1)[Alfa]
+#metadata([Alfa])<pm-chapter>
 
 #v(14pt, weak: true)
 
@@ -43,6 +44,7 @@ $, base: 12pt)
 #v(24pt, weak: true)
 
 #pm-heading(1, numbered: false)[Charlie]
+#metadata([Charlie])<pm-chapter>
 
 #v(14pt, weak: true)
 
@@ -52,6 +54,7 @@ $)
 #v(24pt, weak: true)
 
 #pm-heading(1)[Delta]
+#metadata([Delta])<pm-chapter>
 
 #v(14pt, weak: true)
 
@@ -63,6 +66,7 @@ $, label: <pm-eq-seven>)
 #v(24pt, weak: true)
 
 #pm-heading(1)[Echo]
+#metadata([Echo])<pm-chapter>
 
 #v(14pt, weak: true)
 

@@ -10,6 +10,7 @@ import (
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
 
+	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
 
@@ -215,7 +216,7 @@ func checkPages(name string, args []string) (msg, hint string) {
 		}
 		if key == "start" && !isPageNumber(value) {
 			return fmt.Sprintf("invalid start %q of directive %q", value, name),
-				"use a whole number, 1 or more, for example start=1"
+				fmt.Sprintf("use a whole number from 1 to %d, digits only, for example start=1", config.MaxPageStart)
 		}
 	}
 	for _, key := range []string{"format", "start"} {
@@ -226,12 +227,12 @@ func checkPages(name string, args []string) (msg, hint string) {
 	return "", ""
 }
 
-// isPageNumber reports whether s is digits only, at least 1, and fits an
-// int. Atoi alone would accept a sign.
+// isPageNumber reports whether s is digits only and from 1 to
+// config.MaxPageStart. Atoi alone would accept a sign.
 func isPageNumber(s string) bool {
 	if strings.Trim(s, "0123456789") != "" {
 		return false
 	}
 	n, err := strconv.Atoi(s)
-	return err == nil && n >= 1
+	return err == nil && n >= 1 && n <= config.MaxPageStart
 }

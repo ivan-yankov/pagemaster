@@ -32,6 +32,7 @@ func TestINV_PAGE_6_TOC(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var titles, entries []int // the numbers of lines with which they end the page
 			dir := tocProject(t, "en", "", map[string]string{
+				"layout.yml": noFooter,
 				"styles.yml": serifStyles + fmt.Sprintf("  toc_title: { keep_with_next: %t }\n  toc_1: { keep_with_next: %t }\n",
 					tc.keepTitle, tc.keepEntry),
 			})
@@ -133,7 +134,7 @@ func TestIntegrationTOCPageNumber(t *testing.T) {
 		t.Run(leader, func(t *testing.T) {
 			dir := tocProject(t, "en", "", map[string]string{
 				"main.md": src.String(), "styles.yml": tocStyles(nil),
-				"layout.yml": "layout: { toc: { leader: " + leader + " } }\n",
+				"layout.yml": "layout: { toc: { leader: " + leader + " }, footer: { center: \"\" } }\n",
 			})
 			build(t, ExitOK, dir)
 			pages := pdfPages(t, filepath.Join(dir, "build", "document.pdf"))

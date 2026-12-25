@@ -8,11 +8,26 @@ margins:
   bottom: 25mm
   left: 25mm
   right: 25mm
-# Columns (doc 06), numbering, offsets and references (doc 05). em is relative to the body font size.
+# Page setup and TOC (doc 06), numbering, offsets and references (doc 05). em is relative to the body font size.
 layout:
   columns: 1                  # text columns of the page, 1 or more
   indent_step: 1.2em          # offset added per nesting level
   scope_indent: true          # body text follows the offset of its numbered item
+  header:                     # texts; placeholders: {page} {pages} {title} {author} {date} {chapter}
+    left: ""
+    center: ""
+    right: ""
+    style: header
+    first_page: none          # none or same
+  footer:
+    left: ""
+    center: "{page}"
+    right: ""
+    style: footer
+    first_page: same          # none or same
+  page_numbering:
+    format: arabic            # arabic or roman
+    start: 1
   toc:                        # table of contents (doc 06)
     depth: 3                  # heading levels with an entry, 1 to 3
     leader: dots              # dots or none

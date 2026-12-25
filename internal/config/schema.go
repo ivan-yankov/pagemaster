@@ -50,9 +50,15 @@ type Layout struct {
 	Layout    *Offsets   `yaml:"layout"`
 	Numbering *Numbering `yaml:"numbering"`
 	Refs      *Refs      `yaml:"refs"`
+
+	// stylePositions holds where the file sets layout.header.style and
+	// layout.footer.style, by key. It is nil when the file sets neither, and for
+	// layouts built in code.
+	stylePositions map[string]Position
 }
 
-// Page is layout.yml `page`.
+// Page is layout.yml `page`. A size name in the file is stored as its width and
+// height (doc 06, "Page size").
 type Page struct {
 	Width  *Length `yaml:"width"`
 	Height *Length `yaml:"height"`
@@ -67,13 +73,35 @@ type Margins struct {
 }
 
 // Offsets is layout.yml `layout`: the offsets (doc 05, "Global offsets"), the
-// columns and the named page layouts (doc 06).
+// columns, the header and footer, the page numbering and the named page layouts
+// (doc 06).
 type Offsets struct {
-	Columns     *int                   `yaml:"columns"`
-	IndentStep  *Length                `yaml:"indent_step"`
-	ScopeIndent *bool                  `yaml:"scope_indent"`
-	PageLayouts map[string]*PageLayout `yaml:"page_layouts"`
-	TOC         *TOC                   `yaml:"toc"`
+	Columns       *int                   `yaml:"columns"`
+	IndentStep    *Length                `yaml:"indent_step"`
+	ScopeIndent   *bool                  `yaml:"scope_indent"`
+	Header        *HeaderFooter          `yaml:"header"`
+	Footer        *HeaderFooter          `yaml:"footer"`
+	PageNumbering *PageNumbering         `yaml:"page_numbering"`
+	PageLayouts   map[string]*PageLayout `yaml:"page_layouts"`
+	TOC           *TOC                   `yaml:"toc"`
+}
+
+// HeaderFooter is layout.yml `layout.header` or `layout.footer` (doc 06). The
+// texts are kept as written; Resolved has them parsed. FirstPage is "none" or
+// "same".
+type HeaderFooter struct {
+	Left      *string `yaml:"left"`
+	Center    *string `yaml:"center"`
+	Right     *string `yaml:"right"`
+	Style     *string `yaml:"style"`
+	FirstPage *string `yaml:"first_page"`
+}
+
+// PageNumbering is layout.yml `layout.page_numbering` (doc 06). Format is
+// "arabic" or "roman" (upper-case), Start is 1 or more.
+type PageNumbering struct {
+	Format *string `yaml:"format"`
+	Start  *int    `yaml:"start"`
 }
 
 // PageLayout is one entry of layout.yml `layout.page_layouts` (doc 06, "Page

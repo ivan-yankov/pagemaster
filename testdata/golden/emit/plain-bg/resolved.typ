@@ -26,6 +26,24 @@
   ),
   layout: (
     indent_step: 14.4pt,
+    header: (
+      left: (),
+      center: (),
+      right: (),
+      style: "header",
+      first_page: "none",
+    ),
+    footer: (
+      left: (),
+      center: ((token: "page"),),
+      right: (),
+      style: "footer",
+      first_page: "same",
+    ),
+    page_numbering: (
+      format: "1",
+      start: 1,
+    ),
     toc: (
       depth: 3,
       leader: "dots",

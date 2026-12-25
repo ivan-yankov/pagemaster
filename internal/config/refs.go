@@ -3,7 +3,6 @@ package config
 import (
 	"fmt"
 	"strings"
-	"unicode/utf8"
 )
 
 // The functions below hold the rules of the reference formats, `refs` (doc 05).
@@ -13,14 +12,7 @@ import (
 const refFormatHint = "use the tokens {name} and {number}, without a number style; {number} is required"
 
 // RefFormat is a parsed reference format: its parts in order.
-type RefFormat []RefPart
-
-// RefPart is one piece of a reference format: a token, or literal text when
-// Token is "".
-type RefPart struct {
-	Literal string
-	Token   string // "name", the locale word, or "number", the displayed number
-}
+type RefFormat []TextPart
 
 // HasName reports whether f prints the locale word.
 func (f RefFormat) HasName() bool { return f.has("name") }
@@ -78,35 +70,11 @@ func parseRefFormat(key, format string) (RefFormat, *Error) {
 		return nil, &Error{File: mergedLayoutFile, Code: CodePattern,
 			Message: fmt.Sprintf("%s: reference format %q%s", key, format, msg), Hint: refFormatHint}
 	}
-	failAt := func(pos int, msg string) (RefFormat, *Error) {
-		return fail(fmt.Sprintf(", character %d: %s", utf8.RuneCountInString(format[:pos])+1, msg))
+	parts, p := splitTokens(format, "token", "name", "number")
+	if p != nil {
+		return fail(p.String())
 	}
-	var f RefFormat
-	for pos := 0; pos < len(format); {
-		n := strings.IndexAny(format[pos:], "{}")
-		if n < 0 {
-			n = len(format) - pos
-		}
-		if n > 0 {
-			f = append(f, RefPart{Literal: format[pos : pos+n]})
-			pos += n
-			continue
-		}
-		if format[pos] == '}' {
-			return failAt(pos, `"}" without a matching "{"`)
-		}
-		body := format[pos+1:]
-		end := strings.IndexAny(body, "{}")
-		if end < 0 || body[end] == '{' {
-			return failAt(pos, `"{" is not closed`)
-		}
-		token := body[:end]
-		if token != "name" && token != "number" {
-			return failAt(pos, fmt.Sprintf("unknown token %q: want name or number", token))
-		}
-		f = append(f, RefPart{Token: token})
-		pos += 1 + end + 1
-	}
+	f := RefFormat(parts)
 	if !f.has("number") {
 		return fail(" has no {number} token")
 	}

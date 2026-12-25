@@ -114,13 +114,13 @@ A line consisting only of `{name args}` is a directive. `name` is a letter follo
 
 | Directive | Meaning |
 |---|---|
-| `{pagebreak}` | start a new page (`{pagebreak odd}` reserved, future) |
+| `{pagebreak}` | start a new page, always, also when the current page is empty (`{pagebreak odd}` reserved, future) |
 | `{continue}` | the ordered list directly after it continues numbering (doc 05) |
 | `{toc}` `{lof}` `{lot}` | table of contents, lists of figures, tables |
 | `{bibliography}` | place bibliography |
 | `{index}` | place alphabetical index; terms marked inline as `[term]{.idx}` |
 | `{appendix}` | following level-1 headings are appendices; at most once per document |
-| `{pages format=roman start=1}` | start a new page and restart page numbering; both arguments are required, in any order. `format`: `arabic` or `roman`; `start`: a whole number, 1 or more; `start=007` is accepted and stays in the IR as written; a value above 9223372036854775807 (64-bit signed integer) is invalid |
+| `{pages format=roman start=1}` | restart page numbering on a new page; an empty current page is used, without a break (doc 06 INV-PAGE-3). Both arguments are required, in any order. `format`: `arabic` or `roman` (upper-case: I, II); `start`: a whole number from 1 to 9999, digits only; `start=007` is accepted and stays in the IR as written |
 | `{layout name}` | switch to a named page layout (doc 06, Page layouts); starts a new page; exactly one name. `{layout default}` returns to the document's own layout |
 | `{colbreak}` | column break; only inside `.columns` or where the active page layout has more than one column, and never inside a `keep_together` block |
 
@@ -166,7 +166,7 @@ Checked by `resolve.Check` (D-49), also in nested divs. All errors are reported 
 
 - The class is a style in the merged styles (base, template, project), which always include `titlepage` and `abstract`, or `columns`, the only built-in class that is not a style.
 - `.columns` always means the multi-column div. A user style named `columns` loads without an error and can be a `based_on` parent, but `.columns` does not apply it and still requires `n`.
-- `.columns` requires the key `n`, the number of columns: a whole number, 2 or more, written with digits only, as for `start` of `{pages}`. A value above 9223372036854775807 (64-bit signed integer) is an invalid `n`, and the hint says that the number is too large. No other class uses a key.
+- `.columns` requires the key `n`, the number of columns: a whole number, 2 or more, written with digits only. A value above 9223372036854775807 (64-bit signed integer) is an invalid `n`, and the hint says that the number is too large. No other class uses a key.
 - `E-SRC-DIV-CLASS`, at most one per div: no class, more than one class (also the same class repeated), or an unknown class. A div with this error has no style, also when one of its classes names one.
 - `E-SRC-DIV-KEY`, one per wrong key name: a repeated key, a key the class does not use (`{.abstract n=2}`), an invalid `n`, or a missing `n` on `.columns`. A repeated key is reported once and its values are not checked.
 - When the class is in error, only repeated keys are checked, because the class decides which keys are allowed.

@@ -130,13 +130,16 @@ func TestDirectivePagebreakOddReserved(t *testing.T) {
 }
 
 // Acceptance: `{pages ...}` validates format (arabic or roman) and start (a
-// whole number, 1 or more). Both are required, once each, in any order.
+// whole number from 1 to 9999). Both are required, once each, in any order.
 func TestDirectivePagesArgs(t *testing.T) {
 	valid := []string{
 		"format=roman start=1",
 		"format=arabic start=1",
 		"format=arabic start=12",
 		"start=1 format=roman",
+		"format=roman start=9999",
+		"format=roman start=007",
+		"format=arabic start=0009999",
 	}
 	for _, args := range valid {
 		t.Run("valid "+args, func(t *testing.T) {
@@ -160,6 +163,9 @@ func TestDirectivePagesArgs(t *testing.T) {
 		{"zero start", "format=roman start=0", "start"},
 		{"negative start", "format=roman start=-1", "start"},
 		{"signed start", "format=roman start=+1", "start"},
+		{"start above the limit", "format=roman start=10000", "start"},
+		{"start above the limit, zeros", "format=arabic start=00010000", "start"},
+		{"64-bit limit", "format=roman start=9223372036854775807", "start"},
 		{"overflowing start", "format=roman start=99999999999999999999999999", "start"},
 		{"no arguments", "", ""},
 		{"only format", "format=roman", ""},
@@ -176,6 +182,9 @@ func TestDirectivePagesArgs(t *testing.T) {
 			e := oneError(t, "{"+strings.TrimSpace("pages "+tc.args)+"}\n", 1, 1)
 			if !strings.Contains(e.Message, tc.key) {
 				t.Errorf("message %q does not name %q", e.Message, tc.key)
+			}
+			if want := "use a whole number from 1 to 9999"; tc.key == "start" && !strings.HasPrefix(e.Hint, want) {
+				t.Errorf("hint = %q, want %q", e.Hint, want)
 			}
 		})
 	}

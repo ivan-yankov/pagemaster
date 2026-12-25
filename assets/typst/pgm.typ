@@ -357,6 +357,75 @@
   ))
 }
 
+// Starts a section of page numbers on the current page: start is the number of this
+// page, format the numbering of Typst. The emitter writes the page break before it.
+#let pm-pages(format, start) = [#metadata((format: format, start: start))<pm-pages>]
+
+// The number of the page at location in the format of its section, or that of the
+// last page of the section. It is computed from the physical pages, because an update
+// of counter(page) comes too late for the header of the same page. Needs context.
+#let pm-page-number(location, last: false) = {
+  let sections = (
+    (page: 1, ..resolved.layout.page_numbering),
+    ..query(<pm-pages>).map(it => (page: it.location().page(), ..it.value)),
+  )
+  let place = location.page()
+  let section = sections.filter(s => s.page <= place).last()
+  if last {
+    let next = sections.find(s => s.page > place)
+    let end = if next == none { counter(page).final().first() } else { next.page - 1 }
+    place = calc.max(place, end) // the end is not known in the first layout pass
+  }
+  numbering(section.format, section.start + (place - section.page))
+}
+
+// The text of {chapter}: the first level-1 heading that starts on the page, else the
+// last one before it (doc 06). Typst can put the metadata after a heading on the next
+// page (spike/027-page-sections), so the page is that of the heading. Needs context.
+#let pm-chapter() = {
+  let current = here().page()
+  let start = 1
+  let chapter = none
+  for it in query(heading.where(level: 1).or(<pm-chapter>)) {
+    if it.func() == heading {
+      start = it.location().page()
+    } else if start <= current {
+      chapter = it.value
+      if start == current { break }
+    }
+  }
+  chapter
+}
+
+// A text of the header or footer. A part is literal text or a placeholder; Go has
+// replaced those of the document metadata. Needs context.
+#let pm-running-text(parts) = parts.map(part => {
+  if type(part) == str { part }
+  else if part.token == "page" { pm-page-number(here()) }
+  else if part.token == "pages" { pm-page-number(here(), last: true) }
+  else { pm-chapter() }
+}).join()
+
+// The header or the footer, as config, its part of resolved.layout, says. The
+// columns depend only on which texts are configured (doc 06, Placement).
+#let pm-running(config, edges) = context {
+  let slots = ("left", "center", "right")
+  let used = slots.filter(slot => config.at(slot).len() > 0)
+  if used.len() > 0 and (config.first_page == "same" or here().page() > 1) {
+    let columns = if used.len() == 1 { used } else if "center" in used { slots } else { ("left", "right") }
+    let s = resolved.styles.at(config.style)
+    let cell(slot) = {
+      let text = [#pm-running-text(config.at(slot))]
+      if s.underline { underline(text) } else { text }
+    }
+    pm-styled(config.style, edges, align: "left", block(width: 100%, fill: s.font.background, grid(
+      columns: (1fr,) * columns.len(), column-gutter: 1em,
+      align: columns.map(slot => pm-aligns.at(slot)),
+      ..columns.map(cell),
+    )))
+  }
+}
+
 // The offset of a heading or of its entry in the table of contents.
 #let pm-heading-offset(level) = (level - 1) * resolved.layout.indent_step
 
@@ -368,7 +437,7 @@
 #let pm-toc-tail(entry) = {
   let glue = hide(sym.wj)
   let leader = if resolved.layout.toc.leader == "dots" { repeat(gap: 0.15em)[.] }
-  box(width: 1fr, leader) + glue + box(width: 0.3em) + glue + entry.page()
+  box(width: 1fr, leader) + glue + box(width: 0.3em) + glue + pm-page-number(entry.element.location())
 }
 
 // Draws the table of contents. Needs context.
@@ -391,9 +460,11 @@
   outline(title: none, depth: toc.depth, indent: 0pt)
 }
 
-// Applies the document-wide settings; used as `#show: pm-setup`. Page size and
-// margins are not applied yet (backlog 027).
+// Applies the document-wide settings; used as `#show: pm-setup`.
 #let pm-setup(body) = {
+  // The header ends 30% of the top margin above the text area, and the footer
+  // starts 30% of the bottom margin below it.
+  set page(..resolved.page, margin: resolved.margins, header-ascent: 30%, footer-descent: 30%)
   set text(hyphenate: resolved.text.hyphenation)
   set smartquote(enabled: resolved.text.smart_quotes)
   set text(lang: resolved.language) if resolved.language != none
@@ -409,6 +480,9 @@
   // It runs once per document, not once per block.
   context {
     let edges = pm-all-edges()
+    set page(
+      header: pm-running(resolved.layout.header, edges), footer: pm-running(resolved.layout.footer, edges),
+    )
     show <pm-p>: it => {
       let (style, base, indent, body) = it.value
       pm-draw(style, edges, offset: base, indent: indent, body)
