@@ -1,0 +1,61 @@
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-appendix-start, pm-pages, pm-page-layout
+
+#pm-lof(())
+
+#v(6pt, weak: true)
+
+#pm-lot(())
+
+#v(8pt, weak: true)
+
+#pm-p("body")[Alfa]
+
+#pagebreak()
+
+#set page(..pm-page-layout("wide"))
+
+#pm-p("body")[Bravo]
+
+#colbreak()
+
+#pm-p("body")[Charlie]
+
+#pagebreak()
+
+#set page(..pm-page-layout("default"))
+
+#pm-heading(2)[Delta]
+
+#v(6pt, weak: true)
+
+#pm-p("body", base: 13.2pt)[Echo]
+
+#v(6pt, weak: true)
+
+#columns(3)[
+
+#pm-p("body", base: 13.2pt)[Foxtrot]
+
+#colbreak()
+
+#pm-p("body", base: 13.2pt)[Golf]
+]
+
+#v(6pt, weak: true)
+
+#pm-p("body", base: 13.2pt)[Hotel]
+
+#pagebreak()
+
+#pm-titlepage()[
+
+#pm-p("titlepage")[India]
+]
+
+#pagebreak()
+
+#set page(..pm-page-layout("wide"))
+
+#pm-pages("I", 1)
+
+#pm-p("body", base: 13.2pt)[Juliett]

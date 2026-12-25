@@ -7,6 +7,8 @@
   ),
   names: (
     contents: "",
+    list_of_figures: "",
+    list_of_tables: "",
     heading: "",
     appendix: "",
     equation: "",
@@ -14,17 +16,23 @@
     table: "",
     scheme: "",
   ),
-  page: (
-    width: 595.275591pt,
-    height: 841.889764pt,
-  ),
-  margins: (
-    top: 70.866142pt,
-    bottom: 70.866142pt,
-    left: 85.03937pt,
-    right: 70.866142pt,
-  ),
   layout: (
+    page_layouts: (
+      "default": (
+        page: (
+          width: 595.275591pt,
+          height: 841.889764pt,
+        ),
+        margins: (
+          top: 70.866142pt,
+          bottom: 70.866142pt,
+          left: 85.03937pt,
+          right: 70.866142pt,
+        ),
+        columns: 1,
+      ),
+    ),
+    column_gap: 18pt,
     indent_step: 14.4pt,
     header: (
       left: (),

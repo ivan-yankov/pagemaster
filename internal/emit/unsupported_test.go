@@ -75,11 +75,9 @@ func TestNotEmittedYet(t *testing.T) {
 		name string
 		node ir.Node
 	}{
-		// Task 029. The other divs are emitted since task 028, so the node inside is
-		// reported.
-		{"columns div", &ir.Div{Pos: outer, Attrs: columns, Children: []ir.Node{&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner)}}}}},
-		{"columns div in a div", &ir.Div{Pos: inner, Attrs: ir.Attrs{Classes: []string{"abstract"}}, Children: []ir.Node{
-			&ir.Div{Pos: outer, Attrs: columns, Children: children},
+		// The columns are emitted since task 029, so the node inside is reported.
+		{"unsupported node in columns", &ir.Div{Pos: inner, Attrs: columns, Children: []ir.Node{
+			&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner), unknownNode{outer}}},
 		}}},
 		{"unsupported node in a title page", &ir.Div{Pos: inner, Attrs: ir.Attrs{Classes: []string{"titlepage"}}, Children: []ir.Node{
 			&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner), unknownNode{outer}}},
@@ -109,9 +107,6 @@ func TestNotEmittedYet(t *testing.T) {
 			Header: &ir.TableRow{Pos: inner, Cells: []*ir.TableCell{{Pos: inner, Children: []ir.Node{textNode(inner)}}}},
 			Rows:   []*ir.TableRow{{Pos: inner, Cells: []*ir.TableCell{{Pos: inner, Children: []ir.Node{&ir.Code{Pos: outer, Text: "x"}}}}}},
 		}},
-		// Task 029. {toc} is emitted since task 024.
-		{"directive lof", &ir.Directive{Pos: outer, Name: "lof"}},
-		{"directive lot", &ir.Directive{Pos: outer, Name: "lot"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) { wantUnsupported(t, []ir.Node{tc.node}, outer) })
 	}

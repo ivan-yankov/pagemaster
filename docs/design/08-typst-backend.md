@@ -4,7 +4,7 @@
 
 | File | Content |
 |---|---|
-| `build/resolved.typ` | Typst dictionary generated from `config.Resolved`: styles, numbering patterns, layout, locale strings, and the gaps inside the table of contents (INV-BE-3) |
+| `build/resolved.typ` | Typst dictionary generated from `config.Resolved`: styles, numbering patterns, layout, locale strings, and the gaps inside the table of contents and the lists of figures and tables (INV-BE-3) |
 | `build/body.typ` | document content as calls to library functions |
 | `build/main.typ` | sets the PDF metadata (see Emission rules), imports library, applies page setup, includes `body.typ` |
 | `build/sourcemap.json` | line of `body.typ` -> source file:line |
@@ -33,7 +33,7 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 
 - `pm-p` draws nothing itself: it returns its arguments as labelled metadata (`<pm-p>`). `pm-heading` returns a native heading.
 - `pm-setup` wraps the document in one `context`, placed after `set text(lang:)` because the language can change glyphs. It measures the edges of all families used by styles once per document, not once per block. Show rules inside it, for `<pm-p>` and for `heading` (style `h<level>`), draw each block with its resolved style and the measured edges.
-- The keep flags become `block(sticky: <keep_with_next>, breakable: not <keep_together>)` (INV-PAGE-6, with its exception for figures). They also work across the weak `v` between blocks (INV-BE-3).
+- The keep flags become `block(sticky: <keep_with_next>)` and, for `keep_together`, an unbreakable grid cell inside that block (INV-PAGE-6, with its exception for figures). `block(breakable: false)` is not used for blocks of automatic height: in the last column of a `#columns(..)` that starts below the top of a page, Typst 0.15.1 does not move such a block to the next page. The keep flags also work across the weak `v` between blocks (INV-BE-3).
 - Evidence: `spike/023-block-styles` (`run.sh`, `out/results.txt`). With the flags on, no page break falls between kept blocks or inside a `keep_together` block; with them off, it does. A block carried as metadata sees the surrounding `lang` and size, and `measure()` draws it.
 - That `context` does not restrict page or document settings: `set page` and `set document` take effect inside it, so they can be set in `pm-setup` or later from `body.typ` (checked with Typst 0.15.1, backlog 023).
 
@@ -41,7 +41,7 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 
 - INV-BE-1: All text is escaped so that no source character is interpreted as Typst markup (INV-SRC-5). A property test with random printable strings checks round-trip.
 - INV-BE-2: Each block is emitted with its style name; the library applies the resolved style. Native paragraph/block spacing is set to zero, including the built-in heading and quote spacing (method in doc 04 INV-STY-6). For every font family used by a style (body, every style font, and the code font of `code` and inline code), `pgm.typ` measures, once per family and after `lang` is set, the probe string in the four variants of doc 04 (the built-in probe in `pgm.typ`, never replaced, followed by `text.edge_probe_extra` from `resolved.typ`, whitespace removed; doc 04) with `measure()` at 100pt (`top-edge: "bounds"`, `bottom-edge: "baseline"` for `top`; `top-edge: "baseline"`, `bottom-edge: "bounds"` for `bottom`; divided by 100pt), takes the largest `top` and the largest `bottom`, and sets `set text(top-edge: <top>em, bottom-edge: -<bottom>em)` for text in that family as constant lengths; edges are never shared between families (e.g. `show raw: set text(...)` with the code font's own edges). It emits `line_gap` as `par(leading:)` (doc 04, D-18). Exception: between the rows of a multi-line formula it uses Typst's own row gap of `0.65em`, not `line_gap` (doc 07, Math). Method verified in backlog 040 (`spike/040-measured-edges/pm-edges.typ`, `measure-edges`). Every border (box, table, figure frame) is drawn inside the block's frame, so no stroke spills into a neighbour; method verified in backlog 039: `outset: -stroke/2` on `rect` and `block`, tables padded by half the stroke width (`spike/039-text-edges/out/summary.txt`, `pairs-*-new-inside`).
-- INV-BE-3: Between sibling blocks the emitter inserts exactly one `v(space, weak: true)` with `space = style.Gap(a, b)` (doc 04: the plain sum `A.after + B.before`; nothing else is added at a boundary). First block of a flow: none. The content of a fenced div is a flow of its own (doc 04, Spacing model). All lengths are emitted as absolute `pt` (D-17). Inside `pm-toc` the library inserts the `v`, with lengths from a table in `resolved.typ` that Go computes with `style.Gap` for each pair of `toc_title` and `toc_1..3` (D-45). For its neighbours, `{toc}` starts with `toc_title` and ends with the style of its last entry, or `toc_title` if it has none.
+- INV-BE-3: Between sibling blocks the emitter inserts exactly one `v(space, weak: true)` with `space = style.Gap(a, b)` (doc 04: the plain sum `A.after + B.before`; nothing else is added at a boundary). First block of a flow: none. The content of a fenced div is a flow of its own (doc 04, Spacing model). All lengths are emitted as absolute `pt` (D-17). Inside `pm-toc` the library inserts the `v`, with lengths from a table in `resolved.typ` that Go computes with `style.Gap` for each pair of `toc_title` and `toc_1..3` (D-45). For its neighbours, `{toc}` starts with `toc_title` and ends with the style of its last entry, or `toc_title` if it has none. `{lof}` and `{lot}` use the same table with the entry style `toc_2`. For its neighbours, each starts with `toc_title` and ends with `toc_2`, or `toc_title` if it has no entries.
 - INV-BE-4: Headings use Typst's native heading element with a numbering function built from patterns, so outline and references work natively. Show rules draw number + gap + title with the hanging indent of doc 05 (INV-NUM-7) via measured width. Details confirmed in backlog 002 (`spike/002-numbering/`):
   - Go pre-parses each pattern into data in `resolved.typ` (an array of parts: literal string or token with style); `pgm.typ` builds the numbering functions for headings, equations and figure kinds from that data. Typst calls them in the context of the target, so references and outline show the target's displayed number.
   - Labels are passed to library functions as label values and attached directly after the element inside the function. A label written after the call (`#pm-h1[..] <x>`) fails with `cannot reference sequence`, because the function returns a sequence.
@@ -139,7 +139,7 @@ All errors have exit code 3, the prefix `pgm` and a hint; the hint does not name
 |---|---|
 | sizes, margins, styles, inheritance | page breaking |
 | number patterns and formats | counters, current numbers |
-| spacing gaps | page numbers, TOC page numbers |
+| spacing gaps | page numbers, also in the TOC and the lists of figures and tables |
 | label validation | reference resolution, citations, bibliography |
 | header/footer templates | `{page}`, `{pages}`, `{chapter}` values |
 

@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-appendix-start, pm-pages
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-appendix-start, pm-pages, pm-page-layout
 
 #pm-heading(1)[First point]
 #metadata([First point])<pm-chapter>

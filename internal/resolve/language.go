@@ -24,8 +24,9 @@ func checkLanguage(doc *ir.Document, cfg *config.Resolved, refs []*ir.Ref) confi
 	walkParts(doc, func(n ir.Node, appendix bool) bool {
 		switch n := n.(type) {
 		case *ir.Directive:
-			if n.Name == "toc" {
-				report(n.Pos, "{toc} prints a title")
+			switch n.Name {
+			case "toc", "lof", "lot":
+				report(n.Pos, fmt.Sprintf("{%s} prints a title", n.Name))
 			}
 		case *ir.Heading:
 			if appendix && n.Level == 1 && !n.Attrs.Unnumbered {

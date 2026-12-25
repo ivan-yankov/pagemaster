@@ -58,7 +58,9 @@ type Resolved struct {
 
 // Labels are the locale labels that the emitter prints.
 type Labels struct {
-	Contents string // names.contents, the title of {toc}
+	Contents      string // names.contents, the title of {toc}
+	ListOfFigures string // names.list_of_figures, the title of {lof}
+	ListOfTables  string // names.list_of_tables, the title of {lot}
 	// Kinds are the words of captions, appendix headings and references, with
 	// the keys of Resolved.Refs. The word of heading is names.section.
 	Kinds map[string]string

@@ -1,0 +1,110 @@
+== breaks.typ
+break, set: {"widths":"200 300","marks":[]}
+set, break after text: {"widths":"200 300","marks":[]}
+break, set, break: {"widths":"200 300 300","marks":[]}
+break, set, mark, break: {"widths":"200 300 300","marks":[2]}
+break, set, hidden box, break: {"widths":"200 300 300","marks":[]}
+break, set at the end: {"widths":"200 300","marks":[]}
+break, set, mark at the end: {"widths":"200 300","marks":[2]}
+set at the start: {"widths":"300","marks":[]}
+set, break at the start: {"widths":"300 300","marks":[]}
+break, set at the start: {"widths":"200 300","marks":[]}
+break, mark, set: {"widths":"200 300","marks":[2]}
+mark, set at the start: {"widths":"300","marks":[1]}
+break, set, set: {"widths":"200 200","marks":[]}
+break, set, set, set back: {"widths":"200 200 200","marks":[]}
+break, set to the same: {"widths":"200 200","marks":[]}
+break, break, set: {"widths":"200 200 300","marks":[]}
+break, mark, set, break: {"widths":"200 300 300","marks":[2]}
+columns: colbreak, break: {"widths":"200 200","marks":[]}
+columns: colbreak in the last column, break: {"widths":"200 200","marks":[]}
+== blocks.typ
+block, first column: ["fill 1:50","k1 1:110","k2 1:130","k3 1:150","after 1:150"]
+block, last column: ["fill 1:50","k1 1:110","k2 1:130","k3 1:150","after 1:150"]
+block with a height, last column: ["fill 1:50","k1 2:50","k2 2:70","k3 2:90","after 2:110"]
+grid cell, first column: ["fill 1:50","k1 2:50","k2 2:70","k3 2:90","after 2:110"]
+grid cell, last column: ["fill 1:50","k1 2:50","k2 2:70","k3 2:90","after 2:110"]
+grid cell in a block, last column: ["fill 1:50","k1 2:50","k2 2:70","k3 2:90","after 2:110"]
+grid cell in an unbreakable block, last column: ["fill 1:50","k1 1:110","k2 1:130","k3 1:150","after 1:150"]
+grid cell, not in columns: ["fill 1:50","k1 2:50","k2 2:70","k3 2:90"]
+sticky block around a grid cell: ["fill 1:50","h 1:110","next 1:130","last 2:50"]
+sticky block around a grid cell, no room for the next: ["fill 1:50","h 2:50","next 2:70"]
+the same, not sticky: ["fill 1:50","h 1:120","next 2:50"]
+sticky inside a grid cell only: ["fill 1:50","h 1:120","next 2:50"]
+sticky block around a grid cell, last column: ["fill 1:50","a 1:110","h 2:50","next 2:70","after 2:90"]
+layout() at the top: ["(width: 100pt, height: 100pt)"]
+layout() after text: ["(width: 100pt, height: 100pt)","fill 1:50"]
+layout() in columns after text: ["(width: 48pt, height: 100pt)","fill 1:50"]
+layout() in a block in columns after text: ["(width: 48pt, height: 100pt)","fill 1:50"]
+layout() in the last column after text: ["(width: 48pt, height: 40pt)","fill 1:50"]
+layout() in an unbreakable block in columns after text: ["(width: 48pt, height: 100pt)","fill 1:50"]
+layout() in a grid cell in columns after text: ["(width: 48pt, height: 0pt)","fill 1:50"]
+layout() in a block on a page with columns after text: ["(width: 48pt, height: 100pt)","fill 1:50"]
+page.margin, all equal: ["0% + 50pt"]
+page.margin, not equal: ["( top: 0% + 40pt, bottom: 0% + 60pt, left: 0% + 50pt, right: 0% + 50pt, )"]
+state in measure(): ["0pt"]
+show rule in measure(): ["30pt"]
+== tags.typ
+-- with a grid
+Document
+  H1 "Contents" (block)
+    Div
+      Div
+        Span (inline):
+          "Contents"
+  TOC
+    TOCI
+      Reference (inline):
+        Link (inline)
+          Lbl (block)
+            "1."
+          "Alfa "
+          " "
+  H1 "Alfa" (block)
+    Div
+      Div
+        Span (inline):
+          "Alfa"
+  Div
+    Div
+      Span (inline):
+        "See "
+      Link (inline):
+        "Section 1"
+      Span (inline):
+        " and "
+      Link (inline):
+        "Figure 1"
+      Span (inline):
+        "."
+  Div
+    Div
+      P (block)
+        "Bravo"
+-- without a grid
+Document
+  H1 "Contents" (block)
+    "Contents"
+  TOC
+    TOCI
+      Reference (inline):
+        Link (inline)
+          Lbl (block)
+            "1."
+          "Alfa "
+          " "
+  H1 "Alfa" (block)
+    "Alfa"
+  Span (inline):
+    "See "
+  Link (inline):
+    "Section 1"
+  Span (inline):
+    " and "
+  Link (inline):
+    "Figure 1"
+  Span (inline):
+    "."
+  Div:
+    P (block)
+      "Bravo"

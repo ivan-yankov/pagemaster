@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"fmt"
 	"path"
 	"strconv"
 	"strings"
@@ -103,6 +104,47 @@ func (b *bodyWriter) captionArg(c *ir.Caption) string {
 		return ""
 	}
 	return ", caption: [" + text + "]"
+}
+
+// listing returns the code of {lof} or {lot}, and the style of its last block (INV-BE-3).
+// name is lof or lot. The code has the caption of every numbered figure or table, in
+// document order, or none for one without a caption. They are written without footnotes, because a copy of
+// a footnote takes a number (D-22).
+func (b *bodyWriter) listing(doc *ir.Document, name string) (code, last string) {
+	kind := map[string]string{"lof": "figure", "lot": "table"}[name]
+	// An error in a caption is reported at the element.
+	copier := bodyWriter{cfg: b.cfg, skipFootnotes: true}
+	last = tocTitleStyle
+	var captions []string
+	add := func(a ir.Attrs, c *ir.Caption) {
+		if a.Unnumbered {
+			return
+		}
+		last = listEntryStyle
+		text := ""
+		if c != nil {
+			text = copier.text(c.Children)
+		}
+		if text == "" {
+			captions = append(captions, "none")
+		} else {
+			captions = append(captions, "["+text+"]")
+		}
+	}
+	ir.Walk(doc, func(n ir.Node) bool {
+		switch n := n.(type) {
+		case *ir.Figure:
+			if n.Kind() == kind {
+				add(n.Attrs, n.Caption)
+			}
+		case *ir.Table:
+			if kind == "table" {
+				add(n.Attrs, n.Caption)
+			}
+		}
+		return true
+	})
+	return fmt.Sprintf("#pm-%s(%s)", name, array(captions)), last
 }
 
 // numberArgs returns the arguments for the number and the label of an element.

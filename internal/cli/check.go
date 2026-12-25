@@ -203,8 +203,17 @@ func loadLabels(p *project.Project) (labels config.Labels, err error) {
 	if err != nil {
 		return labels, err
 	}
-	if labels.Contents, err = locale.Label("names.contents"); err != nil {
-		return labels, err
+	for _, l := range []struct {
+		label *string
+		key   string
+	}{
+		{&labels.Contents, "names.contents"},
+		{&labels.ListOfFigures, "names.list_of_figures"},
+		{&labels.ListOfTables, "names.list_of_tables"},
+	} {
+		if *l.label, err = locale.Label(l.key); err != nil {
+			return labels, err
+		}
 	}
 	labels.Kinds = map[string]string{}
 	for _, l := range []struct{ kind, key string }{

@@ -21,3 +21,4 @@ Everything below is deliberately NOT in v1. The architecture must not block any 
 | FW-15 | Plugin mechanism for custom blocks/directives | directive and div registries are tables in code |
 | FW-16 | Extend the text-edge probe automatically from the characters of the document | config `text.edge_probe_extra` (appended to the built-in probe); users add characters by hand in v1 (doc 04) |
 | FW-17 | Hyperlinks and autolinks in PDF | link and autolink parsing is disabled in v1; their source stays literal text (doc 03, D-29) |
+| FW-18 | Figures, tables and equations that span all columns | only as floats at the top or bottom (doc 06 INV-PAGE-7, backlog 004) |

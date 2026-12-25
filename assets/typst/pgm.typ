@@ -96,6 +96,17 @@
   body
 }
 
+// Keeps body on one page. A block with breakable: false would not do: Typst does not move
+// it out of the last column of a columns() that starts below the top of a page
+// (spike/029-layouts).
+#let pm-unbreakable(body) = grid(columns: 1fr, grid.cell(breakable: false, body))
+
+// The distance from the edge of a block of the named style to its content.
+#let pm-frame-inset(style) = {
+  let s = resolved.styles.at(style)
+  if s.kind == "box" { s.border.width + s.padding } else { 0pt }
+}
+
 // A block with the background, border, padding and keep flags of the named style,
 // from start to the right edge of the area. The body is moved by indent inside it.
 // breakable replaces the rule of the style. Typst centres a line on the edge of the
@@ -104,14 +115,16 @@
 #let pm-frame(style, start: 0pt, indent: 0pt, height: auto, breakable: auto, body) = {
   let s = resolved.styles.at(style)
   let (line, padding) = if s.kind == "box" { (s.border.width, s.padding) } else { (0pt, 0pt) }
-  block(
+  let keep = if breakable == auto { s.keep_together } else { not breakable }
+  let frame = block.with(
     width: 100%, height: height, above: 0pt, below: 0pt, fill: s.font.background,
     stroke: if line > 0pt { line + black }, // a line of 0pt would be a hairline
     inset: (left: start + line + padding + indent, rest: line + padding),
     outset: (left: -start - line / 2, rest: -line / 2),
-    sticky: s.keep_with_next, breakable: if breakable == auto { not s.keep_together } else { breakable },
-    body,
   )
+  if keep and height == auto {
+    block(width: 100%, above: 0pt, below: 0pt, sticky: s.keep_with_next, pm-unbreakable(frame(body)))
+  } else { frame(sticky: s.keep_with_next, breakable: not keep, body) }
 }
 
 // A block of the named style with its body at offset. The frame of a box starts there
@@ -192,13 +205,13 @@
 #let pm-appendix = state("pm-appendix", false)
 
 // Formats a pattern of resolved.typ. A part is literal text or a token: h1 to
-// h6 is a counter of headings, n is own, the counter of the element itself. In an
-// appendix h1 has the number style of the appendix pattern (doc 05, INV-NUM-3).
-// Needs the context of the element.
-#let pm-format(pattern, headings, own) = pattern.map(part => {
+// h6 is a counter of headings, n is own, the counter of the element itself. appendix
+// tells whether the element is in the appendix: h1 then has the number style of the
+// appendix pattern (doc 05, INV-NUM-3).
+#let pm-format(pattern, headings, own, appendix) = pattern.map(part => {
   if type(part) == str { return part }
   if part.token == "n" { return numbering(part.style, own) }
-  let style = if part.token == "h1" and pm-appendix.get() {
+  let style = if part.token == "h1" and appendix {
     resolved.numbering.appendix.pattern.find(p => type(p) != str and p.token == "n").style
   } else { part.style }
   numbering(style, headings.at(int(part.token.slice(1)) - 1, default: 0))
@@ -211,13 +224,13 @@
   let pattern = if counts.len() == 1 and pm-appendix.get() { resolved.numbering.appendix.pattern } else {
     resolved.numbering.heading.levels.at(counts.len() - 1)
   }
-  pm-format(pattern, counts, counts.last())
+  pm-format(pattern, counts, counts.last(), pm-appendix.get())
 }
 
 // The numbering function of the elements of a kind: equation, figure, table or
 // scheme.
 #let pm-element-number(kind) = (..counts) => pm-format(
-  resolved.numbering.at(kind).pattern, counter(heading).get(), counts.pos().last(),
+  resolved.numbering.at(kind).pattern, counter(heading).get(), counts.pos().last(), pm-appendix.get(),
 )
 
 // Resets the counters of the kinds with reset_on: h1. Typst does not do it at a
@@ -306,33 +319,6 @@
   pm-draw(style, edges, offset: base, indent: indent, framed: framed, body)
 }
 
-// The blocks of a div. Its frame and keep flags are those of its paragraphs too, so
-// they are not applied again (doc 04, Spacing model).
-#let pm-div-body(edges, body) = {
-  show <pm-p>: it => pm-draw-p(it, edges, framed: false)
-  body
-}
-
-// Draws a title page on an empty page: a box as high as the page body, with the content
-// placed by valign. Content that does not fit continues on the next pages. The marks
-// tell on which pages the title page is.
-#let pm-draw-titlepage(edges, body) = layout(area => {
-  let mark = [#metadata(none)<pm-titlepage-mark>]
-  let frame(height, body) = pm-frame("titlepage", height: height, body)
-  let body = pm-div-body(edges, body)
-  // measure() needs the height of the page, because an image is as high as the area
-  // allows, but it returns at most that height. So the free height below the content is
-  // carried out as a width (spike/028-titlepage).
-  let free = measure(height: area.height, {
-    block(width: area.width, frame(auto, body))
-    block(height: 1fr, layout(rest => block(width: area.width + rest.height)))
-  }).width - area.width
-  let content = mark + body + mark
-  if free > 0pt {
-    frame(100%, std.align(pm-valigns.at(resolved.styles.titlepage.valign), content))
-  } else { frame(auto, content) }
-})
-
 // Draws the caption of a native figure: word, number, separator and text, or only
 // the text without a number (doc 05, Captions). Needs the context of the figure.
 // breakable is that of pm-block.
@@ -376,26 +362,37 @@
   (width: width, height: width * (natural.height / natural.width))
 }
 
+// The height of the text area of the page. The area of layout() would not do: in
+// the last column of a columns() it is only what is left on the page (spike/029-layouts). Needs context.
+#let pm-page-body-height() = {
+  let margin = page.margin // one value when all sides are equal
+  let (top, bottom) = if type(margin) == dictionary { (margin.top, margin.bottom) } else { (margin, margin) }
+  page.height - top.length - bottom.length
+}
+
 // Draws the content of a figure or scheme: the image, then the caption. An image
 // that is too high for one page with its caption is reduced. A caption that is too
 // long for one page breaks, and the figure with it, whatever the styles say; the
-// image then has the size it has alone on a page (doc 03, Figures).
-#let pm-figure-content(width, edges) = it => layout(area => {
+// image then has the size it has alone on a page (doc 03, Figures). inset is the
+// distance from the edges of the text area to the figure, in the boxes around it.
+#let pm-figure-content(width, inset, edges) = it => layout(area => {
+  let height = pm-page-body-height() - 2 * inset
   let caption(breakable: auto) = {
     let caption = pm-draw-caption(it, edges, breakable: breakable)
     if caption != none { v(resolved.styles.caption.spacing.before_other) + caption }
   }
-  let rest = area.height - measure(width: area.width, caption()).height
+  let rest = height - measure(width: area.width, caption()).height
   let fits = rest > 0pt
   let size = pm-image-size(it.body, width, area.width)
-  let factor = calc.min(1, (if fits { rest } else { area.height }) / size.height)
-  block(breakable: not (fits and resolved.styles.figure.keep_together), {
+  let factor = calc.min(1, (if fits { rest } else { height }) / size.height)
+  let content = {
     block(breakable: false, width: size.width * factor, height: size.height * factor, {
       set image(width: 100%, height: 100%) // without it a small image is not enlarged
       it.body
     })
     caption(breakable: if fits { auto } else { true })
-  })
+  }
+  if fits and resolved.styles.figure.keep_together { pm-unbreakable(content) } else { content }
 })
 
 // Draws the grid of a table. The look is fixed (doc 05, Captions). Typst centres a
@@ -416,6 +413,54 @@
     ..rows.map(cells => row("table_cell", cells)).flatten(),
   ))
 }
+
+// Draws a figure or scheme from the metadata of pm-figure. inset is that of
+// pm-container.
+#let pm-draw-figure(it, edges, inset) = {
+  let (kind, width, numbered, label, base, markers, caption, body) = it.value
+  let inset = inset + pm-frame-inset("figure")
+  // The content decides about page breaks, because it knows the page height.
+  pm-draw-element("figure", edges, base, markers, breakable: true, pm-native-figure(
+    kind, "figure", numbered, label, caption, pm-figure-content(width, inset, edges), body,
+  ))
+}
+
+// Draws the blocks in body whose look depends on the div around them. style is that of
+// the div, or none for the document. Its frame and keep flags are those of its paragraphs
+// too, so they are not applied again (doc 04, Spacing model). inset is the distance from
+// the edges of the text area to the div; it is handed down in show rules, because
+// measure() does not see the updates of a state (spike/029-layouts).
+#let pm-container(style: none, inset: 0pt, edges, body) = {
+  let inset = if style == none { inset } else { inset + pm-frame-inset(style) }
+  show <pm-p>: it => pm-draw-p(it, edges, framed: style == none)
+  show <pm-figure>: it => pm-draw-figure(it, edges, inset)
+  show <pm-box>: it => {
+    let (style, base, markers, body) = it.value
+    pm-at-offset(edges, base, markers, offset => pm-frame(
+      style, start: offset, pm-container(style: style, inset: inset, edges, body),
+    ))
+  }
+  body
+}
+
+// Draws a title page on an empty page: a box as high as the page body, with the content
+// placed by valign. Content that does not fit continues on the next pages. The marks
+// tell on which pages the title page is.
+#let pm-draw-titlepage(edges, body) = layout(area => {
+  let mark = [#metadata(none)<pm-titlepage-mark>]
+  let frame(height, body) = pm-frame("titlepage", height: height, body)
+  let body = pm-container(style: "titlepage", edges, body)
+  // measure() returns at most the height that it gets. So the free height below the
+  // content is carried out as a width (spike/028-titlepage).
+  let free = measure(height: area.height, {
+    block(width: area.width, frame(auto, body))
+    block(height: 1fr, layout(rest => block(width: area.width + rest.height)))
+  }).width - area.width
+  let content = mark + body + mark
+  if free > 0pt {
+    frame(100%, std.align(pm-valigns.at(resolved.styles.titlepage.valign), content))
+  } else { frame(auto, content) }
+})
 
 // The number of pages from first to last, inclusive, that are title pages. Needs context.
 #let pm-title-pages(first, last) = query(<pm-titlepage-mark>).map(it => it.location().page()).chunks(2).map(
@@ -503,9 +548,15 @@
 // rule in pm-setup draws it.
 #let pm-toc() = [#metadata(none)<pm-toc>]
 
-// The end of an entry: the leader and the page number, if the page has one.
-#let pm-toc-tail(entry) = {
-  let target = entry.element.location()
+// The lists of figures and of tables. captions has the caption of every numbered figure or
+// table, or none, in document order and without footnotes. The show rule in pm-setup draws
+// them.
+#let pm-lof(captions) = [#metadata(("figure", captions))<pm-list>]
+#let pm-lot(captions) = [#metadata(("table", captions))<pm-list>]
+
+// The end of an entry for the element at target: the leader and the page number, if the
+// page has one.
+#let pm-toc-tail(target) = {
   let glue = hide(sym.wj)
   let leader = if resolved.layout.toc.leader == "dots" { repeat(gap: 0.15em)[.] }
   box(width: 1fr, leader) + glue + box(width: 0.3em) + glue
@@ -525,18 +576,44 @@
     pm-draw(
       style, edges, offset: pm-heading-offset(it.level),
       number: pm-heading-prefix(it.element, it.prefix(), pm-appendix.at(place)),
-      tail: pm-toc-tail(it), dest: place, it.body(),
+      tail: pm-toc-tail(place), dest: place, it.body(),
     )
   }
   pm-draw("toc_title", edges, resolved.names.contents)
   outline(title: none, depth: toc.depth, indent: 0pt)
 }
 
+// Draws the list of figures or tables. The number of an element is that at its place, not
+// at the list. Needs context.
+#let pm-draw-list(kind, captions, edges) = {
+  let gaps = resolved.layout.toc.gaps
+  let elements = query(figure.where(kind: kind)).filter(it => it.numbering != none)
+  pm-draw("toc_title", edges, resolved.names.at("list_of_" + kind + "s"))
+  for (i, (element, caption)) in elements.zip(captions).enumerate() {
+    let place = element.location()
+    let number = pm-format(
+      resolved.numbering.at(kind).pattern, counter(heading).at(place),
+      counter(figure.where(kind: kind)).at(place).last(), pm-appendix.at(place),
+    )
+    v(gaps.at(if i == 0 { "toc_title" } else { "toc_2" }).toc_2, weak: true)
+    pm-draw(
+      "toc_2", edges, number: resolved.names.at(kind) + " " + number, tail: pm-toc-tail(place), dest: place, caption,
+    )
+  }
+}
+
+// The arguments of `set page` for the named page layout; "default" is the document's own.
+#let pm-page-layout(name) = {
+  let layout = resolved.layout.page_layouts.at(name)
+  (..layout.page, margin: layout.margins, columns: layout.columns)
+}
+
 // Applies the document-wide settings; used as `#show: pm-setup`.
 #let pm-setup(body) = {
   // The header ends 30% of the top margin above the text area, and the footer
   // starts 30% of the bottom margin below it.
-  set page(..resolved.page, margin: resolved.margins, header-ascent: 30%, footer-descent: 30%)
+  set page(..pm-page-layout("default"), header-ascent: 30%, footer-descent: 30%)
+  set columns(gutter: resolved.layout.column_gap) // also for the columns of a page
   set text(hyphenate: resolved.text.hyphenation)
   set smartquote(enabled: resolved.text.smart_quotes)
   set text(lang: resolved.language) if resolved.language != none
@@ -555,11 +632,6 @@
     set page(
       header: pm-running(resolved.layout.header, edges), footer: pm-running(resolved.layout.footer, edges),
     )
-    show <pm-p>: it => pm-draw-p(it, edges)
-    show <pm-box>: it => {
-      let (style, base, markers, body) = it.value
-      pm-at-offset(edges, base, markers, offset => pm-frame(style, start: offset, pm-div-body(edges, body)))
-    }
     show <pm-titlepage>: it => pm-draw-titlepage(edges, it.value)
     show <pm-item>: it => {
       let (marker, markers, offset, body) = it.value
@@ -587,13 +659,6 @@
         [#body#label]
       })
     }
-    show <pm-figure>: it => {
-      let (kind, width, numbered, label, base, markers, caption, body) = it.value
-      // The content decides about page breaks, because it knows the page height.
-      pm-draw-element("figure", edges, base, markers, breakable: true, pm-native-figure(
-        kind, "figure", numbered, label, caption, pm-figure-content(width, edges), body,
-      ))
-    }
     show <pm-table>: it => {
       let (aligns, header, rows, numbered, label, base, markers, caption) = it.value
       pm-draw-element("table", edges, base, markers, pm-native-figure(
@@ -602,6 +667,10 @@
       ))
     }
     show <pm-toc>: pm-draw-toc(edges)
-    body
+    show <pm-list>: it => {
+      let (kind, captions) = it.value
+      pm-draw-list(kind, captions, edges)
+    }
+    pm-container(edges, body)
   }
 }

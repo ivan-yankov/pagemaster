@@ -169,7 +169,7 @@ func TestIntegrationPageSizeAndMargins(t *testing.T) {
 
 // Page size and margins come only from the active layout: {pagebreak} and {pages}
 // keep them, and an entry of page_layouts that is not selected has no effect.
-// {layout name} itself is task 029.
+// {layout name} itself is in TestINV_PAGE_1_Layouts.
 func TestINV_PAGE_1(t *testing.T) {
 	const layout = "page: { width: 400pt, height: 300pt }\nmargins: { top: 50pt, bottom: 60pt, left: 70pt, right: 80pt }\n"
 	const src = "alfa\n\n{pagebreak}\n\nbravo\n\n{pages format=roman start=3}\n\ncharlie\n\n{pages format=arabic start=1}\n\ndelta\n"

@@ -30,8 +30,12 @@ const paragraphStyle = "body"
 // line. Later paragraphs of the item are plain paragraphs.
 const itemStyle = "list_item"
 
-// tocTitleStyle is the style of the title of {toc} (doc 06).
-const tocTitleStyle = "toc_title"
+// The styles of the title of {toc}, {lof} and {lot}, and of the entries of {lof} and
+// {lot} (doc 06).
+const (
+	tocTitleStyle  = "toc_title"
+	listEntryStyle = "toc_2"
+)
 
 func headingStyle(level int) string  { return fmt.Sprintf("h%d", level) }
 func tocEntryStyle(level int) string { return fmt.Sprintf("toc_%d", level) }
@@ -80,7 +84,7 @@ func metadata(p *config.PGM) string {
 // emitted give config.Errors in document order and no output (INV-BE-8). res is
 // the result of resolve.Check for doc; the list numbers come from it.
 func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output, error) {
-	b := bodyWriter{cfg: cfg, listStart: res.ListStart}
+	b := bodyWriter{cfg: cfg, listStart: res.ListStart, columns: *cfg.Layout.Layout.Columns}
 	b.document(doc)
 	if len(b.errs) > 0 {
 		return nil, b.errs
@@ -110,11 +114,16 @@ type bodyWriter struct {
 	cfg       *config.Resolved
 	listStart map[*ir.List]int
 	container      // the innermost open one
+	pageUsed  bool // the current page is not empty
 	pageEnded bool // after a title page: what follows starts on a new page
-	out       strings.Builder
-	line      int // number of complete lines in out
-	sourceMap SourceMap
-	errs      config.Errors
+	columns   int  // number of columns of the active page layout
+	oneColumn bool // the current page has one column, for a title page
+	// skipFootnotes leaves out footnotes, for a copy of text.
+	skipFootnotes bool
+	out           strings.Builder
+	line          int // number of complete lines in out
+	sourceMap     SourceMap
+	errs          config.Errors
 }
 
 // container is the state of the document or of a fenced div: each is a flow and an
@@ -124,7 +133,8 @@ type container struct {
 	base       config.Length // offset of the current scope
 	listBase   config.Length // base where the outermost open list starts
 	listDepth  int           // number of open lists
-	prev       string        // style of the last block, "" at the start of the flow
+	prev       string        // style of the block that the next one gets a gap to, "" for none
+	last       string        // style of the last block
 }
 
 func newContainer(paragraphs string) container {
@@ -133,7 +143,7 @@ func newContainer(paragraphs string) container {
 
 func (b *bodyWriter) document(doc *ir.Document) {
 	b.container = newContainer(paragraphStyle)
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-appendix-start, pm-pages\n")
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-appendix-start, pm-pages, pm-page-layout\n")
 	b.blocks(doc, doc.Children, "")
 }
 
@@ -164,6 +174,9 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 			switch n.Name {
 			case "toc":
 				b.flowBlock(tocTitleStyle, b.lastTOCStyle(doc), n.Pos, "#pm-toc()")
+			case "lof", "lot":
+				code, last := b.listing(doc, n.Name)
+				b.flowBlock(tocTitleStyle, last, n.Pos, code)
 			case "appendix":
 				// Not a block: it prints nothing and has no gap.
 				b.write("\n#pm-appendix-start()\n")
@@ -171,6 +184,10 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 				b.pageBreak()
 			case "pages":
 				b.pages(n)
+			case "layout":
+				b.layout(n)
+			case "colbreak":
+				b.columnBreak()
 			case "continue":
 				// Prints nothing: resolve.Check has applied it to the list numbers.
 			default:
@@ -187,12 +204,17 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 func (b *bodyWriter) pageBreak() {
 	b.write("\n#pagebreak()\n")
 	b.prev = ""
+	b.pageUsed = false
 	b.pageEnded = false
+	if b.oneColumn {
+		b.write(fmt.Sprintf("#set page(columns: %d)\n", b.columns))
+		b.oneColumn = false
+	}
 }
 
 // freshPage starts a new page unless the current one is empty.
 func (b *bodyWriter) freshPage() {
-	if b.prev != "" || b.pageEnded {
+	if b.pageUsed {
 		b.pageBreak()
 	}
 }
@@ -217,6 +239,30 @@ func (b *bodyWriter) pages(n *ir.Directive) {
 		panic("emit: page number " + strconv.Quote(start) + " was not checked")
 	}
 	b.write(fmt.Sprintf("\n#pm-pages(%s, %d)\n", pageFormat(format), number))
+}
+
+// layout makes a page layout the active one, on a new page unless the current one is
+// empty. The page break comes before `set page`: in the other order Typst makes one
+// break of the two (spike/029-layouts).
+func (b *bodyWriter) layout(n *ir.Directive) {
+	b.freshPage()
+	name, own := n.Args[0], b.cfg.Layout.Layout
+	b.columns = *own.Columns
+	if name != config.DefaultPageLayout {
+		b.columns = *own.PageLayouts[name].Columns
+	}
+	b.write("\n#set page(..pm-page-layout(" + quote(name) + "))\n")
+}
+
+// columnBreak goes to the next column. There is no gap before the next block, but the
+// page is not empty.
+func (b *bodyWriter) columnBreak() {
+	if b.pageEnded {
+		b.pageBreak()
+	}
+	b.write("\n#colbreak()\n")
+	b.prev = ""
+	b.pageUsed = true
 }
 
 // place returns the argument for the offset of a block in the current scope. It
@@ -383,6 +429,10 @@ func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
 		case *ir.Ref:
 			kind, _, _ := strings.Cut(n.Label, ":")
 			w.call(fmt.Sprintf("pm-ref(%s, %s)", quote(config.RefKind(kind)), typstLabel(n.Label)))
+		case *ir.Footnote:
+			if !b.skipFootnotes {
+				b.unsupported(n)
+			}
 		default:
 			b.unsupported(n)
 		}
@@ -400,13 +450,16 @@ func (b *bodyWriter) block(name string, pos ir.Pos, code string) {
 // (INV-BE-3).
 func (b *bodyWriter) flowBlock(first, last string, pos ir.Pos, code string) {
 	b.boundary(first)
-	b.prev = last
+	b.ended(last)
 	b.write("\n")
 	b.mapped(pos, code)
 }
 
+// ended records that a block of the named style is the last one of its flow.
+func (b *bodyWriter) ended(name string) { b.prev, b.last = name, name }
+
 // boundary writes what stands between the last block and one of the named style: the
-// gap, or the page break after a title page.
+// gap, or the page break after a title page. The page is not empty afterwards.
 func (b *bodyWriter) boundary(next string) {
 	if b.pageEnded {
 		b.pageBreak()
@@ -415,6 +468,7 @@ func (b *bodyWriter) boundary(next string) {
 		gap := style.Gap(b.named(b.prev), b.named(next))
 		b.write(fmt.Sprintf("\n#v(%s, weak: true)\n", length(gap)))
 	}
+	b.pageUsed = true
 }
 
 // mapped writes lines of code and maps them to pos.

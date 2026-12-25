@@ -31,6 +31,8 @@ func resolvedTyp(cfg *config.Resolved) string {
 	})
 	w.dict("names", func() {
 		w.raw("contents", quote(cfg.Labels.Contents))
+		w.raw("list_of_figures", quote(cfg.Labels.ListOfFigures))
+		w.raw("list_of_tables", quote(cfg.Labels.ListOfTables))
 		for _, kind := range refKinds {
 			w.raw(kind, quote(cfg.Labels.Kinds[kind]))
 		}
@@ -42,18 +44,22 @@ func resolvedTyp(cfg *config.Resolved) string {
 		}
 	})
 	w.dict("styles", func() {
-		names := make([]string, 0, len(cfg.Styles))
-		for name := range cfg.Styles {
-			names = append(names, name)
-		}
-		sort.Strings(names)
-		for _, name := range names {
+		for _, name := range sortedKeys(cfg.Styles) {
 			w.dict(quote(name), func() { w.style(cfg.Styles[name]) })
 		}
 	})
 
 	w.b.WriteString(")\n")
 	return w.b.String()
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 // refKinds are the keys of `refs` and of the locale words (doc 05).
@@ -74,17 +80,9 @@ func textParts(text []config.TextPart) string {
 
 func (w *dictWriter) layout(cfg *config.Resolved) {
 	l := cfg.Layout
-	w.dict("page", func() {
-		field(w, "width", l.Page.Width, length)
-		field(w, "height", l.Page.Height, length)
-	})
-	w.dict("margins", func() {
-		field(w, "top", l.Margins.Top, length)
-		field(w, "bottom", l.Margins.Bottom, length)
-		field(w, "left", l.Margins.Left, length)
-		field(w, "right", l.Margins.Right, length)
-	})
 	w.dict("layout", func() {
+		w.dict("page_layouts", func() { w.pageLayouts(l) })
+		w.raw("column_gap", length(columnGap(cfg)))
 		field(w, "indent_step", l.Layout.IndentStep, length)
 		w.running("header", cfg.Header, l.Layout.Header, cfg.PGM)
 		w.running("footer", cfg.Footer, l.Layout.Footer, cfg.PGM)
@@ -125,6 +123,37 @@ func (w *dictWriter) layout(cfg *config.Resolved) {
 			field(w, "marker_min_width", l.Numbering.List.MarkerMinWidth, length)
 		})
 	})
+}
+
+// pageLayouts writes the document's own page layout under its reserved name, then the
+// entries of page_layouts by name.
+func (w *dictWriter) pageLayouts(l *config.Layout) {
+	write := func(name string, p *config.PageLayout) {
+		w.dict(quote(name), func() {
+			w.dict("page", func() {
+				field(w, "width", p.Page.Width, length)
+				field(w, "height", p.Page.Height, length)
+			})
+			w.dict("margins", func() {
+				field(w, "top", p.Margins.Top, length)
+				field(w, "bottom", p.Margins.Bottom, length)
+				field(w, "left", p.Margins.Left, length)
+				field(w, "right", p.Margins.Right, length)
+			})
+			field(w, "columns", p.Columns, strconv.Itoa)
+		})
+	}
+	write(config.DefaultPageLayout, &config.PageLayout{Columns: l.Layout.Columns, Page: l.Page, Margins: l.Margins})
+	for _, name := range sortedKeys(l.Layout.PageLayouts) {
+		write(name, l.Layout.PageLayouts[name])
+	}
+}
+
+// columnGap returns the gap between columns: 1.5em of the body font (INV-PAGE-7).
+func columnGap(cfg *config.Resolved) config.Length {
+	gap := *cfg.Styles[paragraphStyle].Font.Size
+	gap.Value *= 1.5
+	return gap
 }
 
 // running writes the header or the footer. An empty array is a text that is not

@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-appendix-start, pm-pages
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-appendix-start, pm-pages, pm-page-layout
 
 #pm-p("body")[See #pm-ref("equation", <pm-eq-one>);, #pm-ref("equation", <pm-eq-four>);, #pm-ref("equation", <pm-eq-seven>); and #pm-ref("equation", <pm-eq-nine>);\.]
 
