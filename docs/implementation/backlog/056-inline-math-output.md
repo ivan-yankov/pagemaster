@@ -74,7 +74,6 @@ Rules that need no change, unless step 1 contradicts them: doc 03, Math capture 
 - Any change to `docs/design/` (`doc-keeper` does it before the tests and the code)
 - Unclosed raw text in math (task 055), and any other check of math syntax
 - Containers and elements that are not printed yet: fenced divs (task 028), footnotes (task 031), block quotes (no task). Inline math in them works when they are printed, because they use the same inline writer; their tasks test it
-- Headings with formulas in headers and footers (task 027), and captions in lists of figures and tables (task 029)
 - Config keys for the math font or for the look of inline math
 - A LaTeX converter (FW-06)
 - User documentation (task 037) and the examples (task 035)
@@ -99,6 +98,8 @@ Source map:
 Integration (skipped without Typst):
 
 - [ ] One document with inline math in every place of the golden test and `{toc}` builds to a PDF. When a text-extraction tool is available, each formula is on the line of its text, and the TOC entry shows the formula of the heading
+- [ ] `{chapter}` in a header, for a level-1 heading with a formula, prints the formula as in the heading (doc 06, Placeholders)
+- [ ] The entries of `{lof}` and `{lot}` for captions with a formula print the formula
 - [ ] No inline formula becomes display math: also with `// note` at the end, and with the white space of point b at the start and the end
 - [ ] The text after a formula with `//` or a final backslash is printed as normal text
 - [ ] Inline formulas between numbered display equations do not change the equation numbers or the references to them

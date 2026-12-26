@@ -74,6 +74,7 @@ names:
   keywords: "Ключови думи"
 ```
 
+- The example is `bg.yml`. `en.yml` has the same keys with the English labels, such as `index: "Index"`.
 - `names.section` (en "Section", bg "Раздел") is used by references to headings of every level, except level-1 appendix headings, which use `names.appendix` (doc 05, `refs`).
 - INV-I18N-1: No user-visible label is hard-coded in Go or Typst; everything comes from locale keys. A missing key is an error (`E-I18N-LABEL`).
 

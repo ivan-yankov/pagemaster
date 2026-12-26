@@ -23,6 +23,7 @@ Reliable CI and releasable binaries.
 - [ ] Test: each allowed `output.pdf_standard` value (`null`, `a-2b`, `a-2u`, `a-3b`, `a-3u`, `a-4`) is accepted and reaches the Typst invocation (`--pdf-standard` only when not `null`)
 - [ ] Integration test: real Typst runs once per allowed `output.pdf_standard` value and writes a PDF (skipped without Typst)
 - [ ] Test: a value outside the list (e.g. `a-1a`, `ua-1`) is rejected with `E-CFG-VALUE`
+- [ ] The PDF/A output of a document with `keep_together` blocks in grid cells (doc 08, How blocks are drawn) is checked with a PDF/A validator, and the result is recorded in Results
 
 ## Done when
 

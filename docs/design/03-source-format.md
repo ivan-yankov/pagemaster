@@ -139,7 +139,7 @@ All are `E-SRC-DIRECTIVE` at the `{`, reported by `resolve.Check` (D-49). A cont
 - A second `{appendix}` at the top level, in any content file, is an error that names the position of the first. So is every further one.
 - The first `{bibliography}` is an error when `pgm.yml` has no `bibliography` (D-57).
 - A second `{bibliography}`, in any content file, is an error that names the position of the first. So is every further one. They get only this error, also when `pgm.yml` has no `bibliography`. Typst accepts two, but splits the citations between them.
-- `E-I18N-LANG` (doc 10) does not depend on these two errors: without `language`, every `{bibliography}` gets it too. Errors are reported in the order of their positions in the document.
+- `E-I18N-LANG` (doc 10) does not depend on these two errors: without `language`, every `{bibliography}` gets it too. Errors are reported in the order of their positions in the document; at the same `{`, `E-I18N-LANG` comes first.
 - A `{layout}` name that is neither an entry of `page_layouts` nor `default` is an error.
 - The active layout is the document's own until the first `{layout}`, and it carries across content files.
 - `{colbreak}` needs an enclosing div with the class `columns`, or an active layout with more than one column. A div with the class `columns` counts also when its `n` is missing or invalid, so its own error causes no second one.
@@ -173,7 +173,7 @@ A div has exactly one class. It names a style from `styles.yml` or is the built-
 
 ### Classes and keys
 
-Checked by `resolve.Check` (D-49), also in nested divs. All errors are reported at the opening fence.
+Checked by `resolve.Check` (D-49), also in nested divs. All errors are reported at the opening fence, the class error before the key errors.
 
 - The class is a style in the merged styles (base, template, project), which always include `titlepage` and `abstract`, or `columns`, the only built-in class that is not a style.
 - `.columns` always means the multi-column div. A user style named `columns` loads without an error and can be a `based_on` parent, but `.columns` does not apply it and still requires `n`.
@@ -287,9 +287,11 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 
 - `[term]{.idx}` prints the term in place, without the brackets and the set, and adds it to the index (doc 06, Alphabetical index; D-56). It may stand wherever inline content may, also in headings, captions, table cells and footnotes.
 - The `{` follows the `]` directly. The set ends at the first `}` on the same line, and its only item is one `.idx`.
-- Brackets match as in figure captions: balanced brackets are part of the term; escaped brackets and those inside code or math do not count. A term may cross a line break inside its paragraph, but not a block or a table cell.
+- Brackets match as in figure captions: balanced brackets are part of the term; escaped brackets and those inside code or math do not count. After an escaped `[`, a set at the end of a heading or table caption belongs to that heading or caption: `# T \[a]{#sec:a}` has the label. A term may cross a line break inside its paragraph, but not a block or a table cell.
 - The `[` of `[^`, `[@` and `![` never opens an index term, whether the marker is valid or not. The `]` that matches it is not the end of a term either, and a `{...}` after that `]` is read as if this section did not exist: it is the attribute set of a heading or table caption that ends with it, otherwise literal text. Exception: `{@...}` there is read as a cross-reference (INV-SRC-9, Cross-references).
-- The term holds text and emphasis, and at least one character that is not white space. Inline code, math, footnotes, citations, cross-references and another index term inside it are not allowed. Emphasis may also stand around the term: `*[term]{.idx}*`.
+- The term holds text and emphasis, and at least one character that is not white space. Inline code, math, footnotes, citations, cross-references and another index term inside it are not allowed. An invalid marker or an invalid index term inside it is text, so it does not make the outer term invalid. Emphasis may also stand around the term: `*[term]{.idx}*`.
+- White space here is space, tab and line end, judged after entities are decoded: `[&#32;]{.idx}` is an empty term, but `[&nbsp;]{.idx}` is a valid term that looks empty in the index.
+- For the emphasis markers in a term, its brackets count as the edges of the block (see Emphasis markers). An invalid term is not a block of its own: in `[b *c]{.x} d*` the two `*` are a pair.
 - All errors are `E-SRC-INDEX` at the `[`, at most one per term, the first that applies: wrong or unclosed set, empty term, content that is not allowed. Errors of the content itself, such as `E-SRC-EMPHASIS`, are reported separately.
 - Hint, always the same: `write [term]{.idx} with plain or emphasized text, or a backslash before the "[" for literal text`.
 - After an error the brackets and the set stay in the IR as literal text, and the content between the brackets is read normally. The set is not read as content; if it has no `}` on its line, reading continues after the `{`.
@@ -302,7 +304,7 @@ A fenced code block is one block in style `code`, placed as doc 05, Layout model
 - Language: the first word of the info string, optional. A language that Typst does not know is the warning `W-SRC-CODE-LANG` at the opening fence, one per block, reported by `resolve.Check`; the block prints as plain text. Message: `unknown code language "<lang>"; the block is printed as plain text`. Hint: `use a language name that Typst knows, such as "python", or remove the name`. A block without a language gives no warning, and neither does one with `E-SRC-RAW` for its info string (see Raw Typst).
 - The known languages are a fixed list in `internal/resolve` for the pinned Typst version (641 names, `spike/031-footnotes-code/out/languages.txt`), compared without case. Names with spaces, such as `plain text`, can never match one word, so the Go list may leave them out. When the pinned version changes, `spike/031-footnotes-code/run.sh 5` generates it again. `text`, `shell`, `console` and `golang` are not in it, so they give the warning.
 - Long lines wrap at spaces, without a mark. Known limit: a single word longer than the line sticks out.
-- Tabs become spaces up to the next tab stop, every 4 columns. Blank lines are kept; only the final line end is removed.
+- Tabs become spaces up to the next tab stop, every 4 columns. Blank lines are kept; only the final line end is removed. Known limit: Typst prints a lone carriage return, U+000B, U+000C and U+2028 as a line break, also in inline code, although they are ordinary characters for `pgm`; the tab stops do not start again there.
 - The block breaks across pages between lines, unless the style sets `keep_together`.
 - Colours come from Typst's default theme; text that it does not colour has the `font.color` of the style. There is no config key for this in v1.
 

@@ -81,10 +81,11 @@ Task 028 needs a container for fenced divs too: a new flow, `base` after the con
 ## Scope
 
 - `internal/emit/emit.go`: the case in `blocks`; the state of the flow inside and after a quote; the paragraph style; the import line of `body.typ`; `describe` loses its `ir.Blockquote` case
+- `internal/emit/div.go`: `isEmptyDiv` also skips an empty quote, so a div that holds only `>` is empty (decision 14)
 - `assets/typst/pgm.typ`: the function for a quote and its show rule. The `markers` argument of the elements (`pm-draw-element`) is the model for a quote as first block of an item
 - `internal/emit/*_test.go`, `internal/cli/*_test.go`: new tests, and the tests that use a block quote as an unsupported node:
-  - `TestBuildUnsupportedContent` (`internal/cli/build_test.go`): replace `> quote` in `a.md` by another node without output, for example a fenced div `::: {.abstract}` (task 028), and correct the comment
-  - `TestNotEmittedYet` (`internal/emit/unsupported_test.go`): the case "blockquote with an unsupported node inside" is the only one there that shows that only the outermost node is reported. Move this check to the fenced div. Add a quote with an unsupported node inside, which is now reported at the inner node
+  - `TestBuildUnsupportedContent` (`internal/cli/build_test.go`): replace `> quote` in `a.md` by another node without output, for example a raw Typst block (task 051), and correct the comment. Fenced divs, `.columns` divs and code blocks are printed now
+  - `TestNotEmittedYet` (`internal/emit/unsupported_test.go`): the case "blockquote with an unsupported node inside" is the only one there that shows that only the outermost node is reported. Fenced divs are printed now, so this check needs another unsupported node that has children, for example a node type of the test. Add a quote with an unsupported node inside, which is now reported at the inner node
 
 `internal/md`, `internal/resolve` and `assets/templates/base/styles.yml` need no change with these decisions.
 

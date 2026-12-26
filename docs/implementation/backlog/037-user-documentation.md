@@ -11,6 +11,7 @@ Write `docs/user/` for end users.
 ## Scope
 
 - Fill the templates in `docs/user/bg/` and `docs/user/en/` (getting-started, source-syntax, configuration, math, cli, fonts-and-language); Bulgarian first, English with the same structure
+- The text about citations says that citations with only white space between them are grouped like keys in one citation: `[@a] [@b]` is printed like `[@a; @b]` (doc 07)
 
 ## Out of scope
 

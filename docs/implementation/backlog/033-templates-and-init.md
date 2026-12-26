@@ -12,6 +12,7 @@ Create document projects from embedded templates.
 
 - `assets/templates/article`, `assets/templates/book` with `layout.yml`, `styles.yml`, `scaffold/` directories
 - `internal/scaffold/`, `pgm init <type> [dir]` with flags from design doc 11
+- The sample title page has the document title as a paragraph with its own style, not as `# Title`, because a heading in `.titlepage` is numbered and has a TOC entry (D-54)
 
 ## Acceptance (each item is a test or a verifiable result)
 
