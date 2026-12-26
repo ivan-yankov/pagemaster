@@ -27,11 +27,18 @@
 
 - Input: one BibTeX file, named in `pgm.yml: bibliography`. Hayagriva/CSL-JSON are future work.
 - Input format: classic BibTeX fields (`journal`, `address`, `school`, `month = jan`, TeX accents such as `{\"u}`) are read by Typst `bibliography()` (backlog 004, S0.7).
-- `pgm` reads only the entry keys, with the lexical rules of Typst 0.15.1: `%` starts a comment outside values, a backslash in a value escapes the next character, and `@comment` ends at the first `}`. Malformed or duplicate entries (a duplicate key, `@book(...)` in parentheses, no comma after the key, an entry that is not closed) are not reported by `pgm check`; Typst rejects the file at build.
+- `pgm` reads only the entry keys and the fields `crossref` and `xdata`, with the lexical rules of Typst 0.15.1: `%` starts a comment outside values, a backslash in a value escapes the next character, and `@comment` ends at the first `}`. Malformed or duplicate entries (a duplicate key, `@book(...)` in parentheses, no comma after the key, an entry that is not closed) are not reported by `pgm check`; Typst rejects the file at build.
+- Parent fields: `crossref` holds one key (a comma is part of the key), `xdata` a comma-separated list of keys. As in Typst 0.15.1:
+  - Field names are read in any case. If a field is repeated in an entry, the last one wins.
+  - In `xdata`, white space around the commas and empty items are ignored. White space at the very start or end of either value is part of the key, so that parent is not found.
+  - Known limitation: `pgm` reads only plain braced and quoted values. Typst also resolves `@string` names, `#` concatenation, bare numbers, inner braces and escapes; a parent named that way can get `W-CITE-UNUSED`.
+- Faults in parent fields are not reported by `pgm check`:
+  - A parent key that is not in the file: Typst is silent too, and the inherited fields are absent.
+  - Entries that name each other or themselves (a cycle), cited or not: Typst 0.15.1 crashes at build. `pgm check` still terminates.
 - Style: a built-in Typst style name or a CSL file path (`bibliography_style`). An unknown name is a Typst error. Typst has no built-in Bulgarian national style. Ship one or two at start (chosen in backlog task 030).
 - Language: `pgm` sets `text(lang)` from the document language, because the bibliography sort order and the localized terms (title, "и", "и съавт.", "с.", "том") depend on it. With `lang: bg`, the built-in author-date styles `apa`, `chicago-author-date` and `iso-690-author-date` sort in Bulgarian letter order with Cyrillic before Latin; with `en` or `de`, Latin comes first. A custom CSL file that sorts on a name variable (`<key variable="author"/>`) does not get Bulgarian order even with `lang: bg`; sorting through a macro does (FW-11). Numeric styles such as `ieee` use citation order.
 - `[@key]` and `[@a; @b]` emit Typst citations; `[@a; @b]` becomes adjacent `cite` calls, which Typst groups per style. `{bibliography}` places the list (style `bibliography`, title from locale).
-- INV-REF-5: A citation key missing in the .bib is an error; an unused entry is a warning. Typst already rejects a missing key, but `pgm` reports it before rendering (R-TOOL-4). Typst is silent about unused entries, so `pgm` computes that warning itself.
+- INV-REF-5: A citation key missing in the .bib is an error; an unused entry is a warning. Typst already rejects a missing key, but `pgm` reports it before rendering (R-TOOL-4). Typst is silent about unused entries, so `pgm` computes that warning itself. An entry is used if it is cited or reached from a cited entry through `crossref` or `xdata`: over any number of steps, through any mix of the two fields, in any file order, also within a cycle. A parent named only by an uncited entry is unused, like that entry; both get the warning.
 - Known Bulgarian locale defects in Typst 0.15.1 (backlog 004, S0.7), deferred to FW-11: "Doctoral dissertation" not translated; `ieee` month abbreviation "Яну"; `apa` prints "(2015,)" for inproceedings/misc; `chicago-author-date` leaves stray conference text; `iso-690` prints `\url{..}` from `howpublished` literally.
 
 ## Reference and citation codes
@@ -42,6 +49,6 @@
 | `E-REF-KIND` | label kind does not fit its element | the start of the element |
 | `E-REF-UNNUMBERED` | reference to an unnumbered heading, equation, figure, scheme or table; every such reference is reported | the `{` |
 | `E-CITE-UNKNOWN` | key not in the `.bib` file; every citation that has the missing key is reported, a key repeated within one citation once | the `[` of the citation |
-| `W-CITE-UNUSED` | `.bib` entry never cited | the `@` of the entry |
+| `W-CITE-UNUSED` | `.bib` entry neither cited nor reached from a cited entry through `crossref` or `xdata` (INV-REF-5) | the `@` of the entry |
 
-Keys are case-sensitive. A reference to a label that has the wrong kind is not a second error. This also holds when the element is unnumbered: only the element's `E-REF-KIND` is reported, no `E-REF-UNNUMBERED`.
+Keys are case-sensitive, also in `crossref` and `xdata`. A reference to a label that has the wrong kind is not a second error. This also holds when the element is unnumbered: only the element's `E-REF-KIND` is reported, no `E-REF-UNNUMBERED`.

@@ -1,6 +1,7 @@
 package resolve
 
 import (
+	"fmt"
 	"reflect"
 	"strconv"
 	"strings"
@@ -43,6 +44,40 @@ func TestINV_REF_5(t *testing.T) {
 			want: []string{at("m.md:1:6", CodeUnknownCitation)}, text: `"old"`},
 		{name: "unused entry after an escaped brace", bib: "@book{k, title = {x \\{ y}}\n@book{l, title = {B}}\n", src: "[@k]\n",
 			warnings: []string{"refs.bib:2 l"}},
+
+		// Task 050: an entry reached from a cited entry through crossref or
+		// xdata is used. The first case is the reported bug.
+		{name: "crossref parent",
+			bib: "@inproceedings{paper, author = {A. Author}, title = {T}, crossref = {proc}}\n" +
+				"@proceedings{proc, title = {Proceedings}, year = 2020, publisher = {P}}\n", src: "See [@paper].\n"},
+		{name: "crossref parent before the child", bib: "@book{p, title = {P}}\n@book{k, crossref = {p}}\n", src: "[@k]\n"},
+		{name: "xdata parent", bib: "@book{k, xdata = {p}}\n@xdata{p, year = 2020}\n", src: "[@k]\n"},
+		{name: "xdata parent before the child", bib: "@xdata{p, year = 2020}\n@book{k, xdata = {p}}\n", src: "[@k]\n"},
+		{name: "several xdata parents, one entry unused",
+			bib: "@xdata{p, year = 2020}\n@book{k, xdata = {p, q,r}}\n@xdata{q, year = 1}\n@xdata{r, year = 2}\n@xdata{s, year = 3}\n",
+			src: "[@k]\n", warnings: []string{"refs.bib:5 s"}},
+		{name: "crossref and xdata in one entry", bib: "@book{k, xdata = {q}, crossref = {p}}\n@book{p, year = 1}\n@xdata{q, year = 2}\n", src: "[@k]\n"},
+		{name: "crossref chain", bib: "@book{c, year = 1}\n@book{b, crossref = {c}}\n@book{a, crossref = {b}}\n", src: "[@a]\n"},
+		{name: "xdata chain", bib: "@book{a, xdata = {b}}\n@xdata{b, xdata = {c}}\n@xdata{c, year = 1}\n", src: "[@a]\n"},
+		{name: "mixed chain", bib: "@book{a, crossref = {b}}\n@book{b, xdata = {c}}\n@xdata{c, crossref = {d}}\n@book{d, year = 1}\n", src: "[@a]\n"},
+		{name: "chain entered in the middle", bib: "@book{a, crossref = {b}}\n@book{b, crossref = {c}}\n@book{c, year = 1}\n", src: "[@b]\n",
+			warnings: []string{"refs.bib:1 a"}},
+		{name: "cited entry names itself", bib: "@book{a, crossref = {a}, xdata = {a}}\n", src: "[@a]\n"},
+		{name: "uncited entry names itself", bib: "@book{a, crossref = {a}}\n", src: "Text.\n", warnings: []string{"refs.bib:1 a"}},
+		{name: "cycle reached from a cited entry", bib: "@book{k, crossref = {a}}\n@book{a, crossref = {b}}\n@book{b, xdata = {a}}\n", src: "[@k]\n"},
+		{name: "cited entry in a cycle", bib: "@book{a, crossref = {b}}\n@book{b, crossref = {a}}\n", src: "[@a]\n"},
+		{name: "uncited cycle", bib: "@book{a, crossref = {b}}\n@book{b, xdata = {a}}\n@book{k, year = 1}\n", src: "[@k]\n",
+			warnings: []string{"refs.bib:1 a", "refs.bib:2 b"}},
+		{name: "parent of an uncited entry", bib: "@book{a, crossref = {p}}\n@book{p, year = 1}\n", src: "Text.\n",
+			warnings: []string{"refs.bib:1 a", "refs.bib:2 p"}},
+		{name: "parents not in the file", bib: "@book{k, crossref = {no}, xdata = {nope, p}}\n@xdata{p, year = 1}\n", src: "[@k]\n"},
+		{name: "parent keys are case-sensitive", bib: "@book{k, crossref = {Proc}}\n@book{proc, year = 1}\n", src: "[@k]\n",
+			warnings: []string{"refs.bib:2 proc"}},
+		{name: "edge white space is part of the parent key", bib: "@book{k, crossref = { p}, xdata = {q }}\n@book{p, year = 1}\n@xdata{q, year = 1}\n", src: "[@k]\n",
+			warnings: []string{"refs.bib:2 p", "refs.bib:3 q"}},
+		{name: "crossref inside a value or a comment is no field",
+			bib: "@book{k, note = {crossref = {p}}, % crossref = {q},\n year = 1}\n@book{p, year = 1}\n@book{q, year = 1}\n", src: "[@k]\n",
+			warnings: []string{"refs.bib:3 p", "refs.bib:4 q"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -152,6 +187,59 @@ func TestBibEntries(t *testing.T) {
 			}
 			if !reflect.DeepEqual(got, tc.want) {
 				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+
+	// Task 050: the parent keys. One line of want is an entry: "key [parents]".
+	parents := []struct {
+		name string
+		src  string
+		want []string
+	}{
+		{"no parent fields", "@book{k, title = {A}}\n", []string{`k []`}},
+		{"braced crossref", "@book{k, crossref = {p}}\n", []string{`k ["p"]`}},
+		{"quoted crossref", "@book{k, crossref = \"p\"}\n", []string{`k ["p"]`}},
+		{"braced xdata", "@book{k, xdata = {p,q, r}}\n", []string{`k ["p" "q" "r"]`}},
+		{"quoted xdata", "@book{k, xdata = \"p, q\"}\n", []string{`k ["p" "q"]`}},
+		{"crossref goes before xdata", "@book{k, xdata = {q, p}, crossref = {r}}\n", []string{`k ["r" "q" "p"]`}},
+		{"field names in any case", "@book{k, CrossRef = {p}, XDATA = {q}}\n", []string{`k ["p" "q"]`}},
+		{"no spaces, and line breaks around the equals sign", "@book{k,crossref={p},xdata\n =\n {q}\n}\n", []string{`k ["p" "q"]`}},
+		{"white space around xdata commas", "@book{k, xdata = {p ,\n\tq\r\n, r}}\n", []string{`k ["p" "q" "r"]`}},
+		{"empty xdata items", "@book{k, xdata = {,p,, ,q,}}\n", []string{`k ["p" "q"]`}},
+		{"edge white space is part of the key", "@book{k, crossref = { p }, xdata = { q , r }}\n", []string{`k [" p " " q" "r "]`}},
+		{"comma in crossref", "@book{k, crossref = {p, q}}\n", []string{`k ["p, q"]`}},
+		{"last repeated field wins", "@book{k, crossref = {a}, xdata = {b, c}, CROSSREF = {p}, xdata = {q}}\n", []string{`k ["p" "q"]`}},
+		{"key case is kept", "@book{k, crossref = {Иванов:P}}\n", []string{`k ["Иванов:P"]`}},
+		{"entry in parentheses", "@book(k, crossref = {p}, xdata = \"q\")\n@book{l, crossref = {r}}\n", []string{`k ["p" "q"]`, `l ["r"]`}},
+		{"after a bare value", "@book{k, year = 2020, crossref = {p}, month = jan, xdata = {q}}\n", []string{`k ["p" "q"]`}},
+		{"after a comment", "@book{k, % note\n crossref = {p}, % xdata = {x},\n xdata = {q}}\n", []string{`k ["p" "q"]`}},
+		{"parents stay with their entry", "@book{k, crossref = {p}}\n@book{l, year = 1}\n@book{m, xdata = {q}}\n", []string{`k ["p"]`, `l []`, `m ["q"]`}},
+
+		// Not a field.
+		{"inside a braced value", "@book{k, note = {a, crossref = {x}, xdata = {y}, b}}\n", []string{`k []`}},
+		{"inside a quoted value", "@book{k, note = \"a, crossref = {x}, xdata = {y}, b\"}\n", []string{`k []`}},
+		{"after an escaped brace in a value", "@book{k, note = {a \\}, crossref = {x}, }}\n", []string{`k []`}},
+		{"in a comment", "@book{k,\n% crossref = {x},\n year = 1, % xdata = {y},\n}\n", []string{`k []`}},
+		{"in @comment and @string", "@comment{ crossref = {x} }\n@string{crossref = {x}}\n@book{k, year = 1}\n", []string{`k []`}},
+		{"names that contain the word", "@book{k, mycrossref = {x}, crossrefs = {x}, my-xdata = {x}, xdata2 = {x}}\n", []string{`k []`}},
+		{"entry key", "@book{crossref, title = {x}}\n", []string{`crossref []`}},
+
+		// Known limitation (doc 07): Typst resolves these, pgm does not.
+		{"@string name", "@string{s = {p}}\n@book{k, crossref = s, xdata = s}\n", []string{`k []`}},
+		{"concatenation", "@string{s = {p}}\n@book{k, crossref = {p} # {q}, xdata = s # \"q\"}\n", []string{`k []`}},
+	}
+	for _, tc := range parents {
+		t.Run("parents/"+tc.name, func(t *testing.T) {
+			var got []string
+			for _, e := range BibEntries([]byte(tc.src), "refs.bib") {
+				got = append(got, fmt.Sprintf("%s %q", e.Key, e.Parents))
+				if e.Parents != nil && len(e.Parents) == 0 {
+					t.Errorf("entry %q has empty parents, want nil", e.Key)
+				}
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("got %s, want %s", got, tc.want)
 			}
 		})
 	}

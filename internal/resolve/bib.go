@@ -14,14 +14,18 @@ type BibEntry struct {
 	Key string
 	// Pos is the position of the `@`.
 	Pos ir.Pos
+	// Parents are the keys named by crossref, then those of xdata in list
+	// order, also keys that are not in the file. It is nil if there are none.
+	Parents []string
 }
 
-// BibEntries returns the entries of a .bib file in source order. Only keys
-// are read; fields are skipped without checking them. Comments, values and
-// escapes are read as in the pinned Typst, which differs from classic BibTeX,
-// so that both see the same entries. An entry without a key is left out, and
-// an entry that is not closed runs to the end of the file: Typst reports
-// malformed files. A leading byte order mark is ignored.
+// BibEntries returns the entries of a .bib file in source order. Only the
+// keys and the parent fields crossref and xdata are read; other fields are
+// skipped without checking them. Comments, values and escapes are read as in
+// the pinned Typst, which differs from classic BibTeX, so that both see the
+// same entries. An entry without a key is left out, and an entry that is not
+// closed runs to the end of the file: Typst reports malformed files. A leading
+// byte order mark is ignored.
 func BibEntries(src []byte, file string) []BibEntry {
 	s := &bibScanner{src: string(bytes.TrimPrefix(src, []byte("\xEF\xBB\xBF")))}
 	var out []BibEntry
@@ -58,7 +62,7 @@ func BibEntries(src []byte, file string) []BibEntry {
 		default:
 			key = s.key(closing)
 		}
-		s.skipFields(closing)
+		parents := s.fields(closing)
 		if key == "" {
 			continue
 		}
@@ -68,7 +72,7 @@ func BibEntries(src []byte, file string) []BibEntry {
 			lineStart = counted + i + 1
 		}
 		counted = at
-		out = append(out, BibEntry{Key: key, Pos: ir.Pos{File: file, Line: line, Col: at - lineStart + 1}})
+		out = append(out, BibEntry{Key: key, Pos: ir.Pos{File: file, Line: line, Col: at - lineStart + 1}, Parents: parents})
 	}
 }
 
@@ -103,24 +107,72 @@ func (s *bibScanner) key(closing byte) string {
 	return ""
 }
 
-// skipFields moves behind the closing delimiter of an entry. A delimiter
-// inside a value or a `%` comment does not count.
-func (s *bibScanner) skipFields(closing byte) {
+// fields moves behind the closing delimiter of an entry and returns the keys
+// of its parents. A delimiter inside a value or a `%` comment does not count.
+func (s *bibScanner) fields(closing byte) []string {
+	var crossref, xdata []string
+	var field []byte // the current field, with `{` in place of each value
+	var value string // its last value, with the delimiters
 	for s.off < len(s.src) {
 		c := s.src[s.off]
 		switch c {
 		case '%':
 			s.skipPast('\n')
+			field = append(field, ' ')
 			continue
 		case '{', '"':
+			start := s.off
 			s.skipValue()
+			value = s.src[start:s.off]
+			field = append(field, '{')
 			continue
 		}
 		s.off++
+		if c != ',' && c != closing {
+			field = append(field, c)
+			continue
+		}
+		// The last repeated field wins, also if its value is not plain.
+		name, form, _ := strings.Cut(string(field), "=")
+		plain := strings.TrimSpace(form) == "{"
+		switch strings.ToLower(strings.TrimSpace(name)) {
+		case "crossref":
+			crossref = nil
+			if plain && len(value) > 2 {
+				crossref = []string{value[1 : len(value)-1]}
+			}
+		case "xdata":
+			xdata = nil
+			if plain {
+				xdata = splitKeys(value[1 : len(value)-1])
+			}
+		}
+		field = field[:0]
 		if c == closing {
-			return
+			return append(crossref, xdata...)
 		}
 	}
+	return append(crossref, xdata...)
+}
+
+// splitKeys splits an xdata value at the commas and leaves out empty items.
+// White space around a comma is ignored, but at the start or end of the value
+// it is part of the key, as in Typst.
+func splitKeys(value string) []string {
+	var keys []string
+	items := strings.Split(value, ",")
+	for i, key := range items {
+		if i > 0 {
+			key = strings.TrimLeftFunc(key, unicode.IsSpace)
+		}
+		if i < len(items)-1 {
+			key = strings.TrimRightFunc(key, unicode.IsSpace)
+		}
+		if key != "" {
+			keys = append(keys, key)
+		}
+	}
+	return keys
 }
 
 // skipValue moves behind the braced or quoted value that starts here. A

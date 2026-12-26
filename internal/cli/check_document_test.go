@@ -162,6 +162,8 @@ func TestCheckStrict(t *testing.T) {
 		{"doc-valid", ExitOK, nil},
 		{"doc-warnings", ExitUser, docWarningsWant()},
 		{"doc-errors", ExitUser, docErrorsWant()},
+		// Task 050: parents of a cited entry, through crossref and xdata.
+		{"bib-parents", ExitOK, nil},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
