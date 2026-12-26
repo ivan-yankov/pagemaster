@@ -51,6 +51,7 @@ func allNodes() []struct {
 	add("Footnote", func(p Pos) Node { return &Footnote{Pos: p} })
 	add("Citation", func(p Pos) Node { return &Citation{Pos: p} })
 	add("Ref", func(p Pos) Node { return &Ref{Pos: p} })
+	add("IndexTerm", func(p Pos) Node { return &IndexTerm{Pos: p} })
 	add("Div", func(p Pos) Node { return &Div{Pos: p} })
 	add("Directive", func(p Pos) Node { return &Directive{Pos: p} })
 	add("CodeBlock", func(p Pos) Node { return &CodeBlock{Pos: p} })

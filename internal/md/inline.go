@@ -102,33 +102,42 @@ func (n *refNode) Dump(source []byte, level int) {
 
 // imageInlineParser reports `![` in running text. A figure line never gets
 // here: its block parser takes it.
-type imageInlineParser struct{}
+type imageInlineParser struct{ st *state }
 
 func (imageInlineParser) Trigger() []byte { return []byte{'!'} }
 
-func (imageInlineParser) Parse(_ ast.Node, block text.Reader, _ parser.Context) ast.Node {
+func (p imageInlineParser) Parse(_ ast.Node, block text.Reader, _ parser.Context) ast.Node {
 	line, _ := block.PeekLine()
 	if !startsImage(line) {
 		return nil
 	}
+	p.st.openMarkerBracket()
 	return badMarker(block, CodeFigure, "image inside running text",
 		`put the figure on a line of its own, or write "\![" for literal text`)
 }
 
-// bracketInlineParser reads footnote references and citations.
-type bracketInlineParser struct{}
+// bracketInlineParser reads footnote references, citations and index terms.
+type bracketInlineParser struct{ st *state }
 
-func (bracketInlineParser) Trigger() []byte { return []byte{'['} }
+func (bracketInlineParser) Trigger() []byte { return []byte{'[', ']'} }
 
-func (bracketInlineParser) Parse(_ ast.Node, block text.Reader, _ parser.Context) ast.Node {
+// CloseBlock forgets the open brackets: a term does not cross blocks.
+func (p bracketInlineParser) CloseBlock(ast.Node, text.Reader, parser.Context) {
+	p.st.brackets = nil
+}
+
+func (p bracketInlineParser) Parse(_ ast.Node, block text.Reader, pc parser.Context) ast.Node {
 	line, seg := block.PeekLine()
 	switch {
+	case line[0] == ']':
+		return p.st.closeBracket(block, pc)
 	case bytes.HasPrefix(line, []byte("[^")):
 		n := markerLen
 		for n < len(line) && isFootnoteIDByte(line[n]) {
 			n++
 		}
 		if n == markerLen || n == len(line) || line[n] != ']' {
+			p.st.openMarkerBracket()
 			return badMarker(block, CodeFootnote, "invalid footnote reference",
 				`write "[^id]" with lowercase letters a-z, digits, '_' and '-', or "\[^" for literal text`)
 		}
@@ -140,10 +149,11 @@ func (bracketInlineParser) Parse(_ ast.Node, block text.Reader, _ parser.Context
 			return n
 		}
 		block.SetPosition(l, pos)
+		p.st.openMarkerBracket()
 		return badMarker(block, CodeCitation, "invalid citation",
 			`write "[@key]" or "[@a; @b]" without page numbers or other text, or "\[@" for literal text`)
 	}
-	return nil
+	return p.st.openBracket(block, pc)
 }
 
 // parseCitation reads a citation, which may cross line breaks. It returns

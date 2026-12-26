@@ -30,8 +30,8 @@ const paragraphStyle = "body"
 // line. Later paragraphs of the item are plain paragraphs.
 const itemStyle = "list_item"
 
-// The styles of the title of {toc}, {lof} and {lot}, and of the entries of {lof} and
-// {lot} (doc 06).
+// The styles of the title of {toc}, {lof}, {lot} and {index}, and of the entries of the
+// last three (doc 06).
 const (
 	tocTitleStyle  = "toc_title"
 	listEntryStyle = "toc_2"
@@ -82,9 +82,12 @@ func metadata(p *config.PGM) string {
 
 // Typst generates the files of build/ in a fixed order. Nodes that cannot be
 // emitted give config.Errors in document order and no output (INV-BE-8). res is
-// the result of resolve.Check for doc; the list numbers come from it.
+// the result of resolve.Check for doc; the list numbers and the index come from it.
 func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output, error) {
-	b := bodyWriter{cfg: cfg, listStart: res.ListStart, columns: *cfg.Layout.Layout.Columns}
+	b := bodyWriter{
+		cfg: cfg, listStart: res.ListStart, termNumber: res.TermNumber, indexEntries: res.Index,
+		columns: *cfg.Layout.Layout.Columns,
+	}
 	b.document(doc)
 	if len(b.errs) > 0 {
 		return nil, b.errs
@@ -111,19 +114,22 @@ func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output
 
 // bodyWriter writes body.typ and collects the source map and the errors.
 type bodyWriter struct {
-	cfg       *config.Resolved
-	listStart map[*ir.List]int
-	container      // the innermost open one
-	pageUsed  bool // the current page is not empty
-	pageEnded bool // after a title page: what follows starts on a new page
-	columns   int  // number of columns of the active page layout
-	oneColumn bool // the current page has one column, for a title page
-	// skipFootnotes leaves out footnotes, for a copy of text.
-	skipFootnotes bool
-	out           strings.Builder
-	line          int // number of complete lines in out
-	sourceMap     SourceMap
-	errs          config.Errors
+	cfg          *config.Resolved
+	listStart    map[*ir.List]int
+	termNumber   map[*ir.IndexTerm]int
+	indexEntries []resolve.IndexEntry
+	container         // the innermost open one
+	pageUsed     bool // the current page is not empty
+	pageEnded    bool // after a title page: what follows starts on a new page
+	columns      int  // number of columns of the active page layout
+	oneColumn    bool // the current page has one column, for a title page
+	// isCopy is for text that is also printed elsewhere: it leaves out footnotes, because
+	// a copy takes a number (D-22), and the marks of index terms.
+	isCopy    bool
+	out       strings.Builder
+	line      int // number of complete lines in out
+	sourceMap SourceMap
+	errs      config.Errors
 }
 
 // container is the state of the document or of a fenced div: each is a flow and an
@@ -143,7 +149,7 @@ func newContainer(paragraphs string) container {
 
 func (b *bodyWriter) document(doc *ir.Document) {
 	b.container = newContainer(paragraphStyle)
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-appendix-start, pm-pages, pm-page-layout\n")
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-appendix-start, pm-pages, pm-page-layout\n")
 	b.blocks(doc, doc.Children, "")
 }
 
@@ -176,6 +182,9 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 				b.flowBlock(tocTitleStyle, b.lastTOCStyle(doc), n.Pos, "#pm-toc()")
 			case "lof", "lot":
 				code, last := b.listing(doc, n.Name)
+				b.flowBlock(tocTitleStyle, last, n.Pos, code)
+			case "index":
+				code, last := b.index()
 				b.flowBlock(tocTitleStyle, last, n.Pos, code)
 			case "appendix":
 				// Not a block: it prints nothing and has no gap.
@@ -366,7 +375,7 @@ func (b *bodyWriter) heading(n *ir.Heading) {
 }
 
 // chapterText returns the value of {chapter} for a level-1 heading (doc 08, Chapter
-// text): the content of the heading without emphasis.
+// text): the content of the heading without emphasis and marks of index terms.
 func (b *bodyWriter) chapterText(nodes []ir.Node) string {
 	var parts []ir.Node
 	var add func(nodes []ir.Node)
@@ -378,6 +387,8 @@ func (b *bodyWriter) chapterText(nodes []ir.Node) string {
 			case *ir.Strong:
 				add(n.Children)
 			case *ir.Underline:
+				add(n.Children)
+			case *ir.IndexTerm:
 				add(n.Children)
 			default:
 				parts = append(parts, n)
@@ -429,8 +440,15 @@ func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
 		case *ir.Ref:
 			kind, _, _ := strings.Cut(n.Label, ":")
 			w.call(fmt.Sprintf("pm-ref(%s, %s)", quote(config.RefKind(kind)), typstLabel(n.Label)))
+		case *ir.IndexTerm:
+			// The mark stands after the term: Typst can put one before it on the page
+			// before (doc 08, Index terms).
+			b.inline(w, n.Children)
+			if !b.isCopy {
+				w.mark(fmt.Sprintf("pm-idx(%d)", b.termNumber[n]))
+			}
 		case *ir.Footnote:
-			if !b.skipFootnotes {
+			if !b.isCopy {
 				b.unsupported(n)
 			}
 		default:

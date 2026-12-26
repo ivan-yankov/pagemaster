@@ -70,6 +70,10 @@ func (w *markupWriter) call(code string) {
 	w.b.WriteString("#" + code + ";")
 }
 
+// mark writes a call that prints nothing directly after the text before it. White space
+// between them comes after the call, so the mark stays at the last word.
+func (w *markupWriter) mark(code string) { w.b.WriteString("#" + code + ";") }
+
 // endSpace writes the pending white space, unless it is at the start of the
 // block or continues a run that is already written.
 func (w *markupWriter) endSpace() {

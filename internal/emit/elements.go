@@ -108,12 +108,12 @@ func (b *bodyWriter) captionArg(c *ir.Caption) string {
 
 // listing returns the code of {lof} or {lot}, and the style of its last block (INV-BE-3).
 // name is lof or lot. The code has the caption of every numbered figure or table, in
-// document order, or none for one without a caption. They are written without footnotes, because a copy of
-// a footnote takes a number (D-22).
+// document order, or none for one without a caption. They are written as copies, see
+// bodyWriter.isCopy.
 func (b *bodyWriter) listing(doc *ir.Document, name string) (code, last string) {
 	kind := map[string]string{"lof": "figure", "lot": "table"}[name]
 	// An error in a caption is reported at the element.
-	copier := bodyWriter{cfg: b.cfg, skipFootnotes: true}
+	copier := bodyWriter{cfg: b.cfg, isCopy: true}
 	last = tocTitleStyle
 	var captions []string
 	add := func(a ir.Attrs, c *ir.Caption) {
@@ -145,6 +145,24 @@ func (b *bodyWriter) listing(doc *ir.Document, name string) (code, last string) 
 		return true
 	})
 	return fmt.Sprintf("#pm-%s(%s)", name, array(captions)), last
+}
+
+// index returns the code of {index}, with one entry on a line, and the style of its last
+// block (INV-BE-3).
+func (b *bodyWriter) index() (code, last string) {
+	if len(b.indexEntries) == 0 {
+		return "#pm-index(())", tocTitleStyle
+	}
+	var entries strings.Builder
+	for _, e := range b.indexEntries {
+		terms := make([]string, len(e.Terms))
+		for i, n := range e.Terms {
+			terms[i] = strconv.Itoa(n)
+		}
+		text := b.text([]ir.Node{&ir.Text{Value: e.Text}})
+		entries.WriteString("\n  ([" + text + "], " + array(terms) + "),")
+	}
+	return "#pm-index((" + entries.String() + "\n))", listEntryStyle
 }
 
 // numberArgs returns the arguments for the number and the label of an element.

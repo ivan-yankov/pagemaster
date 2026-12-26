@@ -25,7 +25,7 @@ func checkLanguage(doc *ir.Document, cfg *config.Resolved, refs []*ir.Ref) confi
 		switch n := n.(type) {
 		case *ir.Directive:
 			switch n.Name {
-			case "toc", "lof", "lot":
+			case "toc", "lof", "lot", "index":
 				report(n.Pos, fmt.Sprintf("{%s} prints a title", n.Name))
 			}
 		case *ir.Heading:

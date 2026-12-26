@@ -11,6 +11,7 @@ names:
   contents: "Contents"
   list_of_figures: "List of Figures"
   list_of_tables: "List of Tables"
+  index: "Index"
   bibliography: "References"
   abstract: "Abstract"
   keywords: "Keywords"

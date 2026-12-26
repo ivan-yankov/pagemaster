@@ -37,6 +37,8 @@ func children(n Node) []Node {
 		return n.Children
 	case *Footnote:
 		return n.Children
+	case *IndexTerm:
+		return n.Children
 	case *Div:
 		return n.Children
 	case *Figure:
@@ -109,6 +111,8 @@ func isNil(n Node) bool {
 	case *Citation:
 		return n == nil
 	case *Ref:
+		return n == nil
+	case *IndexTerm:
 		return n == nil
 	case *Div:
 		return n == nil

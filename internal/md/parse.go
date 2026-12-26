@@ -117,9 +117,11 @@ type state struct {
 	fences map[ast.Node]*fence
 	// codeSpans has an entry for every code span.
 	codeSpans map[ast.Node]codeSpan
-	// markers are the emphasis markers: the runs of `*` or `_` that can
-	// open or close emphasis.
+	// markers are the runs of `*` or `_`.
 	markers []*parser.Delimiter
+	// brackets are the open `[` of the current block, innermost last; nil is
+	// the `[` of an invalid marker.
+	brackets []*parser.Delimiter
 }
 
 // blockKind selects how a wrapped goldmark block parser treats leading
@@ -155,8 +157,8 @@ const (
 //   - no link reference definitions, which would silently drop lines;
 //   - code spans give ir.Code (doc 03, Elements: Inline code);
 //   - math is captured before emphasis (INV-SRC-7);
-//   - figures, tables, footnotes, citations and cross-references have their
-//     own parsers (INV-SRC-9), not the goldmark ones;
+//   - figures, tables, footnotes, citations, cross-references and index
+//     terms have their own parsers (INV-SRC-9), not the goldmark ones;
 //   - a trailing attribute set is read before emphasis is paired;
 //   - emphasis markers without a partner are recorded (INV-SRC-9).
 func newParser(st *state) parser.Parser {
@@ -182,8 +184,8 @@ func newParser(st *state) parser.Parser {
 		parser.WithInlineParsers(
 			util.Prioritized(codeSpanParser{st}, 100),
 			util.Prioritized(mathInlineParser{}, 200),
-			util.Prioritized(imageInlineParser{}, 300),
-			util.Prioritized(bracketInlineParser{}, 310),
+			util.Prioritized(imageInlineParser{st}, 300),
+			util.Prioritized(bracketInlineParser{st}, 310),
 			util.Prioritized(refInlineParser{}, 320),
 			util.Prioritized(attrsParser{}, 330),
 			util.Prioritized(&emphasisParser{st: st}, 500),
@@ -628,6 +630,10 @@ func (c *converter) inline(n ast.Node) []ir.Node {
 		return []ir.Node{c.footnoteRef(n)}
 	case *citationNode:
 		return []ir.Node{&ir.Citation{Pos: c.pos(n.start), Keys: n.keys}}
+	case *indexTermNode:
+		return []ir.Node{&ir.IndexTerm{Pos: c.pos(n.start), Children: c.inlines(n)}}
+	case *badIndexTermNode:
+		return []ir.Node{c.badIndexTerm(n)}
 	case *refNode:
 		return []ir.Node{&ir.Ref{Pos: c.pos(n.start), Label: n.label}}
 	case *ast.Emphasis:

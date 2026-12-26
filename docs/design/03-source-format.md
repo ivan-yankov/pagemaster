@@ -17,19 +17,20 @@ A lone carriage return (not followed by a line feed) is not a line end; it is an
 - INV-SRC-9: The markers below always form their element or are an error; they are never printed silently as text. A backslash before the first character makes the marker literal; an emphasis marker needs a backslash before each of its characters. Inside a code block or display math, both forms are content. Inside inline code or inline math, the running-text forms are content. A line-start form always starts its block, even if inline code or math is open on the line before: blocks are read before inline content, so the open `$` or backtick stays literal text.
   - At the start of a line, after optional whitespace: `![`, `|`, `[^...]:`, and `:` followed by whitespace or the line end.
   - In running text: `![`, `[^`, `[@`, `{@`, and emphasis markers. An emphasis marker is a run of `*` or a run of `_` that can open or close emphasis; a run that can do neither is not a marker but literal text (see Emphasis markers).
+  - In running text: `]{`, when the `]` matches an earlier `[` in the same block that can open an index term, and `{@` does not follow (see Index terms). A backslash before the `[`, the `]` or the `{` makes it literal.
   - `![^` and `![@` are not images: the `!` is text, and the footnote or citation follows. A line that starts with `![^` or `![@` is paragraph text.
 
 ### Reading the INV-SRC-9 markers
 
 - The line-start forms interrupt a paragraph and are never lazy continuation lines. No blank line is needed before them, and they open directly after a container marker (`- | a |`), including `[^...]:` (see Footnotes). Containment follows INV-SRC-8.
 - Inline code, math, footnote references, citations and cross-references are read before emphasis. Whichever opens first, reading left to right, wins.
-- An invalid inline `![`, `[^`, `[@` or `{@` is reported at its first character. Those characters stay in the IR as literal text, and reading continues after them.
+- An invalid inline `![`, `[^`, `[@` or `{@` is reported at its first character. Those characters stay in the IR as literal text, and reading continues after them. The `[` of such a marker does not open an index term, so `![x]{.idx}` in running text gives only `E-SRC-FIGURE`. For `]{` see Index terms.
 
 ### Emphasis markers
 
 - A run is one or more adjacent `*`, or one or more adjacent `_`, without a backslash before them. The CommonMark flanking rules decide whether it can open or close emphasis, and the CommonMark rules pair the runs.
 - A run that can open or close emphasis, but has characters left without a partner in its block, is the error `E-SRC-EMPHASIS` (INV-SRC-9). There are no exceptions, for example for `*` between digits or `_` in a URL. A run that can do neither is literal text.
-- A marker cannot be closed in another block. Each table cell, caption and footnote definition counts as a block of its own here.
+- A marker cannot be closed in another block. Each table cell, caption, footnote definition and index term counts as a block of its own here.
 
 | Source | Result |
 |---|---|
@@ -95,6 +96,7 @@ Optional YAML block at the top of the first content file. Its only key is `abstr
 | Footnote | `text[^id]` and `[^id]: note` | ids local to the content file; one reference per definition |
 | Citation | `[@key]`, `[@a; @b]` | bibliography keys; no locators |
 | Cross-ref | `{@eq:energy}` | resolved at render time |
+| Index term | `[term]{.idx}` | printed in place and listed by `{index}` (see Index terms) |
 | Code | fenced with language | highlighting by engine |
 | Raw Typst | fenced block with info string exactly `{=typst}` | escape hatch, off with `--no-raw` |
 
@@ -102,7 +104,7 @@ A fenced code block still open at the end of its container or content file is `E
 
 ## Attributes
 
-Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. No item may start with `@`. A repeated `-` (`{- -}`) is allowed and means the same as one. On a heading, a malformed set (`{#}`, `{.}`, `{#sec:a word}`) or a set with two ids (`{#a #b}`) is not an attribute set and stays literal text without an error for the set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). The limit to one class and the errors for repeated classes and keys given there apply to fenced divs only. After display math or a figure, anything other than one attribute set is also an error (see Math capture rules, Figures). Figures and table captions accept only some of the items. A `{...}` that starts with `{@` is never an attribute set (see Cross-references).
+Grammar: `{ item* }` where an item is `#id`, `.class`, `key=value`, or `-` (suppress number). A `{...}` is an attribute set only if it has at least one item and every item has one of these forms; a bare word anywhere makes it not an attribute set. No item may start with `@`. A repeated `-` (`{- -}`) is allowed and means the same as one. On a heading, a malformed set (`{#}`, `{.}`, `{#sec:a word}`) or a set with two ids (`{#a #b}`) is not an attribute set and stays literal text without an error for the set. Attributes attach to the **same-line** preceding element (heading, image, display math, table caption). A fenced div takes its attribute set on the opening fence line, with `.class` and `key=value` items only; there, anything else is an error, not literal text (see Fenced divs). The limit to one class and the errors for repeated classes and keys given there apply to fenced divs only. After display math or a figure, anything other than one attribute set is also an error (see Math capture rules, Figures). Figures and table captions accept only some of the items. A `{...}` that starts with `{@` is never an attribute set (see Cross-references). A set directly after an index term's `]` belongs to the term, not to the heading or caption: write a space before the set of the heading (`# Title [x] {#sec:a}`). After a citation or a footnote reference no space is needed: in `# Title [@key]{#sec:a}` the set belongs to the heading.
 
 ## Block directives
 
@@ -118,14 +120,16 @@ A line consisting only of `{name args}` is a directive. `name` is a letter follo
 | `{continue}` | the ordered list directly after it continues numbering (doc 05) |
 | `{toc}` `{lof}` `{lot}` | table of contents, lists of figures, tables |
 | `{bibliography}` | place bibliography |
-| `{index}` | place alphabetical index; terms marked inline as `[term]{.idx}` |
+| `{index}` | alphabetical index of the terms marked with `[term]{.idx}` (doc 06, Alphabetical index) |
 | `{appendix}` | following level-1 headings are appendices; at most once per document |
 | `{pages format=roman start=1}` | restart page numbering on a new page; an empty current page is used, without a break (doc 06 INV-PAGE-3). Both arguments are required, in any order. `format`: `arabic` or `roman` (upper-case: I, II); `start`: a whole number from 1 to 9999, digits only; `start=007` is accepted and stays in the IR as written |
 | `{layout name}` | switch to a named page layout on a new page; an empty current page is used, without a break (doc 06, Page layouts). Exactly one name. `{layout default}` returns to the document's own layout |
 | `{colbreak}` | column break; only inside `.columns` or where the active page layout has more than one column, and never inside a `keep_together` block |
 
-The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: those under Context checks are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor, or without an ordered list directly after it, is `E-NUM-CONTINUE` (doc 05); `{toc}`, `{lof}` or `{lot}` when `language` is not set is `E-I18N-LANG` (doc 10).
+The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: those under Context checks are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor, or without an ordered list directly after it, is `E-NUM-CONTINUE` (doc 05); `{toc}`, `{lof}`, `{lot}` or `{index}` when `language` is not set is `E-I18N-LANG` (doc 10).
 `{pagebreak odd}` stays reserved: an `E-SRC-DIRECTIVE` error saying "reserved for future use".
+
+`{index}` in a document without index terms is the warning `W-SRC-INDEX-EMPTY` at the `{`, one per directive, reported by `resolve.Check`. Hint: `mark terms as [term]{.idx}, or remove {index}`. Terms without an `{index}` are valid and give no message. When `language` is not set either, both messages are reported, first `E-I18N-LANG`, then the warning.
 
 ### Context checks
 
@@ -270,6 +274,18 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 
 - `{@kind:name}`, with no whitespace inside. The label follows the pattern in Labels. An invalid label, extra text or a missing `}` is `E-SRC-LABEL-SYNTAX`, reported at the `{`. This keeps `{@sec:x page}` free for later (doc 07).
 - A `{...}` that starts with `{@` is never an attribute set or a directive: `# Title {@sec:x}` is a heading that ends with a cross-reference.
+
+## Index terms
+
+- `[term]{.idx}` prints the term in place, without the brackets and the set, and adds it to the index (doc 06, Alphabetical index; D-56). It may stand wherever inline content may, also in headings, captions, table cells and footnotes.
+- The `{` follows the `]` directly. The set ends at the first `}` on the same line, and its only item is one `.idx`.
+- Brackets match as in figure captions: balanced brackets are part of the term; escaped brackets and those inside code or math do not count. A term may cross a line break inside its paragraph, but not a block or a table cell.
+- The `[` of `[^`, `[@` and `![` never opens an index term, whether the marker is valid or not. The `]` that matches it is not the end of a term either, and a `{...}` after that `]` is read as if this section did not exist: it is the attribute set of a heading or table caption that ends with it, otherwise literal text. Exception: `{@...}` there is read as a cross-reference (INV-SRC-9, Cross-references).
+- The term holds text and emphasis, and at least one character that is not white space. Inline code, math, footnotes, citations, cross-references and another index term inside it are not allowed. Emphasis may also stand around the term: `*[term]{.idx}*`.
+- All errors are `E-SRC-INDEX` at the `[`, at most one per term, the first that applies: wrong or unclosed set, empty term, content that is not allowed. Errors of the content itself, such as `E-SRC-EMPHASIS`, are reported separately.
+- Hint, always the same: `write [term]{.idx} with plain or emphasized text, or a backslash before the "[" for literal text`.
+- After an error the brackets and the set stay in the IR as literal text, and the content between the brackets is read normally. The set is not read as content; if it has no `}` on its line, reading continues after the `{`.
+- `[a]` without a `{` directly after it, and `[a](b)`, stay literal text.
 
 ## Raw Typst
 

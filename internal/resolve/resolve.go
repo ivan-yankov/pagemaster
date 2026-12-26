@@ -1,8 +1,8 @@
 // Package resolve makes the semantic checks on the whole document before
 // rendering (doc 01, stage 4): labels and references, citation keys, heading
 // levels, the language, the numbering of ordered lists with {continue}, the
-// context of directives, and the classes and keys of fenced divs. It reads no
-// files.
+// context of directives, and the classes and keys of fenced divs. It also
+// numbers the index terms and sorts the entries of the index. It reads no files.
 package resolve
 
 import (
@@ -14,7 +14,7 @@ import (
 
 // Codes of the semantic checks (doc 07, Reference and citation codes; doc 05,
 // INV-NUM-13, Ordered lists and {continue}; doc 10, Locale error codes; doc 03,
-// Context checks, Classes and keys).
+// Block directives, Context checks, Classes and keys).
 const (
 	CodeUnknownLabel    = "E-REF-UNKNOWN"
 	CodeLabelKind       = "E-REF-KIND"
@@ -30,14 +30,26 @@ const (
 	CodeDirective = "E-SRC-DIRECTIVE"
 	CodeDivClass  = "E-SRC-DIV-CLASS"
 	CodeDivKey    = "E-SRC-DIV-KEY"
+	// CodeIndexEmpty: {index} in a document without index terms.
+	CodeIndexEmpty = "W-SRC-INDEX-EMPTY"
 )
 
 // Result is what the later stages need from the checks.
 type Result struct {
 	// ListStart is the number of the first item of every ordered list.
 	ListStart map[*ir.List]int
+	// Index has the entries of {index} in their order (doc 06, Alphabetical index).
+	Index []IndexEntry
+	// TermNumber is the number of every index term, ascending in document order.
+	TermNumber map[*ir.IndexTerm]int
 	// Warnings never stop a build; their codes start with "W-".
 	Warnings config.Errors
+}
+
+// IndexEntry is one entry of the alphabetical index.
+type IndexEntry struct {
+	Text  string
+	Terms []int // the numbers of its terms, ascending
 }
 
 // Check checks the document. Errors are returned as config.Errors in
@@ -53,6 +65,8 @@ func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Reso
 	errs = append(errs, checkContext(doc, cfg)...)
 
 	res := &Result{ListStart: starts, Warnings: warnings}
+	res.TermNumber, res.Index = indexTerms(doc, cfg)
+	res.Warnings = append(res.Warnings, checkIndex(doc, res.Index)...)
 	if len(errs) > 0 {
 		sortByDocument(errs, doc)
 		return res, errs

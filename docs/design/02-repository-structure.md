@@ -29,7 +29,7 @@ pagemaster/
 │   ├── ir/                       Document IR, source positions, label table          [011]
 │   ├── md/                       Markdown front end (goldmark + our extensions)      [012..018]
 │   ├── numbering/                number pattern parser/formatter and counters        [019]
-│   ├── resolve/                  semantic checks: labels, refs, citations, {continue} [020]
+│   ├── resolve/                  semantic checks: labels, refs, citations, {continue}; index entries [020, 032]
 │   ├── typst/                    locate, verify, run Typst; parse diagnostics        [021]
 │   ├── emit/                     IR + config -> Typst files, source map, escaping    [022..032]
 │   ├── fonts/                    font listing via `typst fonts`, `pgm fonts`         [036]

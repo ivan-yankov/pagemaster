@@ -9,6 +9,7 @@
     contents: "",
     list_of_figures: "",
     list_of_tables: "",
+    index: "",
     heading: "",
     appendix: "",
     equation: "",

@@ -36,9 +36,7 @@ func (p *emphasisParser) Parse(parent ast.Node, block text.Reader, pc parser.Con
 	d.Segment = seg.WithStop(seg.Start + run)
 	block.Advance(run)
 	pc.PushDelimiter(d)
-	if d.CanOpen || d.CanClose {
-		p.st.markers = append(p.st.markers, d)
-	}
+	p.st.markers = append(p.st.markers, d)
 	return d
 }
 
@@ -59,10 +57,11 @@ func (p *emphasisParser) OnMatch(n int) ast.Node {
 }
 
 // unpairedMarkers reports every marker that has characters left without a
-// partner. The segment of a marker is what pairing has left of it.
+// partner. The segment of a marker is what pairing has left of it. A run that can
+// neither open nor close emphasis is not a marker.
 func (c *converter) unpairedMarkers() {
 	for _, d := range c.st.markers {
-		if d.Length > 0 {
+		if d.Length > 0 && (d.CanOpen || d.CanClose) {
 			c.addError(c.pos(d.Segment.Start), CodeEmphasis,
 				fmt.Sprintf(`emphasis marker "%s" has no partner in this block`, d.Segment.Value(c.src)),
 				"add the matching marker, or write a backslash before each character for literal text")

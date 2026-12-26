@@ -33,6 +33,7 @@ func resolvedTyp(cfg *config.Resolved) string {
 		w.raw("contents", quote(cfg.Labels.Contents))
 		w.raw("list_of_figures", quote(cfg.Labels.ListOfFigures))
 		w.raw("list_of_tables", quote(cfg.Labels.ListOfTables))
+		w.raw("index", quote(cfg.Labels.Index))
 		for _, kind := range refKinds {
 			w.raw(kind, quote(cfg.Labels.Kinds[kind]))
 		}

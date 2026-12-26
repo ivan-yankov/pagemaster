@@ -1,6 +1,6 @@
 # 06. Page layout
 
-Covers R-PAGE-*, R-STR-1/5/7.
+Covers R-PAGE-*, R-STR-1/5/6/7.
 
 ## layout.yml (sketch)
 
@@ -116,7 +116,7 @@ number = section.start + (page - section.page)
 - INV-PAGE-2: `{pagebreak}` always starts a new page, even on an empty page when explicit (no silent suppression).
 - INV-PAGE-3: After `{pages format=... start=...}`, page numbers start again from `start` in the given format (`arabic` or `roman`). It starts a new page only if the current page is not empty, so it gives no blank page at the start of the document or right after `{pagebreak}`. Header/footer placeholders follow it. The library computes the numbers from the start of the section and the physical page, without the title pages that are not counted (INV-PAGE-4); Typst's `counter(page)` is not changed.
 - `{pagebreak}`, `{pages}` and `{layout}` are allowed only at the top level of a content file (doc 03, Block directives), because Typst cannot start a page inside a container.
-- INV-PAGE-4: A title page has no header and no footer. With `layout.titlepage.counts: false` its pages have no number and the numbers skip them: the next page has the number the title page would have had. With `true` they are counted like other pages, but the number is not printed on them. This holds in every section, for `{page}`, `{pages}`, the table of contents and the lists of figures and tables. An entry for a heading, figure or table on a title page that is not counted shows no page number (the leader stays).
+- INV-PAGE-4: A title page has no header and no footer. With `layout.titlepage.counts: false` its pages have no number and the numbers skip them: the next page has the number the title page would have had. With `true` they are counted like other pages, but the number is not printed on them. This holds in every section, for `{page}`, `{pages}`, the table of contents, the lists of figures and tables and the index. An entry for a heading, figure or table on a title page that is not counted shows no page number (the leader stays). The index leaves out occurrences on title pages that are not counted.
 - INV-PAGE-5: `valign` is honoured only for boxes, table cells and the title page (R-STY-6). The title page is a box whose height is the page body. A box other than the title page is as high as its content, so its `valign` changes nothing visible. It is still required (doc 04 INV-STY-9), and there is no warning.
 - INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them. Mapping: `keep_with_next` -> `block(sticky: true)`, `keep_together` -> an unbreakable block (doc 08, How blocks are drawn); both may be set on one block. Exception: a figure whose caption alone is too long for one page stays breakable (doc 03, Figures). Typst headings keep with the next block by default, so heading styles default to `keep_with_next: true`. `{colbreak}` anywhere inside a `keep_together` block is an error (doc 03, Context checks), because Typst ignores a column break in an unbreakable block. The blocks that count are divs (by the style of their class; `.columns` has none), list items (style `list_item`) and blockquotes (style `quote`), with the flattened value, so a `keep_together` inherited through `based_on` counts. The flags of a div apply to the whole div, not to the paragraphs in it (doc 04, Spacing model). `keep_with_next` of a block works only towards the next block of the same flow. A block that is the last one in a `.columns` div or in any other fenced div can end a page alone, also a heading, although the block after a `.columns` div sees its style for the gap (D-55). This is a limit of Typst: 0.15.1 has no reliable way to keep a heading at the end of a div with the text after the div. Put the heading after the div to keep it with the text that follows.
 - INV-PAGE-7: `columns > 1` is allowed for the whole document, for a page layout (an entry of `page_layouts`) or for `.columns n=N` divs. Figures, tables and display equations span one column. v1 has no syntax or configuration for spanning all columns (FW-18). A later version can do it only as a float at the top or bottom of the page (inside a `.columns` div: of that div), never in-flow at the source position: `figure(placement: top|bottom, scope: "parent")` for figures, `place(top|bottom, scope: "parent", float: true)` for display equations. Floats keep source-order numbers, so the visible order can differ from the numbering (Fig. 2 above Fig. 1 on a page).
@@ -152,6 +152,38 @@ Lists of figures and tables (D-55):
 - Without entries, only the title is printed.
 
 Entries in the table of contents show the heading text, and entries in the lists of figures and tables the caption, without footnotes, for the same reason as `{chapter}` (D-22): a footnote rendered twice takes a second number.
+
+## Alphabetical index
+
+Placed by `{index}` (D-56). It may be used more than once; each one prints the whole index of the document.
+
+Entries:
+
+- Two terms are one entry when their texts are equal after emphasis is removed, every run of white space becomes one space, and the ends are trimmed. Case counts: `Matrix` and `matrix` are two entries. Unicode forms are not normalised.
+- The entry shows this text, without emphasis. `text.smart_quotes` applies as in the text.
+
+Order, computed in Go:
+
+- Texts are compared character by character in lower case; a text that is the beginning of another comes first.
+- Character groups, in this order: space; other characters; digits; letters. With `language: bg` the letters are Cyrillic, Latin, others; with any other language Latin, Cyrillic, others.
+- Inside a group the order is that of the code points, which for `а` to `я` is the Bulgarian alphabet. `ѝ` is compared as `и`. Numbers are compared digit by digit (`10` before `2`).
+- If two texts are still equal, the code points of the original texts decide (`Matrix` before `matrix`).
+- Known limit: other letters outside `a` to `z` and `а` to `я` come after `z` or `я` (`Müller` after `mz`).
+
+Page numbers:
+
+- An occurrence counts on the page where the printed term ends. Copies of a term do not count: in the table of contents, the lists of figures and tables, `{chapter}`, and a table header repeated on a later page.
+- Pages are in document order, each physical page once, as `{page}` shows them in the format of their section. There are no ranges. Two pages with the same number in different sections are both printed.
+- An occurrence on a title page that is not counted is left out (INV-PAGE-4). An entry with no other occurrence shows only its text.
+
+Listing:
+
+- `{index}` prints the label `names.index` (doc 10) in style `toc_title`. Like the title of the table of contents, it is not a heading. When `language` is not set, the directive is an error (`E-I18N-LANG`).
+- Each entry is one block in style `toc_2`: the text, then `, ` and the page number for each page. Each page number is a link to the place of the term. `underline: true` in `toc_2` underlines the whole entry, also the commas and the page numbers.
+- An entry starts at offset 0, in a fenced div at the left edge of its content. The scope offset is ignored. Lines after the first are indented by `layout.indent_step`; with `align: center` or `right` there is no hanging indent.
+- There is no leader and there are no letter headings; `layout.toc` does not apply.
+- The index uses the columns around it. For two columns put it in `::: {.columns n=2}` or use `{layout}`.
+- Without entries, only the title is printed, with the warning `W-SRC-INDEX-EMPTY` (doc 03).
 
 ## Title page, abstract, keywords
 

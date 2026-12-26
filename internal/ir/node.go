@@ -212,6 +212,13 @@ type Ref struct {
 	Label string
 }
 
+// IndexTerm is an index term `[term]{.idx}` (doc 03, Index terms). Children are the
+// text and emphasis of the term.
+type IndexTerm struct {
+	Pos      Pos
+	Children []Node
+}
+
 // Div is a fenced div `::: {.class key=value}`.
 type Div struct {
 	Pos      Pos
@@ -263,6 +270,7 @@ func (n *Caption) Position() Pos     { return n.Pos }
 func (n *Footnote) Position() Pos    { return n.Pos }
 func (n *Citation) Position() Pos    { return n.Pos }
 func (n *Ref) Position() Pos         { return n.Pos }
+func (n *IndexTerm) Position() Pos   { return n.Pos }
 func (n *Div) Position() Pos         { return n.Pos }
 func (n *Directive) Position() Pos   { return n.Pos }
 func (n *CodeBlock) Position() Pos   { return n.Pos }

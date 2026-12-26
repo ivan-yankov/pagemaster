@@ -146,13 +146,14 @@
 // lines start at the text of the first one (doc 05, INV-NUM-7). With align center
 // or right, the number is aligned together with the text, and there is no hanging
 // indent; with pinned, the number stays at offset, and all lines are aligned
-// between the end of its box and the right edge. tail ends the last line, see
+// between the end of its box and the right edge. hang is the indent of the other lines of a
+// text without a number, when it is not aligned center or right. tail ends the last line, see
 // pm-add-tail. dest makes the text a link; the link is inside the paragraph,
 // because around a block it breaks the sticky rule of the block before it. framed and
 // breakable are those of pm-block.
 #let pm-draw(
   style, edges, offset: 0pt, indent: false, number: none, number-width: pm-number-width,
-  pinned: false, tail: none, dest: none, framed: true, breakable: auto, body,
+  pinned: false, hang: 0pt, tail: none, dest: none, framed: true, breakable: auto, body,
 ) = {
   let s = resolved.styles.at(style)
   let at-start = s.align in ("left", "justify")
@@ -165,7 +166,7 @@
     )
   }
   // The number is measured in the text style of the block.
-  let numbered(body) = if number == none { paragraph(0pt, body) } else {
+  let numbered(body) = if number == none { paragraph(hang, body) } else {
     context {
       let width = number-width(number)
       // start stands before the box; shift moves the number to the left.
@@ -554,6 +555,15 @@
 #let pm-lof(captions) = [#metadata(("figure", captions))<pm-list>]
 #let pm-lot(captions) = [#metadata(("table", captions))<pm-list>]
 
+// The mark of the index term with this number. The show rule in pm-setup turns it into the
+// <pm-idx> that pm-draw-index looks for, except where the mark is hidden, as in the copies
+// of headings in the table of contents (spike/032-index).
+#let pm-idx(number) = [#metadata(number)<pm-term>]
+
+// The alphabetical index. entries has the text of every entry and the numbers of its
+// terms, in the order of the index. The show rule in pm-setup draws it.
+#let pm-index(entries) = [#metadata(entries)<pm-index>]
+
 // The end of an entry for the element at target: the leader and the page number, if the
 // page has one.
 #let pm-toc-tail(target) = {
@@ -567,6 +577,7 @@
 #let pm-draw-toc(edges) = {
   let toc = resolved.layout.toc
   let headings = query(heading.where(outlined: true)).filter(h => h.level <= toc.depth)
+  show <pm-term>: none // the entries are copies of the headings
   show outline.entry: it => {
     let place = it.element.location()
     let i = headings.position(h => h.location() == place)
@@ -598,6 +609,36 @@
     v(gaps.at(if i == 0 { "toc_title" } else { "toc_2" }).toc_2, weak: true)
     pm-draw(
       "toc_2", edges, number: resolved.names.at(kind) + " " + number, tail: pm-toc-tail(place), dest: place, caption,
+    )
+  }
+}
+
+// The place of every index term, by its number as a string. A table header that is repeated
+// on the next pages repeats its marks, so the first place counts. Needs context.
+#let pm-term-places() = {
+  let places = (:)
+  for it in query(<pm-idx>) {
+    let number = str(it.value)
+    if number not in places { places.insert(number, it.location()) }
+  }
+  places
+}
+
+// Draws the alphabetical index: the title, then for each entry its text and the numbers of
+// its pages, each page once and without the title pages that are not counted. Needs context.
+#let pm-draw-index(entries, edges) = {
+  let gaps = resolved.layout.toc.gaps
+  let places = pm-term-places()
+  pm-draw("toc_title", edges, resolved.names.index)
+  for (i, (text, terms)) in entries.enumerate() {
+    // In the first layout pass no place is known.
+    let pages = terms.map(n => places.at(str(n), default: none)).filter(place => place != none)
+      .sorted(key: place => place.page()).dedup(key: place => place.page())
+      .filter(place => pm-skipped-pages(place.page(), place.page()) == 0)
+    v(gaps.at(if i == 0 { "toc_title" } else { "toc_2" }).toc_2, weak: true)
+    pm-draw(
+      "toc_2", edges, hang: resolved.layout.indent_step,
+      text + pages.map(place => ", " + link(place, pm-page-number(place))).join(),
     )
   }
 }
@@ -671,6 +712,8 @@
       let (kind, captions) = it.value
       pm-draw-list(kind, captions, edges)
     }
+    show <pm-term>: it => [#metadata(it.value)<pm-idx>]
+    show <pm-index>: it => pm-draw-index(it.value, edges)
     pm-container(edges, body)
   }
 }

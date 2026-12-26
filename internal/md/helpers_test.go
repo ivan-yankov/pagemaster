@@ -142,6 +142,8 @@ func label(n ir.Node) string {
 		return fmt.Sprintf("Citation %q", n.Keys)
 	case *ir.Ref:
 		return fmt.Sprintf("Ref %q", n.Label)
+	case *ir.IndexTerm:
+		return "IndexTerm"
 	case *ir.RawTypst:
 		return fmt.Sprintf("RawTypst %q", n.Text)
 	}
@@ -193,6 +195,8 @@ func kids(n ir.Node) []ir.Node {
 	case *ir.Caption:
 		return n.Children
 	case *ir.Footnote:
+		return n.Children
+	case *ir.IndexTerm:
 		return n.Children
 	case *ir.TableRow:
 		var out []ir.Node

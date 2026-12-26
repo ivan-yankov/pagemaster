@@ -11,6 +11,7 @@ names:
   contents: "Съдържание"
   list_of_figures: "Списък на фигурите"
   list_of_tables: "Списък на таблиците"
+  index: "Азбучен указател"
   bibliography: "Литература"
   abstract: "Резюме"
   keywords: "Ключови думи"

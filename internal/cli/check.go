@@ -210,6 +210,7 @@ func loadLabels(p *project.Project) (labels config.Labels, err error) {
 		{&labels.Contents, "names.contents"},
 		{&labels.ListOfFigures, "names.list_of_figures"},
 		{&labels.ListOfTables, "names.list_of_tables"},
+		{&labels.Index, "names.index"},
 	} {
 		if *l.label, err = locale.Label(l.key); err != nil {
 			return labels, err
