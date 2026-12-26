@@ -97,7 +97,7 @@ Optional YAML block at the top of the first content file. Its only key is `abstr
 | Citation | `[@key]`, `[@a; @b]` | bibliography keys; no locators |
 | Cross-ref | `{@eq:energy}` | resolved at render time |
 | Index term | `[term]{.idx}` | printed in place and listed by `{index}` (see Index terms) |
-| Code | fenced with language | highlighting by engine |
+| Code | fenced, language optional | highlighting by engine (see Code blocks) |
 | Raw Typst | fenced block with info string exactly `{=typst}` | escape hatch, off with `--no-raw` |
 
 A fenced code block still open at the end of its container or content file is `E-SRC-CODE-UNCLOSED`, reported at its opening fence; the code block stays in the IR with its content. A block whose info string starts with `{` gives `E-SRC-RAW` instead (see Raw Typst).
@@ -218,7 +218,12 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 
 - A figure is one whole line: `![caption](path)`, then optional whitespace and one attribute set. It may stand in list items, blockquotes and divs. All errors below are `E-SRC-FIGURE`.
 - Caption: inline content, may be empty. It ends at the matching `]`: balanced brackets are allowed; escaped brackets and brackets inside code or math do not count.
-- Path: the `(` must follow the `]` directly, and the path runs to the matching `)`. Outer whitespace is trimmed; the rest is taken verbatim. Spaces and balanced parentheses are allowed. An empty path, or one containing `"`, `<`, `>` or `\`, is an error, so there are no title strings. The path is relative to the content file, also when the content file is listed in `pgm.yml` with an absolute path. A leading `/` changes nothing: `![](/img/a.png)` uses `img/a.png` relative to the content file. An image outside the project directory is not supported yet (backlog 031). Whether the file exists is not checked here (backlog 031).
+- Path: the `(` must follow the `]` directly, and the path runs to the matching `)`. Outer whitespace is trimmed; the rest is taken verbatim. Spaces and balanced parentheses are allowed. An empty path, or one containing `"`, `<`, `>` or `\`, is an error, so there are no title strings. The path is relative to the content file, also when the content file is listed in `pgm.yml` with an absolute path. A leading `/` changes nothing: `![](/img/a.png)` uses `img/a.png` relative to the content file. The image file is checked later (next rule).
+- Image file (D-59): checked by `internal/project`, in `pgm check` and `pgm build`, on the cleaned path (the directory of the content file plus the image path). At most one error per figure, at its `!`, the first that applies:
+  1. The path leads into the project's `build/`, also through links (doc 11, Referenced paths): `E-PRJ-BUILD-PATH`.
+  2. The path leaves the project directory: `E-PRJ-IMAGE-OUTSIDE`. An image path in a content file outside the project (D-28) that points back into the project (`../proj/img/a.png`) is this error too, so such a file cannot have images. The same holds for a relative `content` path that leaves the project and comes back (`../proj/m.md`): every image in that file is this error, although the file is in the project. An absolute path to the same file works. A symbolic link inside the project to an image outside it is allowed.
+  3. The file does not exist or is a directory: `E-PRJ-MISSING-FILE`.
+- The content of the image is not checked: an unsupported or damaged file is `E-TYPST-COMPILE` at the line of the figure, only in `pgm build`.
 - Attributes: `#id`, `-`, and one `width`, which is greater than 0 and given in `pt`, `mm`, `cm` or `in`, or as a percentage up to 100%. The number is digits with an optional decimal point; a missing integer or fraction part is accepted (`5.cm`, `.5cm`, `5.%`). The IR keeps the width as written; the emitter writes the parsed number, not the source string. A percentage is relative to the area the figure is placed in (doc 05, Layout model). Without `width` the image has its natural size, reduced to fit the area. Any other attribute or value is an error, checked in `internal/md`.
 - Height: an image that is too high to fit on one page together with its caption is reduced, with its proportions kept, until both fit. This also applies when `width` is given. A caption is never cut: if the caption alone is too long for one page, the figure breaks across pages, also with `keep_together`. In that case the image has the size it would have alone on a page. Known limit: the height of a heading directly before the figure is not taken into account, so the heading can stay alone on its page before a tall image. "One page" is the height of the page body of the active layout, without the borders and padding of the boxes around the figure. The space left on the page or in the column does not count.
 - For a line that starts with `![`, at most one figure error is reported, at the `!`. The limit covers the faults of the figure line itself, reported at its opening `!`. An image inside the caption is running text and is reported separately, at the inner `!`; the figure stays in the IR and the inner `![` is literal text in its caption. So `![a ![b](c)](d)` gives one error, at the inner `!`; with invalid text after the path as well it gives two. In running text every unescaped `![` is reported (INV-SRC-9). If the caption and path can be read but something after them is invalid, the figure stays in the IR and everything after the path is dropped, including a valid `#id`. A figure line that cannot be read stays as literal text; nothing inside it is read or reported. It is a paragraph of its own: text on the next line starts a new paragraph.
@@ -289,6 +294,17 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 - Hint, always the same: `write [term]{.idx} with plain or emphasized text, or a backslash before the "[" for literal text`.
 - After an error the brackets and the set stay in the IR as literal text, and the content between the brackets is read normally. The set is not read as content; if it has no `}` on its line, reading continues after the `{`.
 - `[a]` without a `{` directly after it, and `[a](b)`, stay literal text.
+
+## Code blocks
+
+A fenced code block is one block in style `code`, placed as doc 05, Layout model says. INV-SRC-1 and INV-SRC-8 define its content.
+
+- Language: the first word of the info string, optional. A language that Typst does not know is the warning `W-SRC-CODE-LANG` at the opening fence, one per block, reported by `resolve.Check`; the block prints as plain text. Message: `unknown code language "<lang>"; the block is printed as plain text`. Hint: `use a language name that Typst knows, such as "python", or remove the name`. A block without a language gives no warning, and neither does one with `E-SRC-RAW` for its info string (see Raw Typst).
+- The known languages are a fixed list in `internal/resolve` for the pinned Typst version (641 names, `spike/031-footnotes-code/out/languages.txt`), compared without case. Names with spaces, such as `plain text`, can never match one word, so the Go list may leave them out. When the pinned version changes, `spike/031-footnotes-code/run.sh 5` generates it again. `text`, `shell`, `console` and `golang` are not in it, so they give the warning.
+- Long lines wrap at spaces, without a mark. Known limit: a single word longer than the line sticks out.
+- Tabs become spaces up to the next tab stop, every 4 columns. Blank lines are kept; only the final line end is removed.
+- The block breaks across pages between lines, unless the style sets `keep_together`.
+- Colours come from Typst's default theme; text that it does not colour has the `font.color` of the style. There is no config key for this in v1.
 
 ## Raw Typst
 

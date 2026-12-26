@@ -1,11 +1,11 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-code, pm-box, pm-titlepage, pm-ref, pm-note, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout
 
 #pm-heading(1)[First point]
 #metadata([First point])<pm-chapter>
 
 #v(8pt, weak: true)
 
-#pm-p("body", indent: true)[Text under first point; may start with a tab (tab optional)\.]
+#pm-p("body", indent: true, after-kept: true)[Text under first point; may start with a tab (tab optional)\.]
 
 #v(6pt, weak: true)
 
@@ -17,7 +17,7 @@
 
 #v(6pt, weak: true)
 
-#pm-p("body", base: 20pt)[Text under the first sub\-point\.]
+#pm-p("body", base: 20pt, after-kept: true)[Text under the first sub\-point\.]
 
 #v(24pt, weak: true)
 
@@ -26,4 +26,4 @@
 
 #v(8pt, weak: true)
 
-#pm-p("body")[Text under second point\.]
+#pm-p("body", after-kept: true)[Text under second point\.]

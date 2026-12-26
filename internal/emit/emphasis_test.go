@@ -136,9 +136,9 @@ func TestUnsupportedInsideEmphasis(t *testing.T) {
 		name, src string
 		col       int
 	}{
-		{"inline code in italic", "*a `b` c*", 4},
-		{"inline code in bold", "**a `b` c**", 5},
-		{"inline code in underline", "__a `b` c__", 5},
+		{"inline math in italic", "*a $b$ c*", 4},
+		{"inline math in bold", "**a $b$ c**", 5},
+		{"inline math in underline", "__a $b$ c__", 5},
 		{"inline math in nested", "__a **b *$c$* d** e__", 10},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

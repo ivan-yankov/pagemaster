@@ -1,0 +1,666 @@
+.bash_aliases	shown	Bourne Again Shell (bash)
+.bash_completions	shown	Bourne Again Shell (bash)
+.bash_functions	shown	Bourne Again Shell (bash)
+.bash_login	shown	Bourne Again Shell (bash)
+.bash_logout	shown	Bourne Again Shell (bash)
+.bash_profile	shown	Bourne Again Shell (bash)
+.bash_variables	shown	Bourne Again Shell (bash)
+.bashrc	shown	Bourne Again Shell (bash)
+.coveragerc	shown	INI
+.dockerfile	shown	Dockerfile
+.editorconfig	shown	INI
+.env	shown	DotENV
+.env.default	shown	DotENV
+.env.defaults	shown	DotENV
+.env.dev	shown	DotENV
+.env.development	shown	DotENV
+.env.development.local	shown	DotENV
+.env.dist	shown	DotENV
+.env.dusk.local	shown	DotENV
+.env.example	shown	DotENV
+.env.local	shown	DotENV
+.env.prod	shown	DotENV
+.env.production	shown	DotENV
+.env.production.local	shown	DotENV
+.env.sample	shown	DotENV
+.env.staging	shown	DotENV
+.env.template	shown	DotENV
+.env.test	shown	DotENV
+.env.test.local	shown	DotENV
+.env.testing	shown	DotENV
+.envrc	shown	DotENV
+.flaskenv	shown	DotENV
+.git	shown	Git Link
+.gitattributes	shown	Git Attributes
+.gitconfig	shown	Git Config
+.gitignore	shown	Git Ignore
+.gitlint	shown	INI
+.gitmodules	shown	Git Config
+.gvimrc	shown	VimL
+.hgrc	shown	INI
+.htaccess	shown	Apache Conf
+.htgroups	shown	Apache Conf
+.htpasswd	shown	Apache Conf
+.mailmap	shown	Git Mailmap
+.profile	shown	Bourne Again Shell (bash)
+.pylintrc	shown	INI
+.textmate_init	shown	Bourne Again Shell (bash)
+.vimrc	shown	VimL
+.zlogin	shown	Bourne Again Shell (bash)
+.zlogout	shown	Bourne Again Shell (bash)
+.zprofile	shown	Bourne Again Shell (bash)
+.zshenv	shown	Bourne Again Shell (bash)
+.zshrc	shown	Bourne Again Shell (bash)
+1	shown	Groff/troff
+2	shown	Groff/troff
+3	shown	Groff/troff
+4	shown	Groff/troff
+5	shown	Groff/troff
+6	shown	Groff/troff
+7	shown	Groff/troff
+8	shown	Groff/troff
+9	shown	Groff/troff
+_gvimrc	shown	VimL
+_vimrc	shown	VimL
+actionscript	shown	ActionScript
+ad	shown	AsciiDoc (Asciidoctor)
+ada	shown	Ada
+adb	shown	Ada
+adoc	shown	AsciiDoc (Asciidoctor)
+adp	shown	HTML (Tcl)
+ads	shown	Ada
+apache conf	shown	Apache Conf
+appfile	shown	Ruby
+applescript	shown	AppleScript
+appraisals	shown	Ruby
+as	shown	ActionScript
+asa	shown	ASP
+asciidoc	shown	AsciiDoc (Asciidoctor)
+asciidoc (asciidoctor)	shown	AsciiDoc (Asciidoctor)
+ash	shown	Bourne Again Shell (bash)
+asm	shown	Assembly (x86_64)
+asp	shown	ASP
+assembly (x86_64)	shown	Assembly (x86_64)
+attributes	shown	Git Attributes
+authorized keys	shown	Authorized Keys
+authorized_keys	shown	Authorized Keys
+authorized_keys2	shown	Authorized Keys
+awk	shown	AWK
+bash	shown	Bourne Again Shell (bash)
+bat	shown	Batch File
+batch file	shown	Batch File
+bazel	shown	Python
+berksfile	shown	Ruby
+bib	shown	BibTeX
+bibtex	shown	BibTeX
+bnsh	shown	NSIS
+bnsi	shown	NSIS
+bourne again shell (bash)	shown	Bourne Again Shell (bash)
+brewfile	shown	Ruby
+bsh	shown	Java
+build	shown	NAnt Build File
+builder	shown	Ruby on Rails
+bzl	shown	Python
+c	shown	C++
+c#	shown	C#
+c++	shown	C++
+cabal	shown	Cabal
+cakefile	shown	CoffeeScript
+camlp4	shown	camlp4
+capfile	shown	Ruby
+cargo build results	hidden	Cargo Build Results
+cargo.lock	shown	TOML
+cc	shown	C++
+cfc	shown	CFML
+cfg	shown	INI
+cfm	shown	CFML
+cfml	shown	CFML
+cfml script	hidden	CFML Script
+cfml script (tags)	hidden	CFML Script (Tags)
+cgi	shown	Ruby
+cheffile	shown	Ruby
+cl	shown	Lisp
+clisp	shown	Lisp
+clj	shown	Clojure
+cljc	shown	Clojure
+cljs	shown	Clojure
+clojure	shown	Clojure
+cls	shown	TeX
+cm	shown	SML
+cmake	shown	CMake
+cmake c header	shown	CMake C Header
+cmake c++ header	shown	CMake C++ Header
+cmakecache	shown	CMakeCache
+cmakecache.txt	shown	CMakeCache
+cmakecommands	hidden	CMakeCommands
+cmakelists.txt	shown	CMake
+cmd	shown	Batch File
+coffee	shown	CoffeeScript
+coffee.erb	shown	CoffeeScript
+coffeescript	shown	CoffeeScript
+comma separated values	shown	Comma Separated Values
+commands-builtin-shell-bash	hidden	commands-builtin-shell-bash
+commit_editmsg	shown	Git Commit
+comp	shown	GLSL
+conf	shown	nginx
+conf.erb	shown	nginx
+config.ru	shown	Ruby
+cp	shown	C++
+cpp	shown	C++
+cpuinfo	shown	CpuInfo
+cpy	shown	Python
+cr	shown	Crystal
+cron.d	shown	Crontab
+crontab	shown	Crontab
+crypttab	shown	fstab
+crystal	shown	Crystal
+cs	shown	C#
+cson	shown	CoffeeScript
+css	shown	CSS
+css.erb	shown	CSS
+css.less	shown	Less
+css.liquid	shown	CSS
+csv	shown	Comma Separated Values
+csx	shown	C#
+cts	shown	TypeScript
+cxx	shown	C++
+d	shown	D
+dart	shown	Dart
+ddl	shown	SQL
+deliverfile	shown	Ruby
+desktop	shown	INI
+di	shown	D
+diff	shown	Diff
+dmd output	hidden	DMD Output
+dml	shown	SQL
+dockerfile	shown	Dockerfile
+dockerfile (with bash)	shown	Dockerfile (with bash)
+done.txt	shown	Todo.txt
+dot	shown	Graphviz (DOT)
+dotenv	shown	DotENV
+dpr	shown	Pascal
+dtml	shown	XML
+ebuild	shown	Bourne Again Shell (bash)
+eclass	shown	Bourne Again Shell (bash)
+edn	shown	Clojure
+el	shown	Lisp
+elixir	shown	Elixir
+elm	shown	Elm
+elm compile messages	hidden	Elm Compile Messages
+elm documentation	hidden	Elm Documentation
+email	shown	Email
+emakefile	shown	Erlang
+eml	shown	Email
+env	shown	DotENV
+env.example	shown	DotENV
+env.sample	shown	DotENV
+env.template	shown	DotENV
+envvars	shown	Apache Conf
+epp	shown	Puppet
+erb	shown	HTML (Rails)
+erbsql	shown	SQL (Rails)
+erl	shown	Erlang
+erlang	shown	Erlang
+escript	shown	Erlang
+ex	shown	Elixir
+exclude	shown	Git Ignore
+exs	shown	Elixir
+f	shown	Fortran (Fixed Form)
+f#	shown	F#
+f03	shown	Fortran (Modern)
+f08	shown	Fortran (Modern)
+f77	shown	Fortran (Fixed Form)
+f90	shown	Fortran (Modern)
+f95	shown	Fortran (Modern)
+fasl	shown	Lisp
+fastcgi_params	shown	nginx
+fastfile	shown	Ruby
+fcgi	shown	Ruby
+fish	shown	Fish
+for	shown	Fortran (Fixed Form)
+fortran (fixed form)	shown	Fortran (Fixed Form)
+fortran (modern)	shown	Fortran (Modern)
+fortran namelist	shown	Fortran Namelist
+fpp	shown	Fortran (Fixed Form)
+frag	shown	GLSL
+fs	shown	F#
+fsh	shown	GLSL
+fshader	shown	GLSL
+fsi	shown	F#
+fstab	shown	fstab
+fsx	shown	F#
+gemfile	shown	Ruby
+gemspec	shown	Ruby
+geom	shown	GLSL
+gfortran build results	hidden	GFortran Build Results
+git attributes	shown	Git Attributes
+git commit	shown	Git Commit
+git common	hidden	Git Common
+git config	shown	Git Config
+git ignore	shown	Git Ignore
+git link	shown	Git Link
+git log	shown	Git Log
+git mailmap	shown	Git Mailmap
+git rebase todo	shown	Git Rebase Todo
+git-rebase-todo	shown	Git Rebase Todo
+gitattributes	shown	Git Attributes
+gitconfig	shown	Git Config
+gitignore	shown	Git Ignore
+gitlog	shown	Git Log
+glsl	shown	GLSL
+gnu	shown	gnuplot
+gnumakefile	shown	Makefile
+gnuplot	shown	gnuplot
+go	shown	Go
+gopkg.lock	shown	TOML
+gp	shown	gnuplot
+gpl	shown	gnuplot
+gpr	shown	Ada
+gql	shown	GraphQL
+gradle	shown	Groovy
+graphql	shown	GraphQL
+graphqls	shown	GraphQL
+graphviz (dot)	shown	Graphviz (DOT)
+groff	shown	Groff/troff
+groff/troff	shown	Groff/troff
+groovy	shown	Groovy
+group	shown	group
+gs	shown	GLSL
+gsh	shown	GLSL
+gshader	shown	GLSL
+guardfile	shown	Ruby
+gv	shown	Graphviz (DOT)
+gvimrc	shown	VimL
+gvy	shown	Groovy
+gyp	shown	Python
+gypi	shown	Python
+h	shown	C++
+h++	shown	C++
+h++.in	shown	CMake C++ Header
+h.in	shown	CMake C Header
+haml	shown	Ruby Haml
+haskell	shown	Haskell
+hcl	shown	Terraform
+hgrc	shown	INI
+hh	shown	C++
+hh.in	shown	CMake C++ Header
+highlight non-printables	shown	Highlight non-printables
+hosts	shown	hosts
+hpp	shown	C++
+hpp.in	shown	CMake C++ Header
+hrl	shown	Erlang
+hs	shown	Haskell
+htaccess	shown	Apache Conf
+htc	shown	JavaScript
+htgroups	shown	Apache Conf
+htm	shown	HTML
+htm.j2	shown	HTML (Jinja2)
+html	shown	HTML
+html (asp)	shown	HTML (ASP)
+html (eex)	shown	HTML (EEx)
+html (erlang)	shown	HTML (Erlang)
+html (jinja2)	shown	HTML (Jinja2)
+html (rails)	shown	HTML (Rails)
+html (tcl)	shown	HTML (Tcl)
+html (twig)	shown	HTML (Twig)
+html.eex	shown	HTML (EEx)
+html.erb	shown	HTML (Rails)
+html.j2	shown	HTML (Jinja2)
+html.leex	shown	HTML (EEx)
+html.twig	shown	HTML (Twig)
+htpasswd	shown	Apache Conf
+http	shown	HTTP Request and Response
+http request and response	shown	HTTP Request and Response
+hxx	shown	C++
+hxx.in	shown	CMake C++ Header
+inc	shown	Assembly (x86_64)
+inf	shown	INI
+ini	shown	INI
+inl	shown	C++
+ipp	shown	C++
+ipynb	shown	JSON
+irbrc	shown	Ruby
+j2	shown	Jinja2
+java	shown	Java
+java properties	shown	Java Properties
+java server page (jsp)	shown	Java Server Page (JSP)
+javadoc	hidden	Javadoc
+javascript	shown	JavaScript
+javascript (rails)	shown	JavaScript (Rails)
+jbuilder	shown	Ruby
+jenkinsfile	shown	Groovy
+jinja	shown	Jinja2
+jinja2	shown	Jinja2
+jl	shown	Julia
+jq	shown	JQ
+js	shown	JavaScript
+js.erb	shown	JavaScript (Rails)
+json	shown	JSON
+json (terraform)	hidden	JSON (Terraform)
+jsonnet	shown	jsonnet
+jsp	shown	Java Server Page (JSP)
+julia	shown	Julia
+known hosts	shown	Known Hosts
+known_hosts	shown	Known Hosts
+known_hosts.old	shown	Known Hosts
+kotlin	shown	Kotlin
+kt	shown	Kotlin
+kts	shown	Kotlin
+l	shown	Lisp
+latex	shown	LaTeX
+latex log	shown	LaTeX Log
+lean	shown	Lean
+less	shown	Less
+lhs	shown	Literate Haskell
+libjsonnet	shown	jsonnet
+libsonnet	shown	jsonnet
+lisp	shown	Lisp
+literate haskell	shown	Literate Haskell
+ll	shown	LLVM
+llvm	shown	LLVM
+lng	shown	INI
+log	shown	log
+lsp	shown	Lisp
+ltx	shown	LaTeX
+lua	shown	Lua
+m	shown	Objective-C++
+mac	shown	Assembly (x86_64)
+mailmap	shown	Git Mailmap
+mak	shown	Makefile
+make	shown	Makefile
+make output	hidden	Make Output
+makefile	shown	Makefile
+makefile.am	shown	Makefile
+makefile.in	shown	Makefile
+man	shown	Manpage
+manpage	shown	Manpage
+markdn	shown	Markdown
+markdown	shown	Markdown
+matlab	shown	MATLAB
+mboxz	shown	Email
+mbx	shown	Email
+md	shown	Markdown
+mdown	shown	Markdown
+mediawikerpanel	hidden	MediawikerPanel
+mediawiki	shown	MediaWiki
+meminfo	shown	MemInfo
+merge_msg	shown	Git Commit
+mesh	shown	GLSL
+mime.types	shown	nginx
+mk	shown	Makefile
+ml	shown	OCaml
+mli	shown	OCaml
+mll	shown	OCamllex
+mly	shown	OCamlyacc
+mm	shown	Objective-C++
+msg	shown	Email
+mtab	shown	fstab
+mts	shown	TypeScript
+mud	shown	Lisp
+multimarkdown	shown	MultiMarkdown
+namelist	shown	Fortran Namelist
+nant build file	shown	NAnt Build File
+nasm	shown	Assembly (x86_64)
+navigational bar sv	hidden	Navigational Bar SV
+nginx	shown	nginx
+nginx.conf	shown	nginx
+nim	shown	Nim
+nimble	shown	Nim
+nims	shown	Nim
+ninja	shown	Ninja
+nix	shown	Nix
+nsdinc	shown	NSIS
+nsh	shown	NSIS
+nsi	shown	NSIS
+nsis	shown	NSIS
+objective-c	shown	Objective-C
+objective-c++	shown	Objective-C++
+ocaml	shown	OCaml
+ocamllex	shown	OCamllex
+ocamlmakefile	shown	Makefile
+ocamlyacc	shown	OCamlyacc
+openmp (fortran)	hidden	OpenMP (Fortran)
+opml	shown	XML
+org	shown	orgmode
+orgmode	shown	orgmode
+p	shown	Pascal
+pas	shown	Pascal
+pascal	shown	Pascal
+passwd	shown	passwd
+patch	shown	Diff
+pb.txt	shown	Protocol Buffer (TEXT)
+pbtxt	shown	Protocol Buffer (TEXT)
+pc	shown	Perl
+pdm.lock	shown	TOML
+perl	shown	Perl
+php	shown	PHP
+php source	hidden	PHP Source
+php3	shown	PHP
+php4	shown	PHP
+php5	shown	PHP
+php7	shown	PHP
+phps	shown	PHP
+phpt	shown	PHP
+phtml	shown	PHP
+pip	shown	Requirements.txt
+pipfile	shown	TOML
+pipfile.lock	shown	JSON
+pkgbuild	shown	Bourne Again Shell (bash)
+pl	shown	Perl
+plain text	shown	Plain Text
+plot	shown	gnuplot
+plt	shown	gnuplot
+pm	shown	Perl
+pmc	shown	Perl
+pod	shown	Perl
+podfile	shown	Ruby
+podspec	shown	Ruby
+poetry.lock	shown	TOML
+pp	shown	Puppet
+prawn	shown	Ruby
+private key	shown	Private Key
+properties	shown	Java Properties
+proto	shown	Protocol Buffer
+proto.text	shown	Protocol Buffer (TEXT)
+protobuf	shown	Protocol Buffer
+protocol buffer	shown	Protocol Buffer
+protocol buffer (text)	shown	Protocol Buffer (TEXT)
+protodevel	shown	Protocol Buffer
+prototxt	shown	Protocol Buffer (TEXT)
+pub	shown	Authorized Keys
+puppet	shown	Puppet
+purescript	shown	PureScript
+purs	shown	PureScript
+pxd	shown	Python
+pxd.in	shown	Python
+pxi	shown	Python
+pxi.in	shown	Python
+py	shown	Python
+py3	shown	Python
+pyi	shown	Python
+python	shown	Python
+pyw	shown	Python
+pyx	shown	Python
+pyx.in	shown	Python
+qml	shown	QML
+qmlproject	shown	QML
+r	shown	R
+r console	shown	R Console
+rabl	shown	Ruby
+racket	shown	Racket
+rahit	shown	GLSL
+rails	shown	HTML (Rails)
+rake	shown	Ruby
+rakefile	shown	Ruby
+rantfile	shown	Ruby
+rb	shown	Ruby
+rbx	shown	Ruby
+rcall	shown	GLSL
+rchit	shown	GLSL
+rd	shown	Rd (R Documentation)
+rd (r documentation)	shown	Rd (R Documentation)
+re	shown	Regular Expression
+reg	shown	INI
+rego	shown	Rego
+regular expression	shown	Regular Expression
+regular expressions (javascript)	hidden	Regular Expressions (Javascript)
+regular expressions (php)	hidden	Regular Expressions (PHP)
+regular expressions (python)	hidden	Regular Expressions (Python)
+requirements.in	shown	Requirements.txt
+requirements.txt	shown	Requirements.txt
+resolv	shown	resolv
+resolv.conf	shown	resolv
+resource	shown	Robot Framework
+rest	shown	reStructuredText
+restructuredtext	shown	reStructuredText
+rgen	shown	GLSL
+rhtml	shown	HTML (Rails)
+rint	shown	GLSL
+rjs	shown	Ruby
+rkt	shown	Racket
+rmiss	shown	GLSL
+rng	shown	XML
+robot	shown	Robot Framework
+robot framework	shown	Robot Framework
+rprofile	shown	R
+rpy	shown	Python
+rs	shown	Rust
+rss	shown	XML
+rst	shown	reStructuredText
+ruby	shown	Ruby
+ruby haml	shown	Ruby Haml
+ruby on rails	shown	Ruby on Rails
+ruby slim	shown	Ruby Slim
+ruby.rail	shown	Ruby
+rust	shown	Rust
+rxml	shown	Ruby on Rails
+sass	shown	Ruby Haml
+sbt	shown	Scala
+sc	shown	Scala
+scala	shown	Scala
+scanfile	shown	Ruby
+scgi_params	shown	nginx
+scm	shown	Lisp
+sconscript	shown	Python
+sconstruct	shown	Python
+script editor	shown	AppleScript
+scss	shown	SCSS
+sh	shown	Bourne Again Shell (bash)
+shell-unix-generic	hidden	Shell-Unix-Generic
+show-nonprintable	shown	Highlight non-printables
+shtml	shown	HTML
+sig	shown	SML
+simplecov	shown	Ruby
+skim	shown	Ruby Slim
+sld	shown	Lisp
+slim	shown	Ruby Slim
+sml	shown	SML
+snakefile	shown	Python
+snapfile	shown	Ruby
+sol	shown	Solidity
+solidity	shown	Solidity
+sql	shown	SQL
+sql (rails)	shown	SQL (Rails)
+sql.erb	shown	SQL (Rails)
+ss	shown	Lisp
+ssh common	hidden	SSH Common
+ssh config	shown	SSH Config
+ssh crypto	hidden	SSH Crypto
+ssh_config	shown	SSH Config
+sshd config	shown	SSHD Config
+sshd_config	shown	SSHD Config
+strace	shown	Strace
+sty	shown	TeX
+styl	shown	Stylus
+stylus	shown	Stylus
+sublime-build	shown	JSON
+sublime-color-scheme	shown	JSON
+sublime-commands	shown	JSON
+sublime-completions	shown	JSON
+sublime-keymap	shown	JSON
+sublime-macro	shown	JSON
+sublime-menu	shown	JSON
+sublime-mousemap	shown	JSON
+sublime-project	shown	JSON
+sublime-settings	shown	JSON
+sublime-syntax	shown	YAML
+sublime-theme	shown	JSON
+sv	shown	SystemVerilog
+svelte	shown	Svelte
+svg	shown	XML
+svh	shown	SystemVerilog
+svlt	shown	Svelte
+swift	shown	Swift
+syslog	shown	syslog
+systemverilog	shown	SystemVerilog
+t	shown	Perl
+tab	shown	Crontab
+tag_editmsg	shown	Git Commit
+task	shown	GLSL
+tcl	shown	Tcl
+terraform	shown	Terraform
+tesc	shown	GLSL
+tese	shown	GLSL
+testbox	hidden	TestBox
+tex	shown	LaTeX
+textile	shown	Textile
+textpb	shown	Protocol Buffer (TEXT)
+textproto	shown	Protocol Buffer (TEXT)
+tf	shown	Terraform
+tfstate	hidden	JSON (Terraform)
+tfvars	shown	Terraform
+thor	shown	Ruby
+thorfile	shown	Ruby
+tld	shown	XML
+tml	shown	TOML
+todo.txt	shown	Todo.txt
+toml	shown	TOML
+troff	shown	Groff/troff
+ts	shown	TypeScript
+tsv	shown	Comma Separated Values
+tsx	shown	TypeScriptReact
+twig	shown	HTML (Twig)
+txt	shown	Plain Text
+typ	shown	Typst
+typc	shown	Typst
+typescript	shown	TypeScript
+typescriptreact	shown	TypeScriptReact
+typm	shown	Typst
+typst	shown	Typst
+url	shown	INI
+uv.lock	shown	TOML
+uwsgi_params	shown	nginx
+v	shown	SystemVerilog
+vagrantfile	shown	Ruby
+varlink	shown	varlink
+verilog	shown	Verilog
+vert	shown	GLSL
+vh	shown	SystemVerilog
+vim	shown	VimL
+viml	shown	VimL
+vimrc	shown	VimL
+vpy	shown	Python
+vs	shown	GLSL
+vsh	shown	GLSL
+vshader	shown	GLSL
+vue	shown	Vue Component
+vue component	shown	Vue Component
+vy	shown	Vyper
+vyper	shown	Vyper
+wgsl	shown	WGSL
+wiki	shown	MediaWiki
+wikipedia	shown	MediaWiki
+wscript	shown	Python
+xaml	shown	XML
+xhtml	shown	HTML
+xhtml.j2	shown	HTML (Jinja2)
+xml	shown	XML
+xml.j2	shown	HTML (Jinja2)
+xsd	shown	XML
+xslt	shown	XML
+yaml	shown	YAML
+yasm	shown	Assembly (x86_64)
+yaws	shown	HTML (Erlang)
+yml	shown	YAML
+zig	shown	Zig
+zsh	shown	Bourne Again Shell (bash)

@@ -87,7 +87,7 @@ A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and
 
 Paths in `content`, `bibliography` and `bibliography_style` (`pgm.yml`; the last only when the value ends in `.csl`, D-57) may be relative (to the project directory) or absolute. In version 1 they are not restricted to the project directory: `../shared/intro.md` and `/abs/path/refs.bib` are accepted (D-28).
 
-Exception: a file in the project's `build/` cannot be used for any of the three keys; it is the error `E-PRJ-BUILD-PATH` (doc 04, Project error codes; D-58).
+Exception: a file in the project's `build/` cannot be used for any of the three keys; it is the error `E-PRJ-BUILD-PATH` (doc 04, Project error codes; D-58). The same rule covers the images of figures. Unlike the three keys, an image must also be inside the project directory (doc 03, Figures; D-59).
 
 - The rule covers all of `build/`, not only the names `pgm` writes: the directory is git-ignored, and the hint of `E-BUILD-WRITE` tells the user to delete it.
 - A path is in `build/` if the path as written, made absolute and cleaned, is inside it, or if any step is inside it when the path is followed link by link. So `build/x.md`, `./build/x.md`, `chapters/../build/x.md`, an absolute path, a link to a file in `build/` and a path through a linked directory all count. `link.md -> build/body.typ -> ../x.md` counts too, although the final file is outside: a build would replace the link in `build/`. The project directory itself may be given through a symbolic link.

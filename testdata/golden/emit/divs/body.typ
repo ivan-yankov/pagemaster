@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-code, pm-box, pm-titlepage, pm-ref, pm-note, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout
 
 #pm-titlepage()[
 
@@ -7,7 +7,7 @@
 
 #v(12pt, weak: true)
 
-#pm-p("titlepage")[Bravo #text(style: "italic")[b]; \#x]
+#pm-p("titlepage", after-kept: true)[Bravo #text(style: "italic")[b]; \#x]
 ]
 
 #pagebreak()
@@ -34,7 +34,7 @@
 
 #v(12pt, weak: true)
 
-#pm-p("abstract", base: 26.4pt)[Hotel]
+#pm-p("abstract", base: 26.4pt, after-kept: true)[Hotel]
 ]
 
 #v(15pt, weak: true)

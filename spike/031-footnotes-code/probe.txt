@@ -1,0 +1,25 @@
+import x from "y"; // comment
+if (a == "s") { return 12 } /* c */ else end
+# heading or comment
+; semi
+-- dash
+% percent
+<a b="c">x</a> &amp; <?php echo $x; ?>
+key: value
+key = "value"
+[section]
+"json": [1, true, null],
++ added
+- removed
+@@ -1,2 +1,2 @@
+\command{arg} $math$
+2024-01-01 12:00:00 ERROR 10.0.0.1 root:x:0:0:root:/root:/bin/sh
+def f(self): pass
+(define (f x) 'y)
+,a;b	c
+* item **bold** `code`
+SELECT a FROM b WHERE c = 'd';
+GET / HTTP/1.1
+Host: example.com
+! x
+.SH NAME

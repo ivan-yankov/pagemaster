@@ -82,14 +82,12 @@ func TestNotEmittedYet(t *testing.T) {
 		{"unsupported node in a title page", &ir.Div{Pos: inner, Attrs: ir.Attrs{Classes: []string{"titlepage"}}, Children: []ir.Node{
 			&ir.Paragraph{Pos: inner, Children: []ir.Node{textNode(inner), unknownNode{outer}}},
 		}}},
-		// Task 031.
-		{"code block", &ir.CodeBlock{Pos: outer, Text: "x"}},
-		{"code block in a div", &ir.Div{Pos: inner, Attrs: ir.Attrs{Classes: []string{"abstract"}}, Children: []ir.Node{
-			&ir.CodeBlock{Pos: outer, Text: "x"},
+		{"unsupported block in a div", &ir.Div{Pos: inner, Attrs: ir.Attrs{Classes: []string{"abstract"}}, Children: []ir.Node{
+			unknownNode{outer},
 		}}},
 		// The heading itself is emitted, so the node inside is reported.
-		{"inline code in a heading", &ir.Heading{Pos: inner, Level: 1, Children: []ir.Node{
-			textNode(inner), &ir.Code{Pos: outer, Text: "x"},
+		{"unsupported node in a heading", &ir.Heading{Pos: inner, Level: 1, Children: []ir.Node{
+			textNode(inner), unknownNode{outer},
 		}}},
 		// Only the outermost node is reported.
 		{"blockquote with an unsupported node inside", &ir.Blockquote{Pos: outer, Children: children}},
@@ -100,12 +98,12 @@ func TestNotEmittedYet(t *testing.T) {
 		}}}}},
 		{"unsupported node in an indented paragraph", &ir.Paragraph{Pos: inner, Indent: true, Children: []ir.Node{unknownNode{outer}}}},
 		// The figure and the table are emitted, so the node inside is reported.
-		{"inline code in a figure caption", &ir.Figure{Pos: inner, Path: "a.png", Caption: &ir.Caption{Pos: inner, Children: []ir.Node{
-			textNode(inner), &ir.Code{Pos: outer, Text: "x"},
+		{"unsupported node in a figure caption", &ir.Figure{Pos: inner, Path: "a.png", Caption: &ir.Caption{Pos: inner, Children: []ir.Node{
+			textNode(inner), unknownNode{outer},
 		}}}},
-		{"inline code in a table cell", &ir.Table{Pos: inner, Align: []ir.Align{ir.AlignDefault},
+		{"unsupported node in a table cell", &ir.Table{Pos: inner, Align: []ir.Align{ir.AlignDefault},
 			Header: &ir.TableRow{Pos: inner, Cells: []*ir.TableCell{{Pos: inner, Children: []ir.Node{textNode(inner)}}}},
-			Rows:   []*ir.TableRow{{Pos: inner, Cells: []*ir.TableCell{{Pos: inner, Children: []ir.Node{&ir.Code{Pos: outer, Text: "x"}}}}}},
+			Rows:   []*ir.TableRow{{Pos: inner, Cells: []*ir.TableCell{{Pos: inner, Children: []ir.Node{unknownNode{outer}}}}}},
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) { wantUnsupported(t, []ir.Node{tc.node}, outer) })

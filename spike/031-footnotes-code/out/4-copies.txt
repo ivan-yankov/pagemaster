@@ -1,0 +1,27 @@
+page 1: 1. Heading one ... 2
+page 1:      1.1. Second ... 5
+page 1: First1.
+page 1: 1PAR-A
+page 2: 1. Heading2 one
+page 2: Text3.
+page 2:                   Table 1.1. Cap4
+page 2:                      H5       b
+page 2: 2HEAD
+page 2: 3PAR-B
+page 2: 4CAPTION
+page 2: 5TABLEHEAD
+page 3: H5       b
+page 4: H5       b
+page 5:                      H5       b
+page 5:                  Figure 1.1. Fig6
+page 5:   1.1. Second7
+page 5: End8.
+page 5: 6FIGCAP
+page 5: 7HEAD-TWO
+page 5: 8PAR-C
+page 6: 1. Heading one ... 2
+page 6:      1.1. Second ... 5
+page 6: List of Figures
+page 6: Figure 1.1 Fig ... 5
+page 6: After9.
+page 6: 9LAST

@@ -125,22 +125,28 @@ type bodyWriter struct {
 	oneColumn    bool // the current page has one column, for a title page
 	// isCopy is for text that is also printed elsewhere: it leaves out footnotes, because
 	// a copy takes a number (D-22), citations (D-57) and the marks of index terms.
-	isCopy    bool
-	out       strings.Builder
-	line      int // number of complete lines in out
-	sourceMap SourceMap
-	errs      config.Errors
+	isCopy       bool
+	notes        int // number of footnotes so far
+	columnsDepth int // number of open .columns divs
+	out          strings.Builder
+	line         int // number of complete lines in out
+	sourceMap    SourceMap
+	errs         config.Errors
 }
 
 // container is the state of the document or of a fenced div: each is a flow and an
 // area of its own (doc 05, Layout model).
 type container struct {
 	paragraphs string        // style of the plain paragraphs
+	inDiv      bool          // false for the document
 	base       config.Length // offset of the current scope
 	listBase   config.Length // base where the outermost open list starts
 	listDepth  int           // number of open lists
 	prev       string        // style of the block that the next one gets a gap to, "" for none
 	last       string        // style of the last block
+	// afterKept tells that a block with keep_with_next stands directly before the next one.
+	// The first block of a .columns div counts too, because it is always drawn like that.
+	afterKept bool
 }
 
 func newContainer(paragraphs string) container {
@@ -149,31 +155,35 @@ func newContainer(paragraphs string) container {
 
 func (b *bodyWriter) document(doc *ir.Document) {
 	b.container = newContainer(paragraphStyle)
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout\n")
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-code, pm-box, pm-titlepage, pm-ref, pm-note, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout\n")
 	b.blocks(doc, doc.Children, "")
 }
 
 // blocks writes the blocks of one parent. lead is the place argument of the first
 // block when it stands below a marker alone on its line, otherwise "".
 func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
-	for i, n := range withoutEmptyDivs(nodes) {
+	nodes = withoutEmptyDivs(nodes)
+	for i, n := range nodes {
 		place := b.place()
-		if i == 0 && lead != "" {
+		startsItem := i == 0 && lead != ""
+		if startsItem {
 			place = lead
 		}
 		switch n := n.(type) {
 		case *ir.Paragraph:
 			b.paragraph(n)
 		case *ir.Heading:
-			b.heading(n)
+			b.heading(n, nodes[i+1:])
 		case *ir.List:
 			b.list(doc, n)
 		case *ir.MathDisplay:
 			b.equation(n, place)
 		case *ir.Figure:
-			b.figure(n, place)
+			b.figure(n, place, startsItem)
 		case *ir.Table:
 			b.table(n, place)
+		case *ir.CodeBlock:
+			b.codeBlock(n, place)
 		case *ir.Div:
 			b.div(doc, n, place)
 		case *ir.Directive:
@@ -216,6 +226,7 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 func (b *bodyWriter) pageBreak() {
 	b.write("\n#pagebreak()\n")
 	b.prev = ""
+	b.afterKept = false
 	b.pageUsed = false
 	b.pageEnded = false
 	if b.oneColumn {
@@ -274,6 +285,7 @@ func (b *bodyWriter) columnBreak() {
 	}
 	b.write("\n#colbreak()\n")
 	b.prev = ""
+	b.afterKept = false
 	b.pageUsed = true
 }
 
@@ -286,12 +298,39 @@ func (b *bodyWriter) place() string {
 	return ", base: " + length(b.base)
 }
 
+// keepArg returns the argument that selects how the library keeps the next block together. It
+// is of the named style, and a figure has none (doc 08, How blocks are drawn).
+func (b *bodyWriter) keepArg(name string) string {
+	if *b.cfg.Styles[name].KeepTogether && (b.columnsDepth > 0 || b.afterKept) {
+		return ", cell: true"
+	}
+	return ""
+}
+
+// textArgs returns the arguments that select how the library draws a paragraph or list item
+// with this content: whether it has a footnote, and those that depend on the block before it.
+// They follow other arguments.
+func (b *bodyWriter) textArgs(name string, content []ir.Node) string {
+	args := ""
+	if hasFootnote(content) {
+		args = ", noted: true"
+	}
+	if b.afterKept {
+		args += ", after-kept: true"
+	}
+	return args + b.keepArg(name)
+}
+
 func (b *bodyWriter) paragraph(n *ir.Paragraph) {
 	args := quote(b.paragraphs) + b.place()
 	if n.Indent {
 		args += ", indent: true"
 	}
+	args += b.textArgs(b.paragraphs, n.Children)
 	b.block(b.paragraphs, n.Pos, fmt.Sprintf("#pm-p(%s)[%s]", args, b.text(n.Children)))
+	if b.inDiv {
+		b.afterKept = false // the flags of the style are those of the div
+	}
 }
 
 // list writes the items of a list and the blocks in them as siblings with
@@ -321,14 +360,17 @@ func (b *bodyWriter) list(doc *ir.Document, n *ir.List) {
 		// An item that does not start with text has its marker alone on a line.
 		// An element below it starts at the text of the item, which only Typst can
 		// measure.
+		var content []ir.Node
 		text, rest := "", withoutEmptyDivs(item.Children)
 		lead := fmt.Sprintf(", base: %s, markers: %s", length(markerX), array(all))
 		if len(rest) > 0 {
 			if p, ok := rest[0].(*ir.Paragraph); ok {
-				text, rest, lead = b.text(p.Children), rest[1:], ""
+				content, rest, lead = p.Children, rest[1:], ""
+				text = b.text(content)
 			}
 		}
-		b.block(itemStyle, item.Pos, fmt.Sprintf("#pm-item(%s, %s, %s)[%s]", quote(markers[i]), array(all), length(markerX), text))
+		b.block(itemStyle, item.Pos, fmt.Sprintf("#pm-item(%s, %s, %s%s)[%s]",
+			quote(markers[i]), array(all), length(markerX), b.textArgs(itemStyle, content), text))
 
 		// The item is a scope until it ends, also for a heading in it (INV-NUM-10).
 		outer := b.base
@@ -359,28 +401,44 @@ func (b *bodyWriter) markers(n *ir.List) []string {
 }
 
 // heading writes a heading and opens its scope. The library derives the style
-// name and the offset of the heading from the level.
-func (b *bodyWriter) heading(n *ir.Heading) {
+// name and the offset of the heading from the level. next are the blocks after it.
+func (b *bodyWriter) heading(n *ir.Heading, next []ir.Node) {
 	args := strconv.Itoa(n.Level)
 	if n.Attrs.Unnumbered {
 		args += ", numbered: false"
 	}
 	args += labelArg(n.Attrs)
+	name := headingStyle(n.Level)
+	if b.columnsDepth == 0 && hasFootnote(n.Children) {
+		args += ", reserve: " + length(b.gapAfter(name, next))
+	} else {
+		args += b.keepArg(name)
+	}
 	code := fmt.Sprintf("#pm-heading(%s)[%s]", args, b.text(n.Children))
 	// After an error there is no output, and chapterText would report it again.
 	if n.Level == 1 && len(b.errs) == 0 {
 		code += "\n#metadata(" + b.chapterText(n.Children) + ")<pm-chapter>"
 	}
-	b.block(headingStyle(n.Level), n.Pos, code)
+	b.block(name, n.Pos, code)
 	if offsets := b.cfg.Layout.Layout; *offsets.ScopeIndent {
 		b.base.Value = float64(n.Level-1) * offsets.IndentStep.Value
 	}
 }
 
+// gapAfter returns the gap between a block of the named style and next, the nodes after it: 0
+// if there are none.
+func (b *bodyWriter) gapAfter(name string, next []ir.Node) config.Length {
+	if len(next) == 0 {
+		return config.Length{Unit: config.UnitPt}
+	}
+	return style.Gap(b.named(name), b.named(b.firstStyle(next)))
+}
+
 // chapterText returns the value of {chapter} for a level-1 heading (doc 08, Chapter
-// text): the content of the heading without emphasis, citations and marks of index terms.
+// text): the content of the heading without emphasis, footnotes, citations and marks of index
+// terms. Inline code is a string, so it is plain text and its quotes stay as written.
 func (b *bodyWriter) chapterText(nodes []ir.Node) string {
-	var parts []ir.Node
+	var w markupWriter
 	var add func(nodes []ir.Node)
 	add = func(nodes []ir.Node) {
 		for _, n := range nodes {
@@ -393,15 +451,17 @@ func (b *bodyWriter) chapterText(nodes []ir.Node) string {
 				add(n.Children)
 			case *ir.IndexTerm:
 				add(n.Children)
-			case *ir.Citation:
-				// Only the heading itself shows it.
+			case *ir.Footnote, *ir.Citation:
+				// Only the heading itself shows them.
+			case *ir.Code:
+				w.call(quote(n.Text))
 			default:
-				parts = append(parts, n)
+				b.inline(&w, []ir.Node{n})
 			}
 		}
 	}
 	add(nodes)
-	return "[" + b.text(parts) + "]"
+	return "[" + w.String() + "]"
 }
 
 // lastTOCStyle returns the style of the last block of {toc}: that of its last
@@ -458,8 +518,10 @@ func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
 			}
 		case *ir.Footnote:
 			if !b.isCopy {
-				b.unsupported(n)
+				b.footnote(w, n)
 			}
+		case *ir.Code:
+			w.call("raw(" + quote(n.Text) + ")")
 		default:
 			b.unsupported(n)
 		}
@@ -483,7 +545,10 @@ func (b *bodyWriter) flowBlock(first, last string, pos ir.Pos, code string) {
 }
 
 // ended records that a block of the named style is the last one of its flow.
-func (b *bodyWriter) ended(name string) { b.prev, b.last = name, name }
+func (b *bodyWriter) ended(name string) {
+	b.prev, b.last = name, name
+	b.afterKept = *b.cfg.Styles[name].KeepWithNext
+}
 
 // boundary writes what stands between the last block and one of the named style: the
 // gap, or the page break after a title page. The page is not empty afterwards.
@@ -525,20 +590,14 @@ func (b *bodyWriter) unsupported(n ir.Node) {
 // describe names a node in the words of the user documentation.
 func describe(n ir.Node) string {
 	switch n := n.(type) {
-	case *ir.Code:
-		return "inline code"
 	case *ir.Blockquote:
 		return "a block quote"
 	case *ir.MathInline:
 		return "inline math"
-	case *ir.Footnote:
-		return "a footnote"
 	case *ir.Div:
 		return "a fenced div"
 	case *ir.Directive:
 		return "the directive {" + n.Name + "}"
-	case *ir.CodeBlock:
-		return "a code block"
 	case *ir.RawTypst:
 		return "a raw Typst block"
 	}

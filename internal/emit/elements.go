@@ -8,6 +8,7 @@ import (
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
+	"github.com/ivan-yankov/pagemaster/internal/resolve"
 )
 
 // The styles of the block of a figure or scheme and of a table. The caption is
@@ -17,15 +18,22 @@ const (
 	tableStyle  = "table"
 )
 
-// figure writes an image with its caption. place is the argument for its offset.
-func (b *bodyWriter) figure(n *ir.Figure, place string) {
+// figure writes an image with its caption. place is the argument for its offset, and
+// startsItem tells that the figure is the first block of a list item. The library keeps a
+// figure with a note in one piece where Typst can handle it (doc 08, How blocks are drawn).
+func (b *bodyWriter) figure(n *ir.Figure, place string, startsItem bool) {
 	args := quote(n.Kind()) + ", image(" + quote(b.imagePath(n)) + ")"
 	for _, p := range n.Attrs.Pairs {
 		if p.Key == "width" {
 			args += ", width: " + imageWidth(p.Value)
 		}
 	}
-	b.block(figureStyle, n.Pos, "#pm-figure("+args+numberArgs(n.Attrs)+place+b.captionArg(n.Caption)+")")
+	args += numberArgs(n.Attrs) + place
+	inFlow := !b.inDiv && b.columnsDepth == 0 && !startsItem && !b.afterKept
+	if inFlow && n.Caption != nil && hasFootnote(n.Caption.Children) {
+		args += ", whole: true"
+	}
+	b.block(figureStyle, n.Pos, "#pm-figure("+args+b.captionArg(n.Caption)+")")
 }
 
 // imagePath returns the path of the image for body.typ. The path in the source is
@@ -82,8 +90,79 @@ func (b *bodyWriter) table(n *ir.Table, place string) {
 	if len(n.Rows) > 0 {
 		code.WriteString("\n  ")
 	}
-	code.WriteString(")" + numberArgs(n.Attrs) + place + b.captionArg(n.Caption) + ")")
+	code.WriteString(")" + numberArgs(n.Attrs) + place + b.keepArg(tableStyle) + b.captionArg(n.Caption) + ")")
 	b.block(tableStyle, n.Pos, code.String())
+}
+
+// codeStyle is the style of a code block. Inline code takes only its font.
+const codeStyle = "code"
+
+// tabStop is the distance of the tab stops in a code block (doc 03, Code blocks).
+const tabStop = 4
+
+// codeBlock writes a code block. place is the argument for its offset. A language that is
+// not in the list is left out (doc 03, Code blocks).
+func (b *bodyWriter) codeBlock(n *ir.CodeBlock, place string) {
+	args := quote(expandTabs(codeText(n.Text)))
+	if resolve.KnownCodeLanguage(n.Lang) {
+		args += ", lang: " + quote(n.Lang)
+	}
+	b.block(codeStyle, n.Pos, "#pm-code("+args+place+b.keepArg(codeStyle)+")")
+}
+
+// codeText returns the text of a code block for Typst, with LF line ends and without the final
+// one. Typst ignores one line end at the end of the text, so after a blank line it stays.
+func codeText(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	text := strings.TrimSuffix(s, "\n")
+	if text == "" || strings.HasSuffix(text, "\n") {
+		return s
+	}
+	return text
+}
+
+// expandTabs replaces every tab by spaces up to the next tab stop.
+func expandTabs(s string) string {
+	var out strings.Builder
+	column := 0
+	for _, r := range s {
+		switch r {
+		case '\t':
+			n := tabStop - column%tabStop
+			out.WriteString(strings.Repeat(" ", n))
+			column += n
+		case '\n':
+			out.WriteByte('\n')
+			column = 0
+		default:
+			out.WriteRune(r)
+			column++
+		}
+	}
+	return out.String()
+}
+
+// footnoteStyle is the style of the text of a footnote.
+const footnoteStyle = "footnote"
+
+// footnote writes the call for a note at its marker. The number identifies the note, so that
+// the library knows the copies in a repeated table header (doc 08, Footnotes).
+func (b *bodyWriter) footnote(w *markupWriter, n *ir.Footnote) {
+	b.notes++
+	w.call(fmt.Sprintf("pm-note(%d)[%s]", b.notes, b.text(n.Children)))
+}
+
+// hasFootnote reports whether there is a footnote in inline content.
+func hasFootnote(nodes []ir.Node) bool {
+	found := false
+	for _, n := range nodes {
+		ir.Walk(n, func(n ir.Node) bool {
+			_, ok := n.(*ir.Footnote)
+			found = found || ok
+			return !found
+		})
+	}
+	return found
 }
 
 func (b *bodyWriter) row(r *ir.TableRow) string {

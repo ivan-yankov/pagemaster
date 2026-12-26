@@ -315,7 +315,7 @@ func TestIntegrationImageOutsideProject(t *testing.T) {
 			writeFile(t, filepath.Join(dir, "pgm.yml"),
 				"language: en\ncontent: [\""+filepath.ToSlash(tc.content(dir, other))+"\"]\nfonts: { ignore_system: true }\n")
 			if !tc.ok {
-				if stderr := build(t, ExitUser, dir); !strings.Contains(stderr, "01.md:1: error E-TYPST-COMPILE: ") {
+				if stderr := build(t, ExitUser, dir); !strings.Contains(stderr, "01.md:1:1: error E-PRJ-IMAGE-OUTSIDE: ") {
 					t.Errorf("stderr = %q, want an error at the image", stderr)
 				}
 				return

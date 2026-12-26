@@ -11,7 +11,7 @@ const equationStyle = "equation"
 // equation writes a display equation as native Typst math. place is the argument
 // for its offset.
 func (b *bodyWriter) equation(n *ir.MathDisplay, place string) {
-	b.block(equationStyle, n.Pos, "#pm-equation("+displayMath(n.Source)+numberArgs(n.Attrs)+place+")")
+	b.block(equationStyle, n.Pos, "#pm-equation("+displayMath(n.Source)+numberArgs(n.Attrs)+place+b.keepArg(equationStyle)+")")
 }
 
 // displayMath returns a block equation. The source is Typst math and is not

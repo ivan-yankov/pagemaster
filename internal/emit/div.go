@@ -31,11 +31,13 @@ func (b *bodyWriter) div(doc *ir.Document, n *ir.Div, place string) {
 		}
 		b.divBlock(doc, n, class, "#pm-titlepage()[")
 		b.prev = ""
+		b.afterKept = false
 		b.pageUsed = true
 		b.pageEnded = true
 	default:
+		open := "#pm-box(" + quote(class) + place + b.keepArg(class) + ")["
 		b.boundary(class)
-		b.divBlock(doc, n, class, "#pm-box("+quote(class)+place+")[")
+		b.divBlock(doc, n, class, open)
 		b.ended(class)
 	}
 }
@@ -53,7 +55,10 @@ func (b *bodyWriter) columnsDiv(doc *ir.Document, n *ir.Div) {
 	b.prev = ""
 	b.write("\n")
 	b.mapped(n.Pos, fmt.Sprintf("#columns(%d)[", count))
+	b.columnsDepth++
+	b.afterKept = true
 	b.blocks(doc, n.Children, "")
+	b.columnsDepth--
 	b.mapped(n.Pos, "]")
 	b.prev = b.last // also after a {colbreak} at the end
 }
@@ -96,6 +101,7 @@ func (b *bodyWriter) firstStyle(nodes []ir.Node) string {
 func (b *bodyWriter) divBlock(doc *ir.Document, n *ir.Div, class, open string) {
 	outer := b.container
 	b.container = newContainer(class)
+	b.inDiv = true
 	b.write("\n")
 	b.mapped(n.Pos, open)
 	b.blocks(doc, n.Children, "")

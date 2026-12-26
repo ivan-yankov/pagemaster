@@ -487,21 +487,22 @@ func TestINV_NUM_10_HeadingInItem(t *testing.T) {
 	checkListLines(t, emitList(t, cfg, src), ids, check)
 }
 
-// An item whose body starts with a block that is not emitted yet is an error at
-// that block; the item itself is not reported. Task 031 (code) must replace the
-// case by a check of the position: the marker alone on its line and the block
-// below it at text_x (doc 05, Layout model). For display math, figures and tables
-// that is TestIntegrationMarkerAloneElements in internal/cli.
-func TestListItemStartsWithUnsupportedBlock(t *testing.T) {
-	for _, tc := range []struct{ name, src string }{
-		{"code", "1) a\n2) ```\n   x\n   ```\n"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			c, err := md.ParseFiles([]md.File{{Name: "main.md", Src: []byte(tc.src)}})
-			if err != nil {
-				t.Fatal(err)
-			}
-			wantUnsupported(t, c.Doc.Children, srcPos("main.md", 2, 4))
-		})
+// An item that starts with a code block has its marker alone, and the block gets the markers
+// of the list, which place it at text_x (doc 05, Layout model). What is printed is tested by
+// TestIntegrationListItemStartsWithCode in internal/cli.
+func TestListItemStartsWithCode(t *testing.T) {
+	body := generated(t, emitList(t, resolved(t, config.Layer{}), "1) a\n2) ```\n   x\n   ```\n\n   b\n"), "body.typ")
+	const item = `#pm-item("2)", ("1)", "2)"), 0pt)[]`
+	_, after, ok := strings.Cut(body, item)
+	if !ok {
+		t.Fatalf("body.typ has no %s:\n%s", item, body)
+	}
+	_, code, _ := strings.Cut(after, "#pm-code(")
+	code, _, _ = strings.Cut(code, "\n#v(")
+	if !strings.Contains(code, `"x"`) || !strings.Contains(code, `markers: ("1)", "2)")`) {
+		t.Errorf("the code block does not get the markers of the list: %q in\n%s", code, body)
+	}
+	if n := strings.Count(body, "markers: "); n != 1 {
+		t.Errorf("%d blocks get the markers, want only the first one of the item:\n%s", n, body)
 	}
 }

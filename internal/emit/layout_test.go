@@ -122,31 +122,17 @@ func TestINV_BE_3_Columns(t *testing.T) {
 }
 
 // Footnotes in captions are not repeated in the lists, so their numbers do not shift
-// (doc 06; D-22). The emitter cannot write footnotes before task 031, so they are put
-// into the emitted caption here.
+// (doc 06; D-22). The caption of a table is above it, so its note comes before those in
+// the table.
 func TestListsKeepFootnoteNumbers(t *testing.T) {
-	const src = "{lof}\n\n{lot}\n\nalfa\n\n![bravo](a.png)\n\n| h |\n|---|\n\n: charlie\n\ndelta\n"
+	const src = "{lof}\n\n{lot}\n\nalfa[^1]\n\n![bravo[^2]](a.png)\n\n| h[^4] |\n|---|\n\n: charlie[^3]\n\ndelta[^5]\n\n" +
+		"[^1]: note alfa\n[^2]: note bravo\n[^3]: note charlie\n[^4]: note head\n[^5]: note delta\n"
 	out := emitList(t, elementsConfig(t, ""), src)
-	body := generated(t, out, "body.typ")
-	// An emitted copy of a caption for the list, if there is one, stays as it is.
-	for _, text := range []struct{ word, before string }{
-		{"alfa", `#pm-p("body")`}, {"bravo", "caption: "}, {"charlie", "caption: "}, {"delta", `#pm-p("body")`},
-	} {
-		old := text.before + "[" + text.word + "]"
-		if n := strings.Count(body, old); n != 1 {
-			t.Fatalf("body.typ has %s %d times, want once:\n%s", old, n, body)
-		}
-		body = strings.Replace(body, old, text.before+"["+text.word+"#footnote[note "+text.word+"]]", 1)
-	}
 	// A rectangle replaces the image, because there is no file.
-	body = regexp.MustCompile(`image\([^)]*\)`).ReplaceAllString(body, "rect(width: 20pt, height: 10pt)")
-	compile(t, typstBin(t), out, map[string]string{"body.typ": body + `
-#context {
-  let notes = query(footnote)
-  assert.eq(notes.map(n => n.body), ([note alfa], [note bravo], [note charlie], [note delta]))
-  assert.eq(notes.map(n => counter(footnote).at(n.location()).first()), (1, 2, 3, 4))
-}
-`})
+	body := emittedImage.ReplaceAllString(generated(t, out, "body.typ"), "rect(width: 20pt, height: 10pt)")
+	compile(t, typstBin(t), out, map[string]string{
+		"body.typ": body + wantNotes("note alfa", "note bravo", "note charlie", "note head", "note delta"),
+	})
 }
 
 // The calls for page layouts, columns and lists. The golden file is written with -update

@@ -1,8 +1,9 @@
 // Package resolve makes the semantic checks on the whole document before
 // rendering (doc 01, stage 4): labels and references, citation keys, heading
 // levels, the language, the numbering of ordered lists with {continue}, the
-// context of directives, and the classes and keys of fenced divs. It also
-// numbers the index terms and sorts the entries of the index. It reads no files.
+// context of directives, the classes and keys of fenced divs, and the languages
+// of code blocks. It also numbers the index terms and sorts the entries of the
+// index. It reads no files.
 package resolve
 
 import (
@@ -14,7 +15,7 @@ import (
 
 // Codes of the semantic checks (doc 07, Reference and citation codes; doc 05,
 // INV-NUM-13, Ordered lists and {continue}; doc 10, Locale error codes; doc 03,
-// Block directives, Context checks, Classes and keys).
+// Block directives, Context checks, Classes and keys, Code blocks).
 const (
 	CodeUnknownLabel    = "E-REF-UNKNOWN"
 	CodeLabelKind       = "E-REF-KIND"
@@ -34,6 +35,8 @@ const (
 	CodeDivKey    = "E-SRC-DIV-KEY"
 	// CodeIndexEmpty: {index} in a document without index terms.
 	CodeIndexEmpty = "W-SRC-INDEX-EMPTY"
+	// CodeUnknownCodeLang: a code block in a language that Typst does not know.
+	CodeUnknownCodeLang = "W-SRC-CODE-LANG"
 )
 
 // Result is what the later stages need from the checks.
@@ -70,6 +73,7 @@ func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Reso
 	res := &Result{ListStart: starts, Warnings: warnings}
 	res.TermNumber, res.Index = indexTerms(doc, cfg)
 	res.Warnings = append(res.Warnings, checkIndex(doc, res.Index)...)
+	res.Warnings = append(res.Warnings, checkCodeLanguages(doc)...)
 	if len(errs) > 0 {
 		sortByDocument(errs, doc)
 		return res, errs

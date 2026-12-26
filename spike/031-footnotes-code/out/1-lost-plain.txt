@@ -1,0 +1,96 @@
+bare=no  n=2 k=20: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=2 k=21: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=2 k=23: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=3 k=19: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=3 k=20: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=3 k=22: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=4 k=18: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=4 k=19: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=4 k=21: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=5 k=17: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=5 k=18: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=5 k=20: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=6 k=16: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=6 k=17: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=6 k=19: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=7 k=15: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=7 k=16: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=7 k=18: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=8 k=14: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=8 k=15: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=8 k=17: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=9 k=13: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=9 k=14: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=9 k=16: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=11: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=13: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=14: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=15: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=16: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=17: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=18: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=19: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=20: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=21: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=22: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=23: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=11 k=24: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=12 k=22: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=12 k=23: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=13 k=21: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=13 k=22: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=13 k=24: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=14 k=20: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=14 k=21: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=14 k=23: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=15 k=19: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=15 k=20: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no  n=15 k=22: error: internal error: parent group (occurred at crates/typst-pdf/src/tags/tree/build.rs:202:14)
+bare=no --no-pdf-tags n=2 k=20: line T is lost
+bare=no --no-pdf-tags n=2 k=21: line T is lost
+bare=no --no-pdf-tags n=2 k=23: line T is lost
+bare=no --no-pdf-tags n=3 k=19: line T is lost
+bare=no --no-pdf-tags n=3 k=20: line T is lost
+bare=no --no-pdf-tags n=3 k=22: line T is lost
+bare=no --no-pdf-tags n=4 k=18: line T is lost
+bare=no --no-pdf-tags n=4 k=19: line T is lost
+bare=no --no-pdf-tags n=4 k=21: line T is lost
+bare=no --no-pdf-tags n=5 k=17: line T is lost
+bare=no --no-pdf-tags n=5 k=18: line T is lost
+bare=no --no-pdf-tags n=5 k=20: line T is lost
+bare=no --no-pdf-tags n=6 k=16: line T is lost
+bare=no --no-pdf-tags n=6 k=17: line T is lost
+bare=no --no-pdf-tags n=6 k=19: line T is lost
+bare=no --no-pdf-tags n=7 k=15: line T is lost
+bare=no --no-pdf-tags n=7 k=16: line T is lost
+bare=no --no-pdf-tags n=7 k=18: line T is lost
+bare=no --no-pdf-tags n=8 k=14: line T is lost
+bare=no --no-pdf-tags n=8 k=15: line T is lost
+bare=no --no-pdf-tags n=8 k=17: line T is lost
+bare=no --no-pdf-tags n=9 k=13: line T is lost
+bare=no --no-pdf-tags n=9 k=14: line T is lost
+bare=no --no-pdf-tags n=9 k=16: line T is lost
+bare=no --no-pdf-tags n=11 k=11: line T is lost
+bare=no --no-pdf-tags n=11 k=13: line T is lost
+bare=no --no-pdf-tags n=11 k=14: line T is lost
+bare=no --no-pdf-tags n=11 k=15: line T is lost
+bare=no --no-pdf-tags n=11 k=16: line T is lost
+bare=no --no-pdf-tags n=11 k=17: line T is lost
+bare=no --no-pdf-tags n=11 k=18: line T is lost
+bare=no --no-pdf-tags n=11 k=19: line T is lost
+bare=no --no-pdf-tags n=11 k=20: line T is lost
+bare=no --no-pdf-tags n=11 k=21: line T is lost
+bare=no --no-pdf-tags n=11 k=22: line T is lost
+bare=no --no-pdf-tags n=11 k=23: line T is lost
+bare=no --no-pdf-tags n=11 k=24: line T is lost
+bare=no --no-pdf-tags n=12 k=22: line T is lost
+bare=no --no-pdf-tags n=12 k=23: line T is lost
+bare=no --no-pdf-tags n=13 k=21: line T is lost
+bare=no --no-pdf-tags n=13 k=22: line T is lost
+bare=no --no-pdf-tags n=13 k=24: line T is lost
+bare=no --no-pdf-tags n=14 k=20: line T is lost
+bare=no --no-pdf-tags n=14 k=21: line T is lost
+bare=no --no-pdf-tags n=14 k=23: line T is lost
+bare=no --no-pdf-tags n=15 k=19: line T is lost
+bare=no --no-pdf-tags n=15 k=20: line T is lost
+bare=no --no-pdf-tags n=15 k=22: line T is lost

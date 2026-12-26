@@ -1,0 +1,6 @@
+out/languages.txt:  632 colour 9 parts 
+   known, nothing to colour in the probe: highlight non-printables,j2,jinja,jinja2,plain text,private key,r console,show-nonprintable,txt
+out/languages-hidden.txt:  18 colour 7 parts 
+   known, nothing to colour in the probe: dmd output,elm documentation,git common,javadoc,mediawikerpanel,openmp (fortran),testbox
+names-rejected.txt:  17 plain 
+names-case.txt:  7 colour 

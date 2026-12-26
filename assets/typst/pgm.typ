@@ -38,6 +38,14 @@
   edges
 }
 
+// The space below a heading with a note that must be free on its page: gap, the one to the next
+// block, and three lines of body (doc 08, How blocks are drawn).
+#let pm-reserve(gap, edges) = {
+  let s = resolved.styles.body
+  let edge = edges.at(s.font.family)
+  gap + 3 * (edge.top + edge.bottom).em * s.font.size + 2 * s.line_gap
+}
+
 // The width of the box of a heading number: the title starts after it. Needs the
 // context of the number's own text style.
 #let pm-number-width(number) = {
@@ -96,9 +104,10 @@
   body
 }
 
-// Keeps body on one page. A block with breakable: false would not do: Typst does not move
-// it out of the last column of a columns() that starts below the top of a page
-// (spike/029-layouts).
+// Keeps body on one page, also where a block with breakable: false does not: Typst does not
+// move that out of the last column of a columns() that starts below the top of a page
+// (spike/029-layouts). But a note in it can land on the page before its marker
+// (spike/031-footnotes-code).
 #let pm-unbreakable(body) = grid(columns: 1fr, grid.cell(breakable: false, body))
 
 // The distance from the edge of a block of the named style to its content.
@@ -111,36 +120,50 @@
 // from start to the right edge of the area. The body is moved by indent inside it.
 // breakable replaces the rule of the style. Typst centres a line on the edge of the
 // frame, so outset moves the edge by half a line to the inside (doc 04). start is an
-// inset and an outset, because a block in pad is not sticky (spike/028-titlepage).
-#let pm-frame(style, start: 0pt, indent: 0pt, height: auto, breakable: auto, body) = {
+// inset and an outset, because a block in pad is not sticky (spike/028-titlepage). cell
+// selects how the body is kept on one page: with pm-unbreakable, or as an unbreakable block.
+// reserve is free space below the frame that belongs to the block.
+#let pm-frame(
+  style, start: 0pt, indent: 0pt, height: auto, breakable: auto, cell: false, reserve: 0pt, body,
+) = {
   let s = resolved.styles.at(style)
   let (line, padding) = if s.kind == "box" { (s.border.width, s.padding) } else { (0pt, 0pt) }
   let keep = if breakable == auto { s.keep_together } else { not breakable }
   let frame = block.with(
     width: 100%, height: height, above: 0pt, below: 0pt, fill: s.font.background,
     stroke: if line > 0pt { line + black }, // a line of 0pt would be a hairline
-    inset: (left: start + line + padding + indent, rest: line + padding),
-    outset: (left: -start - line / 2, rest: -line / 2),
+    inset: (left: start + line + padding + indent, bottom: line + padding + reserve, rest: line + padding),
+    outset: (left: -start - line / 2, bottom: -reserve - line / 2, rest: -line / 2),
   )
-  if keep and height == auto {
+  if keep and cell and height == auto {
     block(width: 100%, above: 0pt, below: 0pt, sticky: s.keep_with_next, pm-unbreakable(frame(body)))
   } else { frame(sticky: s.keep_with_next, breakable: not keep, body) }
 }
 
 // A block of the named style with its body at offset. The frame of a box starts there
 // too; that of a paragraph style starts at the left edge of the area. Without framed it
-// has no frame and no keep flags. breakable is that of pm-frame.
-#let pm-block(style, edges, offset: 0pt, framed: true, breakable: auto, body) = pm-styled(style, edges, {
+// has no frame and no keep flags. The other arguments are those of pm-frame.
+#let pm-block(style, edges, offset: 0pt, framed: true, body, ..frame) = pm-styled(style, edges, {
   if not framed {
     block(width: 100%, above: 0pt, below: 0pt, inset: (left: offset), body)
   } else if resolved.styles.at(style).kind == "box" {
-    pm-frame(style, start: offset, breakable: breakable, body)
+    pm-frame(style, start: offset, ..frame, body)
   } else {
-    pm-frame(style, indent: offset, breakable: breakable, body)
+    pm-frame(style, indent: offset, ..frame, body)
   }
 })
 
-// Draws a block of text with the properties of the named style. The text starts at offset; indent adds a
+// Whether text in the named style needs a block. As a plain paragraph Typst sees its lines, and
+// puts a note on the page of its marker (doc 08, How blocks are drawn). The offset is then an
+// indent of the lines, which does nothing for align center and right.
+#let pm-needs-block(style, offset, framed) = {
+  let s = resolved.styles.at(style)
+  let flags = s.kind == "box" or s.font.background != none or s.keep_with_next or s.keep_together
+  framed and flags or offset != 0pt and s.align in ("center", "right")
+}
+
+// Draws text with the properties of the named style, as a plain paragraph where that is
+// possible, otherwise as a block. The text starts at offset; indent adds a
 // first-line indent of one tab_size. A number (none: no number) stands before
 // the text, in a box of the width that number-width returns for it; the other
 // lines start at the text of the first one (doc 05, INV-NUM-7). With align center
@@ -149,19 +172,31 @@
 // between the end of its box and the right edge. hang is the indent of the other lines of a
 // text without a number, when it is not aligned center or right. tail ends the last line, see
 // pm-add-tail. dest makes the text a link; the link is inside the paragraph,
-// because around a block it breaks the sticky rule of the block before it. framed and
-// breakable are those of pm-block.
+// because around a block it breaks the sticky rule of the block before it. noted tells
+// that the text has a note. A plain paragraph then allows a single line at the start or the end
+// of a page: Typst keeps two lines together only after it has placed the note of the first one,
+// so the lines would move to the next page without their note. after-kept tells
+// that the block before has keep_with_next: a plain paragraph with a note could leave it
+// alone on its page. reserve, if not none, keeps the text in one piece with that much space
+// below it, which v() then takes back: so a sticky block with a note moves to the next page
+// together with the note. framed, breakable and cell are those of pm-block.
 #let pm-draw(
   style, edges, offset: 0pt, indent: false, number: none, number-width: pm-number-width,
-  pinned: false, hang: 0pt, tail: none, dest: none, framed: true, breakable: auto, body,
+  pinned: false, hang: 0pt, tail: none, dest: none, noted: false, after-kept: false, reserve: none,
+  framed: true, breakable: auto, cell: false, body,
 ) = {
   let s = resolved.styles.at(style)
   let at-start = s.align in ("left", "justify")
+  let plain = (
+    tail == none and breakable == auto and reserve == none and not after-kept
+      and not pm-needs-block(style, offset, framed)
+  )
+  let shift = if plain { offset } else { 0pt }
   let paragraph(hang, body) = {
     let body = if s.underline { underline(body) } else { body }
     par(
-      first-line-indent: (amount: if indent { s.tab_size } else { 0pt }, all: true),
-      hanging-indent: if at-start or pinned { hang } else { 0pt },
+      first-line-indent: (amount: shift + if indent { s.tab_size } else { 0pt }, all: true),
+      hanging-indent: shift + if at-start or pinned { hang } else { 0pt },
       if dest == none { body } else { link(dest, body) },
     )
   }
@@ -183,7 +218,18 @@
       }
     }
   }
-  pm-block(style, edges, offset: offset, framed: framed, breakable: breakable, if tail == none { numbered(body) } else {
+  if plain {
+    return pm-styled(style, edges, {
+      set text(costs: (widow: 0%, orphan: 0%)) if noted
+      numbered(body)
+    })
+  }
+  if reserve != none {
+    let kept = pm-block(style, edges, offset: offset, breakable: false, reserve: reserve, numbered(body))
+    return kept + v(-reserve)
+  }
+  let frame = (offset: offset, framed: framed, breakable: breakable, cell: cell)
+  pm-block(style, edges, ..frame, if tail == none { numbered(body) } else {
     layout(size => {
       // Without justification a line breaks only where the next word does not fit.
       let height(body) = measure(width: size.width, { set par(justify: false); numbered(body) }).height
@@ -192,15 +238,28 @@
   })
 }
 
+// Arguments of the blocks below that the emitter computes, most of them from the neighbours
+// (doc 08, How blocks are drawn). noted: the text has a footnote. after-kept: a block with keep_with_next stands directly
+// before, or the block is the first one of a .columns div. cell: how keep_together works, see
+// pm-frame.
+
 // A paragraph of the named style that starts at base, the offset of its scope;
 // indent adds a first-line indent of one tab_size. The show rule in pm-setup
 // draws it, because the edges are known only there (spike/023-block-styles).
-#let pm-p(style, base: 0pt, indent: false, body) = [#metadata((style, base, indent, body))<pm-p>]
+#let pm-p(style, base: 0pt, indent: false, noted: false, after-kept: false, cell: false, body) = [#metadata((
+  style, base, indent, noted, after-kept, cell, body,
+))<pm-p>]
 
 // A list item in the style list_item: its marker at offset, then the text. markers
 // are all markers of the list, for the common start of the texts. An empty body
 // draws the marker alone.
-#let pm-item(marker, markers, offset, body) = [#metadata((marker, markers, offset, body))<pm-item>]
+#let pm-item(marker, markers, offset, noted: false, after-kept: false, cell: false, body) = [#metadata((
+  marker, markers, offset, noted, after-kept, cell, body,
+))<pm-item>]
+
+// A footnote. number identifies the note; the one that is printed comes from Typst. The show
+// rule in pm-setup draws it, except where the note is hidden, as in the table of contents.
+#let pm-note(number, body) = [#metadata((number, body))<pm-note>]
 
 // True after {appendix}.
 #let pm-appendix = state("pm-appendix", false)
@@ -252,10 +311,14 @@
 
 // A native heading, drawn in the style h<level>. Without a number it does not
 // change the counters. A label (none: no label) must follow the native element
-// directly, here and below (INV-BE-4).
-#let pm-heading(level, numbered: true, label: none, body) = {
+// directly, here and below (INV-BE-4). reserve is for a heading with a note: the gap to the
+// next block, see pm-reserve. The supplement, which is never printed, carries reserve and cell
+// to the show rule.
+#let pm-heading(level, numbered: true, label: none, reserve: none, cell: false, body) = {
   if numbered and level == 1 { pm-reset-elements() }
-  [#heading(level: level, numbering: if numbered { pm-heading-number }, body)#label]
+  [#heading(
+    level: level, numbering: if numbered { pm-heading-number }, supplement: metadata((reserve, cell)), body,
+  )#label]
 }
 
 // The number of a heading as it is drawn, also in the table of contents: a
@@ -264,6 +327,12 @@
 #let pm-heading-prefix(it, number, appendix) = if it.numbering != none {
   if it.level == 1 and appendix { resolved.names.appendix + " " }
   number
+}
+
+// The values of reserve and cell of pm-heading. A native heading that pm-heading did not make
+// has the defaults.
+#let pm-heading-arguments(it) = {
+  if type(it.supplement) == content { it.supplement.at("value", default: (none, false)) } else { (none, false) }
 }
 
 // A reference: the format refs.<kind> with the number of the element.
@@ -278,26 +347,37 @@
 // The show rules in pm-setup draw them.
 
 // A display equation. body is the native one.
-#let pm-equation(numbered: true, label: none, base: 0pt, markers: none, body) = [#metadata((
-  numbered, label, base, markers, body,
+#let pm-equation(numbered: true, label: none, base: 0pt, markers: none, cell: false, body) = [#metadata((
+  numbered, label, base, markers, cell, body,
 ))<pm-equation>]
 
 // A figure or scheme, as kind says. body is the image in its natural size; width
-// is a length or a ratio of the area, auto for the natural one.
+// is a length or a ratio of the area, auto for the natural one. whole: the figure is one
+// unbreakable block, whatever its style says, because its caption has a note.
 #let pm-figure(
-  kind, width: auto, numbered: true, label: none, base: 0pt, markers: none, caption: none, body,
+  kind, width: auto, numbered: true, label: none, base: 0pt, markers: none, whole: false, cell: false,
+  caption: none, body,
 ) = [#metadata((
-  kind, width, numbered, label, base, markers, caption, body,
+  kind, width, numbered, label, base, markers, whole, cell, caption, body,
 ))<pm-figure>]
 
 // A table. aligns has the alignment of every column, auto for that of the style;
 // header is an array of cells, rows an array of such arrays.
-#let pm-table(aligns, header, rows, numbered: true, label: none, base: 0pt, markers: none, caption: none) = [#metadata((
-  aligns, header, rows, numbered, label, base, markers, caption,
+#let pm-table(
+  aligns, header, rows, numbered: true, label: none, base: 0pt, markers: none, cell: false, caption: none,
+) = [#metadata((
+  aligns, header, rows, numbered, label, base, markers, cell, caption,
 ))<pm-table>]
 
+// A code block. text has no tabs; lang is a language that Typst knows, or none.
+#let pm-code(text, lang: none, base: 0pt, markers: none, cell: false) = [#metadata((
+  text, lang, base, markers, cell,
+))<pm-code>]
+
 // A fenced div of the named style. body is its blocks.
-#let pm-box(style, base: 0pt, markers: none, body) = [#metadata((style, base, markers, body))<pm-box>]
+#let pm-box(style, base: 0pt, markers: none, cell: false, body) = [#metadata((
+  style, base, markers, cell, body,
+))<pm-box>]
 
 // A title page. The emitter writes the page breaks around it.
 #let pm-titlepage(body) = [#metadata(body)<pm-titlepage>]
@@ -309,15 +389,33 @@
   pm-styled("list_item", edges, context draw(base + pm-marker-width(markers)))
 }
 
-// Draws an element in a block of the named style. breakable is that of pm-block.
-#let pm-draw-element(style, edges, base, markers, breakable: auto, body) = pm-at-offset(
-  edges, base, markers, offset => pm-block(style, edges, offset: offset, breakable: breakable, body),
+// Draws an element in a block of the named style. breakable and cell are those of pm-block.
+#let pm-draw-element(style, edges, base, markers, breakable: auto, cell: false, body) = pm-at-offset(
+  edges, base, markers,
+  offset => pm-block(style, edges, offset: offset, breakable: breakable, cell: cell, body),
 )
 
 // Draws a paragraph from the metadata of pm-p. framed is that of pm-block.
 #let pm-draw-p(it, edges, framed: true) = {
-  let (style, base, indent, body) = it.value
-  pm-draw(style, edges, offset: base, indent: indent, framed: framed, body)
+  let (style, base, indent, noted, after-kept, cell, body) = it.value
+  pm-draw(
+    style, edges, offset: base, indent: indent, framed: framed, noted: noted, after-kept: after-kept,
+    cell: cell, body,
+  )
+}
+
+// Draws a footnote below the text: its number, a link to the marker at dest, then body.
+#let pm-draw-note(number, body, edges, dest: none) = {
+  let mark = super(numbering("1", number))
+  pm-draw("footnote", edges, if dest == none { mark } else { link(dest, mark) } + body)
+}
+
+// The native footnote of a marker. A repeated table header repeats its markers: only the first
+// one makes the note, and the others refer to it. Needs context.
+#let pm-native-note(number, body) = {
+  let label = label("pm-note-" + str(number))
+  let same = query(selector(<pm-note-mark>).before(here())).filter(it => it.value == number)
+  if same.len() > 1 { footnote(label) } else [#footnote(body)#label]
 }
 
 // Draws the caption of a native figure: word, number, separator and text, or only
@@ -329,7 +427,7 @@
     resolved.names.at(it.kind) + " " + counter(figure.where(kind: it.kind)).display(it.numbering)
     if text != none { resolved.numbering.at(it.kind).caption_sep }
   }
-  if number != none or text != none { pm-draw("caption", edges, breakable: breakable, number + text) }
+  if number != none or text != none { pm-draw("caption", edges, breakable: breakable, cell: true, number + text) }
 }
 
 // A native figure around body. draw(it) returns what is printed for it. Typst
@@ -363,20 +461,30 @@
   (width: width, height: width * (natural.height / natural.width))
 }
 
+// The sum of the margins of the page on two sides. Needs context.
+#let pm-margins(a, b) = {
+  let margin = page.margin // one value when all sides are equal
+  if type(margin) == dictionary { (margin.at(a) + margin.at(b)).length } else { 2 * margin.length }
+}
+
 // The height of the text area of the page. The area of layout() would not do: in
 // the last column of a columns() it is only what is left on the page (spike/029-layouts). Needs context.
-#let pm-page-body-height() = {
-  let margin = page.margin // one value when all sides are equal
-  let (top, bottom) = if type(margin) == dictionary { (margin.top, margin.bottom) } else { (margin, margin) }
-  page.height - top.length - bottom.length
+#let pm-page-body-height() = page.height - pm-margins("top", "bottom")
+
+// The width of a column of the page. Typst does not see the lines of a block in layout(), so
+// a block with a note cannot use the area of that. Needs context.
+#let pm-page-column-width() = {
+  let gaps = (page.columns - 1) * resolved.layout.column_gap
+  (page.width - pm-margins("left", "right") - gaps) / page.columns
 }
 
 // Draws the content of a figure or scheme: the image, then the caption. An image
 // that is too high for one page with its caption is reduced. A caption that is too
 // long for one page breaks, and the figure with it, whatever the styles say; the
 // image then has the size it has alone on a page (doc 03, Figures). inset is the
-// distance from the edges of the text area to the figure, in the boxes around it.
-#let pm-figure-content(width, inset, edges) = it => layout(area => {
+// distance from the edges of the text area to the figure, in the boxes around it. With whole
+// the block around the content keeps it together.
+#let pm-figure-content(width, inset, edges, whole) = it => layout(area => {
   let height = pm-page-body-height() - 2 * inset
   let caption(breakable: auto) = {
     let caption = pm-draw-caption(it, edges, breakable: breakable)
@@ -393,7 +501,7 @@
     })
     caption(breakable: if fits { auto } else { true })
   }
-  if fits and resolved.styles.figure.keep_together { pm-unbreakable(content) } else { content }
+  if fits and not whole and resolved.styles.figure.keep_together { pm-unbreakable(content) } else { content }
 })
 
 // Draws the grid of a table. The look is fixed (doc 05, Captions). Typst centres a
@@ -418,12 +526,19 @@
 // Draws a figure or scheme from the metadata of pm-figure. inset is that of
 // pm-container.
 #let pm-draw-figure(it, edges, inset) = {
-  let (kind, width, numbered, label, base, markers, caption, body) = it.value
-  let inset = inset + pm-frame-inset("figure")
-  // The content decides about page breaks, because it knows the page height.
-  pm-draw-element("figure", edges, base, markers, breakable: true, pm-native-figure(
-    kind, "figure", numbered, label, caption, pm-figure-content(width, inset, edges), body,
+  let (kind, width, numbered, label, base, markers, whole, cell, caption, body) = it.value
+  let frame = pm-frame-inset("figure")
+  let inset = inset + frame
+  // Without whole the content decides about page breaks, because it knows the page height.
+  let draw(whole) = pm-draw-element("figure", edges, base, markers, breakable: not whole, pm-native-figure(
+    kind, "figure", numbered, label, caption, pm-figure-content(width, inset, edges, whole), body,
   ))
+  if not whole { return draw(false) }
+  // A long caption must be able to break.
+  context {
+    let area = pm-page-column-width() - base - 2 * frame
+    draw(measure(width: area, pm-draw("caption", edges, caption)).height < pm-page-body-height() / 2)
+  }
 }
 
 // Draws the blocks in body whose look depends on the div around them. style is that of
@@ -436,32 +551,60 @@
   show <pm-p>: it => pm-draw-p(it, edges, framed: style == none)
   show <pm-figure>: it => pm-draw-figure(it, edges, inset)
   show <pm-box>: it => {
-    let (style, base, markers, body) = it.value
+    let (style, base, markers, cell, body) = it.value
     pm-at-offset(edges, base, markers, offset => pm-frame(
-      style, start: offset, pm-container(style: style, inset: inset, edges, body),
+      style, start: offset, cell: cell, pm-container(style: style, inset: inset, edges, body),
     ))
   }
   body
 }
 
-// Draws a title page on an empty page: a box as high as the page body, with the content
-// placed by valign. Content that does not fit continues on the next pages. The marks
-// tell on which pages the title page is.
-#let pm-draw-titlepage(edges, body) = layout(area => {
+// The texts of the notes in content, also in the metadata of the blocks above.
+#let pm-notes(it) = {
+  if type(it) == array { return it.map(pm-notes).join(default: ()) }
+  if type(it) != content { return () }
+  if it.at("label", default: none) == <pm-note> { return (it.value.last(),) }
+  pm-notes(it.fields().values())
+}
+
+// The height that notes take from a text area of the given width, with the gaps above them. The
+// separator has no height. Needs context.
+#let pm-notes-height(notes, width, edges) = {
+  if notes.len() == 0 { return 0pt }
+  let before = counter(footnote).get().first()
+  let heights = notes.enumerate(start: before + 1).map(((number, body)) => (
+    measure(width: width, pm-draw-note(number, body, edges)).height + footnote.entry.gap
+  ))
+  footnote.entry.clearance + heights.sum()
+}
+
+// Draws a title page on an empty page: a box as high as the page body, or as the space above
+// the notes, with the content placed by valign. Content that does not fit continues on the
+// next pages; with notes it then has no box, because Typst loses lines of a box that breaks
+// and has a long note (spike/031-footnotes-code/lost.typ). It is not drawn in layout(),
+// because there Typst does not see the notes. The marks tell on which pages the title page is.
+#let pm-draw-titlepage(edges, body) = context {
   let mark = [#metadata(none)<pm-titlepage-mark>]
-  let frame(height, body) = pm-frame("titlepage", height: height, body)
+  let frame(height, body) = pm-frame("titlepage", height: height, cell: true, body)
+  let notes = pm-notes(body)
   let body = pm-container(style: "titlepage", edges, body)
+  let width = pm-page-column-width()
+  let height = pm-page-body-height() - pm-notes-height(notes, width, edges)
   // measure() returns at most the height that it gets. So the free height below the
   // content is carried out as a width (spike/028-titlepage).
-  let free = measure(height: area.height, {
-    block(width: area.width, frame(auto, body))
-    block(height: 1fr, layout(rest => block(width: area.width + rest.height)))
-  }).width - area.width
+  let free = if height > 0pt {
+    measure(height: height, {
+      block(width: width, frame(auto, body))
+      block(height: 1fr, layout(rest => block(width: width + rest.height)))
+    }).width - width
+  } else { 0pt }
   let content = mark + body + mark
-  if free > 0pt {
-    frame(100%, std.align(pm-valigns.at(resolved.styles.titlepage.valign), content))
-  } else { frame(auto, content) }
-})
+  // Content that does not fit can leave a rounding rest instead of 0pt. Less than 0.01pt is
+  // no free space; the box is then as high as its content, which looks the same.
+  if free > 0.01pt {
+    frame(1fr, std.align(pm-valigns.at(resolved.styles.titlepage.valign), content))
+  } else if notes.len() > 0 { content } else { frame(auto, content) }
+}
 
 // The number of pages from first to last, inclusive, that are title pages. Needs context.
 #let pm-title-pages(first, last) = query(<pm-titlepage-mark>).map(it => it.location().page()).chunks(2).map(
@@ -568,6 +711,9 @@
 // Typst reports an unknown style there. The show rule in pm-setup draws it.
 #let pm-bibliography(body) = [#metadata(body)<pm-bibliography>]
 
+// The lists below keep the blocks of keep_together in a cell, as in a .columns div: they have no
+// notes, and the title before the first entry has keep_with_next.
+
 // The end of an entry for the element at target: the leader and the page number, if the
 // page has one.
 #let pm-toc-tail(target) = {
@@ -583,6 +729,7 @@
   let headings = query(heading.where(outlined: true)).filter(h => h.level <= toc.depth)
   // The entries are copies of the headings.
   show <pm-term>: none
+  show <pm-note>: none
   show cite: none
   show outline.entry: it => {
     let place = it.element.location()
@@ -591,12 +738,12 @@
     let style = "toc_" + str(it.level)
     v(toc.gaps.at(before).at(style), weak: true)
     pm-draw(
-      style, edges, offset: pm-heading-offset(it.level),
+      style, edges, cell: true, offset: pm-heading-offset(it.level),
       number: pm-heading-prefix(it.element, it.prefix(), pm-appendix.at(place)),
       tail: pm-toc-tail(place), dest: place, it.body(),
     )
   }
-  pm-draw("toc_title", edges, resolved.names.contents)
+  pm-draw("toc_title", edges, cell: true, resolved.names.contents)
   outline(title: none, depth: toc.depth, indent: 0pt)
 }
 
@@ -605,7 +752,7 @@
 #let pm-draw-list(kind, captions, edges) = {
   let gaps = resolved.layout.toc.gaps
   let elements = query(figure.where(kind: kind)).filter(it => it.numbering != none)
-  pm-draw("toc_title", edges, resolved.names.at("list_of_" + kind + "s"))
+  pm-draw("toc_title", edges, cell: true, resolved.names.at("list_of_" + kind + "s"))
   for (i, (element, caption)) in elements.zip(captions).enumerate() {
     let place = element.location()
     let number = pm-format(
@@ -614,7 +761,8 @@
     )
     v(gaps.at(if i == 0 { "toc_title" } else { "toc_2" }).toc_2, weak: true)
     pm-draw(
-      "toc_2", edges, number: resolved.names.at(kind) + " " + number, tail: pm-toc-tail(place), dest: place, caption,
+      "toc_2", edges, cell: true, number: resolved.names.at(kind) + " " + number,
+      tail: pm-toc-tail(place), dest: place, caption,
     )
   }
 }
@@ -635,7 +783,7 @@
 #let pm-draw-index(entries, edges) = {
   let gaps = resolved.layout.toc.gaps
   let places = pm-term-places()
-  pm-draw("toc_title", edges, resolved.names.index)
+  pm-draw("toc_title", edges, cell: true, resolved.names.index)
   for (i, (text, terms)) in entries.enumerate() {
     // In the first layout pass no place is known.
     let pages = terms.map(n => places.at(str(n), default: none)).filter(place => place != none)
@@ -643,7 +791,7 @@
       .filter(place => pm-skipped-pages(place.page(), place.page()) == 0)
     v(gaps.at(if i == 0 { "toc_title" } else { "toc_2" }).toc_2, weak: true)
     pm-draw(
-      "toc_2", edges, hang: resolved.layout.indent_step,
+      "toc_2", edges, cell: true, hang: resolved.layout.indent_step,
       text + pages.map(place => ", " + link(place, pm-page-number(place))).join(),
     )
   }
@@ -658,10 +806,10 @@
 // author-date styles that of blocks. Needs context.
 #let pm-draw-bibliography(body, edges) = {
   let gaps = resolved.layout.bibliography.gaps
-  pm-draw("toc_title", edges, resolved.names.bibliography)
+  pm-draw("toc_title", edges, cell: true, resolved.names.bibliography)
   if pm-has-citations() {
     v(gaps.title, weak: true)
-    pm-block("bibliography", edges, {
+    pm-block("bibliography", edges, cell: true, {
       set par(spacing: gaps.entry)
       set block(spacing: gaps.entry)
       if resolved.styles.bibliography.underline { underline(body) } else { body }
@@ -699,24 +847,48 @@
     set page(
       header: pm-running(resolved.layout.header, edges), footer: pm-running(resolved.layout.footer, edges),
     )
+    // The gaps of Typst around the separator and between notes (INV-BE-3).
+    set footnote.entry(clearance: resolved.footnote.gaps.body, gap: resolved.footnote.gaps.footnote)
+    show footnote.entry: it => {
+      let place = it.note.location()
+      pm-draw-note(counter(footnote).at(place).first(), it.note.body, edges, dest: place)
+    }
+    show <pm-note>: it => {
+      let (number, body) = it.value
+      [#metadata(number)<pm-note-mark>] + context pm-native-note(number, body)
+    }
+    // Code has its own font with the edges of it; 1.25em cancels the 0.8em of Typst.
+    let code = resolved.styles.code.font.family
+    show raw: set text(
+      font: code, size: 1.25em, top-edge: edges.at(code).top, bottom-edge: -edges.at(code).bottom,
+    )
+    show <pm-code>: it => {
+      let (text, lang, base, markers, cell) = it.value
+      let align = pm-aligns.at(resolved.styles.code.align)
+      pm-draw-element("code", edges, base, markers, cell: cell, raw(text, lang: lang, block: true, align: align))
+    }
     show <pm-titlepage>: it => pm-draw-titlepage(edges, it.value)
     show <pm-item>: it => {
-      let (marker, markers, offset, body) = it.value
+      let (marker, markers, offset, noted, after-kept, cell, body) = it.value
       pm-draw(
         "list_item", edges, offset: offset, number: marker,
-        number-width: _ => pm-marker-width(markers), pinned: true, body,
+        number-width: _ => pm-marker-width(markers), pinned: true,
+        noted: noted, after-kept: after-kept, cell: cell, body,
       )
     }
-    show heading: it => pm-draw(
-      "h" + str(it.level), edges, offset: pm-heading-offset(it.level),
-      number: pm-heading-prefix(
-        it, if it.numbering != none { counter(heading).display(it.numbering) }, pm-appendix.get(),
-      ),
-      it.body,
-    )
+    show heading: it => {
+      let (reserve, cell) = pm-heading-arguments(it)
+      pm-draw(
+        "h" + str(it.level), edges, offset: pm-heading-offset(it.level),
+        number: pm-heading-prefix(
+          it, if it.numbering != none { counter(heading).display(it.numbering) }, pm-appendix.get(),
+        ),
+        reserve: if reserve != none { pm-reserve(reserve, edges) }, cell: cell, it.body,
+      )
+    }
     show <pm-equation>: it => {
-      let (numbered, label, base, markers, body) = it.value
-      pm-draw-element("equation", edges, base, markers, {
+      let (numbered, label, base, markers, cell, body) = it.value
+      pm-draw-element("equation", edges, base, markers, cell: cell, {
         // Typst centres the formula, whatever the alignment around it is.
         show math.equation.where(block: true): set std.align(pm-aligns.at(resolved.styles.equation.align))
         set math.equation(numbering: if numbered { pm-element-number("equation") })
@@ -727,8 +899,8 @@
       })
     }
     show <pm-table>: it => {
-      let (aligns, header, rows, numbered, label, base, markers, caption) = it.value
-      pm-draw-element("table", edges, base, markers, pm-native-figure(
+      let (aligns, header, rows, numbered, label, base, markers, cell, caption) = it.value
+      pm-draw-element("table", edges, base, markers, cell: cell, pm-native-figure(
         "table", "table", numbered, label, caption, pm-table-content(edges),
         pm-draw-table(aligns, header, rows, edges),
       ))

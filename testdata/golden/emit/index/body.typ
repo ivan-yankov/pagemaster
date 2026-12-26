@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-code, pm-box, pm-titlepage, pm-ref, pm-note, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout
 
 #pm-toc()
 
@@ -33,7 +33,7 @@
 
 #v(8pt, weak: true)
 
-#pm-p("body")[Text bravo #text(style: "italic")[it];#pm-idx(2);(x) and #text(style: "italic")[charlie#pm-idx(3);];\.]
+#pm-p("body", after-kept: true)[Text bravo #text(style: "italic")[it];#pm-idx(2);(x) and #text(style: "italic")[charlie#pm-idx(3);];\.]
 
 #v(6pt, weak: true)
 

@@ -17,8 +17,8 @@ const chapterMark = "<pm-chapter>"
 // The emitter writes `#metadata(<text>)<pm-chapter>` after each level-1 heading,
 // also an unnumbered one and an appendix, and after no other heading. The text is
 // always content, without emphasis and escaped like the heading (doc 08, Chapter
-// text), so Typst applies smart quotes to it. Inline code, math and footnotes in headings are not emitted yet
-// (TestNotEmittedYet), so their text for {chapter} is not tested here.
+// text), so Typst applies smart quotes to it. Inline code and footnotes in headings are in
+// TestCopiesHaveNoFootnote. Math in headings is not emitted yet.
 func TestChapterMetadata(t *testing.T) {
 	const src = "alfa\n\n# Bravo *it* __**b *c***__ \\#x [y] \\*s\\* // = \"q\" {#sec:b}\n\n## Charlie\n\n# Delta {-}\n\n### Echo {-}\n\n{appendix}\n\n# Foxtrot\n\ngolf\n\n# See {@sec:b}\n"
 	out := emitList(t, elementsConfig(t, ""), src)
@@ -64,34 +64,13 @@ func TestChapterMetadata(t *testing.T) {
 }
 
 // A footnote in a level-1 heading is not repeated by the header, so the numbers of
-// the footnotes do not shift (S0.10 of backlog 004). The emitter cannot write
-// footnotes before task 031, so body.typ is written here in the form of doc 06.
+// the footnotes do not shift (S0.10 of backlog 004).
 func TestChapterKeepsFootnoteNumbers(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "layout.yml")
-	if err := os.WriteFile(path, []byte("layout: { header: { left: \"\", center: \"{chapter}\", right: \"\", first_page: same } }\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	layout, err := config.LoadLayout(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	out := emitList(t, resolved(t, config.Layer{PGM: &config.PGM{Language: ptr("en")}, Layout: layout}), "alfa\n")
+	const src = "one[^1]\n\n# Alfa[^2]\n\ntwo[^3]\n\n{pagebreak}\n\nthree[^4]\n\n[^1]: first\n[^2]: second\n[^3]: third\n[^4]: fourth\n"
+	layout := loadLayout(t, "layout: { header: { left: \"\", center: \"{chapter}\", right: \"\", first_page: same } }\n")
+	out := emitList(t, resolved(t, config.Layer{PGM: &config.PGM{Language: ptr("en")}, Layout: layout}), src)
 	compile(t, typstBin(t), out, map[string]string{
-		"body.typ": `#import "pgm.typ": pm-p, pm-heading
-#pm-p("body")[one#footnote[first]]
-
-#pm-heading(1)[Alfa#footnote[second]]
-#metadata([Alfa])<pm-chapter>
-
-#pm-p("body")[two#footnote[third]]
-#pagebreak()
-#pm-p("body")[three#footnote[fourth]]
-#context {
-  let notes = query(footnote)
-  assert.eq(notes.map(n => n.body), ([first], [second], [third], [fourth]))
-  assert.eq(notes.map(n => counter(footnote).at(n.location()).first()), (1, 2, 3, 4))
-}
-`,
+		"body.typ": generated(t, out, "body.typ") + wantNotes("first", "second", "third", "fourth"),
 	})
 }
 

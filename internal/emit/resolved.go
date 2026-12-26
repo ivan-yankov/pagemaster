@@ -40,6 +40,9 @@ func resolvedTyp(cfg *config.Resolved) string {
 		}
 	})
 	w.layout(cfg)
+	w.dict("footnote", func() {
+		w.dict("gaps", func() { w.footnoteGaps(cfg.Styles) })
+	})
 	w.dict("refs", func() {
 		for _, kind := range refKinds {
 			w.raw(kind, textParts(cfg.Refs[kind]))
@@ -221,6 +224,13 @@ func (w *dictWriter) tocGaps(styles map[string]*config.Style) {
 func (w *dictWriter) bibliographyGaps(styles map[string]*config.Style) {
 	w.raw("title", gapBetween(styles, tocTitleStyle, bibliographyStyle))
 	w.raw("entry", gapBetween(styles, bibliographyStyle, bibliographyStyle))
+}
+
+// footnoteGaps writes the gaps of the footnotes: body is the one above the separator,
+// footnote the one below it and between two notes (INV-BE-3).
+func (w *dictWriter) footnoteGaps(styles map[string]*config.Style) {
+	w.raw("body", gapBetween(styles, paragraphStyle, footnoteStyle))
+	w.raw("footnote", gapBetween(styles, footnoteStyle, footnoteStyle))
 }
 
 // gapBetween returns the gap between a block of style a and the following one of style b.

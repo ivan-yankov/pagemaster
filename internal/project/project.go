@@ -22,16 +22,19 @@ const ConfigFile = "pgm.yml"
 // Project error codes.
 const (
 	// CodeMissingFile: a file named in pgm.yml (content, bibliography, a CSL
-	// path in bibliography_style) does not exist or is a directory.
+	// path in bibliography_style) or an image does not exist or is a directory.
 	CodeMissingFile = "E-PRJ-MISSING-FILE"
-	// CodeBuildPath: a file named in pgm.yml is in build/, whether it exists or
-	// not.
+	// CodeBuildPath: a file named in pgm.yml or an image is in build/, whether it
+	// exists or not.
 	CodeBuildPath = "E-PRJ-BUILD-PATH"
 	// CodeRead: a file named in pgm.yml exists but cannot be read.
 	CodeRead = "E-PRJ-READ"
 	// CodeNoConfig: the directory has no pgm.yml.
 	CodeNoConfig = "E-PRJ-NO-CONFIG"
 )
+
+// hintBuildPath is the hint of CodeBuildPath.
+const hintBuildPath = "move the file out of build/ and fix the path; pgm overwrites and deletes files there"
 
 // cslSuffix marks a bibliography_style that is a path, not the name of a style
 // (doc 07).
@@ -270,7 +273,7 @@ func fileError(dir, what, path, missingHint string) *config.Error {
 	if inBuildDir(dir, path) {
 		return &config.Error{Code: CodeBuildPath,
 			Message: fmt.Sprintf("%s %q is in %s/", what, path, BuildDir),
-			Hint:    "move the file out of build/ and fix the path; pgm overwrites and deletes files there"}
+			Hint:    hintBuildPath}
 	}
 	if e := missingFile(dir, path); e != "" {
 		return &config.Error{Code: CodeMissingFile,

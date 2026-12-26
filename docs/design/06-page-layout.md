@@ -117,8 +117,8 @@ number = section.start + (page - section.page)
 - INV-PAGE-3: After `{pages format=... start=...}`, page numbers start again from `start` in the given format (`arabic` or `roman`). It starts a new page only if the current page is not empty, so it gives no blank page at the start of the document or right after `{pagebreak}`. Header/footer placeholders follow it. The library computes the numbers from the start of the section and the physical page, without the title pages that are not counted (INV-PAGE-4); Typst's `counter(page)` is not changed.
 - `{pagebreak}`, `{pages}` and `{layout}` are allowed only at the top level of a content file (doc 03, Block directives), because Typst cannot start a page inside a container.
 - INV-PAGE-4: A title page has no header and no footer. With `layout.titlepage.counts: false` its pages have no number and the numbers skip them: the next page has the number the title page would have had. With `true` they are counted like other pages, but the number is not printed on them. This holds in every section, for `{page}`, `{pages}`, the table of contents, the lists of figures and tables and the index. An entry for a heading, figure or table on a title page that is not counted shows no page number (the leader stays). The index leaves out occurrences on title pages that are not counted.
-- INV-PAGE-5: `valign` is honoured only for boxes, table cells and the title page (R-STY-6). The title page is a box whose height is the page body. A box other than the title page is as high as its content, so its `valign` changes nothing visible. It is still required (doc 04 INV-STY-9), and there is no warning.
-- INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them. Mapping: `keep_with_next` -> `block(sticky: true)`, `keep_together` -> an unbreakable block (doc 08, How blocks are drawn); both may be set on one block. Exception: a figure whose caption alone is too long for one page stays breakable (doc 03, Figures). Typst headings keep with the next block by default, so heading styles default to `keep_with_next: true`. `{colbreak}` anywhere inside a `keep_together` block is an error (doc 03, Context checks), because Typst ignores a column break in an unbreakable block. The blocks that count are divs (by the style of their class; `.columns` has none), list items (style `list_item`) and blockquotes (style `quote`), with the flattened value, so a `keep_together` inherited through `based_on` counts. The flags of a div apply to the whole div, not to the paragraphs in it (doc 04, Spacing model). `keep_with_next` of a block works only towards the next block of the same flow. A block that is the last one in a `.columns` div or in any other fenced div can end a page alone, also a heading, although the block after a `.columns` div sees its style for the gap (D-55). This is a limit of Typst: 0.15.1 has no reliable way to keep a heading at the end of a div with the text after the div. Put the heading after the div to keep it with the text that follows.
+- INV-PAGE-5: `valign` is honoured only for boxes, table cells and the title page (R-STY-6). The title page is a box whose height is the page body, or the part of it above the footnotes (Title page). A box other than the title page is as high as its content, so its `valign` changes nothing visible. It is still required (doc 04 INV-STY-9), and there is no warning.
+- INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them. Mapping: `keep_with_next` -> `block(sticky: true)`, `keep_together` -> an unbreakable block (doc 08, How blocks are drawn); both may be set on one block. Exceptions for figures, one with a very long caption and one with a footnote in its caption: doc 05, Captions. Typst headings keep with the next block by default, so heading styles default to `keep_with_next: true`. `{colbreak}` anywhere inside a `keep_together` block is an error (doc 03, Context checks), because Typst ignores a column break in an unbreakable block. The blocks that count are divs (by the style of their class; `.columns` has none), list items (style `list_item`) and blockquotes (style `quote`), with the flattened value, so a `keep_together` inherited through `based_on` counts. The flags of a div apply to the whole div, not to the paragraphs in it (doc 04, Spacing model). `keep_with_next` of a block works only towards the next block of the same flow. A block that is the last one in a `.columns` div or in any other fenced div can end a page alone, also a heading, although the block after a `.columns` div sees its style for the gap (D-55). This is a limit of Typst: 0.15.1 has no reliable way to keep a heading at the end of a div with the text after the div. Put the heading after the div to keep it with the text that follows.
 - INV-PAGE-7: `columns > 1` is allowed for the whole document, for a page layout (an entry of `page_layouts`) or for `.columns n=N` divs. Figures, tables and display equations span one column. v1 has no syntax or configuration for spanning all columns (FW-18). A later version can do it only as a float at the top or bottom of the page (inside a `.columns` div: of that div), never in-flow at the source position: `figure(placement: top|bottom, scope: "parent")` for figures, `place(top|bottom, scope: "parent", float: true)` for display equations. Floats keep source-order numbers, so the visible order can differ from the numbering (Fig. 2 above Fig. 1 on a page).
 - Columns are equally wide. The gap between them is 1.5em, measured in the `body` font size and emitted in `pt`, for the document, page layouts and `.columns` divs. There is no config key for this in v1. Columns are filled in order and are not balanced, also at the end of a `.columns` div and on the last page. Text that fits in the first column leaves the others empty; `{colbreak}` divides it.
 
@@ -173,7 +173,7 @@ Order, computed in Go:
 Page numbers:
 
 - An occurrence counts on the page where the printed term ends. Copies of a term do not count: in the table of contents, the lists of figures and tables, `{chapter}`, and a table header repeated on a later page.
-- Pages are in document order, each physical page once, as `{page}` shows them in the format of their section. There are no ranges. Two pages with the same number in different sections are both printed.
+- Pages are in the order of the physical pages, each page once, as `{page}` shows them in the format of their section. There are no ranges. Two pages with the same number in different sections are both printed.
 - An occurrence on a title page that is not counted is left out (INV-PAGE-4). An entry with no other occurrence shows only its text.
 
 Listing:
@@ -206,14 +206,42 @@ Title page (D-54):
 - A title page starts a new page unless the current one is empty. What follows it starts on the next page. A title page that ends the document gives no blank page after it.
 - `{pagebreak}` or `{pages}` directly after a title page makes that one break, so there is no blank page between the title page and what follows. INV-PAGE-2 still holds, because the title page is not empty. Exception: when that directive is the last thing in the document, it starts an empty last page, as it does after ordinary text.
 - A title page has one column and the full text width, whatever the number of columns of the active layout. The page size and margins are those of the active layout, and its columns apply again after it.
-- Content that is too tall for one page continues on the next pages, all without header and footer; `valign` then has no effect. With `keep_together: true` the known limit under Page invariants (Open point) applies.
+- Footnotes of a title page stand at the bottom of the same page, and `valign` places the content in the space above them. They give no blank page. Exception: when text and notes together are slightly too tall for the page, a note in a block directly after a heading can come on a page of its own (Footnotes, known limits).
+- Content that is too tall for one page, together with its footnotes, continues on the next pages, all without header and footer; `valign` then has no effect:
+  - Without footnotes, the box is split like any other box (doc 04, Spacing model). With `keep_together: true` the known limit under Page invariants (Open point) applies.
+  - With footnotes, the content is drawn without the box: no border, padding or background, and `keep_together` has no effect. This is a known limit, because Typst loses lines of a box that breaks across pages and has a long note (`spike/031-footnotes-code/lost.typ`).
 - An empty title page prints nothing, not even a page (doc 04, Spacing model).
 
 A heading in a title page, or in any other div, is an ordinary heading: it is numbered, has a TOC entry, sets `{chapter}` (level 1) and clears the list history (doc 05 INV-NUM-11). `{-}` removes only the number.
 
 ## Footnotes
 
-Rendered by the engine at page bottom in style `footnote`; numbering arabic, restart per document (config later).
+Syntax: doc 03, Footnotes. Decision: D-59.
+
+- A note stands at the bottom of the page: a superscript arabic number, then the text, both in style `footnote`, without hanging indent. The line above the notes is Typst's own separator, 30% wide and 0.5pt thick. Gaps: doc 08 INV-BE-3.
+- One sequence of numbers runs through the whole document, in source order. Exception: a table caption is printed above the table, so its notes come before those in the table.
+- A copy of a text never creates a note and never changes the numbers. The table of contents, `{lof}`, `{lot}` and `{chapter}` show the text without the note. A table header repeated on a later page shows the number of the first one, and the note is printed once.
+- In a page layout with several columns, each note stands at the bottom of its own column, at column width. A note in a `.columns` div stands at the bottom of the page at full text width, or at the bottom of the page column that holds the div.
+- Title pages: see Title page.
+- In a paragraph or list item with a note, a single line can stand alone at the end or the start of a page. Typst's rule against such lines (widows and orphans) is switched off there, because it would move lines to the next page after their note is placed. This holds only for text drawn as a plain paragraph (doc 08, How blocks are drawn); text without notes keeps the rule.
+
+A note stands on the page of its marker, also when the marker is near the end of the page (doc 08, How blocks are drawn). To make this possible, a heading with a note can move to the next page up to 16pt earlier than needed. Known limits, where Typst 0.15.1 can still put the note on the page before or after the marker (`spike/031-footnotes-code/out/1-library.txt`, `out/1-after-heading.txt`):
+
+- a note in a table row, in a fenced div or in a `.columns` div;
+- a note in a paragraph or list item that is drawn as a block because its style has `font.background`, `kind: box` or `keep_with_next`, or because it has `align: center` or `right` and an offset that is not 0;
+- a note in any list item with `align: center` or `right`; with `keep_together` in the style `list_item` the note is on the right page;
+- a note in a table caption (it can come on the page before);
+- a note in the caption of a figure that is the first block of a list item, or whose caption takes half a page or more;
+- a note in the caption of an image that nearly fills the page (it comes on the next page, because the image is reduced to fit together with its caption only, not with the note);
+- two or more notes on one line near the page end: when only the first ones fit, a later one can stand on the next page;
+- a block with a note, in any of its lines, directly after a heading or another block with `keep_with_next`;
+- a heading with a note directly before a figure, a table, a code block, a `keep_together` block, another heading, or text with a note of its own (the note can come on the page before).
+
+Known limit for very long notes: when a note does not fit on the page of its marker, and the marker is in text that is drawn as a block that can break across pages, Typst can stop with `internal error: parent group`, which `pgm` reports as `E-TYPST-COMPILE`.
+
+- In plain Typst this happened in 48 of 360 tested combinations of text and note length (`out/1-lost-plain.txt`). It never happened with a plain paragraph.
+- In an ordinary paragraph of a `pgm` document it no longer happens: 0 of 1001 tested documents, against 26 of 1001 when the paragraph is a block (`out/1-lost-library.txt`).
+- It remains possible in text that is still a block, for example with a background, in a fenced div, or directly after a heading (not measured with `pgm.typ`). Shorten the note or move its marker.
 
 ## Out of scope in v1
 

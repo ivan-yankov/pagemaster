@@ -7,7 +7,7 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 | `pgm init <type> [dir]` | create a new document project (article, book, or local template); flags in doc 11 |
 | `pgm add chapter\|appendix <slug>` | optional: add a content file and register it in `pgm.yml` (doc 11) |
 | `pgm build [--typst-path <file>] [--allow-typst-mismatch] [dir]` | validate, emit, compile to PDF |
-| `pgm check [--strict] [dir]` | validate config, locale (doc 10), labels, refs, citations; no Typst needed |
+| `pgm check [--strict] [dir]` | validate config, locale (doc 10), labels, refs, citations, image files (doc 03, Figures); no Typst needed |
 | `pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]` | list fonts visible to the build; report missing families |
 | `pgm doctor [--typst-path <file>]` | report Typst presence/version, fonts dirs, platform |
 | `pgm version` | version, pinned Typst version |

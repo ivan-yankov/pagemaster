@@ -1,4 +1,4 @@
-#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout
+#import "pgm.typ": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-code, pm-box, pm-titlepage, pm-ref, pm-note, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout
 
 #pm-lof(())
 
@@ -8,7 +8,7 @@
 
 #v(8pt, weak: true)
 
-#pm-p("body")[Alfa]
+#pm-p("body", after-kept: true)[Alfa]
 
 #pagebreak()
 
@@ -28,13 +28,13 @@
 
 #v(6pt, weak: true)
 
-#pm-p("body", base: 13.2pt)[Echo]
+#pm-p("body", base: 13.2pt, after-kept: true)[Echo]
 
 #v(6pt, weak: true)
 
 #columns(3)[
 
-#pm-p("body", base: 13.2pt)[Foxtrot]
+#pm-p("body", base: 13.2pt, after-kept: true)[Foxtrot]
 
 #colbreak()
 

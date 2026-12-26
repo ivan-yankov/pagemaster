@@ -638,7 +638,8 @@ func TestIntegrationSmartQuotes(t *testing.T) {
 // {chapter} (D-22) is the first level-1 heading that starts on the page, else the
 // last one before the page, and empty before the first one. It has neither the
 // number nor the appendix word, and emphasis is dropped. A reference is printed as in
-// the heading. Inline code, math and footnotes in headings are not emitted yet.
+// the heading. Inline code and footnotes are tested by TestIntegrationFootnoteCopies. Math in
+// headings is not emitted yet.
 func TestIntegrationChapter(t *testing.T) {
 	realTypst(t)
 	pages := []struct{ src, want string }{

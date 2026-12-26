@@ -351,11 +351,11 @@ func TestBuildTypstCannotStart(t *testing.T) {
 
 // Content that cannot be emitted stops the build before Typst is located
 // (doc 08, INV-BE-8). The tasks that add
-// inline code (031) and block quotes must replace the nodes used here.
+// inline math and block quotes must replace the nodes used here.
 func TestBuildUnsupportedContent(t *testing.T) {
 	dir := newProject(t, map[string]string{
 		"pgm.yml": "language: en\ncontent: [z.md, a.md]\n",
-		"z.md":    "text\n\nsome `code`\n",
+		"z.md":    "text\n\nsome $x$\n",
 		"a.md":    "> quote\n\ntext\n",
 	})
 	const unsupported = `: error E-EMIT-UNSUPPORTED: .+ \(hint: remove it; this version of pgm cannot output it yet\)\n`

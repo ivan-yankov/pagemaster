@@ -127,6 +127,12 @@
       marker_min_width: 18pt,
     ),
   ),
+  footnote: (
+    gaps: (
+      body: 6pt,
+      footnote: 2pt,
+    ),
+  ),
   refs: (
     heading: ((token: "name"), " ", (token: "number")),
     appendix: ((token: "name"), " ", (token: "number")),

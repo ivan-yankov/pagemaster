@@ -1,0 +1,17 @@
+foo
+golang
+text
+shell
+console
+csharp
+jsonc
+python2
+source.python
+text.plain
+boundary_begin
+powershell
+mermaid
+octave
+java script
+none
+.py
