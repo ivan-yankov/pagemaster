@@ -522,6 +522,8 @@ func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
 			}
 		case *ir.Code:
 			w.call("raw(" + quote(n.Text) + ")")
+		case *ir.MathInline:
+			w.raw(inlineMath(n.Source))
 		default:
 			b.unsupported(n)
 		}
@@ -574,9 +576,10 @@ func (b *bodyWriter) named(name string) style.Named {
 	return style.Named{Name: name, Style: b.cfg.Styles[name]}
 }
 
+// write adds s to body.typ. s ends in "\n", so no "\r\n" is split over two calls.
 func (b *bodyWriter) write(s string) {
 	b.out.WriteString(s)
-	b.line += strings.Count(s, "\n")
+	b.line += countLines(s)
 }
 
 func (b *bodyWriter) unsupported(n ir.Node) {
@@ -592,8 +595,6 @@ func describe(n ir.Node) string {
 	switch n := n.(type) {
 	case *ir.Blockquote:
 		return "a block quote"
-	case *ir.MathInline:
-		return "inline math"
 	case *ir.Div:
 		return "a fenced div"
 	case *ir.Directive:

@@ -13,9 +13,22 @@ import (
 // Quotes are not here: Typst must see them to apply text.smart_quotes.
 const markupChars = "\\[]#$*_`~<@/-.=+"
 
-// markupSpace are the characters Typst reads as white space in markup. All
-// but the first two are line ends for Typst, also when it counts lines.
-const markupSpace = " \t\n\r\v\f\u0085\u2028\u2029"
+// lineEnds are the characters that end a line in Typst. A "\r\n" is one line end.
+const lineEnds = "\n\r\v\f\u0085\u2028\u2029"
+
+// markupSpace are the characters Typst reads as white space in markup.
+const markupSpace = " \t" + lineEnds
+
+// countLines returns the number of line ends in s as Typst counts them.
+func countLines(s string) int {
+	n := -strings.Count(s, "\r\n")
+	for _, r := range s {
+		if strings.ContainsRune(lineEnds, r) {
+			n++
+		}
+	}
+	return n
+}
 
 // markupWriter writes the inline content of one block as markup (INV-BE-1). A
 // run of white space becomes one line end if it has a "\n", otherwise one
@@ -64,10 +77,14 @@ func (w *markupWriter) close() {
 
 // call writes a call that prints something but has no content block, for example
 // a reference. White space next to it stays.
-func (w *markupWriter) call(code string) {
+func (w *markupWriter) call(code string) { w.raw("#" + code + ";") }
+
+// raw writes markup that prints something, such as a formula, without a change.
+// White space next to it stays.
+func (w *markupWriter) raw(markup string) {
 	w.endSpace()
 	w.printed = true
-	w.b.WriteString("#" + code + ";")
+	w.b.WriteString(markup)
 }
 
 // mark writes a call that prints nothing directly after the text before it. White space

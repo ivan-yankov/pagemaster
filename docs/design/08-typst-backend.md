@@ -23,6 +23,8 @@ Format of `sourcemap.json`:
 
 Entries are in ascending order of `line`. Every generated line that belongs to a block has one entry, which points to the first source line of the block; other lines have no entry. For a fenced div, the opening and closing lines of its call map to the opening fence, and the lines of the blocks nested in it to their own source lines. The line of a gap (`v`) stands alone, belongs to no block and has no entry. `pgm` maps diagnostics from the same data in memory; the file is for inspection.
 
+Lines of `body.typ` are counted as Typst counts them: LF, CR, CRLF (as one), U+000B, U+000C, U+0085, U+2028 and U+2029 each end a line. Line ends other than LF can occur only in source that reaches Typst unescaped (INV-SRC-5): inline and display math, and raw Typst blocks.
+
 Writing the files: `pgm` replaces each generated file and the PDF instead of writing into an existing one, so a link inside `build/` is never followed. A `content`, `bibliography` or CSL file in `build/` is never replaced or deleted, because it is an error when the project is loaded (`E-PRJ-BUILD-PATH`; doc 11, Referenced paths). The old PDF is deleted before Typst runs, so there is no PDF after a failed Typst run; a build that stops earlier keeps the old one. If `build` is a symbolic link or not a directory, or a file in it cannot be replaced, the build stops before Typst compiles, with exit code 1 (D-51):
 
 | Code | Meaning |
@@ -101,7 +103,10 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
   - The emitter writes no mark in the text of `{chapter}` and in the captions for `{lof}` and `{lot}`.
   - `pm-index` uses only the first location of each number, because Typst repeats the marks of a repeated table header.
   - Known limit: the mark switches off kerning between the term and a character directly after it, as any `#metadata` does in Typst. The text can be up to about 1pt wider there at 11pt, so a line can break one word earlier. A term followed by a space is not affected.
-- The emitter protects the closing `$` of math. It writes a newline before the closing `$` of display math, because a trailing `// comment` or backslash in the source would otherwise swallow the delimiter. Inline math that contains `//` or ends in a backslash likewise gets whitespace or a newline before its closing `$` (a newline after a comment).
+- Display math: the emitter writes a line end (`\n`) before the closing `$`, because a trailing `// comment` or backslash in the source would otherwise swallow the delimiter.
+- Inline math (D-60) is emitted as `$<source>$`, without white space next to the delimiters, so it is never display math. The source is never changed or escaped (INV-SRC-7). Two exceptions, which can apply together:
+  - When the source contains `//` or `#`, or ends in a backslash, one line end (`\n`) is written before the closing `$`. It adds no visible space. For `//` and a backslash the reason is the same as in display math. For `#`: after a source that ends in `#` or `#context`, Typst would read the closing `$` as the start of a nested formula and silently print the text after it as math; with the line end it reports an error. Known limit: a bracket opened after `#` and closed in a later formula of the same block (`$a #[$ b $] c$`) is not covered.
+  - When the source starts with a Unicode `White_Space` character, `/**/` is written after the opening `$`. White space in the math capture rules (doc 03) is only space, TAB, CR and LF, so a formula can start with, for example, U+00A0, and Typst could otherwise read it as display math.
 
 ## Running Typst (`internal/typst`)
 

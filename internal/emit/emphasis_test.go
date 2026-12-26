@@ -132,21 +132,28 @@ func TestUnsupportedInsideEmphasis(t *testing.T) {
 			&ir.Underline{Pos: outer, Children: []ir.Node{unknownNode{second}, textNode(outer)}},
 		}}}, first, second)
 	})
+	// No inline node of the parser is unsupported any more, so the trees are built here.
+	pos, at := srcPos("main.md", 1, 1), srcPos("main.md", 1, 5)
+	italic := func(n ir.Node) ir.Node {
+		return &ir.Emphasis{Pos: pos, Children: []ir.Node{textNode(pos), n, textNode(pos)}}
+	}
+	bold := func(n ir.Node) ir.Node {
+		return &ir.Strong{Pos: pos, Children: []ir.Node{textNode(pos), n, textNode(pos)}}
+	}
+	underline := func(n ir.Node) ir.Node {
+		return &ir.Underline{Pos: pos, Children: []ir.Node{textNode(pos), n, textNode(pos)}}
+	}
 	for _, tc := range []struct {
-		name, src string
-		col       int
+		name string
+		node ir.Node
 	}{
-		{"inline math in italic", "*a $b$ c*", 4},
-		{"inline math in bold", "**a $b$ c**", 5},
-		{"inline math in underline", "__a $b$ c__", 5},
-		{"inline math in nested", "__a **b *$c$* d** e__", 10},
+		{"in italic", italic(unknownNode{at})},
+		{"in bold", bold(unknownNode{at})},
+		{"in underline", underline(unknownNode{at})},
+		{"in nested", underline(bold(italic(unknownNode{at})))},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := md.ParseFiles([]md.File{{Name: "main.md", Src: []byte(tc.src + "\n")}})
-			if err != nil {
-				t.Fatal(err)
-			}
-			wantUnsupported(t, c.Doc.Children, srcPos("main.md", 1, tc.col))
+			wantUnsupported(t, []ir.Node{&ir.Paragraph{Pos: pos, Children: []ir.Node{tc.node}}}, at)
 		})
 	}
 }

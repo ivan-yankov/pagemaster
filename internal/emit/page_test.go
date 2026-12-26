@@ -18,7 +18,7 @@ const chapterMark = "<pm-chapter>"
 // also an unnumbered one and an appendix, and after no other heading. The text is
 // always content, without emphasis and escaped like the heading (doc 08, Chapter
 // text), so Typst applies smart quotes to it. Inline code and footnotes in headings are in
-// TestCopiesHaveNoFootnote. Math in headings is not emitted yet.
+// TestCopiesHaveNoFootnote, and math is in TestGoldenInlineMath.
 func TestChapterMetadata(t *testing.T) {
 	const src = "alfa\n\n# Bravo *it* __**b *c***__ \\#x [y] \\*s\\* // = \"q\" {#sec:b}\n\n## Charlie\n\n# Delta {-}\n\n### Echo {-}\n\n{appendix}\n\n# Foxtrot\n\ngolf\n\n# See {@sec:b}\n"
 	out := emitList(t, elementsConfig(t, ""), src)

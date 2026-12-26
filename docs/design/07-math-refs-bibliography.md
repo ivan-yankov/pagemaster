@@ -3,7 +3,9 @@
 ## Math (R-MATH-*)
 
 - Syntax is Typst math, passed through unchanged except for the wrapper (D-02). There is no converter in v1: `internal/emit/math.go` is the single place where math text is handled, so a LaTeX converter (FW-06) is added there.
-- `$x$` (no inner leading/trailing space rule from doc 03) emits Typst inline math.
+- `$x$` (no inner leading/trailing space rule from doc 03) emits Typst inline math (form: doc 08, Emission rules). It has no number and does not change the equation counter. Its size follows the text around it. Height of lines with a formula: doc 04, Spacing model.
+- Known limit: bold and italic do not change an inline formula, and an underline is interrupted at it. Write the style in the formula, for example `$bold(x)$`.
+- Inline and display math use Typst's default math font, New Computer Modern Math, which is embedded in Typst (doc 10). There is no config key for it.
 - `$$ x $$` emits a block equation in style `equation`, centred by default (doc 05, Layout model), numbered via `numbering.equation`.
 - The rows of a multi-line formula are separated by Typst's own row gap of `0.65em`. The `line_gap` of the style `equation` does not apply between them, because rows of tall formulas nearly touch with `line_gap` (doc 04, Spacing model).
 - `$$ x $$ {#eq:name}` adds a label. `$$ x $$ {-}` is unnumbered. `{-#...}` is not valid (`E-SRC-MATH-SYNTAX`); write `{#eq:name -}`.
