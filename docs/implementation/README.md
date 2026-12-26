@@ -115,7 +115,7 @@ Status values: `todo`, `doing`, `done`.
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 025, 028, 029, 030, 031, 049, 056 | todo |
+| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 025, 028, 029, 030, 031, 049, 056, 058, 059 | todo |
 | 034 | [`pgm add` (optional)](backlog/034-add-command.md) | 033 | todo |
 | 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051, 056 | todo |
 | 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | done |
@@ -145,3 +145,5 @@ Status values: `todo`, `doing`, `done`.
 | 055 | [Unclosed raw text in math](backlog/055-unclosed-raw-text-in-math.md) | 016, 026, 045 | todo |
 | 056 | [Inline math output](backlog/056-inline-math-output.md) | 026 | todo |
 | 057 | [Block quote output](backlog/057-block-quote-output.md) | 025, 026 | todo |
+| 058 | [Page size, margin and column checks](backlog/058-page-size-margin-column-checks.md) | 006, 020, 027, 029, 043, 048 | todo |
+| 059 | [Front matter key `abstract`](backlog/059-front-matter-abstract-key.md) | 018, 020, 028, 049 | todo |
