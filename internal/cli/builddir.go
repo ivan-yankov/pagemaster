@@ -9,10 +9,11 @@ import (
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/emit"
+	"github.com/ivan-yankov/pagemaster/internal/project"
 )
 
 // buildDir is the project directory of all generated files (doc 01).
-const buildDir = "build"
+const buildDir = project.BuildDir
 
 // codeBuildWrite: build/ or a file in it cannot be written (doc 08, "Generated
 // files").

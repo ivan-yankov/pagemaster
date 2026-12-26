@@ -423,20 +423,22 @@ func TestBuildWritesOnlyUnderBuild(t *testing.T) {
 	}
 }
 
+// The hints for the output name (doc 04, "Output name").
+const (
+	outputFileHint = `use a file name such as report.pdf, without control characters and at most 255 bytes long; the file is always written to build/`
+	outputNameHint = `use a name without "/", "\" or control characters and at most 251 bytes long, or set output.file`
+)
+
 // The output name is one file name (doc 04, "Output name"). `pgm check` reports
 // the same; all invalid forms are tested in internal/project.
 func TestBuildRejectsOutputOutsideBuild(t *testing.T) {
-	const (
-		fileHint = `use a file name such as report.pdf; the file is always written to build/`
-		nameHint = `use a name without "/" or "\", or set output.file`
-	)
 	elsewhere := filepath.ToSlash(filepath.Join(t.TempDir(), "x.pdf"))
 	for _, tc := range []struct{ name, config, pos, hint string }{
-		{"parent directory", "output: { file: ../x.pdf }\n", "3:11", fileHint},
-		{"above the project", "output: { file: a/../../../x.pdf }\n", "3:11", fileHint},
-		{"absolute path", "output: { file: " + elsewhere + " }\n", "3:11", fileHint},
-		{"generated file", "output: { file: main.typ }\n", "3:11", fileHint},
-		{"default from name", "name: ../../x\n", "3:1", nameHint},
+		{"parent directory", "output: { file: ../x.pdf }\n", "3:11", outputFileHint},
+		{"above the project", "output: { file: a/../../../x.pdf }\n", "3:11", outputFileHint},
+		{"absolute path", "output: { file: " + elsewhere + " }\n", "3:11", outputFileHint},
+		{"generated file", "output: { file: main.typ }\n", "3:11", outputFileHint},
+		{"default from name", "name: ../../x\n", "3:1", outputNameHint},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := newProject(t, map[string]string{

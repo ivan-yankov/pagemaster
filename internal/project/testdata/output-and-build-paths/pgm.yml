@@ -1,0 +1,5 @@
+name: "line\nend"
+language: bg
+bibliography_style: build/own.csl
+content: [main.md, build/z.md, gone.md, ./build/a.md]
+bibliography: build/refs.bib

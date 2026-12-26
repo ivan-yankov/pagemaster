@@ -8,11 +8,11 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/config"
 )
 
-// Tests for the output name (doc 04, "Output name", D-41).
+// Tests for the output name (doc 04, "Output name", D-41 and D-58).
 
 const (
-	outputFileHint = `use a file name such as report.pdf; the file is always written to build/`
-	outputNameHint = `use a name without "/" or "\", or set output.file`
+	outputFileHint = `use a file name such as report.pdf, without control characters and at most 255 bytes long; the file is always written to build/`
+	outputNameHint = `use a name without "/", "\" or control characters and at most 251 bytes long, or set output.file`
 )
 
 // loadPGM loads a project with the given pgm.yml and one content file, main.md.

@@ -107,6 +107,15 @@ func checkCases() []checkCase {
 			{file: "layout.yml", line: 11, col: 24, code: "E-CFG-PATTERN"},
 			{file: "layout.yml", line: 12, col: 23, code: "E-CFG-VALUE"},
 		}},
+		// Task 054 (D-58). The files in build/ do not exist, which gives no second error.
+		{name: "output-and-build-paths", wantCode: ExitUser, want: []diagPos{
+			{file: "pgm.yml", line: 1, col: 1, code: "E-CFG-VALUE"},
+			{file: "pgm.yml", line: 3, col: 1, code: "E-PRJ-BUILD-PATH"},
+			{file: "pgm.yml", line: 4, col: 1, code: "E-PRJ-BUILD-PATH"},
+			{file: "pgm.yml", line: 4, col: 1, code: "E-PRJ-MISSING-FILE"},
+			{file: "pgm.yml", line: 4, col: 1, code: "E-PRJ-BUILD-PATH"},
+			{file: "pgm.yml", line: 5, col: 1, code: "E-PRJ-BUILD-PATH"},
+		}},
 	}
 }
 
@@ -278,6 +287,7 @@ func TestINV_CLI_1(t *testing.T) {
 		{"valid book", "book", ExitOK},
 		{"config errors", "multi-errors", ExitUser},
 		{"missing content", "missing-content", ExitUser},
+		{"output name and files in build/", "output-and-build-paths", ExitUser},
 	}
 	for _, tc := range tests {
 		for _, withFake := range []bool{true, false} {

@@ -73,26 +73,26 @@ An output name that cannot be used is reported when the project is loaded, and `
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] Regression tests that reproduce rows 1, 2 and 3 of the first table fail before the fix and pass after
+- [x] Regression tests that reproduce rows 1, 2 and 3 of the first table fail before the fix and pass after
 
 Output name:
 
-- [ ] A name with NUL, line feed, carriage return, TAB, ESC, U+007F, U+0085, U+2028 or U+2029 gives what doc 04 says, for `output.file` at its key and for the default name at `name`
-- [ ] A name of exactly the longest allowed length passes and one byte more is an error, with Latin and with Cyrillic letters; for the default name, `.pdf` counts
-- [ ] A name that breaks several rules gives what doc 04 says
-- [ ] `pgm check` and `pgm build` print the error on one line, without raw control characters, and exit with 1; `pgm build` writes nothing
-- [ ] `name` is still not checked when `output.file` is set, and all names in `TestOutputNameValid` stay valid
+- [x] A name with NUL, line feed, carriage return, TAB, ESC, U+007F, U+0085, U+2028 or U+2029 gives what doc 04 says, for `output.file` at its key and for the default name at `name`
+- [x] A name of exactly the longest allowed length passes and one byte more is an error, with Latin and with Cyrillic letters; for the default name, `.pdf` counts
+- [x] A name that breaks several rules gives what doc 04 says
+- [x] `pgm check` and `pgm build` print the error on one line, without raw control characters, and exit with 1; `pgm build` writes nothing
+- [x] `name` is still not checked when `output.file` is set, and all names in `TestOutputNameValid` stay valid
 
 Files in `build/`:
 
-- [ ] A `content` file in `build/` gives the error of doc 04 in `pgm check` and `pgm build`, with exit code 1. After `pgm build` the file is byte-identical and no file in `build/` was added, changed or removed
-- [ ] The same holds for `bibliography`
-- [ ] The spellings `build/x.md`, `./build/x.md`, `chapters/../build/x.md`, an absolute path, a symbolic link to a file in `build/` and a path through a linked directory give what doc 11 says; also when the project directory is given as `.`, as a relative path and through a symbolic link
-- [ ] Several such files give one error each, in content order, together with the other errors of `pgm.yml`
-- [ ] A path in `build/` to a file that does not exist gives what doc 11 says
-- [ ] These stay valid: `builds/x.md`, `chapters/build/x.md`, `../other/build/x.md`, and a project whose own directory is named `build`
-- [ ] A second `pgm build` of a valid project still succeeds
-- [ ] `go vet ./... && go test ./...` is green
+- [x] A `content` file in `build/` gives the error of doc 04 in `pgm check` and `pgm build`, with exit code 1. After `pgm build` the file is byte-identical and no file in `build/` was added, changed or removed
+- [x] The same holds for `bibliography`
+- [x] The spellings `build/x.md`, `./build/x.md`, `chapters/../build/x.md`, an absolute path, a symbolic link to a file in `build/` and a path through a linked directory give what doc 11 says; also when the project directory is given as `.`, as a relative path and through a symbolic link
+- [x] Several such files give one error each, in content order, together with the other errors of `pgm.yml`
+- [x] A path in `build/` to a file that does not exist gives what doc 11 says
+- [x] These stay valid: `builds/x.md`, `chapters/build/x.md`, `../other/build/x.md`, and a project whose own directory is named `build`
+- [x] A second `pgm build` of a valid project still succeeds
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -103,3 +103,15 @@ INV-CLI-1, INV-CLI-2, INV-CLI-3
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [x] (fixed) fix-now: `inBuildDir` (`internal/project/build_path.go`) checks only the path as written and the final target, not the links between them. With `link.md -> build/body.typ -> ../x.md`, or `linked -> build` and the content `linked/body.typ`, `pgm check` passes and `pgm build` exits with 0 but silently replaces the user's link `build/body.typ` with the generated file; the next build gives `E-PRJ-BUILD-PATH`. The same happens with `bibliography`. The file outside `build/` is not changed and the first build reads it correctly. This contradicts doc 08, Generated files ("never replaced or deleted") and doc 11, Referenced paths ("a link to a file in `build/` and a path through a linked directory all count"), whose definition names only the written path and the final file. Correct doc 11, check every step of the link chain, and add tests.
+- [x] (fixed; not run on such a file system, see the last lines) fix-now: on a case-insensitive file system (the usual one on macOS, which D-06 requires) `content: [Build/body.typ]` leads to `build/body.typ`, but `isBelow` compares names by case, so the file would be overwritten without a message. Found by reading the code, not reproduced (no such file system here). Compare directories with `os.SameFile`, or state the limit in doc 11; add a test that runs where the file system ignores case.
+- [ ] later: a link outside `build/` to a missing file in it (`link.md -> build/gone.md`) gives `E-PRJ-MISSING-FILE` with the hint "create the file", which D-58 rejects for such files. The code follows doc 11, Referenced paths (only the links of the directory are resolved for a missing file), but "Before starting" says that links into `build/` count and that a missing file there gives only the new error. Checking every step of the link chain would solve this too; then change doc 11.
+- [ ] later: before the first build, an absolute path through another link to the project (`/other/link/build/gone.md`) gives `E-PRJ-MISSING-FILE`, and after `build/` exists the same path gives `E-PRJ-BUILD-PATH`. Doc 11 allows it ("if the directory exists"), but the first hint is wrong. Resolving the nearest existing parent directory would solve it.
+- [ ] later: doc 11, Referenced paths, and doc 04, Project error codes, do not say that a directory inside `build/` (`content: [build/sub]`) gives `E-PRJ-BUILD-PATH`, as the code does; doc 04 lists "is a directory" only under `E-PRJ-MISSING-FILE`. No test covers it.
+- [ ] later: the hint for `name` (doc 04, Output name, and `internal/project/output_name.go`) does not say that the name must not be empty, although `name: ""` gives this error. Change the doc first.
+- [ ] later: run `go test ./internal/project -run TestLoadBuildPathIgnoresCase -v` once on macOS, or with `TMPDIR` on a file system that ignores case. The `Build/x.md` fix is implemented, but the test is skipped on Linux, so it is not verified.
+- [ ] later: the first two `later` lines above (link to a missing file in `build/`; absolute path through another link before the first build) were solved by the fix round, because every step is now checked: `TestLoadBuildPathLinkSteps`, `TestLoadBuildPathLinksWithoutBuildDir`. They only need closing.
+- [ ] later: `inBuildDir` also follows the links of the cleaned path, slightly more than doc 11 says. An absolute path with `..` after a link (`/p/link/../k.md`) is refused when `/p/k.md` leads into `build/`, even if the system would open another file. A false error at worst; no file is at risk.
+- [ ] fix-now: `inBuildDir` (`internal/project/build_path.go`, the second call of `entersBuildDir`) puts the working directory before a relative path and counts its elements as steps. When `pgm` runs in a directory below `build/` and the project is given as a relative path (`cd build/sub && pgm check ../..`), every relative path in `pgm.yml` is refused: `content: [x.md]` gives `E-PRJ-BUILD-PATH` and exit code 1, although `x.md` is not in `build/`. The same project passes from its own directory, from `build/` with `..`, and with an absolute project path. This contradicts doc 11, Referenced paths: the path in `pgm.yml` decides, and it never enters `build/`. No file is at risk. Do not count steps that come only from the working directory or the project path, and add this way to name the project to `projectDirs` in `internal/project/build_paths_test.go`.
+- [ ] later: `build/sub/../../x.md` is accepted, but the same path written as absolute (`/p/build/sub/../../x.md`) gives `E-PRJ-BUILD-PATH`, because only a relative path is cleaned before its steps are followed. Doc 11, Referenced paths, does not say whether a directory that a later `..` leaves counts as a step. A false error at worst; no file is at risk.

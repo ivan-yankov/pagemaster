@@ -23,7 +23,7 @@ Format of `sourcemap.json`:
 
 Entries are in ascending order of `line`. Every generated line that belongs to a block has one entry, which points to the first source line of the block; other lines have no entry. For a fenced div, the opening and closing lines of its call map to the opening fence, and the lines of the blocks nested in it to their own source lines. The line of a gap (`v`) stands alone, belongs to no block and has no entry. `pgm` maps diagnostics from the same data in memory; the file is for inspection.
 
-Writing the files: `pgm` replaces each generated file and the PDF instead of writing into an existing one, so a link inside `build/` is never followed. The old PDF is deleted before Typst runs, so there is no PDF after a failed Typst run; a build that stops earlier keeps the old one. If `build` is a symbolic link or not a directory, or a file in it cannot be replaced, the build stops before Typst compiles, with exit code 1 (D-51):
+Writing the files: `pgm` replaces each generated file and the PDF instead of writing into an existing one, so a link inside `build/` is never followed. A `content`, `bibliography` or CSL file in `build/` is never replaced or deleted, because it is an error when the project is loaded (`E-PRJ-BUILD-PATH`; doc 11, Referenced paths). The old PDF is deleted before Typst runs, so there is no PDF after a failed Typst run; a build that stops earlier keeps the old one. If `build` is a symbolic link or not a directory, or a file in it cannot be replaced, the build stops before Typst compiles, with exit code 1 (D-51):
 
 | Code | Meaning |
 |---|---|

@@ -24,6 +24,9 @@ const (
 	// CodeMissingFile: a file named in pgm.yml (content, bibliography, a CSL
 	// path in bibliography_style) does not exist or is a directory.
 	CodeMissingFile = "E-PRJ-MISSING-FILE"
+	// CodeBuildPath: a file named in pgm.yml is in build/, whether it exists or
+	// not.
+	CodeBuildPath = "E-PRJ-BUILD-PATH"
 	// CodeRead: a file named in pgm.yml exists but cannot be read.
 	CodeRead = "E-PRJ-READ"
 	// CodeNoConfig: the directory has no pgm.yml.
@@ -33,6 +36,9 @@ const (
 // cslSuffix marks a bibliography_style that is a path, not the name of a style
 // (doc 07).
 const cslSuffix = ".csl"
+
+// BuildDir is the project directory of all generated files (doc 01).
+const BuildDir = "build"
 
 // LocalTemplatesDir is the directory of project-local templates (doc 11).
 const LocalTemplatesDir = "templates"
@@ -59,12 +65,13 @@ type Project struct {
 }
 
 // Load locates pgm.yml in dir, strictly decodes it and checks that the
-// template exists and that the content, bibliography and CSL files exist.
+// template exists and that the content, bibliography and CSL files exist and
+// are not in build/.
 // A non-nil error is always config.Errors, in a deterministic order.
 //
-// When the only errors are missing files or an invalid output name, Load also
-// returns the project, so callers can go on validating the rest of the
-// configuration.
+// When the only errors are missing files, files in build/ or an invalid output
+// name, Load also returns the project, so callers can go on validating the rest
+// of the configuration.
 func Load(dir string) (*Project, error) {
 	path := filepath.Join(dir, ConfigFile)
 	if err := checkConfigPresent(dir, path); err != nil {
@@ -117,26 +124,21 @@ func Load(dir string) (*Project, error) {
 	if e := checkOutputName(path, keys); e != nil {
 		errs = append(errs, e)
 	}
-	for _, f := range p.Content {
-		if e := missingFile(dir, f); e != "" {
-			errs = append(errs, at(path, keys["content"].pos, CodeMissingFile,
-				fmt.Sprintf("content file %q %s", f, e),
-				"create the file or remove it from content"))
+	checkFile := func(key, what, file, missingHint string) {
+		if e := fileError(dir, what, file, missingHint); e != nil {
+			e.File, e.Line, e.Col = path, keys[key].pos.line, keys[key].pos.col
+			errs = append(errs, e)
 		}
+	}
+	for _, f := range p.Content {
+		checkFile("content", "content file", f, "create the file or remove it from content")
 	}
 	if p.Bibliography != "" {
-		if e := missingFile(dir, p.Bibliography); e != "" {
-			errs = append(errs, at(path, keys["bibliography"].pos, CodeMissingFile,
-				fmt.Sprintf("bibliography file %q %s", p.Bibliography, e),
-				"create the file or fix the bibliography path"))
-		}
+		checkFile("bibliography", "bibliography file", p.Bibliography, "create the file or fix the bibliography path")
 	}
 	if p.CSLFile != "" {
-		if e := missingFile(dir, p.CSLFile); e != "" {
-			errs = append(errs, at(path, keys["bibliography_style"].pos, CodeMissingFile,
-				fmt.Sprintf("citation style file %q %s", p.CSLFile, e),
-				"create the file, fix the path, or use the name of a built-in style such as iso-690-numeric"))
-		}
+		checkFile("bibliography_style", "citation style file", p.CSLFile,
+			"create the file, fix the path, or use the name of a built-in style such as iso-690-numeric")
 	}
 	errs = sortErrors(errs)
 	switch {
@@ -149,7 +151,7 @@ func Load(dir string) (*Project, error) {
 }
 
 // sortErrors orders errors by line and column; errors at the same position
-// keep their order (content order for missing files). All errors of Load
+// keep their order (content order for content files). All errors of Load
 // are in pgm.yml.
 func sortErrors(errs config.Errors) config.Errors {
 	sort.SliceStable(errs, func(i, j int) bool {
@@ -259,6 +261,22 @@ func resolvePath(dir, path string) string {
 		return path
 	}
 	return filepath.Join(dir, path)
+}
+
+// fileError checks a file named in pgm.yml. The error has no position. A file in
+// build/ is not also reported as missing, because creating it there would be
+// wrong (doc 04, Project error codes).
+func fileError(dir, what, path, missingHint string) *config.Error {
+	if inBuildDir(dir, path) {
+		return &config.Error{Code: CodeBuildPath,
+			Message: fmt.Sprintf("%s %q is in %s/", what, path, BuildDir),
+			Hint:    "move the file out of build/ and fix the path; pgm overwrites and deletes files there"}
+	}
+	if e := missingFile(dir, path); e != "" {
+		return &config.Error{Code: CodeMissingFile,
+			Message: fmt.Sprintf("%s %q %s", what, path, e), Hint: missingHint}
+	}
+	return nil
 }
 
 // missingFile returns why the file path, as written in pgm.yml, cannot be

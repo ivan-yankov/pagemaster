@@ -179,6 +179,8 @@ func TestINV_CLI_2(t *testing.T) {
 		{"check missing two", []string{"check", projectFixture("missing-two")}},
 		{"check multi errors", []string{"check", projectFixture("multi-errors")}},
 		{"check bad styles", []string{"check", projectFixture("bad-styles")}},
+		{"check output name and files in build/", []string{"check", projectFixture("output-and-build-paths")}},
+		{"build output name and files in build/", []string{"build", projectFixture("output-and-build-paths")}},
 		{"check no config", []string{"check", projectFixture("no-config")}},
 		{"check usage", []string{"check", "a", "b"}},
 	}

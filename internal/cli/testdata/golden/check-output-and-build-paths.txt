@@ -1,0 +1,6 @@
+pgm.yml:1:1: error E-CFG-VALUE: name: the default output name "line\nend.pdf" contains a control character or a line separator (hint: use a name without "/", "\" or control characters and at most 251 bytes long, or set output.file)
+pgm.yml:3:1: error E-PRJ-BUILD-PATH: citation style file "build/own.csl" is in build/ (hint: move the file out of build/ and fix the path; pgm overwrites and deletes files there)
+pgm.yml:4:1: error E-PRJ-BUILD-PATH: content file "build/z.md" is in build/ (hint: move the file out of build/ and fix the path; pgm overwrites and deletes files there)
+pgm.yml:4:1: error E-PRJ-MISSING-FILE: content file "gone.md" does not exist (hint: create the file or remove it from content)
+pgm.yml:4:1: error E-PRJ-BUILD-PATH: content file "./build/a.md" is in build/ (hint: move the file out of build/ and fix the path; pgm overwrites and deletes files there)
+pgm.yml:5:1: error E-PRJ-BUILD-PATH: bibliography file "build/refs.bib" is in build/ (hint: move the file out of build/ and fix the path; pgm overwrites and deletes files there)

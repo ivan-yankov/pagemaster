@@ -87,6 +87,16 @@ A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and
 
 Paths in `content`, `bibliography` and `bibliography_style` (`pgm.yml`; the last only when the value ends in `.csl`, D-57) may be relative (to the project directory) or absolute. In version 1 they are not restricted to the project directory: `../shared/intro.md` and `/abs/path/refs.bib` are accepted (D-28).
 
+Exception: a file in the project's `build/` cannot be used for any of the three keys; it is the error `E-PRJ-BUILD-PATH` (doc 04, Project error codes; D-58).
+
+- The rule covers all of `build/`, not only the names `pgm` writes: the directory is git-ignored, and the hint of `E-BUILD-WRITE` tells the user to delete it.
+- A path is in `build/` if the path as written, made absolute and cleaned, is inside it, or if any step is inside it when the path is followed link by link. So `build/x.md`, `./build/x.md`, `chapters/../build/x.md`, an absolute path, a link to a file in `build/` and a path through a linked directory all count. `link.md -> build/body.typ -> ../x.md` counts too, although the final file is outside: a build would replace the link in `build/`. The project directory itself may be given through a symbolic link.
+- The steps count whether or not the file exists, so a link to a missing file in `build/` counts too. Parts of the path that do not exist are taken as written. A path in `build/` to a missing file gives only this error.
+- `build/` is recognised as a directory, not by the spelling of its name: where the file system ignores case (usual on macOS), `Build/x.md` counts too once `build/` exists.
+- `build` itself, not a file in it, is a directory and stays `E-PRJ-MISSING-FILE`.
+- If `build` is itself a symbolic link, a file in its target that is reached by another path is not an error here; `pgm build` refuses such a build (D-51).
+- Valid: `builds/x.md`, `chapters/build/x.md`, `../other/build/x.md`, and the files of a project whose own directory is named `build`, outside its own `build/`.
+
 ## Examples shipped in the code repository
 
 `examples/article/` and `examples/book/` are projects as created by `init` plus richer content. They double as golden integration tests (doc 12) and are the basis of the user documentation (`docs/user/`, backlog task 037).
