@@ -18,7 +18,7 @@ _Example (verified by building):_
 
 ## The project: `pgm.yml`
 
-<!-- TODO(037): Keys: name, title, author, language, template, file order, bibliography. -->
+<!-- TODO(037): Keys: name, title, author, language, template, file order, bibliography, citation style (`bibliography_style`: a built-in name or a `.csl` file; default `iso-690-numeric`). -->
 
 _Example (verified by building):_
 

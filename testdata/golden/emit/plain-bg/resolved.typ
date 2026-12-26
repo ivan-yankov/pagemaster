@@ -10,6 +10,7 @@
     list_of_figures: "",
     list_of_tables: "",
     index: "",
+    bibliography: "",
     heading: "",
     appendix: "",
     equation: "",
@@ -77,6 +78,12 @@
           toc_2: 6pt,
           toc_3: 3pt,
         ),
+      ),
+    ),
+    bibliography: (
+      gaps: (
+        title: 8pt,
+        entry: 3pt,
       ),
     ),
     titlepage: (

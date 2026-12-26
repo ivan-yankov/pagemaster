@@ -86,12 +86,12 @@ func buildProject(e env, opts buildOptions) int {
 	messages, err := typst.Compile(bin, compile)
 	var failed *typst.CompileError
 	if errors.As(err, &failed) {
-		return printDiagnostics(e, compileErrorDiagnostics(failed, out.SourceMap))
+		return printDiagnostics(e, compileErrorDiagnostics(failed, out.SourceMap, checked.copies))
 	}
 	if err != nil {
 		return internalError(e, err)
 	}
-	return printDiagnostics(e, typstDiagnostics(messages, out.SourceMap))
+	return printDiagnostics(e, typstDiagnostics(messages, out.SourceMap, checked.copies))
 }
 
 // findTypst returns the Typst binary. The code is ExitOK, or the exit code of

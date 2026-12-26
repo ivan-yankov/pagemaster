@@ -1,5 +1,6 @@
 # Every property is an explicit null, which counts as not set (doc 04, Files).
 name: null
+bibliography_style: null
 text: { hyphenation: null, smart_quotes: null, edge_probe_extra: null }
 fonts: { paths: null, ignore_system: null }
 output: { file: null, pdf_standard: null }

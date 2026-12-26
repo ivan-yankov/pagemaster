@@ -14,3 +14,5 @@ See [@knuth1984; @lamport1994].
 # Data {#app:data}
 
 See {@sec:intro}.
+
+{bibliography}

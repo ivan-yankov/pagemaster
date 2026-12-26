@@ -89,6 +89,7 @@ type contextCase struct {
 	styles string // styles.yml; "" = testStyles
 	src    string
 	next   string // second content file n.md, if not ""
+	bib    bool   // pgm.yml sets bibliography
 	want   []string
 	text   []string // text[i] must be part of message i or its hint
 }
@@ -101,6 +102,9 @@ func runContext(t *testing.T, tests []contextCase) {
 				tc.styles = testStyles
 			}
 			cfg := yamlConfig(t, config.Layer{}, yamlLayer(t, tc.layout, tc.styles))
+			if tc.bib {
+				cfg.PGM.Bibliography = &bibFile
+			}
 			files := []md.File{file("m.md", tc.src)}
 			if tc.next != "" {
 				files = append(files, file("n.md", tc.next))
@@ -210,7 +214,7 @@ func TestDirectiveInContainer(t *testing.T) {
 	}
 	for _, d := range []string{"{toc}", "{lof}", "{lot}", "{bibliography}", "{index}"} {
 		for _, c := range containers {
-			tests = append(tests, contextCase{name: d + " in " + c.name, src: fmt.Sprintf(c.src, d)})
+			tests = append(tests, contextCase{name: d + " in " + c.name, src: fmt.Sprintf(c.src, d), bib: true})
 		}
 	}
 	runContext(t, tests)

@@ -1,3 +1,4 @@
+bibliography_style: ../styles/own.csl
 text: { hyphenation: false, smart_quotes: true, edge_probe_extra: "Ẩ" }
 fonts: { paths: [my-fonts, /usr/share/my-fonts], ignore_system: true }
 output: { file: out.pdf, pdf_standard: a-2b }

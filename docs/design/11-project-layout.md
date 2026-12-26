@@ -38,7 +38,7 @@ my-article/
   pgm.yml              project: name, title, author, language, template, content, bibliography, fonts
   layout.yml           page, margins, header/footer, numbering, offsets (starter copy of the template)
   styles.yml           styles with based_on (starter copy of the template)
-  article.md           sample content: heading, formula with label, reference, figure, table, citation, footnote; no metadata in front matter (it is in pgm.yml)
+  article.md           sample content: heading, formula with label, reference, figure, table, citation, footnote, `{bibliography}`; no metadata in front matter (it is in pgm.yml)
   refs.bib             sample bibliography entry
   figures/             images (contains one small sample image)
   fonts/               project font files (add your own)
@@ -70,6 +70,8 @@ my-book/
   build/               created by `pgm build`
 ```
 
+A sample that contains a citation also contains one `{bibliography}`, in both types; without it `pgm check` reports `E-CITE-NO-BIBLIOGRAPHY` (doc 07, INV-INIT-4).
+
 ## Templates
 
 A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and `locales/`, plus a `scaffold/` directory listing the files and directories `init` creates for that type (path and content, with placeholders `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}`). A template has no `pgm.yml` of its own: that file belongs to the project. A template that needs other `output`, `fonts` or `text` values in new projects sets them in `scaffold/pgm.yml`, which `init` writes into the project.
@@ -83,7 +85,7 @@ A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and
 
 ## Referenced paths
 
-Paths in `content` and `bibliography` (`pgm.yml`) may be relative (to the project directory) or absolute. In version 1 they are not restricted to the project directory: `../shared/intro.md` and `/abs/path/refs.bib` are accepted (D-28).
+Paths in `content`, `bibliography` and `bibliography_style` (`pgm.yml`; the last only when the value ends in `.csl`, D-57) may be relative (to the project directory) or absolute. In version 1 they are not restricted to the project directory: `../shared/intro.md` and `/abs/path/refs.bib` are accepted (D-28).
 
 ## Examples shipped in the code repository
 

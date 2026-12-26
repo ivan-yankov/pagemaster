@@ -20,6 +20,13 @@ const (
 // libraryFile is the Typst library as Typst names it in messages.
 const libraryFile = buildDir + "/pgm.typ"
 
+// The copies of the .bib and the CSL file as Typst names them in messages (doc 08,
+// Generated files).
+const (
+	bibliographyCopy = buildDir + "/bibliography.bib"
+	cslCopy          = buildDir + "/bibliography.csl"
+)
+
 // noUsableFont is the message of the font assertion of pm-setup in pgm.typ.
 const noUsableFont = "assertion failed: pgm: no usable font"
 
@@ -33,8 +40,8 @@ const unknownFont = "unknown font family: "
 
 // compileErrorDiagnostics converts the messages of a failed run. There is
 // always an error among them, also when Typst printed none that was parsed.
-func compileErrorDiagnostics(failed *typst.CompileError, sourceMap *emit.SourceMap) []Diagnostic {
-	out := typstDiagnostics(failed.Diagnostics, sourceMap)
+func compileErrorDiagnostics(failed *typst.CompileError, sourceMap *emit.SourceMap, copies map[string]string) []Diagnostic {
+	out := typstDiagnostics(failed.Diagnostics, sourceMap, copies)
 	for _, d := range out {
 		if d.Severity == SeverityError {
 			return out
@@ -45,7 +52,7 @@ func compileErrorDiagnostics(failed *typst.CompileError, sourceMap *emit.SourceM
 
 // typstDiagnostics converts Typst messages, in their order, to diagnostics at
 // the source position (doc 08, Diagnostics).
-func typstDiagnostics(messages []typst.Diagnostic, sourceMap *emit.SourceMap) []Diagnostic {
+func typstDiagnostics(messages []typst.Diagnostic, sourceMap *emit.SourceMap, copies map[string]string) []Diagnostic {
 	out := make([]Diagnostic, 0, len(messages))
 	for _, m := range messages {
 		if isNoUsableFont(m) {
@@ -53,7 +60,7 @@ func typstDiagnostics(messages []typst.Diagnostic, sourceMap *emit.SourceMap) []
 				Message: "Typst finds no usable font", Hint: noUsableFontHint})
 			continue
 		}
-		pos := sourcePosition(m, sourceMap)
+		pos := sourcePosition(m, sourceMap, copies)
 		d := Diagnostic{
 			File: pos.File, Line: pos.Line, Col: pos.Col,
 			Code: codeCompileError, Message: m.Message, Hint: strings.Join(m.Hints, "; "),
@@ -79,14 +86,19 @@ func isNoUsableFont(m typst.Diagnostic) bool {
 		filepath.ToSlash(m.Position.File) == libraryFile
 }
 
-// sourcePosition maps the position of m to the Markdown source. A position
-// that cannot be mapped stays in the generated file.
-func sourcePosition(m typst.Diagnostic, sourceMap *emit.SourceMap) typst.Position {
+// sourcePosition maps the position of m to the Markdown source, or from a copy to
+// the original, which has the same bytes. A position that cannot be mapped stays in
+// the generated file. copies is checkedProject.copies.
+func sourcePosition(m typst.Diagnostic, sourceMap *emit.SourceMap, copies map[string]string) typst.Position {
 	pos := m.Position
 	if pos.File == "" {
 		return typst.Position{File: noFile}
 	}
 	pos.File = filepath.ToSlash(pos.File)
+	if original := copies[pos.File]; original != "" {
+		pos.File = original
+		return pos
+	}
 	body := path.Join(buildDir, "body.typ")
 	inBody := pos
 	if pos.File == libraryFile {

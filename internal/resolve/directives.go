@@ -34,9 +34,10 @@ type contextChecker struct {
 	cfg *config.Resolved
 	// columns is the number of columns of the active page layout, or 0 when
 	// the layout is unknown after a wrong {layout}.
-	columns  int
-	appendix *ir.Directive // the first one at the top level
-	errs     config.Errors
+	columns      int
+	appendix     *ir.Directive // the first one at the top level
+	bibliography *ir.Directive // the first one, also in a container
+	errs         config.Errors
 }
 
 // scope describes the containers around a block. The zero value is the top
@@ -102,6 +103,19 @@ func (c *contextChecker) directive(d *ir.Directive, s scope) {
 		c.add(d.Pos, CodeDirective,
 			fmt.Sprintf("second {appendix}, the first is at %s", c.appendix.Pos),
 			"remove it; every level-1 heading after the first {appendix} is an appendix")
+	case "bibliography":
+		if c.bibliography != nil {
+			c.add(d.Pos, CodeDirective,
+				fmt.Sprintf("second {bibliography}, the first is at %s", c.bibliography.Pos),
+				"remove it; a document has one bibliography")
+			return
+		}
+		c.bibliography = d
+		if !hasBibliography(c.cfg) {
+			c.add(d.Pos, CodeDirective,
+				"{bibliography} needs a .bib file, but bibliography is not set",
+				"set bibliography in pgm.yml, e.g. bibliography: refs.bib, or remove the directive")
+		}
 	case "colbreak":
 		switch {
 		case s.keep != "":

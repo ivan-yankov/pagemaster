@@ -1,3 +1,5 @@
 # Heading
 
 Some text.
+
+{bibliography}

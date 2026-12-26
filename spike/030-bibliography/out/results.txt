@@ -1,0 +1,22 @@
+outline, iso-690-numeric: Contents|One (1) two . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠1|(2)|One (1) two|1. ALFA, Anna. First. 2001.|2. BRAVO, Boris. Second. 2002.
+outline, iso-690-author-date: Contents|One (Alfa 2001) two . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠1|(Bravo 2002)|One (Alfa 2001) two|ALFA, Anna, 2001. First.|BRAVO, Boris, 2002. Second.
+outline, hidden, iso-690-numeric: Contents|One two . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠1|(1)|One (2) two|1. BRAVO, Boris. Second. 2002.|2. ALFA, Anna. First. 2001.
+outline, hidden, iso-690-author-date: Contents|One two . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠1|(Bravo 2002)|One (Alfa 2001) two|ALFA, Anna, 2001. First.|BRAVO, Boris, 2002. Second.
+adjacent calls, text, iso-690-numeric: (1, 2)(x)|1. ALFA, Anna. First. 2001.|2. BRAVO, Boris. Second. 2002.
+adjacent calls, text, iso-690-author-date: (Alfa 2001; Bravo 2002)(x)|ALFA, Anna, 2001. First.|BRAVO, Boris, 2002. Second.
+keys as labels, iso-690-numeric: ["a+b/c."]
+keys as labels, iso-690-author-date: ["a+b/c."]
+par spacing, iso-690-numeric: 44
+par spacing, iso-690-author-date: 30
+block spacing, iso-690-numeric: 30
+block spacing, iso-690-author-date: 44
+both, iso-690-numeric: 44
+both, iso-690-author-date: 44
+carried, citations, iso-690-numeric: 1, layout passes: 3
+carried, citations, iso-690-author-date: 1, layout passes: 3
+carried, no citations, iso-690-numeric: 0, layout passes: 2
+carried, no citations, iso-690-author-date: 0, layout passes: 2
+guarded, citations, iso-690-numeric: 1, layout passes: 2
+guarded, citations, iso-690-author-date: 1, layout passes: 2
+guarded, no citations, iso-690-numeric: 0, layout passes: 3
+guarded, no citations, iso-690-author-date: 0, layout passes: 3

@@ -52,6 +52,7 @@ An output name that cannot be used is reported when the project is loaded, and `
   - a path in `build/` to a file that does not exist (decided: only the new error, because the hint "create the file" of `E-PRJ-MISSING-FILE` would be wrong);
   - `build` itself being a symbolic link (decided: nothing new for files in its target; `pgm build` already refuses it, D-51).
 - Doc 04, Project error codes: the code and position for these paths (decided: a new code `E-PRJ-BUILD-PATH`; for `content` and `bibliography` at the key, one error per file in content order, like `E-PRJ-MISSING-FILE`). Task 031 uses the same code for images.
+- Note from task 030 (D-57): the rule for paths in `build/` must also cover a CSL path in `bibliography_style`. A build also writes `build/bibliography.bib` and `build/bibliography.csl`, so until this task is done a user file with one of these names is overwritten.
 - Doc 00: a decision log entry that refines D-28 and D-41.
 
 ## Scope

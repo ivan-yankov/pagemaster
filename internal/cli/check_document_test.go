@@ -189,7 +189,7 @@ func TestCheckUnreadableBibliography(t *testing.T) {
 	dir := t.TempDir()
 	for name, src := range map[string]string{
 		"pgm.yml":  "language: en\ncontent: [main.md]\nbibliography: refs.bib\n",
-		"main.md":  "Text [@k].\n",
+		"main.md":  "Text [@k].\n\n{bibliography}\n",
 		"refs.bib": "@book{k, title = {A}}\n",
 	} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {

@@ -5,9 +5,12 @@ import "reflect"
 // defaultOutputFile is the default of output.file when no layer sets name.
 const defaultOutputFile = "document.pdf"
 
+// defaultBibliographyStyle is the same for every language (D-57).
+const defaultBibliographyStyle = "iso-690-numeric"
+
 // pgmDefaults returns the code defaults of pgm.yml: the table "pgm.yml
-// defaults" of doc 04, entry by entry (D-38). Only Text, Fonts and Output are
-// set; the other keys have no default (INV-CFG-2). name is the name after
+// defaults" of doc 04, entry by entry (D-38). Only BibliographyStyle, Text, Fonts
+// and Output are set; the other keys have no default (INV-CFG-2). name is the name after
 // the layer merge, nil when no layer sets it. Each call returns a fresh value
 // that the caller owns.
 func pgmDefaults(name *string) *PGM {
@@ -17,11 +20,13 @@ func pgmDefaults(name *string) *PGM {
 		edgeProbeExtra = ""
 		ignoreSystem   = false
 		outputFile     = defaultOutputFile
+		bibStyle       = defaultBibliographyStyle
 	)
 	if name != nil {
 		outputFile = *name + ".pdf"
 	}
 	return &PGM{
+		BibliographyStyle: &bibStyle,
 		Text: &Text{
 			Hyphenation:    &hyphenation,
 			SmartQuotes:    &smartQuotes,

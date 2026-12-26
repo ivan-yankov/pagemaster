@@ -34,6 +34,7 @@ func resolvedTyp(cfg *config.Resolved) string {
 		w.raw("list_of_figures", quote(cfg.Labels.ListOfFigures))
 		w.raw("list_of_tables", quote(cfg.Labels.ListOfTables))
 		w.raw("index", quote(cfg.Labels.Index))
+		w.raw("bibliography", quote(cfg.Labels.Bibliography))
 		for _, kind := range refKinds {
 			w.raw(kind, quote(cfg.Labels.Kinds[kind]))
 		}
@@ -95,6 +96,9 @@ func (w *dictWriter) layout(cfg *config.Resolved) {
 			field(w, "depth", l.Layout.TOC.Depth, strconv.Itoa)
 			field(w, "leader", l.Layout.TOC.Leader, quote)
 			w.dict("gaps", func() { w.tocGaps(cfg.Styles) })
+		})
+		w.dict("bibliography", func() {
+			w.dict("gaps", func() { w.bibliographyGaps(cfg.Styles) })
 		})
 		w.dict("titlepage", func() {
 			field(w, "counts", l.Layout.TitlePage.Counts, strconv.FormatBool)
@@ -206,10 +210,22 @@ func (w *dictWriter) tocGaps(styles map[string]*config.Style) {
 	for _, a := range append([]string{tocTitleStyle}, entries...) {
 		w.dict(a, func() {
 			for _, b := range entries {
-				w.raw(b, length(style.Gap(style.Named{Name: a, Style: styles[a]}, style.Named{Name: b, Style: styles[b]})))
+				w.raw(b, gapBetween(styles, a, b))
 			}
 		})
 	}
+}
+
+// bibliographyGaps writes the gaps inside the bibliography: title is the one between the
+// title and the list, entry the one between two entries (INV-BE-3).
+func (w *dictWriter) bibliographyGaps(styles map[string]*config.Style) {
+	w.raw("title", gapBetween(styles, tocTitleStyle, bibliographyStyle))
+	w.raw("entry", gapBetween(styles, bibliographyStyle, bibliographyStyle))
+}
+
+// gapBetween returns the gap between a block of style a and the following one of style b.
+func gapBetween(styles map[string]*config.Style, a, b string) string {
+	return length(style.Gap(style.Named{Name: a, Style: styles[a]}, style.Named{Name: b, Style: styles[b]}))
 }
 
 // typstNumberStyle maps the number styles of doc 05 to those of Typst.

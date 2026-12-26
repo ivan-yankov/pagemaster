@@ -564,6 +564,10 @@
 // terms, in the order of the index. The show rule in pm-setup draws it.
 #let pm-index(entries) = [#metadata(entries)<pm-index>]
 
+// The bibliography. body is the native one, without a title; it is made in body.typ, so that
+// Typst reports an unknown style there. The show rule in pm-setup draws it.
+#let pm-bibliography(body) = [#metadata(body)<pm-bibliography>]
+
 // The end of an entry for the element at target: the leader and the page number, if the
 // page has one.
 #let pm-toc-tail(target) = {
@@ -577,7 +581,9 @@
 #let pm-draw-toc(edges) = {
   let toc = resolved.layout.toc
   let headings = query(heading.where(outlined: true)).filter(h => h.level <= toc.depth)
-  show <pm-term>: none // the entries are copies of the headings
+  // The entries are copies of the headings.
+  show <pm-term>: none
+  show cite: none
   show outline.entry: it => {
     let place = it.element.location()
     let i = headings.position(h => h.location() == place)
@@ -640,6 +646,26 @@
       "toc_2", edges, hang: resolved.layout.indent_step,
       text + pages.map(place => ", " + link(place, pm-page-number(place))).join(),
     )
+  }
+}
+
+// Whether the document has citations. In the first layout pass none is known yet; it counts
+// as one that has them, which saves a pass (spike/030-bibliography). Needs context.
+#let pm-has-citations() = query(cite).len() > 0 or query(<pm-bibliography>).len() == 0
+
+// Draws the bibliography: the title, then the list as one block, if there are citations.
+// Typst draws the entries: numeric styles use the spacing of paragraphs between them, and
+// author-date styles that of blocks. Needs context.
+#let pm-draw-bibliography(body, edges) = {
+  let gaps = resolved.layout.bibliography.gaps
+  pm-draw("toc_title", edges, resolved.names.bibliography)
+  if pm-has-citations() {
+    v(gaps.title, weak: true)
+    pm-block("bibliography", edges, {
+      set par(spacing: gaps.entry)
+      set block(spacing: gaps.entry)
+      if resolved.styles.bibliography.underline { underline(body) } else { body }
+    })
   }
 }
 
@@ -714,6 +740,7 @@
     }
     show <pm-term>: it => [#metadata(it.value)<pm-idx>]
     show <pm-index>: it => pm-draw-index(it.value, edges)
+    show <pm-bibliography>: it => pm-draw-bibliography(it.value, edges)
     pm-container(edges, body)
   }
 }

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small author-date style. Its sort key is a macro, because Typst does not sort a name
+     variable in Bulgarian order (doc 07). Its marks "own" and "<" are in no other style. -->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US">
+  <info>
+    <title>PageMaster test style</title>
+    <id>pagemaster-test-style</id>
+    <updated>2026-12-26T00:00:00+00:00</updated>
+  </info>
+  <macro name="author"><names variable="author"><name name-as-sort-order="all"/></names></macro>
+  <citation>
+    <layout prefix="&lt;" suffix="&gt;" delimiter="; ">
+      <names variable="author"><name form="short"/></names>
+    </layout>
+  </citation>
+  <bibliography>
+    <sort>
+      <key macro="author"/>
+    </sort>
+    <layout prefix="own " suffix=".">
+      <text macro="author"/>
+      <text variable="title" prefix=": "/>
+    </layout>
+  </bibliography>
+</style>

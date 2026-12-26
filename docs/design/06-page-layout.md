@@ -77,7 +77,7 @@ The texts may contain `{page}`, `{pages}`, `{title}`, `{author}`, `{date}` and `
 
 `{title}`, `{author}` and `{date}` are the values of `title`, `author` and `date` in `pgm.yml` (doc 04, Document metadata). A list of authors is printed in its order, separated by a comma and a space: `A. Author, B. Author`. These values and the literal text of the header and footer are printed as written: `text.smart_quotes` does not change their quotes. A value that is not set prints nothing; the literal text around the placeholder stays, and there is no message.
 
-`{chapter}` (in v1, D-22) is the text of the first level-1 heading that starts on the current page; if no level-1 heading starts on the page, the text of the last level-1 heading before the page; empty before the first level-1 heading. The text is the heading text without the heading number, footnotes and emphasis; a reference or math in the heading is printed as in the heading, and so are quotes (`text.smart_quotes`). Inline code is printed as its plain text, in the style of the header or footer. Implementation: after each level-1 heading the emitter writes this text as `#metadata([<text>])<pm-chapter>` (doc 08, Emission rules), and the header queries `<pm-chapter>` with this rule. The header never renders `heading.body`: a copy of the body duplicates footnotes in the heading and shifts their numbers (backlog 004, S0.10). The rule "last level-1 heading before the top of the page" is wrong when a chapter starts on the page.
+`{chapter}` (in v1, D-22) is the text of the first level-1 heading that starts on the current page; if no level-1 heading starts on the page, the text of the last level-1 heading before the page; empty before the first level-1 heading. The text is the heading text without the heading number, footnotes, citations and emphasis; a reference or math in the heading is printed as in the heading, and so are quotes (`text.smart_quotes`). Inline code is printed as its plain text, in the style of the header or footer. Implementation: after each level-1 heading the emitter writes this text as `#metadata([<text>])<pm-chapter>` (doc 08, Emission rules), and the header queries `<pm-chapter>` with this rule. The header never renders `heading.body`: a copy of the body duplicates footnotes in the heading and shifts their numbers (backlog 004, S0.10). The rule "last level-1 heading before the top of the page" is wrong when a chapter starts on the page.
 
 ### Placement
 
@@ -151,7 +151,7 @@ Lists of figures and tables (D-55):
 - Schemes are in neither list; v1 has no list of schemes.
 - Without entries, only the title is printed.
 
-Entries in the table of contents show the heading text, and entries in the lists of figures and tables the caption, without footnotes, for the same reason as `{chapter}` (D-22): a footnote rendered twice takes a second number.
+Entries in the table of contents show the heading text, and entries in the lists of figures and tables the caption, without footnotes and citations, for the same reason as `{chapter}` (D-22): a footnote rendered twice takes a second number, and a citation in a list at the start of the document would come first in the order of a numeric citation style (D-57). In the heading and the caption themselves citations are printed.
 
 ## Alphabetical index
 
@@ -184,6 +184,16 @@ Listing:
 - There is no leader and there are no letter headings; `layout.toc` does not apply.
 - The index uses the columns around it. For two columns put it in `::: {.columns n=2}` or use `{layout}`.
 - Without entries, only the title is printed, with the warning `W-SRC-INDEX-EMPTY` (doc 03).
+
+## Bibliography
+
+Placed by `{bibliography}` (D-57), at most once per document (doc 03, Context checks). Input, citation styles and known limits: doc 07.
+
+- `{bibliography}` prints the label `names.bibliography` (doc 10) in style `toc_title`. Like the title of the table of contents, it is not a heading: it has no number and no entry in the table of contents. When `language` is not set, the directive is an error (`E-I18N-LANG`).
+- The list is one block in style `bibliography`. It starts at offset 0, in a fenced div at the left edge of its content. The scope offset is ignored.
+- The hanging indent and the number column of the entries come from the citation style, not from the configuration.
+- Gaps, also between the entries: doc 08 INV-BE-3.
+- Without citations, only the title is printed.
 
 ## Title page, abstract, keywords
 

@@ -71,6 +71,9 @@ type checkedProject struct {
 	cfg    *config.Resolved
 	doc    *ir.Document
 	result *resolve.Result
+	// copies are the files in build/ that are copies of files of the user: the
+	// name that Typst prints, and the name in pgm.yml.
+	copies map[string]string
 }
 
 // checkProject loads the configuration of the project in dir and checks the
@@ -211,6 +214,7 @@ func loadLabels(p *project.Project) (labels config.Labels, err error) {
 		{&labels.ListOfFigures, "names.list_of_figures"},
 		{&labels.ListOfTables, "names.list_of_tables"},
 		{&labels.Index, "names.index"},
+		{&labels.Bibliography, "names.bibliography"},
 	} {
 		if *l.label, err = locale.Label(l.key); err != nil {
 			return labels, err
@@ -248,6 +252,19 @@ func checkDocument(p *project.Project, cfg *config.Resolved) (*checkedProject, [
 	if err != nil && !errors.As(err, &readErrs) {
 		return nil, nil, err
 	}
+	bibUnread := len(readErrs) > 0
+	cslSrc, err := p.ReadCSL()
+	if err != nil {
+		var list config.Errors
+		if !errors.As(err, &list) {
+			return nil, nil, err
+		}
+		readErrs = append(readErrs, list...)
+	}
+	// A copy, because no stage changes its input (INV-ARCH-2).
+	withFiles := *cfg
+	withFiles.BibFile, withFiles.CSLFile = bibSrc, cslSrc
+	cfg = &withFiles
 	content, err := p.ParseContent()
 	if err != nil && !errors.As(err, &errs) {
 		return nil, nil, err
@@ -261,14 +278,16 @@ func checkDocument(p *project.Project, cfg *config.Resolved) (*checkedProject, [
 		if err != nil && !errors.As(err, &errs) {
 			return nil, nil, err
 		}
-		if len(readErrs) > 0 {
+		if bibUnread {
 			// Without the keys every citation would look unknown.
 			errs = slices.DeleteFunc(errs, func(e *config.Error) bool {
 				return e.Code == resolve.CodeUnknownCitation
 			})
 		}
 		warnings = append(warnings, res.Warnings...)
-		checked = &checkedProject{cfg: cfg, doc: content.Doc, result: res}
+		checked = &checkedProject{cfg: cfg, doc: content.Doc, result: res, copies: map[string]string{
+			bibliographyCopy: p.Bibliography, cslCopy: p.CSLFile,
+		}}
 	}
 	diags := DiagnosticsFromConfig(append(readErrs, errs...))
 	if len(diags) > 0 {

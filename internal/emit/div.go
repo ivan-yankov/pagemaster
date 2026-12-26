@@ -80,7 +80,7 @@ func (b *bodyWriter) firstStyle(nodes []ir.Node) string {
 			return b.firstStyle(n.Children)
 		case *ir.Directive:
 			switch n.Name {
-			case "toc", "lof", "lot", "index":
+			case "toc", "lof", "lot", "index", "bibliography":
 				return tocTitleStyle
 			}
 			// The others print nothing.

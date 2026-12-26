@@ -21,7 +21,7 @@ func checkCitations(doc *ir.Document, bib []BibEntry, cfg *config.Resolved) (err
 		keys = append(keys, e.Key)
 	}
 	fallback := "add the entry to the .bib file, or correct the key"
-	if cfg.PGM == nil || cfg.PGM.Bibliography == nil {
+	if !hasBibliography(cfg) {
 		fallback = "set bibliography in pgm.yml to a .bib file that has the entry"
 	}
 
@@ -65,4 +65,38 @@ func checkCitations(doc *ir.Document, bib []BibEntry, cfg *config.Resolved) (err
 		}
 	}
 	return errs, warnings
+}
+
+// hasBibliography reports whether pgm.yml names a .bib file. An empty path
+// counts as not set.
+func hasBibliography(cfg *config.Resolved) bool {
+	return cfg.PGM != nil && cfg.PGM.Bibliography != nil && *cfg.PGM.Bibliography != ""
+}
+
+// checkBibliographyPlaced reports the first citation of a document that has no
+// {bibliography} (doc 07, Reference and citation codes). Without a .bib file
+// every citation already has an error.
+func checkBibliographyPlaced(doc *ir.Document, cfg *config.Resolved) config.Errors {
+	if !hasBibliography(cfg) {
+		return nil
+	}
+	var errs config.Errors
+	placed := false
+	ir.Walk(doc, func(n ir.Node) bool {
+		switch n := n.(type) {
+		case *ir.Directive:
+			placed = placed || n.Name == "bibliography"
+		case *ir.Citation:
+			errs = append(errs, newError(n.Pos, CodeNoBibliography,
+				"the document has citations but no {bibliography}",
+				"add {bibliography} on a line of its own where the list should be printed"))
+		}
+		return !placed
+	})
+	if placed || len(errs) == 0 {
+		return nil
+	}
+	// The text of a footnote is visited at its reference, not at its position.
+	sortByDocument(errs, doc)
+	return errs[:1]
 }

@@ -48,7 +48,7 @@ func runFonts(e env, args []string) int {
 	listing, err := typst.ListFonts(bin, dir, cfg.PGM.Fonts.Paths, *cfg.PGM.Fonts.IgnoreSystem)
 	var failed *typst.CompileError
 	if errors.As(err, &failed) {
-		return printDiagnostics(e, compileErrorDiagnostics(failed, nil))
+		return printDiagnostics(e, compileErrorDiagnostics(failed, nil, nil))
 	}
 	if err != nil {
 		return internalError(e, err)

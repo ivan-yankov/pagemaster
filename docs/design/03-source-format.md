@@ -119,14 +119,14 @@ A line consisting only of `{name args}` is a directive. `name` is a letter follo
 | `{pagebreak}` | start a new page, always, also when the current page is empty (`{pagebreak odd}` reserved, future) |
 | `{continue}` | the ordered list directly after it continues numbering (doc 05) |
 | `{toc}` `{lof}` `{lot}` | table of contents, lists of figures, tables |
-| `{bibliography}` | place bibliography |
+| `{bibliography}` | place bibliography (doc 06, Bibliography); at most once per document, and only with `bibliography` set in `pgm.yml` (see Context checks) |
 | `{index}` | alphabetical index of the terms marked with `[term]{.idx}` (doc 06, Alphabetical index) |
 | `{appendix}` | following level-1 headings are appendices; at most once per document |
 | `{pages format=roman start=1}` | restart page numbering on a new page; an empty current page is used, without a break (doc 06 INV-PAGE-3). Both arguments are required, in any order. `format`: `arabic` or `roman` (upper-case: I, II); `start`: a whole number from 1 to 9999, digits only; `start=007` is accepted and stays in the IR as written |
 | `{layout name}` | switch to a named page layout on a new page; an empty current page is used, without a break (doc 06, Page layouts). Exactly one name. `{layout default}` returns to the document's own layout |
 | `{colbreak}` | column break; only inside `.columns` or where the active page layout has more than one column, and never inside a `keep_together` block |
 
-The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: those under Context checks are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor, or without an ordered list directly after it, is `E-NUM-CONTINUE` (doc 05); `{toc}`, `{lof}`, `{lot}` or `{index}` when `language` is not set is `E-I18N-LANG` (doc 10).
+The other directives take no arguments. An unknown name, or a missing, extra, repeated or invalid argument, is `E-SRC-DIRECTIVE`, reported at the `{`. The invalid directive stays in the IR as written. Checks that need configuration or context are made in `resolve.Check`: those under Context checks are `E-SRC-DIRECTIVE`; `{continue}` without a predecessor, or without an ordered list directly after it, is `E-NUM-CONTINUE` (doc 05); `{toc}`, `{lof}`, `{lot}`, `{index}` or `{bibliography}` when `language` is not set is `E-I18N-LANG` (doc 10).
 `{pagebreak odd}` stays reserved: an `E-SRC-DIRECTIVE` error saying "reserved for future use".
 
 `{index}` in a document without index terms is the warning `W-SRC-INDEX-EMPTY` at the `{`, one per directive, reported by `resolve.Check`. Hint: `mark terms as [term]{.idx}, or remove {index}`. Terms without an `{index}` are valid and give no message. When `language` is not set either, both messages are reported, first `E-I18N-LANG`, then the warning.
@@ -137,6 +137,9 @@ All are `E-SRC-DIRECTIVE` at the `{`, reported by `resolve.Check` (D-49). A cont
 
 - `{pagebreak}`, `{pages}`, `{layout}` or `{appendix}` in a container is one error per directive, and the directive has no other effect on the checks: a `{layout}` there does not change the active layout and its name is not checked; an `{appendix}` there does not start the appendix and does not count as the first one.
 - A second `{appendix}` at the top level, in any content file, is an error that names the position of the first. So is every further one.
+- The first `{bibliography}` is an error when `pgm.yml` has no `bibliography` (D-57).
+- A second `{bibliography}`, in any content file, is an error that names the position of the first. So is every further one. They get only this error, also when `pgm.yml` has no `bibliography`. Typst accepts two, but splits the citations between them.
+- `E-I18N-LANG` (doc 10) does not depend on these two errors: without `language`, every `{bibliography}` gets it too. Errors are reported in the order of their positions in the document.
 - A `{layout}` name that is neither an entry of `page_layouts` nor `default` is an error.
 - The active layout is the document's own until the first `{layout}`, and it carries across content files.
 - `{colbreak}` needs an enclosing div with the class `columns`, or an active layout with more than one column. A div with the class `columns` counts also when its `n` is missing or invalid, so its own error causes no second one.
@@ -268,7 +271,7 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 
 - `[@key]` or `[@a; @b]`. A key is one or more Unicode letters, digits or `_`, `-`, `:`, `.`, `+`, `/`. Whitespace, including one line break, is allowed around `;` and before `]`.
 - Anything else after `[@` is `E-SRC-CITATION`, including locators such as `[@a, p. 5]`. `[see @a]` does not start with `[@` and is literal text.
-- A repeated key is kept. Unknown keys are reported by `resolve` (INV-REF-5, doc 07).
+- A repeated key is kept. Unknown keys, and citations in a document without `{bibliography}`, are reported by `resolve` (doc 07, Reference and citation codes).
 
 ## Cross-references
 

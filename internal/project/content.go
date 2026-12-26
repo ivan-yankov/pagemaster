@@ -33,10 +33,23 @@ func (p *Project) ParseContent() (*md.Content, error) {
 // ReadBibliography reads the bibliography file. The source is nil if the
 // project has none. A file that cannot be read is a config.Errors.
 func (p *Project) ReadBibliography() ([]byte, error) {
-	if p.Bibliography == "" {
+	return p.readOptional(p.Bibliography, "bibliography")
+}
+
+// ReadCSL reads the CSL file of the citation style. The source is nil if
+// bibliography_style is not a path. A file that cannot be read is a
+// config.Errors.
+func (p *Project) ReadCSL() ([]byte, error) {
+	return p.readOptional(p.CSLFile, "citation style")
+}
+
+// readOptional is readFile for a file that pgm.yml may leave out: the source is
+// nil when name is empty.
+func (p *Project) readOptional(name, what string) ([]byte, error) {
+	if name == "" {
 		return nil, nil
 	}
-	src, err := p.readFile(p.Bibliography, "bibliography")
+	src, err := p.readFile(name, what)
 	if err != nil {
 		return nil, config.Errors{err}
 	}

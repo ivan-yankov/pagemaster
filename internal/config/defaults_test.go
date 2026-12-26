@@ -26,12 +26,12 @@ func loadDefaultsPGM(t *testing.T, name string) Layer {
 	return Layer{PGM: p}
 }
 
-// pgmLeaves returns the value of every text.*, fonts.* and output.* property
-// of p by its config key; nil means unset. It walks the struct fields, so a
+// pgmLeaves returns the value of bibliography_style and of every text.*, fonts.*
+// and output.* property of p by its config key; nil means unset. It walks the struct fields, so a
 // new property appears without a change here.
 func pgmLeaves(t *testing.T, p *PGM) map[string]any {
 	t.Helper()
-	out := map[string]any{}
+	out := map[string]any{"bibliography_style": val(p.BibliographyStyle)}
 	section := func(name string, typ reflect.Type, sec reflect.Value) {
 		for i := 0; i < typ.NumField(); i++ {
 			key := name + "." + typ.Field(i).Tag.Get("yaml")
@@ -63,6 +63,7 @@ var pgmDefaultsTable = []struct {
 	key  string
 	want any
 }{
+	{"bibliography_style", "iso-690-numeric"},
 	{"text.hyphenation", false},
 	{"text.smart_quotes", false},
 	{"text.edge_probe_extra", ""},
@@ -145,6 +146,7 @@ func TestPGMDefaultsMerge(t *testing.T) {
 // allSetWant holds the values of all-set.yml. text.hyphenation can only be
 // false in version 1.
 var allSetWant = map[string]any{
+	"bibliography_style":    "../styles/own.csl",
 	"text.smart_quotes":     true,
 	"text.edge_probe_extra": "Ẩ",
 	"fonts.paths":           []string{"my-fonts", "/usr/share/my-fonts"},
@@ -328,6 +330,7 @@ func TestPGMDefaultsNotShared(t *testing.T) {
 			t.Fatalf("%s is unset after Resolve", key)
 		}
 	}
+	*changed.BibliographyStyle = "changed"
 	*changed.Text.Hyphenation = true
 	*changed.Text.SmartQuotes = true
 	*changed.Text.EdgeProbeExtra = "changed"

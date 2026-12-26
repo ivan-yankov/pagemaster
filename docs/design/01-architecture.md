@@ -31,8 +31,8 @@ docs/
 1. **project.Load(dir)** returns file list, metadata, config paths.
 2. **config.Resolve(project)** returns `Resolved` (strict YAML, defaults, template merge, style flattening). Errors are collected, not fail-fast.
 3. **md.ParseFiles(files)** returns the content: `ir.Document` with source positions on every node, front matter, label table and warnings. The IR has the nodes `Blockquote` and `Code` (inline code), and `List` has a start number `Start`.
-4. **resolve.Check(doc, labels, bib, Resolved)** validates labels, refs, citations, `{continue}`, the layout name of `{layout}`, a second `{appendix}`, `{colbreak}` without columns or inside a `keep_together` block, directives in containers where they are not allowed (doc 03, Context checks), and the classes and keys of fenced divs (doc 03, Classes and keys) (D-49). It also checks numbered headings of a level without a pattern (`E-NUM-LEVEL`, doc 05 INV-NUM-13) and elements that need a locale label when `language` is not set (`E-I18N-LANG`, doc 10) (D-46). It returns the start number of every ordered list and the warnings; it reads no files (`bib` is the list of entries already read). It also returns the sorted index entries and the number of every index term (doc 06), and the warning `W-SRC-INDEX-EMPTY`.
-5. **emit.Typst(doc, Resolved, check result)** returns generated files + source map, or the errors for nodes it cannot emit (doc 08 INV-BE-8). `Resolved` also carries the locale labels (doc 10): `loadConfig` in `internal/cli` fills `Resolved.Labels`, not `config.Resolve`, because `i18n` imports `config`.
+4. **resolve.Check(doc, labels, bib, Resolved)** validates labels, refs, citations, `{continue}`, the layout name of `{layout}`, a second `{appendix}`, `{colbreak}` without columns or inside a `keep_together` block, directives in containers where they are not allowed (doc 03, Context checks), and the classes and keys of fenced divs (doc 03, Classes and keys) (D-49). It also checks numbered headings of a level without a pattern (`E-NUM-LEVEL`, doc 05 INV-NUM-13) and elements that need a locale label when `language` is not set (`E-I18N-LANG`, doc 10) (D-46). For the bibliography it checks a `{bibliography}` without `bibliography` in `pgm.yml`, a second `{bibliography}` (doc 03, Context checks), and citations without a `{bibliography}` (`E-CITE-NO-BIBLIOGRAPHY`, doc 07) (D-57). It returns the start number of every ordered list and the warnings; it reads no files (`bib` is the list of entries already read). It also returns the sorted index entries and the number of every index term (doc 06), and the warning `W-SRC-INDEX-EMPTY`.
+5. **emit.Typst(doc, Resolved, check result)** returns generated files + source map, or the errors for nodes it cannot emit (doc 08 INV-BE-8). `Resolved` also carries the locale labels (doc 10): `loadConfig` in `internal/cli` fills `Resolved.Labels`, not `config.Resolve`, because `i18n` imports `config`. `internal/cli` also passes the bytes of the `.bib` file and of a CSL file, which `emit` returns unchanged as generated files (D-57).
 6. **typst.Compile(files, opts)** returns PDF path or diagnostics mapped to source.
 
 ## Error policy
@@ -45,7 +45,7 @@ docs/
 
 ## Generated files
 
-`build/` inside the project (git-ignored): `resolved.typ` (data), `body.typ`, `main.typ`, `pgm.typ` (copy of the embedded library), `sourcemap.json`, `<output.file>` (default `<name>.pdf`, doc 04). Never edited by hand.
+`build/` inside the project (git-ignored): `resolved.typ` (data), `body.typ`, `main.typ`, `pgm.typ` (copy of the embedded library), `bibliography.bib` and `bibliography.csl` (copies of the files named in `pgm.yml`, doc 08), `sourcemap.json`, `<output.file>` (default `<name>.pdf`, doc 04). Never edited by hand.
 
 ## Invariants
 

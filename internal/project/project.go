@@ -1,5 +1,6 @@
 // Package project locates a document project and reads its pgm.yml: content
-// order, template, language and bibliography path (doc 01 stage 1, doc 11).
+// order, template, language and the paths of the bibliography and of its style
+// (doc 01 stage 1, doc 11).
 package project
 
 import (
@@ -20,8 +21,8 @@ const ConfigFile = "pgm.yml"
 
 // Project error codes.
 const (
-	// CodeMissingFile: a file named in pgm.yml (content, bibliography) does
-	// not exist in the project.
+	// CodeMissingFile: a file named in pgm.yml (content, bibliography, a CSL
+	// path in bibliography_style) does not exist or is a directory.
 	CodeMissingFile = "E-PRJ-MISSING-FILE"
 	// CodeRead: a file named in pgm.yml exists but cannot be read.
 	CodeRead = "E-PRJ-READ"
@@ -29,11 +30,15 @@ const (
 	CodeNoConfig = "E-PRJ-NO-CONFIG"
 )
 
+// cslSuffix marks a bibliography_style that is a path, not the name of a style
+// (doc 07).
+const cslSuffix = ".csl"
+
 // LocalTemplatesDir is the directory of project-local templates (doc 11).
 const LocalTemplatesDir = "templates"
 
-// Project is a located document project. Paths in Content and
-// Bibliography are as written in pgm.yml: absolute, or relative to Dir
+// Project is a located document project. Paths in Content, Bibliography
+// and CSLFile are as written in pgm.yml: absolute, or relative to Dir
 // (doc 11, Referenced paths).
 type Project struct {
 	Dir      string
@@ -45,13 +50,16 @@ type Project struct {
 	// the zero value when the language is not set (absent or null).
 	LanguagePos  config.Position
 	Bibliography string
+	// CSLFile is the path in bibliography_style. It is empty when the key is
+	// not set or names a built-in style.
+	CSLFile string
 	// TemplateDir is the directory of a project-local template; it is empty
 	// for a built-in template or when no template is set.
 	TemplateDir string
 }
 
 // Load locates pgm.yml in dir, strictly decodes it and checks that the
-// template exists and that the content and bibliography files exist.
+// template exists and that the content, bibliography and CSL files exist.
 // A non-nil error is always config.Errors, in a deterministic order.
 //
 // When the only errors are missing files or an invalid output name, Load also
@@ -92,6 +100,9 @@ func Load(dir string) (*Project, error) {
 	if pgm.Bibliography != nil {
 		p.Bibliography = *pgm.Bibliography
 	}
+	if s := pgm.BibliographyStyle; s != nil && strings.HasSuffix(*s, cslSuffix) {
+		p.CSLFile = *s
+	}
 
 	fatal := decodeErr != nil
 	if p.Template != "" {
@@ -118,6 +129,13 @@ func Load(dir string) (*Project, error) {
 			errs = append(errs, at(path, keys["bibliography"].pos, CodeMissingFile,
 				fmt.Sprintf("bibliography file %q %s", p.Bibliography, e),
 				"create the file or fix the bibliography path"))
+		}
+	}
+	if p.CSLFile != "" {
+		if e := missingFile(dir, p.CSLFile); e != "" {
+			errs = append(errs, at(path, keys["bibliography_style"].pos, CodeMissingFile,
+				fmt.Sprintf("citation style file %q %s", p.CSLFile, e),
+				"create the file, fix the path, or use the name of a built-in style such as iso-690-numeric"))
 		}
 	}
 	errs = sortErrors(errs)
@@ -159,6 +177,7 @@ func rawPGM(keys map[string]entry) *config.PGM {
 	out.Template = scalar("template")
 	out.Language = scalar("language")
 	out.Bibliography = scalar("bibliography")
+	out.BibliographyStyle = scalar("bibliography_style")
 	if e, ok := keys["content"]; ok && e.value != nil && e.value.Kind == yaml.SequenceNode {
 		for _, item := range e.value.Content {
 			if item.Kind == yaml.ScalarNode && item.Tag == "!!str" {

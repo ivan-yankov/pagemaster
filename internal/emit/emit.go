@@ -30,8 +30,8 @@ const paragraphStyle = "body"
 // line. Later paragraphs of the item are plain paragraphs.
 const itemStyle = "list_item"
 
-// The styles of the title of {toc}, {lof}, {lot} and {index}, and of the entries of the
-// last three (doc 06).
+// The styles of the title of {toc}, {lof}, {lot}, {index} and {bibliography}, and of the
+// entries of {lof}, {lot} and {index} (doc 06).
 const (
 	tocTitleStyle  = "toc_title"
 	listEntryStyle = "toc_2"
@@ -101,13 +101,13 @@ func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output
 		return nil, fmt.Errorf("emit: source map: %w", err)
 	}
 	return &Output{
-		Files: []File{
+		Files: append([]File{
 			{"resolved.typ", []byte(resolvedTyp(cfg))},
 			{bodyFile, []byte(b.out.String())},
 			{"main.typ", []byte(mainTyp(cfg.PGM))},
 			{"pgm.typ", library},
 			{"sourcemap.json", sourceMap},
-		},
+		}, bibliographyFiles(cfg)...),
 		SourceMap: &b.sourceMap,
 	}, nil
 }
@@ -124,7 +124,7 @@ type bodyWriter struct {
 	columns      int  // number of columns of the active page layout
 	oneColumn    bool // the current page has one column, for a title page
 	// isCopy is for text that is also printed elsewhere: it leaves out footnotes, because
-	// a copy takes a number (D-22), and the marks of index terms.
+	// a copy takes a number (D-22), citations (D-57) and the marks of index terms.
 	isCopy    bool
 	out       strings.Builder
 	line      int // number of complete lines in out
@@ -149,7 +149,7 @@ func newContainer(paragraphs string) container {
 
 func (b *bodyWriter) document(doc *ir.Document) {
 	b.container = newContainer(paragraphStyle)
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-appendix-start, pm-pages, pm-page-layout\n")
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-box, pm-titlepage, pm-ref, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout\n")
 	b.blocks(doc, doc.Children, "")
 }
 
@@ -185,6 +185,9 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 				b.flowBlock(tocTitleStyle, last, n.Pos, code)
 			case "index":
 				code, last := b.index()
+				b.flowBlock(tocTitleStyle, last, n.Pos, code)
+			case "bibliography":
+				code, last := b.bibliography(doc)
 				b.flowBlock(tocTitleStyle, last, n.Pos, code)
 			case "appendix":
 				// Not a block: it prints nothing and has no gap.
@@ -375,7 +378,7 @@ func (b *bodyWriter) heading(n *ir.Heading) {
 }
 
 // chapterText returns the value of {chapter} for a level-1 heading (doc 08, Chapter
-// text): the content of the heading without emphasis and marks of index terms.
+// text): the content of the heading without emphasis, citations and marks of index terms.
 func (b *bodyWriter) chapterText(nodes []ir.Node) string {
 	var parts []ir.Node
 	var add func(nodes []ir.Node)
@@ -390,6 +393,8 @@ func (b *bodyWriter) chapterText(nodes []ir.Node) string {
 				add(n.Children)
 			case *ir.IndexTerm:
 				add(n.Children)
+			case *ir.Citation:
+				// Only the heading itself shows it.
 			default:
 				parts = append(parts, n)
 			}
@@ -446,6 +451,10 @@ func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
 			b.inline(w, n.Children)
 			if !b.isCopy {
 				w.mark(fmt.Sprintf("pm-idx(%d)", b.termNumber[n]))
+			}
+		case *ir.Citation:
+			if !b.isCopy {
+				b.citation(w, n)
 			}
 		case *ir.Footnote:
 			if !b.isCopy {
@@ -524,8 +533,6 @@ func describe(n ir.Node) string {
 		return "inline math"
 	case *ir.Footnote:
 		return "a footnote"
-	case *ir.Citation:
-		return "a citation"
 	case *ir.Div:
 		return "a fenced div"
 	case *ir.Directive:

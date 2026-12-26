@@ -18,9 +18,12 @@ type PGM struct {
 	Template     *string  `yaml:"template"`
 	Content      []string `yaml:"content"`
 	Bibliography *string  `yaml:"bibliography"`
-	Output       *Output  `yaml:"output"`
-	Text         *Text    `yaml:"text"`
-	Fonts        *Fonts   `yaml:"fonts"`
+	// BibliographyStyle is a built-in Typst style name, or a path when it ends in
+	// .csl (doc 07).
+	BibliographyStyle *string `yaml:"bibliography_style"`
+	Output            *Output `yaml:"output"`
+	Text              *Text   `yaml:"text"`
+	Fonts             *Fonts  `yaml:"fonts"`
 }
 
 // Output is pgm.yml `output`. PDFStandard nil means plain PDF (R-OUT-2).

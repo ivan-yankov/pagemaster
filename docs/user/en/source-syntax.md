@@ -68,7 +68,7 @@ _Example (verified by building):_
 
 ## Citations and bibliography
 
-<!-- TODO(037): `[@key]`, `{bibliography}`, `.bib` file. -->
+<!-- TODO(037): `[@key]`, `{bibliography}` (required when there are citations, once per document; its title is not in the table of contents), `.bib` file. -->
 
 _Example (verified by building):_
 

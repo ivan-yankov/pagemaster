@@ -21,8 +21,10 @@ const (
 	CodeUnnumbered      = "E-REF-UNNUMBERED"
 	CodeUnknownCitation = "E-CITE-UNKNOWN"
 	CodeUnusedEntry     = "W-CITE-UNUSED"
-	CodeContinue        = "E-NUM-CONTINUE"
-	CodeHeadingLevel    = "E-NUM-LEVEL"
+	// CodeNoBibliography: citations in a document without {bibliography}.
+	CodeNoBibliography = "E-CITE-NO-BIBLIOGRAPHY"
+	CodeContinue       = "E-NUM-CONTINUE"
+	CodeHeadingLevel   = "E-NUM-LEVEL"
 	// CodeNoLanguage: an element prints a locale label, but language is not set
 	// (doc 10). i18n uses the same code for an unknown language.
 	CodeNoLanguage = "E-I18N-LANG"
@@ -58,6 +60,7 @@ func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Reso
 	errs, refs := checkLabels(doc, labels)
 	citeErrs, warnings := checkCitations(doc, bib, cfg)
 	errs = append(errs, citeErrs...)
+	errs = append(errs, checkBibliographyPlaced(doc, cfg)...)
 	starts, listErrs := numberLists(doc)
 	errs = append(errs, listErrs...)
 	errs = append(errs, checkHeadingLevels(doc, cfg)...)

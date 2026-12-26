@@ -54,6 +54,12 @@ type Resolved struct {
 	// path. The keys are the names in pgm.yml. The caller sets them, because
 	// symbolic links must be resolved for it.
 	ContentDirs map[string]string
+
+	// BibFile and CSLFile are the bytes of the files that pgm.yml names in
+	// bibliography and, if it is a path, in bibliography_style; nil when there is
+	// none. The caller sets them, because the emitter reads no files (doc 08).
+	BibFile []byte
+	CSLFile []byte
 }
 
 // Labels are the locale labels that the emitter prints.
@@ -62,6 +68,7 @@ type Labels struct {
 	ListOfFigures string // names.list_of_figures, the title of {lof}
 	ListOfTables  string // names.list_of_tables, the title of {lot}
 	Index         string // names.index, the title of {index}
+	Bibliography  string // names.bibliography, the title of {bibliography}
 	// Kinds are the words of captions, appendix headings and references, with
 	// the keys of Resolved.Refs. The word of heading is names.section.
 	Kinds map[string]string
@@ -111,8 +118,8 @@ func decodeAsset[T any](path string) (*T, error) {
 // shares no memory with the inputs, and the inputs are not mutated
 // (INV-ARCH-2).
 //
-// After the merge, the text, fonts and output properties of pgm.yml that no
-// layer sets get their code defaults (doc 04, "pgm.yml defaults"); an explicit
+// After the merge, bibliography_style and the text, fonts and output properties
+// of pgm.yml that no layer sets get their code defaults (doc 04, "pgm.yml defaults"); an explicit
 // empty list counts as set.
 //
 // Values that an entry of layout.page_layouts does not set are then filled from

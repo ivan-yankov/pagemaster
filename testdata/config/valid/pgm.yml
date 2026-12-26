@@ -3,6 +3,7 @@ language: bg
 template: article
 content: [chapters/01.md, chapters/02.md]
 bibliography: refs.bib
+bibliography_style: iso-690-numeric
 output: { file: example.pdf, pdf_standard: null }
 text:
   smart_quotes: false

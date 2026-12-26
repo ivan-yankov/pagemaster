@@ -165,6 +165,52 @@ func (b *bodyWriter) index() (code, last string) {
 	return "#pm-index((" + entries.String() + "\n))", listEntryStyle
 }
 
+// bibliographyStyle is the style of the list of {bibliography}.
+const bibliographyStyle = "bibliography"
+
+// The names of the copies of the files that pgm.yml names (doc 08, Generated files).
+const (
+	bibCopy = "bibliography.bib"
+	cslCopy = "bibliography.csl"
+)
+
+// bibliographyFiles returns the copies of the .bib and the CSL file, if there are any.
+func bibliographyFiles(cfg *config.Resolved) []File {
+	var files []File
+	if cfg.BibFile != nil {
+		files = append(files, File{bibCopy, cfg.BibFile})
+	}
+	if cfg.CSLFile != nil {
+		files = append(files, File{cslCopy, cfg.CSLFile})
+	}
+	return files
+}
+
+// bibliography returns the code of {bibliography}, and the style of its last block
+// (INV-BE-3). The native call is part of it, so that Typst reports an unknown style there.
+func (b *bodyWriter) bibliography(doc *ir.Document) (code, last string) {
+	styleName := *b.cfg.PGM.BibliographyStyle
+	if b.cfg.CSLFile != nil {
+		styleName = cslCopy
+	}
+	last = tocTitleStyle
+	ir.Walk(doc, func(n ir.Node) bool {
+		if _, ok := n.(*ir.Citation); ok {
+			last = bibliographyStyle
+		}
+		return last == tocTitleStyle
+	})
+	return fmt.Sprintf("#pm-bibliography(bibliography(%s, title: none, style: %s))", quote(bibCopy), quote(styleName)), last
+}
+
+// citation writes one call for each key. Typst groups adjacent calls. The key is a string,
+// because a label in angle brackets cannot have every character of a key (doc 03).
+func (b *bodyWriter) citation(w *markupWriter, n *ir.Citation) {
+	for _, key := range n.Keys {
+		w.call("cite(label(" + quote(key) + "))")
+	}
+}
+
 // numberArgs returns the arguments for the number and the label of an element.
 func numberArgs(a ir.Attrs) string {
 	if a.Unnumbered {
