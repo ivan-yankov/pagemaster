@@ -185,7 +185,7 @@ func TestIntegrationRealTypst(t *testing.T) {
 		t.Skipf("typst --version = %q (%v); version %s is needed to run this test", out, err, PinnedTypstVersion)
 	}
 
-	bin, err := Locate("", "")
+	bin, err := Locate(nil, "")
 	if err != nil {
 		t.Fatalf("Locate: %v", err)
 	}

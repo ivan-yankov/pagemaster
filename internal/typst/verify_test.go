@@ -1,7 +1,7 @@
 package typst
 
 import (
-	"errors"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -65,7 +65,8 @@ func checkNamesVersions(t *testing.T, e *EnvError, found string) {
 	}
 }
 
-// A binary whose version cannot be read is an environment error too.
+// A binary whose version cannot be read is always an error, also when a
+// mismatch is allowed (doc 08).
 func TestVerifyUnusableBinary(t *testing.T) {
 	tests := []struct {
 		name string
@@ -77,12 +78,14 @@ func TestVerifyUnusableBinary(t *testing.T) {
 		{name: "cannot be started", bin: func(t *testing.T) string { return filepath.Join(t.TempDir(), "typst") }},
 	}
 	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			_, err := Verify(tc.bin(t), false)
-			var env *EnvError
-			if !errors.As(err, &env) {
-				t.Fatalf("error = %v (%T), want *EnvError", err, err)
-			}
-		})
+		for _, allowMismatch := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/allow mismatch %t", tc.name, allowMismatch), func(t *testing.T) {
+				warning, err := Verify(tc.bin(t), allowMismatch)
+				if warning != nil {
+					t.Errorf("warning = %v, want none", warning)
+				}
+				wantEnvError(t, err, CodeVersion)
+			})
+		}
 	}
 }

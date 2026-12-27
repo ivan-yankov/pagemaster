@@ -98,6 +98,17 @@ func parseFlags(e env, fs *flag.FlagSet, usage string, args []string) (code int,
 	return ExitOK, false
 }
 
+// typstPathFlag defines --typst-path. The value stays nil when the flag is not
+// given, because an empty path counts as given (doc 08, Running Typst).
+func typstPathFlag(fs *flag.FlagSet) **string {
+	var path *string
+	fs.Func("typst-path", "the Typst binary to use", func(value string) error {
+		path = &value
+		return nil
+	})
+	return &path
+}
+
 // usageError reports a usage problem followed by the usage text on stderr.
 func usageError(e env, msg string) int {
 	fmt.Fprintf(e.stderr, "pgm: %s\n\n", msg)

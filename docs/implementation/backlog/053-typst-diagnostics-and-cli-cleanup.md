@@ -66,38 +66,38 @@ Typst messages are complete and printed once, an empty `--typst-path` never sele
 
 Multi-line messages:
 
-- [ ] The recorded sample of a real multi-line message gives one diagnostic with the whole message, joined as doc 08 says, and the right position. The test fails before the change
-- [ ] Continuation lines that start with `error: `, `warning: ` and `= hint: ` give what doc 08 says, with no false diagnostic or hint
-- [ ] A multi-line message is joined correctly when it is followed by a location, by a hint without a location, by a trace frame, by a blank line and by the end of the output; also with CRLF line ends
-- [ ] Two diagnostics in one output stay two, and all existing samples give the same result as before
-- [ ] `pgm build` prints a multi-line Typst message on one line
+- [x] The recorded sample of a real multi-line message gives one diagnostic with the whole message, joined as doc 08 says, and the right position. The test fails before the change
+- [x] Continuation lines that start with `error: `, `warning: ` and `= hint: ` give what doc 08 says, with no false diagnostic or hint
+- [x] A multi-line message is joined correctly when it is followed by a location, by a hint without a location, by a trace frame, by a blank line and by the end of the output; also with CRLF line ends
+- [x] Two diagnostics in one output stay two, and all existing samples give the same result as before
+- [x] `pgm build` prints a multi-line Typst message on one line
 
 `W-FONT-MISSING`:
 
-- [ ] A family reported at two places in `build/pgm.typ` gives one warning, without a position in `build/pgm.typ`. The test fails before the change
-- [ ] Two missing families give two warnings, in the same order on every run
-- [ ] A family reported both in `build/pgm.typ` and at a place that maps to a content file gives one warning, at the position doc 08 names
-- [ ] Other repeated Typst warnings are not merged
-- [ ] `TestIntegrationMissingFont` checks that real Typst gives exactly one such warning for the family (skipped without Typst)
+- [x] A family reported at two places in `build/pgm.typ` gives one warning, without a position in `build/pgm.typ`. The test fails before the change
+- [x] Two missing families give two warnings, in the same order on every run
+- [x] A family reported both in `build/pgm.typ` and at a place that maps to a content file gives one warning, at the position doc 08 names
+- [x] Other repeated Typst warnings are not merged
+- [x] `TestIntegrationMissingFont` checks that real Typst gives exactly one such warning for the family (skipped without Typst)
 
 Empty `--typst-path`:
 
-- [ ] `--typst-path ""` and `--typst-path=` give exit code 3 and `E-TYPST-MISSING` with the install hint in `pgm build` and `pgm fonts`, also when a good Typst is in `PATH` and in `$PGM_HOME/bin`; that Typst is not run. The test fails before the change
-- [ ] `pgm doctor --typst-path ""` prints `typst: not usable` and the remaining lines, and exits with 3
-- [ ] Without the flag, the search order of all three commands does not change
+- [x] `--typst-path ""` and `--typst-path=` give exit code 3 and `E-TYPST-MISSING` with the install hint in `pgm build` and `pgm fonts`, also when a good Typst is in `PATH` and in `$PGM_HOME/bin`; that Typst is not run. The test fails before the change
+- [x] `pgm doctor --typst-path ""` prints `typst: not usable` and the remaining lines, and exits with 3
+- [x] Without the flag, the search order of all three commands does not change
 
 Golden files:
 
-- [ ] `make golden-update` exits with 0 and, on a clean tree, changes no file
-- [ ] After one golden file of each package that defines `-update` is changed by hand, `make golden-update` restores all of them
+- [x] `make golden-update` exits with 0 and, on a clean tree, changes no file
+- [x] After one golden file of each package that defines `-update` is changed by hand, `make golden-update` restores all of them
 
 Missing tests:
 
-- [ ] A trace frame whose code line looks like a frame (`    while x at a.typ:1:2`) gives one trace entry; the test fails with the skip disabled
-- [ ] `TestVerifyUnusableBinary` runs every case with `allowMismatch` false and true, and checks for `E-TYPST-VERSION` and no warning
-- [ ] Integration: a character without a glyph (U+12000, `pdf_standard: a-2b`, `ignore_system: true`) gives `E-TYPST-COMPILE` at its Markdown file and line, also when U+2028 stands in an earlier paragraph (skipped without Typst). The comment of `TestBuildMapsTypstMessages` is corrected
-- [ ] `TestINV_BE_7` covers text with U+000B, U+000C, U+0085, U+2028 and U+2029: with the lines of `body.typ` counted as Typst counts them, later blocks still map to their source line. Without Typst, the test fails when any one of the five is removed from `markupSpace`
-- [ ] `go vet ./... && go test ./...` is green
+- [x] A trace frame whose code line looks like a frame (`    while x at a.typ:1:2`) gives one trace entry; the test fails with the skip disabled
+- [x] `TestVerifyUnusableBinary` runs every case with `allowMismatch` false and true, and checks for `E-TYPST-VERSION` and no warning
+- [x] Integration: a character without a glyph (U+12000, `pdf_standard: a-2b`, `ignore_system: true`) gives `E-TYPST-COMPILE` at its Markdown file and line, also when U+2028 stands in an earlier paragraph (skipped without Typst). The comment of `TestBuildMapsTypstMessages` is corrected
+- [x] `TestINV_BE_7` covers text with U+000B, U+000C, U+0085, U+2028 and U+2029: with the lines of `body.typ` counted as Typst counts them, later blocks still map to their source line. Without Typst, the test fails when any one of the five is removed from `markupSpace`
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -108,3 +108,6 @@ INV-BE-7, INV-CLI-2, INV-CLI-3
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [ ] later: doc 08 (Diagnostics, Multi-line messages) does not say what a blank line is. `ParseDiagnostics` ends a message only at an empty line and keeps a line with only spaces as message text, which matches real Typst 0.15.1 (`panic("a\n   \nb")`). No test pins this: with `strings.TrimSpace(line) == ""` in `internal/typst/diagnostics.go` all tests of `internal/typst` pass. Add the definition and a test case
+- [ ] later: `golden-update` in `Makefile` lists the four packages by hand. A new package that defines `-update` is left out without a message, although doc 12 says the target covers the packages that define the flag. Derive the list from the test files, or add a test that compares them

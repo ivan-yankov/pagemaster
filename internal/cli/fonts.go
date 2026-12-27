@@ -16,7 +16,7 @@ const fontsUsage = "Usage: pgm fonts [--typst-path <file>] [--allow-typst-mismat
 // runFonts implements `pgm fonts` (doc 09, "Environment commands").
 func runFonts(e env, args []string) int {
 	fs := flag.NewFlagSet("fonts", flag.ContinueOnError)
-	typstPath := fs.String("typst-path", "", "the Typst binary to use")
+	typstPath := typstPathFlag(fs)
 	allowMismatch := fs.Bool("allow-typst-mismatch", false, "accept another Typst version")
 	if code, done := parseFlags(e, fs, fontsUsage, args); done {
 		return code

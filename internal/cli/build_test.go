@@ -210,8 +210,8 @@ var noFontMessage = `pgm: error E-FONT-NONE: .+ ` + regexp.QuoteMeta("(hint: add
 	"set fonts.ignore_system: false, or install the official Typst "+typst.PinnedTypstVersion+")") + `\n`
 
 // Typst messages are reported at the Markdown file and line (doc 01, error
-// policy). No plain text gives a Typst error, so the fake reports one at the
-// generated line of a word.
+// policy). The fake reports them at the generated line of a word, so each form of
+// message can be tested. TestIntegrationTypstErrorPosition has a real one.
 func TestBuildMapsTypstMessages(t *testing.T) {
 	files := map[string]string{
 		"pgm.yml":        "language: en\ncontent: [main.md, chapters/01.md]\n",
@@ -235,6 +235,12 @@ func TestBuildMapsTypstMessages(t *testing.T) {
 			onCompile: fail("ALPHA", "error: some problem"+inBody+"  = hint: some advice\n"),
 			wantCode:  ExitUser,
 			want:      `main\.md:6: error E-TYPST-COMPILE: some problem \(hint: some advice\)\n`,
+		},
+		{
+			name:      "message with several lines",
+			onCompile: fail("ALPHA", "error: some problem\nsecond line\nerror: third line"+inBody+"  = hint: some advice\n"),
+			wantCode:  ExitUser,
+			want:      `main\.md:6: error E-TYPST-COMPILE: some problem second line error: third line \(hint: some advice\)\n`,
 		},
 		{
 			name:      "second file, several hints",
@@ -332,6 +338,69 @@ func TestBuildMapsTypstMessages(t *testing.T) {
 			dir := newProject(t, files)
 			stderr := build(t, tc.wantCode, "--typst-path", fakeTypst(t, typst.PinnedTypstVersion, tc.onCompile), dir)
 			wantOutput(t, stderr, tc.want)
+		})
+	}
+}
+
+// `pgm build` reports each missing family once and never at build/pgm.typ. Other
+// repeated warnings stay (doc 08, Font warnings).
+func TestBuildReportsMissingFamilyOnce(t *testing.T) {
+	files := map[string]string{
+		"pgm.yml": "language: en\ncontent: [main.md]\n",
+		"main.md": "first\n\nALPHA text\n\nBETA text\n",
+	}
+	// Lines 3 and 5 of main.md.
+	const lines = `alpha=$(grep -n ALPHA build/body.typ | head -n 1 | cut -d: -f1)
+beta=$(grep -n BETA build/body.typ | head -n 1 | cut -d: -f1)
+`
+	at := func(message, place string) string { return "warning: " + message + "\n  ┌─ " + place + "\n\n" }
+	font := func(family, place string) string { return at("unknown font family: "+family, place) }
+	const (
+		measure, draw = "build/pgm.typ:20:4", "build/pgm.typ:90:6"
+		alpha, beta   = "build/body.typ:$alpha:3", "build/body.typ:$beta:3"
+	)
+	missing := func(place, family string) string {
+		return place + `: warning W-FONT-MISSING: [^\n]*` + family + `[^\n]* \(hint: [^\n]+\)\n`
+	}
+	const oddity = `main\.md:3: warning W-TYPST-COMPILE: some oddity\n`
+	tests := []struct {
+		name, stderr string
+		wantCode     int
+		want         string // regular expression for the whole output
+	}{
+		{"one place in the library", font("zeta", draw), ExitOK, missing("pgm", "zeta")},
+		{"two places in the library", font("zeta", measure) + font("zeta", draw), ExitOK, missing("pgm", "zeta")},
+		{"in main.typ", font("zeta", "build/main.typ:2:1"), ExitOK, missing("pgm", "zeta")},
+		{"library, then content", font("zeta", measure) + font("zeta", beta) + font("zeta", alpha), ExitOK, missing(`main\.md:5`, "zeta")},
+		{"content, then library", font("zeta", alpha) + font("zeta", draw), ExitOK, missing(`main\.md:3`, "zeta")},
+		{"library, then content through the trace",
+			font("zeta", measure) + "warning: unknown font family: zeta\n  ┌─ " + draw + "\n\n" +
+				"  while calling \\`pm-p\\` at build/body.typ:$beta:1\n    pm-p(\"body\")[BETA]\n\n",
+			ExitOK, missing(`main\.md:5`, "zeta")},
+		// Not sorted: the order is that of the first warning about each family.
+		{"two families", font("zeta", measure) + font("alpha", measure) + font("alpha", draw) + font("zeta", draw),
+			ExitOK, missing("pgm", "zeta") + missing("pgm", "alpha")},
+		{"the place in the output is that of the first warning",
+			font("zeta", measure) + at("some oddity", alpha) + font("alpha", alpha) + font("zeta", beta),
+			ExitOK, missing(`main\.md:5`, "zeta") + oddity + missing(`main\.md:3`, "alpha")},
+		{"another warning twice", at("some oddity", alpha) + at("some oddity", alpha), ExitOK, oddity + oddity},
+		{"failed run", font("zeta", measure) + font("zeta", draw) + "error: some problem\n  ┌─ " + beta + "\n\n",
+			ExitUser, missing("pgm", "zeta") + `main\.md:5: error E-TYPST-COMPILE: some problem\n`},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			onCompile := lines + "cat >&2 <<EOF\n" + tc.stderr + "EOF\n"
+			if tc.wantCode != ExitOK {
+				onCompile += "exit 1\n"
+			}
+			dir, bin := newProject(t, files), fakeTypst(t, typst.PinnedTypstVersion, onCompile)
+			stderr := build(t, tc.wantCode, "--typst-path", bin, dir)
+			wantOutput(t, stderr, tc.want)
+			for i := 0; i < 5; i++ {
+				if again := build(t, tc.wantCode, "--typst-path", bin, dir); again != stderr {
+					t.Fatalf("another run gives other output (INV-CLI-2):\n%s\nfirst:\n%s", again, stderr)
+				}
+			}
 		})
 	}
 }

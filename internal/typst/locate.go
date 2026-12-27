@@ -44,12 +44,17 @@ func (e *EnvError) Error() string {
 }
 
 // Locate returns the absolute path of the Typst binary: explicit
-// (--typst-path), then pgmHome/bin/typst, then PATH. An empty argument means
-// "not set". An unusable explicit path is an error: silently running another
-// binary than the one the user named would be wrong.
-func Locate(explicit, pgmHome string) (string, error) {
-	if explicit != "" {
-		path, err := executable(explicit)
+// (--typst-path), then pgmHome/bin/typst, then PATH. A nil explicit or an empty
+// pgmHome means "not set". An unusable explicit path, also an empty one, is an
+// error: silently running another binary than the one the user named would be
+// wrong.
+func Locate(explicit *string, pgmHome string) (string, error) {
+	if explicit != nil {
+		// filepath.Abs would turn it into the working directory.
+		if *explicit == "" {
+			return "", missing("cannot use --typst-path: the path is empty")
+		}
+		path, err := executable(*explicit)
 		if err != nil {
 			return "", missing(fmt.Sprintf("cannot use --typst-path: %v", err))
 		}

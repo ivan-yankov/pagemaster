@@ -3,6 +3,7 @@ package typst
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -16,11 +17,12 @@ func TestLocateOrder(t *testing.T) {
 	t.Setenv("PATH", filepath.Dir(onPath))
 
 	tests := []struct {
-		name           string
-		explicit, home string
-		want           string
+		name     string
+		explicit *string
+		home     string
+		want     string
 	}{
-		{name: "typst-path wins", explicit: explicit, home: home, want: explicit},
+		{name: "typst-path wins", explicit: &explicit, home: home, want: explicit},
 		{name: "PGM_HOME before PATH", home: home, want: inHome},
 		{name: "PATH when PGM_HOME is not set", want: onPath},
 		{name: "PATH when PGM_HOME has no typst", home: t.TempDir(), want: onPath},
@@ -43,7 +45,8 @@ func TestLocateOrder(t *testing.T) {
 func TestLocateRelativePathIsMadeAbsolute(t *testing.T) {
 	bin := fakeTypst{}.install(t)
 	chdir(t, filepath.Dir(bin))
-	got, err := Locate("./typst", "")
+	explicit := "./typst"
+	got, err := Locate(&explicit, "")
 	if err != nil {
 		t.Fatalf("Locate: %v", err)
 	}
@@ -67,16 +70,22 @@ func TestLocateRelativePathIsMadeAbsolute(t *testing.T) {
 // *EnvError to exit code 3 (doc 09).
 func TestLocateMissing(t *testing.T) {
 	onPath := filepath.Dir(fakeTypst{}.install(t))
+	home := t.TempDir()
+	writeFile(t, filepath.Join(home, "bin", "typst"), fakeScript, 0o755)
+	notThere, directory, empty := filepath.Join(t.TempDir(), "typst"), t.TempDir(), ""
 	tests := []struct {
-		name           string
-		explicit, home string
-		path           string
+		name     string
+		explicit *string
+		home     string
+		path     string
 	}{
 		{name: "nowhere", home: t.TempDir(), path: t.TempDir()},
 		{name: "nowhere, PGM_HOME not set", path: t.TempDir()},
 		// The user named a binary: using another one silently would be wrong.
-		{name: "typst-path does not exist, PATH has one", explicit: filepath.Join(t.TempDir(), "typst"), path: onPath},
-		{name: "typst-path is a directory, PATH has one", explicit: t.TempDir(), path: onPath},
+		{name: "typst-path does not exist, PATH has one", explicit: &notThere, path: onPath},
+		{name: "typst-path is a directory, PATH has one", explicit: &directory, path: onPath},
+		{name: "typst-path is empty, PATH has one", explicit: &empty, path: onPath},
+		{name: "typst-path is empty, PGM_HOME has one", explicit: &empty, home: home, path: t.TempDir()},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -87,5 +96,16 @@ func TestLocateMissing(t *testing.T) {
 				t.Errorf("Locate = %q with an error, want \"\"", got)
 			}
 		})
+	}
+}
+
+// The message says what is wrong with an empty path, instead of naming the
+// working directory.
+func TestLocateEmptyPathMessage(t *testing.T) {
+	empty := ""
+	_, err := Locate(&empty, "")
+	wantEnvError(t, err, CodeMissing)
+	if want := "--typst-path: the path is empty"; !strings.Contains(err.Error(), want) {
+		t.Errorf("error = %q, want it to contain %q", err, want)
 	}
 }

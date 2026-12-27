@@ -246,6 +246,25 @@ func TestINV_BE_7(t *testing.T) {
 	}
 }
 
+// Typst counts these characters as line ends too. In text the emitter writes them
+// as spaces, so body.typ has no line end other than LF there, and the blocks after
+// the text map to their source lines (doc 08, "Generated files").
+func TestINV_BE_7_TextLineEnds(t *testing.T) {
+	for _, tc := range []struct{ name, char string }{
+		{"U+000B", "\v"}, {"U+000C", "\f"}, {"U+0085", "\u0085"}, {"U+2028", "\u2028"}, {"U+2029", "\u2029"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src := strings.ReplaceAll("alfa|bravo|charlie\n\n# delta|echo\n\nfoxtrot **golf|hotel** india\n\n- juliet|kilo\n\nlast\n", "|", tc.char)
+			out := emitList(t, resolved(t, config.Layer{}), src)
+			// The source map alone would not show it: it counts the lines of what was written.
+			if body := generated(t, out, "body.typ"); strings.Contains(body, tc.char) {
+				t.Errorf("body.typ has the line end %s:\n%q", tc.name, body)
+			}
+			wantBlockLines(t, out, 1, 3, 5, 7, 9)
+		})
+	}
+}
+
 // sourcemap.json has the format of doc 08, "Generated files", and the same
 // data as the source map in memory.
 func TestSourceMapFile(t *testing.T) {

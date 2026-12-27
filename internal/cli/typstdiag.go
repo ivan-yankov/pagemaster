@@ -51,13 +51,27 @@ func compileErrorDiagnostics(failed *typst.CompileError, sourceMap *emit.SourceM
 }
 
 // typstDiagnostics converts Typst messages, in their order, to diagnostics at
-// the source position (doc 08, Diagnostics).
+// the source position. A missing font family is reported once (doc 08,
+// Diagnostics).
 func typstDiagnostics(messages []typst.Diagnostic, sourceMap *emit.SourceMap, copies map[string]string) []Diagnostic {
 	out := make([]Diagnostic, 0, len(messages))
+	missingFamilies := map[string]int{} // message -> index in out
 	for _, m := range messages {
 		if isNoUsableFont(m) {
 			out = append(out, Diagnostic{File: noFile, Code: codeFontNone,
 				Message: "Typst finds no usable font", Hint: noUsableFontHint})
+			continue
+		}
+		if m.Severity == typst.SeverityWarning && strings.HasPrefix(m.Message, unknownFont) {
+			i, seen := missingFamilies[m.Message]
+			if !seen {
+				i = len(out)
+				missingFamilies[m.Message] = i
+				out = append(out, missingFamily(m))
+			}
+			if pos, ok := contentPosition(m, sourceMap); ok && out[i].File == noFile {
+				out[i].File, out[i].Line, out[i].Col = pos.File, pos.Line, pos.Col
+			}
 			continue
 		}
 		pos := sourcePosition(m, sourceMap, copies)
@@ -67,16 +81,20 @@ func typstDiagnostics(messages []typst.Diagnostic, sourceMap *emit.SourceMap, co
 		}
 		if m.Severity == typst.SeverityWarning {
 			d.Severity, d.Code = SeverityWarning, codeCompileWarning
-			if strings.HasPrefix(m.Message, unknownFont) {
-				d.Code = codeFontMissing
-				if d.Hint == "" {
-					d.Hint = fontMissingHint
-				}
-			}
 		}
 		out = append(out, d)
 	}
 	return out
+}
+
+// missingFamily converts the Typst warning about a missing family, without a
+// position.
+func missingFamily(m typst.Diagnostic) Diagnostic {
+	hint := strings.Join(m.Hints, "; ")
+	if hint == "" {
+		hint = fontMissingHint
+	}
+	return Diagnostic{File: noFile, Severity: SeverityWarning, Code: codeFontMissing, Message: m.Message, Hint: hint}
 }
 
 // isNoUsableFont reports whether m is the font assertion of the library. The
@@ -99,21 +117,32 @@ func sourcePosition(m typst.Diagnostic, sourceMap *emit.SourceMap, copies map[st
 		pos.File = original
 		return pos
 	}
+	if src, ok := contentPosition(m, sourceMap); ok {
+		return src
+	}
+	return pos
+}
+
+// contentPosition maps the position of m to a content file. ok is false when it
+// cannot be mapped.
+func contentPosition(m typst.Diagnostic, sourceMap *emit.SourceMap) (pos typst.Position, ok bool) {
 	body := path.Join(buildDir, "body.typ")
-	inBody := pos
-	if pos.File == libraryFile {
+	file, line := filepath.ToSlash(m.Position.File), m.Position.Line
+	if file == libraryFile {
 		// The library was called from the document: use the innermost call.
 		for _, frame := range m.Trace {
 			if filepath.ToSlash(frame.File) == body {
-				inBody = typst.Position{File: body, Line: frame.Line}
+				file, line = body, frame.Line
 				break
 			}
 		}
 	}
-	if inBody.File == body {
-		if src, ok := sourceMap.Lookup(inBody.Line); ok {
-			return typst.Position{File: src.File, Line: src.Line, Col: src.Col}
-		}
+	if file != body {
+		return typst.Position{}, false
 	}
-	return pos
+	src, ok := sourceMap.Lookup(line)
+	if !ok {
+		return typst.Position{}, false
+	}
+	return typst.Position{File: src.File, Line: src.Line, Col: src.Col}, true
 }

@@ -209,7 +209,7 @@ func TestSetupInstalls(t *testing.T) {
 			if want := []string{"GET /dl/" + setupAsset}; !slices.Equal(srv.seen(), want) {
 				t.Errorf("requests = %q, want %q", srv.seen(), want)
 			}
-			if got, err := Locate("", home); err != nil || got != target {
+			if got, err := Locate(nil, home); err != nil || got != target {
 				t.Errorf("Locate = %q, %v; want the installed binary", got, err)
 			}
 		})

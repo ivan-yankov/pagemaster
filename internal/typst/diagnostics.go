@@ -25,8 +25,8 @@ type Position struct {
 	Col  int
 }
 
-// Diagnostic is one Typst message. Trace lists the call and include frames,
-// innermost first.
+// Diagnostic is one Typst message. The lines of a message are joined with one
+// space. Trace lists the call and include frames, innermost first.
 type Diagnostic struct {
 	Severity Severity
 	Position Position
@@ -39,7 +39,7 @@ type Diagnostic struct {
 var (
 	headerLine   = regexp.MustCompile(`^(error|warning): (.*)$`)
 	locationLine = regexp.MustCompile(`^\s*┌─ (.+):(\d+):(\d+)$`)
-	hintLine     = regexp.MustCompile(`^\s*= hint: (.*)$`)
+	hintLine     = regexp.MustCompile(`^\s+= hint: (.*)$`)
 	traceLine    = regexp.MustCompile(`^\s*while .* at (.+):(\d+):(\d+)$`)
 )
 
@@ -51,13 +51,20 @@ const traceCodeIndent = "    "
 // Lines of no known form, such as source excerpts, are skipped.
 func ParseDiagnostics(stderr string) []Diagnostic {
 	var diags []Diagnostic
+	inMessage := false  // the next line can continue the message
+	afterBlank := false // the line before was blank
 	lines := strings.Split(stderr, "\n")
 	for i := 0; i < len(lines); i++ {
 		line := strings.TrimSuffix(lines[i], "\r")
-		if m := headerLine.FindStringSubmatch(line); m != nil {
-			diags = append(diags, Diagnostic{Severity: Severity(m[1]), Message: m[2]})
-			continue
+		if len(diags) == 0 || afterBlank {
+			if m := headerLine.FindStringSubmatch(line); m != nil {
+				diags = append(diags, Diagnostic{Severity: Severity(m[1]), Message: m[2]})
+				inMessage, afterBlank = true, false
+				continue
+			}
 		}
+		// Typst writes an empty line; one with spaces only is message text.
+		afterBlank = line == ""
 		if len(diags) == 0 {
 			continue
 		}
@@ -72,7 +79,11 @@ func ParseDiagnostics(stderr string) []Diagnostic {
 			if i+1 < len(lines) && strings.HasPrefix(lines[i+1], traceCodeIndent) {
 				i++
 			}
+		} else if inMessage && !afterBlank {
+			d.Message += " " + line
+			continue
 		}
+		inMessage = false
 	}
 	return diags
 }

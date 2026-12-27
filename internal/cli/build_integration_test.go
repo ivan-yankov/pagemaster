@@ -154,11 +154,41 @@ func TestIntegrationMissingFont(t *testing.T) {
 		"main.md":    "текст\n",
 	})
 	stderr := build(t, ExitOK, dir)
-	if !regexp.MustCompile(`(?mi)^.+: warning W-FONT-MISSING: .*no such font`).MatchString(stderr) {
-		t.Errorf("no W-FONT-MISSING warning that names the family:\n%s", stderr)
+	// Once, although the library uses the family at several places (doc 08).
+	if n := len(regexp.MustCompile(`(?mi)^.+: warning W-FONT-MISSING: .*no such font`).FindAllString(stderr, -1)); n != 1 {
+		t.Errorf("%d W-FONT-MISSING warnings that name the family, want 1:\n%s", n, stderr)
+	}
+	if strings.Contains(stderr, "pgm.typ") {
+		t.Errorf("a warning has a position in the library:\n%s", stderr)
 	}
 	if !isFile(filepath.Join(dir, "build", "document.pdf")) {
 		t.Error("there is no PDF")
+	}
+}
+
+// A real Typst error is reported at the Markdown file and line. PDF/A does not
+// allow a character without a glyph, here U+12000. Typst counts U+2028 as a line
+// end, so one in an earlier paragraph must not move the position.
+func TestIntegrationTypstErrorPosition(t *testing.T) {
+	realTypst(t)
+	for _, tc := range []struct{ name, earlier string }{
+		{"plain", "one two"},
+		{"after U+2028", "one\u2028two\u2028three\u2028four"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := newProject(t, map[string]string{
+				"pgm.yml": "language: en\ncontent: [main.md, chapters/01.md]\n" +
+					"fonts: { ignore_system: true }\noutput: { pdf_standard: a-2b }\n",
+				// The default fonts of the styles are not embedded in Typst.
+				"styles.yml":     "styles:\n  body: { font: { family: Libertinus Serif } }\n",
+				"main.md":        "first\n",
+				"chapters/01.md": tc.earlier + "\n\nmiddle\n\nbad \U00012000 character\n\nlast\n",
+			})
+			wantOutput(t, build(t, ExitUser, dir), `chapters/01\.md:5: error E-TYPST-COMPILE: [^\n]+\n`)
+			if isFile(filepath.Join(dir, "build", "document.pdf")) {
+				t.Error("there is a PDF")
+			}
+		})
 	}
 }
 

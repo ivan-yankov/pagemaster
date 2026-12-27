@@ -17,7 +17,7 @@ const buildUsage = "Usage: pgm build [--typst-path <file>] [--allow-typst-mismat
 // buildOptions are the arguments of `pgm build`.
 type buildOptions struct {
 	dir           string
-	typstPath     string
+	typstPath     *string // nil without the flag
 	allowMismatch bool
 }
 
@@ -26,7 +26,7 @@ func runBuild(e env, args []string) int {
 	opts := buildOptions{dir: "."}
 	fs := flag.NewFlagSet("build", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	fs.StringVar(&opts.typstPath, "typst-path", "", "the Typst binary to use")
+	typstPath := typstPathFlag(fs)
 	fs.BoolVar(&opts.allowMismatch, "allow-typst-mismatch", false, "accept another Typst version")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -41,6 +41,7 @@ func runBuild(e env, args []string) int {
 	if fs.NArg() == 1 {
 		opts.dir = fs.Arg(0)
 	}
+	opts.typstPath = *typstPath
 	return buildProject(e, opts)
 }
 
@@ -96,7 +97,7 @@ func buildProject(e env, opts buildOptions) int {
 
 // findTypst returns the Typst binary. The code is ExitOK, or the exit code of
 // the problem it has reported.
-func findTypst(e env, typstPath string, allowMismatch bool) (bin string, code int) {
+func findTypst(e env, typstPath *string, allowMismatch bool) (bin string, code int) {
 	bin, warning, err := locateTypst(typstPath, allowMismatch)
 	var envErr *typst.EnvError
 	if errors.As(err, &envErr) {
@@ -114,7 +115,7 @@ func findTypst(e env, typstPath string, allowMismatch bool) (bin string, code in
 
 // locateTypst returns the Typst binary after the version check. A problem of
 // the environment is a *typst.EnvError.
-func locateTypst(typstPath string, allowMismatch bool) (bin string, warning *typst.EnvError, err error) {
+func locateTypst(typstPath *string, allowMismatch bool) (bin string, warning *typst.EnvError, err error) {
 	bin, err = typst.Locate(typstPath, typst.Home())
 	if err != nil {
 		return "", nil, err

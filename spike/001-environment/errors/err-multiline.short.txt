@@ -1,0 +1,7 @@
+$ typst compile --root errors/src --diagnostic-format short errors/src/err-multiline.typ out/err-multiline.pdf
+errors/src/err-multiline.typ:3:1: error: panicked with: first
+error: second
+warning: third
+= hint: fourth
+last
+[exit 1]

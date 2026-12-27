@@ -1,0 +1,3 @@
+styles:
+  body: { font: { family: No Such Font } }
+  h1: { font: { family: "Broken\nName" } }
