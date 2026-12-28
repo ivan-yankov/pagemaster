@@ -50,7 +50,7 @@ The rule depends on these points. Unless a source is named, they are assumptions
 The owner approved the choices marked "decided". Decisions 1 and 4 are open again only if step 1 contradicts them.
 
 1. Where a backtick counts:
-   - (A, decided) only after the first `#` of the formula that is not escaped and not in a string or comment. Before it the formula is in math mode, so ``$a `b$`` stays valid, as `TestMathCodePrecedence` pins today. After it, every unescaped backtick outside strings and comments counts, also one that is back in math mode; that is a false error, avoided with ``\` ``.
+   - (A, decided) only after the first `#` of the formula that is not escaped and not in a string or comment. Before it the formula is in math mode, so ``$a `b$`` stays valid, as `TestMathCodePrecedence` pins today. After it, every unescaped backtick outside strings and comments counts, also one that is back in math mode; that is a false error, avoided with ``\` ``. Accepted by the owner after the review: such a backtick can also pair with the one that really opens raw text, so unclosed raw text is missed (``$$ #[x] ` a #[```] b $$``), with the same consequence as in decision 2. Doc 03 states this limit.
    - (B) everywhere in the formula. Simpler, but it rejects ``$a `b$``.
    - (C) exactly as Typst, by tracking math, code and markup. No false errors and no gaps, but much more code, and probably more than one session.
 2. With A or B, a backtick that `pgm` places in a string or comment, but Typst does not, is still missed: ``#[5" ` 6"]`` and ``#[https://x.org `]``. Decided: state this as a limit in doc 03. Such formulas can still print generated code with exit code 0.
@@ -83,26 +83,26 @@ The owner approved the choices marked "decided". Decisions 1 and 4 are open agai
 
 Regression tests; each fails before the fix and passes after:
 
-- [ ] ``$$ a #[`] b $$`` gives `E-SRC-MATH-DELIMITER` at the opening `$$`, and the formula stays in the IR as written
-- [ ] ``$a #[`] b$`` gives the same error at the opening `$`
-- [ ] `pgm build` of a file with two such display formulas and text between them reports one error for each, exits with 1 and writes no PDF; `pgm check` reports the same errors. The test needs no Typst
+- [x] ``$$ a #[`] b $$`` gives `E-SRC-MATH-DELIMITER` at the opening `$$`, and the formula stays in the IR as written
+- [x] ``$a #[`] b$`` gives the same error at the opening `$`
+- [x] `pgm build` of a file with two such display formulas and text between them reports one error for each, exits with 1 and writes no PDF; `pgm check` reports the same errors. The test needs no Typst
 
 Further cases, each as inline and as display math:
 
-- [ ] Unclosed: a run of one and of three backticks; a run of three followed by a shorter run; a second raw text after a closed one; raw text directly after `#`; a backslash before the only closing backtick
-- [ ] Closed, no error: runs of one, two, three and four backticks; a shorter run inside a longer one; raw text over a line break
-- [ ] No error: ``\` `` in embedded markup, and a backtick in a string, in a block comment and in a line comment
-- [ ] A backtick in math mode, before and after an embedded expression, and after `\#`, gives what doc 03 says
-- [ ] Quotes and comment signs in raw text, and the limits of decision 2, give what doc 03 says
-- [ ] ``$#[`$`]$`` and ``$$ #[`$`] $$`` give what doc 03 says
+- [x] Unclosed: a run of one and of three backticks; a run of three followed by a shorter run; a second raw text after a closed one; raw text directly after `#`; a backslash before the opening backtick (``#[\`a`]``)
+- [x] Closed, no error: runs of one, two, three and four backticks; a shorter run inside a longer one; raw text over a line break; a backslash before the closing backtick (``#[`a\`]``)
+- [x] No error: ``\` `` in embedded markup, and a backtick in a string, in a block comment and in a line comment
+- [x] A backtick in math mode, before and after an embedded expression, and after `\#`, gives what doc 03 says
+- [x] Quotes and comment signs in raw text, and the limits of decision 2, give what doc 03 says
+- [x] ``$#[`$`]$`` and ``$$ #[`$`] $$`` give what doc 03 says
 
 Other results:
 
-- [ ] A formula with unclosed raw text and another math fault gives one error, by the rank in doc 03
-- [ ] The message names raw text, and the hint gives a form that has no error when it is applied
-- [ ] Every other case in `TestINV_SRC_7_Delimiters`, `TestMathDelimiterInline`, `TestMathDelimiterEmbeddedMarkup` and `TestMathDelimiterRank` gives the same result as before, except where doc 03 changed
-- [ ] Integration: the closed cases compile as display math with Typst 0.15.1, and the text after the formula is printed as normal text (skipped without Typst)
-- [ ] `go vet ./... && go test ./...` is green
+- [x] A formula with unclosed raw text and another math fault gives one error, by the rank in doc 03
+- [x] The message names raw text, and the hint gives a form that has no error when it is applied
+- [x] Every other case in `TestINV_SRC_7_Delimiters`, `TestMathDelimiterInline`, `TestMathDelimiterEmbeddedMarkup` and `TestMathDelimiterRank` gives the same result as before, except where doc 03 changed
+- [x] Integration: the closed cases compile as display math with Typst 0.15.1, and the text after the formula is printed as normal text (skipped without Typst)
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -113,3 +113,7 @@ INV-SRC-7
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [x] (fixed) The owner accepted the limit: stated in doc 03 and decision 1, pinned in `TestINV_SRC_7_Delimiters` ("limit, ..."). Finding: silent wrong result in `scanDelimiters` (`internal/md/math.go`): after the first `#`, a backtick that is back in math mode is paired with the backtick that really opens raw text, so the unclosed raw text is missed. Two formulas ``$$ #[x] ` a #[```] b $$`` and ``$$ #[x] ` c #[```] d $$`` with text between them: `pgm check` gives no error, `pgm build` exits with 0 and prints `#pm-p("body")[...` in the PDF (Typst 0.15.1). The same with inline math, and with ``$$ #[x] ` a #[`] b $$`` followed by ``$$ c ` ] d $$``. Doc 03 (Math capture rules) describes the simplification only as a false error, and its limit on missed backticks names only strings and comments. Either report these formulas or, if the owner accepts it, state the limit in doc 03; add tests for both forms.
+- [x] (fixed) Acceptance text corrected with the approval of the owner. Finding: Acceptance, "Unclosed", lists "a backslash before the only closing backtick", but by point d, doc 03 and Typst 0.15.1 that raw text is closed. The tests are right (``#[`a\`]`` closed, ``#[\`a`]`` unclosed); correct the acceptance text before ticking it.
+- [ ] later: doc 03, Math capture rules, last item: the example `` `$`x`$` `` is written in single backticks, so it renders as code `$`, a plain x and code `$`; it needs double backticks (fault from before this task).

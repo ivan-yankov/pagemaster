@@ -45,16 +45,36 @@ func unescapedDollar(b []byte) int {
 // mathFault is the message and hint of a math error.
 type mathFault struct{ message, hint string }
 
-// unclosedDelimiter returns the fault of a formula with a string or block
-// comment that is never closed, or nil. Strings and comments are read as in
-// Typst (doc 03, Math capture rules).
+// unclosedDelimiter returns the fault of a formula with a string, block
+// comment or raw text that is never closed, or nil. The formula is read with
+// raw text and then without it, because a quote or comment opening in raw
+// text is an error too; the first fault wins (doc 03, Math capture rules).
 func unclosedDelimiter(b []byte) *mathFault {
+	if fault := scanDelimiters(b, true); fault != nil {
+		return fault
+	}
+	return scanDelimiters(b, false)
+}
+
+// scanDelimiters is one reading of unclosedDelimiter. Without raw, backticks
+// are ordinary characters.
+func scanDelimiters(b []byte, raw bool) *mathFault {
+	// Before the first "#" the formula is in math mode, where a backtick
+	// opens nothing.
+	hash := false
 	for i := 0; i < len(b); {
 		rest := b[i:]
 		n := 1
 		switch {
 		case rest[0] == '\\':
 			n = 2
+		case rest[0] == '#':
+			hash = true
+		case raw && hash && rest[0] == '`':
+			if n = rawLen(rest); n < 0 {
+				return &mathFault{"raw text is never closed inside the math",
+					"close the raw text where it ends, inside its brackets, with the same number of backticks, or write \\` for each backtick character"}
+			}
 		case rest[0] == '"':
 			if n = stringLen(rest); n < 0 {
 				return &mathFault{"string is never closed inside the math",
@@ -89,6 +109,20 @@ func stringLen(b []byte) int {
 		}
 	}
 	return -1
+}
+
+// rawLen returns the length of the raw text at the start of b, or -1 if it is
+// not closed. Two backticks are empty raw text.
+func rawLen(b []byte) int {
+	run := len(b) - len(bytes.TrimLeft(b, "`"))
+	if run == 2 {
+		return run
+	}
+	end := bytes.Index(b[run:], b[:run])
+	if end < 0 {
+		return -1
+	}
+	return run + end + run
 }
 
 // blockCommentLen returns the length of the comment at the start of b with

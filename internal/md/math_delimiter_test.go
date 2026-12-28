@@ -4,12 +4,14 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/ivan-yankov/pagemaster/internal/config"
 )
 
-// Tests for task 045: an unclosed string or block comment in math is
-// E-SRC-MATH-DELIMITER (doc 03, Math capture rules).
+// Tests for tasks 045 and 055: an unclosed string, block comment or raw text
+// in math is E-SRC-MATH-DELIMITER (doc 03, Math capture rules).
 
-// INV-SRC-7: strings and comments are read as in Typst, and the formula
+// INV-SRC-7: strings, comments and raw text are read as in Typst, and the formula
 // stays in the IR as written, with or without the error. Every body is
 // tested as inline and as display math.
 func TestINV_SRC_7_Delimiters(t *testing.T) {
@@ -51,6 +53,39 @@ func TestINV_SRC_7_Delimiters(t *testing.T) {
 		{"string after a line comment", "a // c\n\"b"},
 		{"comment after a line comment", "a // c\n/* b"},
 		{"backslash before the end of a line comment", "a // c \\\n\"b"},
+		// Raw text.
+		{"raw text", "a #[`] b"},
+		{"raw text of three backticks", "a #[```] b"},
+		{"three backticks and then two", "#[```a``] b"},
+		{"three backticks and then one", "#[```a`] b"},
+		{"four backticks and then three", "#[````a```] b"},
+		{"six backticks are one run", "#[``````] b"},
+		{"one backtick closed by two", "#[`a``] b"},
+		{"three backticks closed by four", "#[```a````] b"},
+		{"raw text after empty raw text", "#[``a`] b"},
+		{"second raw text", "#[`a` `b] c"},
+		{"second raw text of three backticks", "#[`a` ```b`] c"},
+		{"raw text directly after the hash", "#`a"},
+		{"raw text over lines", "#[`a\nb] c"},
+		{"escaped backtick and then one", "#[\\`a`] b"},
+		{"escaped backtick before a run", "#[\\``] b"},
+		{"even backslashes before a backtick", "#[\\\\`] b"},
+		{"raw text after a closed string", "#[x] \"`\" #[`] b"},
+		{"raw text after a closed comment", "#[/* ` */ `] b"},
+		{"raw text after a line comment", "#[x // `\n`] b"},
+		{"raw text after a URL and a line end", "#[https://x.org\n`] b"},
+		{"backtick in math mode after markup", "#[x] a ` b"},
+		{"hash after an escaped one", "\\# #[`] b"},
+		{"hash after one in a string", "\"#\" #[`] b"},
+		{"hash after one in a comment", "/* # */ #[`] b"},
+		{"even backslashes before the hash", "\\\\#[`] b"},
+		// The formula is an error if one of the two readings fails.
+		{"string after a quote in raw text", "#[`\"`] \"a"},
+		{"comment after a comment opening in raw text", "#[`/*`] /* a"},
+		{"quote in raw text", "#[`5\"`]"},
+		{"comment opening in raw text", "#[`/*`]"},
+		{"raw text with a quote", "#[`\"] b"},
+		{"raw text with a comment opening", "#[`/*] b"},
 	}
 	closed := []body{
 		{"string", `"a" b`},
@@ -86,6 +121,45 @@ func TestINV_SRC_7_Delimiters(t *testing.T) {
 		{"comment opening in a line comment", "a // /* b"},
 		{"star after slashes", "a //* b"},
 		{"text after a line comment", "a // \"c\nb"},
+
+		{"raw text", "a #[`c`] b"},
+		{"empty raw text", "a #[``] b"},
+		{"raw text of three backticks", "#[```a b```] c"},
+		{"raw text of four backticks", "#[````a b````] c"},
+		{"one backtick in three", "#[```a ` b```] c"},
+		{"two backticks in three", "#[```a `` b```] c"},
+		{"three backticks in four", "#[````a ``` b````] c"},
+		{"raw text over lines", "#[`a\nb`] c"},
+		{"raw text of three backticks over lines", "#[```a\nb```] c"},
+		{"one backtick closed by three", "#[`a```] b"},
+		{"three backticks closed by five", "#[```a`````] b"},
+		{"two raw texts", "#[`a` `b`] c"},
+		{"raw text directly after the hash", "#`a` b"},
+		// A backslash in raw text escapes nothing.
+		{"backslash before the closing backtick", "#[`a\\`] b"},
+		{"escaped backtick in markup", "#[a\\`b] c"},
+		{"three escaped backticks in markup", "#[\\`\\`\\`a] b"},
+		{"backtick in a string", "#\"`\" b"},
+		{"backtick in a block comment", "#[a /* ` */ b] c"},
+		{"backtick in a line comment", "#[a // `\nb] c"},
+		{"paired quotes in raw text", "#[`\"a\"`] b"},
+		{"closed comment in raw text", "#[`/* a */`] b"},
+		{"slashes in raw text", "#[`//`] b"},
+		// Without a hash before it, a backtick is a character of math mode.
+		{"backtick in math mode", "a ` b"},
+		{"backtick before markup", "a ` b #[x]"},
+		{"backtick after an escaped hash", "a \\# ` b"},
+		{"backtick after a hash in a string", "\"#\" ` b"},
+		{"backtick after a hash in a block comment", "/* # */ ` b"},
+		{"backtick after a hash in a line comment", "a // #\n` b"},
+		// Limit: Typst has no string or comment here, so it opens raw text.
+		{"limit, backtick between quotes in markup", "#[5\" ` 6\"]"},
+		{"limit, backtick after a URL", "#[https://x.org `]"},
+		// Limit: the backtick in math mode pairs with the one that opens raw
+		// text, so the unclosed raw text is missed.
+		{"limit, backtick in math mode and three in markup", "#[x] ` a #[```] b"},
+		{"limit, backtick in math mode and one in markup", "#[x] ` a #[`] b"},
+		{"limit, formula that closes raw text of an earlier one", "c ` ] d"},
 	}
 	// The line ends of a `//` comment are those of Typst.
 	for _, e := range []string{"\n", "\r\n", "\r", "\v", "\f", "\u0085", "\u2028", "\u2029"} {
@@ -143,6 +217,7 @@ func TestMathDelimiterInline(t *testing.T) {
 		// pgm ends math at an unescaped `$`, also inside a string.
 		{"dollar in a string", `$"a$b"$`, docOf(pOf(m, txt(`b"$`))), d("1:1")},
 		{"dollar before a digit in a string", `$"a$5"$`, docOf(pOf(txt(`$"a`), node(`MathInline "5\""`))), d("1:4")},
+		{"dollar in raw text", "$#[`$`]$", docOf(pOf(node("MathInline \"#[`\""), txt("`]$"))), d("1:1")},
 		// No formula, no error.
 		{"literal dollar", `a $"b c`, docOf(pText(`a $"b c`)), nil},
 		{"code", "`$\"a$`", docOf(pOf(node(`Code "$\"a$"`))), nil},
@@ -183,11 +258,78 @@ func TestMathDelimiterRank(t *testing.T) {
 		{"single dollar in a closed string", `$$ "a$b" $$`, tree(`"\"a$b\""`), at(codeMathSyntax, "1:1")},
 		{"single dollar in a closed comment", "$$ /* $ */ a $$", tree(`"/* $ */ a"`), at(codeMathSyntax, "1:1")},
 
+		{"raw text in an unclosed formula", "$$ #[`", tree("\"#[`\""), unclosed},
+		{"blank line in raw text", "$$ #[`a\n\nb", docOf(node("MathDisplay {} \"#[`a\""), pText("b")), unclosed},
+		{"raw text and single dollar", "$$ #[`] a $ b $$", tree("\"#[`] a $ b\""), delimiter},
+		{"raw text and text after", "$$ #[`] $$ text", tree("\"#[`]\""), delimiter},
+		{"double dollar in raw text", "$$ #[`$$`] $$", tree("\"#[`\""), delimiter},
+		{"raw text and string", "$$ #[`] \"a $$", tree("\"#[`] \\\"a\""), delimiter},
+		{"single dollar in closed raw text", "$$ #[`$`] $$", tree("\"#[`$`]\""), at(codeMathSyntax, "1:1")},
+
 		{"label kept", `$$ "a $$ {#eq:a}`, docOf(node(`MathDisplay {#eq:a} "\"a"`)), delimiter},
 		{"label error as well", `$$ "a $$ {#bad}`, "", []string{"E-SRC-LABEL-SYNTAX@1:1", codeMathDelimiter + "@1:1"}},
 		{"two formulas", "$$ \"a $$\n\n$$ /* a $$", docOf(node(`MathDisplay {} "\"a"`), node(`MathDisplay {} "/* a"`)),
 			[]string{codeMathDelimiter + "@1:1", codeMathDelimiter + "@3:1"}},
 	})
+}
+
+// The message names what is not closed. When both readings of the formula find a
+// fault, it is that of the reading with raw text.
+func TestMathDelimiterMessage(t *testing.T) {
+	names := []string{"string", "comment", "raw text"}
+	for _, tc := range []struct{ name, src, want string }{
+		{"raw text", "a #[`] b", "raw text"},
+		{"raw text of three backticks", "a #[```] b", "raw text"},
+		{"both readings, quote", "#[`\"] b", "raw text"},
+		{"both readings, comment opening", "#[`/*] b", "raw text"},
+		{"quote after closed raw text", "#[`\"`] \"a", "string"},
+		{"quote in closed raw text", "#[`5\"`]", "string"},
+		{"comment opening in closed raw text", "#[`/*`]", "comment"},
+	} {
+		for _, src := range []string{"$" + tc.src + "$", "$$ " + tc.src + " $$"} {
+			t.Run(tc.name+", "+src, func(t *testing.T) {
+				e := delimiterError(t, src)
+				for _, name := range names {
+					if got := strings.Contains(e.Message, name); got != (name == tc.want) {
+						t.Errorf("message = %q, want it to name only %q", e.Message, tc.want)
+					}
+				}
+			})
+		}
+	}
+}
+
+// Both forms of the hint for raw text have no error when they are applied.
+func TestMathRawTextHint(t *testing.T) {
+	for _, run := range []string{"`", "```", "````"} {
+		t.Run(run, func(t *testing.T) {
+			e := delimiterError(t, "$a #["+run+"c] b$")
+			if !strings.Contains(e.Hint, "\\`") || !strings.Contains(e.Hint, "same number") {
+				t.Errorf("hint = %q, want the same number of backticks, or \\` for each one", e.Hint)
+			}
+			for _, fixed := range []string{
+				"a #[" + run + "c" + run + "] b",
+				"a #[" + run + "c] b" + run, // directly before the closing "$"
+				"a #[" + strings.Repeat("\\`", len(run)) + "c] b",
+			} {
+				for _, src := range []string{"$" + fixed + "$", "$$ " + fixed + " $$"} {
+					if _, _, errs := parseLabels(t, src, "t.md"); len(errs) != 0 {
+						t.Errorf("%s: errors = %v, want none", src, errs)
+					}
+				}
+			}
+		})
+	}
+}
+
+// delimiterError parses src and returns its only error.
+func delimiterError(t *testing.T, src string) *config.Error {
+	t.Helper()
+	_, _, errs := parseLabels(t, src, "t.md")
+	if len(errs) != 1 || errs[0].Code != codeMathDelimiter {
+		t.Fatalf("%s: errors = %v, want one %s", src, errs, codeMathDelimiter)
+	}
+	return errs[0]
 }
 
 // `\$` in a Typst string prints the backslash, so the hint for a `$` in a

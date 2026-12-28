@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
 
 // Tests for task 056: inline math as it is printed (doc 07, Math; D-60). pdftotext gives the
@@ -259,4 +261,95 @@ func TestIntegrationInlineMathFont(t *testing.T) {
 	if !regexp.MustCompile(`/FontName\s*/[A-Z]{6}\+NewCMMath-Book\b`).MatchString(pdf) {
 		t.Error("the PDF does not embed NewCMMath-Book")
 	}
+}
+
+// Task 055: raw text that is not closed in a formula would run over the closing `$`, and the
+// next formula would close it, so that Typst prints the generated code between them. The fake
+// Typst accepts everything, so only pgm can stop the build.
+func TestMathUnclosedRawText(t *testing.T) {
+	const code = "E-SRC-MATH-DELIMITER"
+	for _, tc := range []struct {
+		name, src string
+		want      []diagPos
+	}{
+		{"display", "alfa\n\n$$ a #[`] b $$\n\nbravo *one*\n\n$$ c #[`] d $$\n\ncharlie\n",
+			[]diagPos{{"main.md", 3, 1, code}, {"main.md", 7, 1, code}}},
+		{"inline", "alfa $a #[`] b$ bravo\n\ncharlie $c #[`] d$ delta\n",
+			[]diagPos{{"main.md", 1, 6, code}, {"main.md", 3, 9, code}}},
+		{"inline, one paragraph", "alfa $a #[`] b$ bravo $c #[`] d$ charlie\n",
+			[]diagPos{{"main.md", 1, 6, code}, {"main.md", 1, 23, code}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bin := fakeTypst(t, typst.PinnedTypstVersion, "")
+			for _, args := range [][]string{{"check"}, {"build", "--typst-path", bin}} {
+				t.Run(args[0], func(t *testing.T) {
+					dir := newProject(t, map[string]string{
+						"pgm.yml": "language: en\ncontent: [main.md]\n", "main.md": tc.src,
+					})
+					exit, _, stderr := run(append(args, dir), testVersion)
+					if exit != ExitUser {
+						t.Errorf("exit code = %d, want %d", exit, ExitUser)
+					}
+					if got := parseDiags(t, stderr); !slices.Equal(got, tc.want) {
+						t.Errorf("messages = %v, want %v\nstderr:\n%s", got, tc.want, stderr)
+					}
+					if isFile(filepath.Join(dir, "build", "document.pdf")) {
+						t.Error("there is a PDF")
+					}
+				})
+			}
+			if args := compileArgs(t, bin); args != nil {
+				t.Errorf("Typst was run: %q", args)
+			}
+		})
+	}
+}
+
+// Formulas with closed raw text, or with a backtick that opens none, compile, and the text
+// around them is printed as normal text. The numbers show that they are display math.
+func TestIntegrationMathClosedRawText(t *testing.T) {
+	realTypst(t)
+	for _, tc := range []struct{ name, src, printed string }{
+		{"one backtick", "a #[`c`] b", "𝑎 c 𝑏"},
+		{"empty raw text", "a #[``] b", "𝑎𝑏"},
+		// The first word after three or more backticks is the language.
+		{"three backticks", "a #[```txt c```] b", "𝑎 c 𝑏"},
+		{"four backticks", "a #[````txt c````] b", "𝑎 c 𝑏"},
+		{"shorter run in a longer one", "a #[````txt c ``` d````] b", "𝑎 c ``` d 𝑏"},
+		{"three backticks closed by five", "a #[```txt c`````] b", "𝑎 c 𝑏"},
+		{"directly after the hash", "a #`c` b", "𝑎 c 𝑏"},
+		{"backslash before the closing backtick", "a #[`c\\`] b", "𝑎 c\\ 𝑏"},
+		{"escaped backtick", "a #[c\\`d] b", "𝑎 c`d 𝑏"},
+		{"three escaped backticks", "a #[\\`\\`\\`c] b", "𝑎 ```c 𝑏"},
+		{"string", "a #\"`\" b", "𝑎 ` 𝑏"},
+		{"block comment", "a #[c /* ` */ d] b", "𝑎 c d 𝑏"},
+		{"line comment", "a #[c // `\nd] b", "𝑎 c d 𝑏"},
+		{"math mode", "a ` b #[c]", "𝑎 ` 𝑏 c"},
+		{"after an escaped hash", "a \\# ` b", "𝑎 # ` 𝑏"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			src := "alfa\n\n$$ " + tc.src + " $$\n\nbravo *one*\n\n$$ " + tc.src + " $$\n\ncharlie\n\ndelta $" + tc.src + "$ echo\n"
+			got := textLines(t, elementProject(t, src, noFooter, nil), "document.pdf")
+			wantText(t, withoutSpaces(got...), withoutSpaces("alfa", tc.printed+" (0.1)", "bravo one",
+				tc.printed+" (0.2)", "charlie", "delta "+tc.printed+" echo")...)
+		})
+	}
+	// Raw text prints its line break, so the formula has two lines.
+	t.Run("over lines", func(t *testing.T) {
+		t.Parallel()
+		const src = "alfa\n\n$$ a #[`c\nd`] b $$ {-}\n\nbravo *one*\n\n$$ a #[`c\nd`] b $$ {-}\n\ncharlie\n"
+		got := textLines(t, elementProject(t, src, noFooter, nil), "document.pdf")
+		wantText(t, withoutSpaces(got...), "alfa", "𝑎c", "d𝑏", "bravoone", "𝑎c", "d𝑏", "charlie")
+	})
+}
+
+// withoutSpaces removes the spaces of each line. Those that pdftotext finds next to a
+// formula depend on the glyphs.
+func withoutSpaces(lines ...string) []string {
+	var out []string
+	for _, l := range lines {
+		out = append(out, strings.ReplaceAll(l, " ", ""))
+	}
+	return out
 }
