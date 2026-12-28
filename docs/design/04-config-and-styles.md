@@ -228,7 +228,7 @@ space = A.spacing.after_<rel> + B.spacing.before_<rel>
 
 ## Config validation checklist
 
-Unknown key (`E-CFG-UNKNOWN-KEY`, including an unknown kind in `refs`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid; types of the metadata keys: see "Document metadata"); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); margins larger than page; missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); referenced file in `build/` (`E-PRJ-BUILD-PATH`); missing font family (warning, see doc 10); invalid numbering pattern, or a `refs` format with an unknown token, an unbalanced brace or no `{number}` (`E-CFG-PATTERN`); `reset_on` other than `h1` or `never`, more than six `numbering.heading.levels`, or an empty `numbering.list.ordered` or `numbering.list.bullets` (`E-CFG-VALUE`); `layout.toc.depth` outside 1 to 3, or `layout.toc.leader` other than `dots` or `none` (`E-CFG-VALUE` at the start of the value; a wrong type is `E-CFG-TYPE`); `layout.titlepage.counts` that is not a boolean (`E-CFG-TYPE`); `layout.columns` or `layout.page_layouts.<name>.columns` below 1 (`E-CFG-VALUE`) or not an integer, such as `1.5` or `two` (`E-CFG-TYPE`); an entry named `default` in `layout.page_layouts` (`E-CFG-VALUE`); `page`, also in an entry of `layout.page_layouts`, that is an unknown size name (`E-CFG-VALUE`, the hint lists the names of doc 06, Page size) or a number or a list (`E-CFG-TYPE`); a header or footer text with an unknown placeholder or an unbalanced brace (`E-CFG-PATTERN`); `first_page` of `layout.header` or `layout.footer` other than `none` or `same`, `layout.page_numbering.format` other than `arabic` or `roman`, or `layout.page_numbering.start` outside 1 to 9999 (`E-CFG-VALUE`); `layout.header.style` or `layout.footer.style` that names no merged style or a `kind: box` style (`E-CFG-VALUE`); `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf`, contains a control character or line separator, or is longer than 255 bytes (`E-CFG-VALUE`, see "Output name").
+Unknown key (`E-CFG-UNKNOWN-KEY`, including an unknown kind in `refs`); wrong type (`E-CFG-TYPE`, including a non-string `text.edge_probe_extra`; an empty string is valid; types of the metadata keys: see "Document metadata"); bad unit (`E-CFG-UNIT`) or colour (`E-CFG-COLOR`); `em` in `font.size` (`E-CFG-UNIT`); negative spacing, `line_gap`, or `layout`/`numbering` length listed in doc 05, Global offsets (`E-CFG-NEGATIVE`); merged styles without a `body` style, non-`body` style without `based_on`, `based_on` on `body`, unknown parent or parent cycle (`E-CFG-PARENT`); `page.width`, `page.height` or a margin that is negative (`E-CFG-NEGATIVE`), or `page.width` or `page.height` of 0 (`E-CFG-VALUE`), also in an entry of `layout.page_layouts`; page size and margins that leave a text area smaller than 5em of `body` in a direction, or `columns` that leave a column narrower than 5em of `body`, in the document's own layout or in a filled entry (`E-CFG-VALUE`; rules in doc 06, Page size, Page layouts and INV-PAGE-7; positions in "Positions of page layout errors"); missing project directory or `pgm.yml` (`E-PRJ-NO-CONFIG`); missing referenced file (`E-PRJ-MISSING-FILE`); referenced file in `build/` (`E-PRJ-BUILD-PATH`); missing font family (warning, see doc 10); invalid numbering pattern, or a `refs` format with an unknown token, an unbalanced brace or no `{number}` (`E-CFG-PATTERN`); `reset_on` other than `h1` or `never`, more than six `numbering.heading.levels`, or an empty `numbering.list.ordered` or `numbering.list.bullets` (`E-CFG-VALUE`); `layout.toc.depth` outside 1 to 3, or `layout.toc.leader` other than `dots` or `none` (`E-CFG-VALUE` at the start of the value; a wrong type is `E-CFG-TYPE`); `layout.titlepage.counts` that is not a boolean (`E-CFG-TYPE`); `layout.columns` or `layout.page_layouts.<name>.columns` below 1 (`E-CFG-VALUE`) or not an integer, such as `1.5` or `two` (`E-CFG-TYPE`); an entry named `default` in `layout.page_layouts` (`E-CFG-VALUE`); `page`, also in an entry of `layout.page_layouts`, that is an unknown size name (`E-CFG-VALUE`, the hint lists the names of doc 06, Page size) or a number or a list (`E-CFG-TYPE`); a header or footer text with an unknown placeholder or an unbalanced brace (`E-CFG-PATTERN`); `first_page` of `layout.header` or `layout.footer` other than `none` or `same`, `layout.page_numbering.format` other than `arabic` or `roman`, or `layout.page_numbering.start` outside 1 to 9999 (`E-CFG-VALUE`); `layout.header.style` or `layout.footer.style` that names no merged style or a `kind: box` style (`E-CFG-VALUE`); `valign` misuse (`E-CFG-VALIGN`); box property misuse or incomplete box style (`E-CFG-BOX`); `output.pdf_standard` not `null` and not one of `a-2b a-2u a-3b a-3u a-4` (`E-CFG-VALUE`); output name that is not a single file name ending in `.pdf`, contains a control character or line separator, or is longer than 255 bytes (`E-CFG-VALUE`, see "Output name").
 
 ### Config error codes
 
@@ -240,11 +240,11 @@ Positions of errors found on the merged styles: see "Positions of merged-style e
 | `E-CFG-TYPE` | wrong value type |
 | `E-CFG-UNIT` | invalid length unit, or `em` in `font.size` |
 | `E-CFG-COLOR` | invalid colour |
-| `E-CFG-NEGATIVE` | negative spacing or `line_gap`, or a negative `layout`/`numbering` length (doc 05, Global offsets) |
+| `E-CFG-NEGATIVE` | negative spacing or `line_gap`, a negative `layout`/`numbering` length (doc 05, Global offsets), or a negative page width, page height or margin (doc 06, Page size) |
 | `E-CFG-PARENT` | the merged styles have no `body` style, missing `based_on` on a style other than `body`, `based_on` on `body`, or unknown or cyclic `based_on` |
 | `E-CFG-VALIGN` | `valign` on a style that is neither a box nor a table cell |
 | `E-CFG-BOX` | `border` or `padding` on a style that is not a box, or a box style without `border.width`, `padding` or `valign` after flattening (one error per style, naming all offending or missing properties) |
-| `E-CFG-VALUE` | value not allowed for this key, including too many or too few list entries, `layout.toc.depth` outside 1 to 3, `layout.toc.leader` other than `dots` or `none`, `columns` below 1, the reserved entry name `default` in `layout.page_layouts`, an unknown page size name, `page_numbering.start` outside 1 to 9999, an unknown or box style in `header.style` or `footer.style`, and an invalid output name (see the checklist and "Output name") |
+| `E-CFG-VALUE` | value not allowed for this key, including too many or too few list entries, `layout.toc.depth` outside 1 to 3, `layout.toc.leader` other than `dots` or `none`, `columns` below 1, the reserved entry name `default` in `layout.page_layouts`, an unknown page size name, a page width or height of 0, a text area or a column smaller than 5em of `body` (doc 06), `page_numbering.start` outside 1 to 9999, an unknown or box style in `header.style` or `footer.style`, and an invalid output name (see the checklist and "Output name") |
 | `E-CFG-PATTERN` | invalid numbering pattern (doc 05): unknown token, unknown number style, unbalanced `{` or `}`, `{h1}`..`{h6}` in `numbering.list.ordered`, or `numbering.appendix.pattern` without `{n}`; or a `refs` format (doc 05) with an unknown token, an unbalanced brace or no `{number}`; or a header or footer text (doc 06, Placeholders) with an unknown placeholder or an unbalanced brace |
 | `E-CFG-DUPLICATE-KEY` | the same key appears twice in one mapping |
 | `E-CFG-SYNTAX` | the file, a config file or a locale file (doc 10), is not valid YAML (position: line only) |
@@ -266,6 +266,7 @@ The same errors in a layer built in Go have no position.
 Found by the file loader, in every layer, and reported in the file that contains the value (doc 06):
 
 - `E-CFG-TYPE` and `E-CFG-VALUE` for `columns` and `page`, in the document's own layout and in an entry of `page_layouts`: the start of the value.
+- `E-CFG-NEGATIVE` for a negative `page.width`, `page.height` or margin, and `E-CFG-VALUE` for a `page.width` or `page.height` of 0, in the same places: the start of the value.
 - `E-CFG-TYPE` for `titlepage.counts`: the start of the value.
 - `E-CFG-VALUE` for an entry named `default`: the key `default`.
 - `E-CFG-VALUE` for `first_page`, `page_numbering.format` and `page_numbering.start`: the start of the value.
@@ -275,6 +276,25 @@ Found after the merge, because the style can come from any layer:
 
 - `E-CFG-VALUE` for `header.style` and `footer.style`, unknown style (with a "did you mean" hint when a name is close): the `style` key in the highest layer that sets it.
 - `E-CFG-VALUE` for `header.style` and `footer.style`, `kind: box` style: the same key. Exception: when a `kind` or `based_on` key that makes the style a box is set in a higher layer, the error is at that key; the keys and ties are those of a misused property (Positions of merged-style errors). There is one error per layout key: a project that makes `header` a box gets two, because `footer` is based on it, both at the project's `header.kind`.
+
+Also found after the merge, because the values can come from different layers: `E-CFG-VALUE` for a text area or a column that is too small (doc 06, Page size, Page layouts and INV-PAGE-7; D-64). The error is at one of the keys that take part:
+
+| Error | Keys that take part, in the order for ties |
+|---|---|
+| text area too narrow | `margins.left`, `margins.right`, `page.width`, `font.size` of `body` |
+| text area too low | `margins.top`, `margins.bottom`, `page.height`, `font.size` of `body` |
+| columns too narrow | `columns`, `margins.left`, `margins.right`, `page.width`, `font.size` of `body` |
+
+`font.size` takes part because the limit of 5em, the column gap and `em` values depend on it. For each value, the key that takes part is the one that gives the merged value: for a value that an entry of `page_layouts` does not set, it is the document's key. The error is at the key chosen by these rules, in this order:
+
+1. The key declared in the highest layer.
+2. In the same layer, a key of the `page_layouts` entry before a key of the document (`font.size` counts as one).
+3. The order in the table.
+
+When the width or height comes from a size name such as `a5`, its key is `page`. As in "Positions of merged-style errors", the position is that of the key, not of the value. So a project `page: { width: 40mm }` over the base margins is reported at the project's `width`, not in `(built-in)/`.
+
+- There is one error per direction, so a layout that is wrong in both directions gives two.
+- The message names the values that do not fit, and the hint gives a change that removes the error.
 
 ### Project error codes
 

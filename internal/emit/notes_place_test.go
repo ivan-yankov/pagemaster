@@ -556,6 +556,11 @@ func TestTitlePageBoxWithNote(t *testing.T) {
 // column width. A note in a .columns div is at the bottom of the page at full text width, or
 // at the bottom of the page column that holds the div.
 func TestNotesInColumns(t *testing.T) {
+	// The page is 30pt wider than that of placeLayout, so that two columns of 5em fit in a page
+	// column (D-64).
+	const width = areaWidth + 30
+	const column = (width - placeColumnGap) / 2
+	layout := strings.Replace(placeLayout, "width: 300pt", "width: 330pt", 1)
 	// A note of 7 words is wider than a column, and fits on one line of the page.
 	note := func(id string) string {
 		return "[^" + id + "]: Mk0" + id + " " + words(4, 7) + " Mk0" + id + "e\n"
@@ -568,15 +573,15 @@ func TestNotesInColumns(t *testing.T) {
 		oneLine           bool
 	}{
 		{"page columns", "  columns: 2\n", "Mk0ma[^a]\n\n{colbreak}\n\nMk0mb[^b]\n\n",
-			map[string]float64{"a": areaLeft, "b": areaLeft + placeColumn + placeColumnGap}, placeColumn, false},
-		{"div", "", "x\n\n" + div + "y\n\n", map[string]float64{"a": areaLeft, "b": areaLeft}, areaWidth, true},
-		{"div in page columns", "  columns: 2\n", div, map[string]float64{"a": areaLeft, "b": areaLeft}, placeColumn, false},
+			map[string]float64{"a": areaLeft, "b": areaLeft + column + placeColumnGap}, column, false},
+		{"div", "", "x\n\n" + div + "y\n\n", map[string]float64{"a": areaLeft, "b": areaLeft}, width, true},
+		{"div in page columns", "  columns: 2\n", div, map[string]float64{"a": areaLeft, "b": areaLeft}, column, false},
 		{"div in the second page column", "  columns: 2\n", "x\n\n{colbreak}\n\n" + div, map[string]float64{
-			"a": areaLeft + placeColumn + placeColumnGap, "b": areaLeft + placeColumn + placeColumnGap}, placeColumn, false},
+			"a": areaLeft + column + placeColumnGap, "b": areaLeft + column + placeColumnGap}, column, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			places := placesOf(t, emitList(t, layoutConfig(t, placeStyles, placeLayout+tc.layout), tc.src+note("a")+note("b")))
+			places := placesOf(t, emitList(t, layoutConfig(t, placeStyles, layout+tc.layout), tc.src+note("a")+note("b")))
 			lowest := map[float64]float64{} // by the left edge
 			for id, left := range tc.left {
 				start, end := places.one(t, "0"+id), places.one(t, "0"+id+"e")

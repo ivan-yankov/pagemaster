@@ -25,7 +25,8 @@ const moveToTopHint = "move it to the top level, outside every list item, blockq
 // checkContext checks the directives in their context (doc 03, Context checks)
 // and the classes and keys of fenced divs (doc 03, Classes and keys).
 func checkContext(doc *ir.Document, cfg *config.Resolved) config.Errors {
-	c := &contextChecker{cfg: cfg, columns: *cfg.Layout.Layout.Columns}
+	c := &contextChecker{cfg: cfg}
+	c.activate(cfg.Layout.PageLayout(config.DefaultPageLayout))
 	c.blocks(doc.Children, scope{})
 	return c.errs
 }
@@ -34,7 +35,11 @@ type contextChecker struct {
 	cfg *config.Resolved
 	// columns is the number of columns of the active page layout, or 0 when
 	// the layout is unknown after a wrong {layout}.
-	columns      int
+	columns int
+	// textWidth and columnWidth are those of the active page layout in pt, or 0
+	// when the layout is unknown.
+	textWidth, columnWidth float64
+
 	appendix     *ir.Directive // the first one at the top level
 	bibliography *ir.Directive // the first one, also in a container
 	errs         config.Errors
@@ -48,6 +53,24 @@ type scope struct {
 	// that may have been meant as one.
 	columns bool
 	keep    string // style of the innermost keep_together block, "" for none
+	// width is the width in pt that a .columns div divides, when a .columns div or
+	// a title page around the block sets it; otherwise 0.
+	width float64
+	// badColumns: a div with the class columns and an error of its own is around
+	// the block, so the width is not reliable (doc 03, Classes and keys).
+	badColumns bool
+}
+
+// divided returns the width in pt that a .columns div in s divides, or 0 when it
+// is not known.
+func (c *contextChecker) divided(s scope) float64 {
+	switch {
+	case s.badColumns:
+		return 0
+	case s.width != 0:
+		return s.width
+	}
+	return c.columnWidth
 }
 
 // enter returns the scope inside a container with the given style.
@@ -132,25 +155,27 @@ func (c *contextChecker) directive(d *ir.Directive, s scope) {
 
 // layout makes the page layout named by d the active one.
 func (c *contextChecker) layout(d *ir.Directive) {
-	own := c.cfg.Layout.Layout
-	c.columns = 0
+	c.columns, c.textWidth, c.columnWidth = 0, 0, 0
 	if len(d.Args) != 1 || !isLayoutName(d.Args[0]) {
 		return // reported by md
 	}
 	name := d.Args[0]
-	if name == config.DefaultPageLayout {
-		c.columns = *own.Columns
-		return
-	}
-	if l := own.PageLayouts[name]; l != nil {
-		c.columns = *l.Columns
+	if l := c.cfg.Layout.PageLayout(name); l != nil {
+		c.activate(l)
 		return
 	}
 	hint := "add it to layout.page_layouts in layout.yml, or use {layout default}"
-	if s := config.Suggest(name, append(sortedKeys(own.PageLayouts), config.DefaultPageLayout)); s != "" {
+	if s := config.Suggest(name, append(sortedKeys(c.cfg.Layout.Layout.PageLayouts), config.DefaultPageLayout)); s != "" {
 		hint = fmt.Sprintf("did you mean %q?", s)
 	}
 	c.add(d.Pos, CodeDirective, fmt.Sprintf("unknown page layout %q", name), hint)
+}
+
+// activate makes l the active page layout.
+func (c *contextChecker) activate(l *config.PageLayout) {
+	c.columns = *l.Columns
+	c.textWidth = l.TextWidth()
+	c.columnWidth, _ = c.cfg.FitColumns(int64(c.columns), c.textWidth) // config has checked that they fit
 }
 
 // isLayoutName reports whether md accepts a as the argument of {layout}.
@@ -171,8 +196,9 @@ func (c *contextChecker) div(d *ir.Div, s scope) scope {
 	msg, hint := c.checkClass(d.Attrs.Classes)
 	if msg != "" {
 		c.add(d.Pos, CodeDivClass, msg, hint)
-		c.divKeys(d, "")
+		c.divKeys(d, "", 0)
 		s.columns = true
+		s.badColumns = s.badColumns || slices.Contains(d.Attrs.Classes, columnsClass)
 		return s
 	}
 	class := d.Attrs.Classes[0]
@@ -180,10 +206,16 @@ func (c *contextChecker) div(d *ir.Div, s scope) scope {
 		// The class is known, so the other checks run as at the top level.
 		c.add(d.Pos, CodeDivClass, fmt.Sprintf("class %q is not allowed in a %s", class, outer), moveToTopHint)
 	}
-	c.divKeys(d, class)
-	if class == columnsClass {
+	before := len(c.errs)
+	column := c.divKeys(d, class, c.divided(s))
+	switch class {
+	case columnsClass:
 		s.columns = true
+		s.width = column
+		s.badColumns = s.badColumns || len(c.errs) > before
 		return s
+	case titlePageClass:
+		s.width = c.textWidth // a title page has one column (doc 06)
 	}
 	return c.enter(s, s.container, class)
 }
@@ -214,8 +246,10 @@ func (c *contextChecker) checkClass(classes []string) (msg, hint string) {
 
 // divKeys reports one error for each wrong key name of d, in source order, and
 // then a missing n. class is "" when the class is in error; then only repeated
-// keys are checked, because the class decides which keys are allowed.
-func (c *contextChecker) divKeys(d *ir.Div, class string) {
+// keys are checked, because the class decides which keys are allowed. width is the
+// width in pt that a .columns div divides, or 0 when it is not known. The result
+// is the width of one column of a .columns div, or 0 when it is not known.
+func (c *contextChecker) divKeys(d *ir.Div, class string, width float64) (column float64) {
 	count := map[string]int{}
 	for _, p := range d.Attrs.Pairs {
 		count[p.Key]++
@@ -238,8 +272,17 @@ func (c *contextChecker) divKeys(d *ir.Div, class string) {
 			c.add(d.Pos, CodeDivKey, fmt.Sprintf("class %q has no key %q", class, p.Key),
 				fmt.Sprintf("remove %s=...; the only key is n, the number of columns", p.Key))
 		default:
-			if hint := checkColumnCount(p.Value); hint != "" {
+			n, hint := columnCount(p.Value)
+			if hint != "" {
 				c.add(d.Pos, CodeDivKey, fmt.Sprintf("invalid number of columns n=%q", p.Value), hint)
+				continue
+			}
+			if width == 0 {
+				continue
+			}
+			var limit *config.ColumnLimit
+			if column, limit = c.cfg.FitColumns(n, width); limit != nil {
+				c.add(d.Pos, CodeDivKey, fmt.Sprintf("invalid number of columns n=%q: %s", p.Value, limit.Message), columnsHint(limit.Max))
 			}
 		}
 	}
@@ -247,24 +290,37 @@ func (c *contextChecker) divKeys(d *ir.Div, class string) {
 		c.add(d.Pos, CodeDivKey, fmt.Sprintf("class %q needs the key n, the number of columns", class),
 			`write for example "::: {.columns n=2}"`)
 	}
+	return column
 }
 
-// checkColumnCount returns the fix hint when s is not digits only, below 2, or
-// too large for a 64-bit integer, and "" when it is valid. ParseInt alone would
-// accept a sign.
-func checkColumnCount(s string) (hint string) {
+// columnsHint returns the fix hint for a .columns div with more than the largest
+// number of columns that fit.
+func columnsHint(largest int64) string {
+	switch {
+	case largest < 2:
+		return "remove the fences of this .columns div and keep its content; not even two columns fit here"
+	case largest == 2:
+		return "use n=2"
+	}
+	return fmt.Sprintf("use n=%d or less", largest)
+}
+
+// columnCount parses the number of columns s. The fix hint is not empty when s is
+// not digits only, below 2, or too large for a 64-bit integer. ParseInt alone
+// would accept a sign.
+func columnCount(s string) (n int64, hint string) {
 	hint = "use a whole number, 2 or more, written with digits only, for example n=2"
 	if strings.Trim(s, "0123456789") != "" {
-		return hint
+		return 0, hint
 	}
 	n, err := strconv.ParseInt(s, 10, 64)
 	switch {
 	case errors.Is(err, strconv.ErrRange):
-		return "the number is too large; use for example n=2"
+		return 0, "the number is too large; use for example n=2"
 	case err != nil || n < 2:
-		return hint
+		return 0, hint
 	}
-	return ""
+	return n, ""
 }
 
 // sortedKeys returns the keys of m in a stable order, so that a suggestion

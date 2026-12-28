@@ -76,12 +76,12 @@ func TestDivClass(t *testing.T) {
 	})
 }
 
-// Acceptance: `.columns` needs an n of digits only, 2 or more; no other class
-// uses a key. One key error for each wrong key name.
+// Acceptance: `.columns` needs an n of digits only, 2 or more, and columns that fit
+// (columns_limit_test.go); no other class uses a key. One key error for each wrong key name.
 func TestDivKeys(t *testing.T) {
 	key := []string{codeDivKey}
 	tests := []divCase{
-		{attrs: "{.columns n=3}"}, {attrs: "{.columns n=12}"},
+		{attrs: "{.columns n=3}"}, {attrs: "{.columns n=6}"}, // the most on a4 (INV-PAGE-7)
 		{attrs: "{.columns n=02}"}, // as start=007 of {pages}
 		{attrs: "{n=2 .columns}"},
 		{"{.columns}", key, ""},
@@ -98,9 +98,11 @@ func TestDivKeys(t *testing.T) {
 	for _, n := range []string{"0", "1", "01", "-2", "+2", "2.5", "x", "", "2x", "\"2\"", "٢"} {
 		tests = append(tests, divCase{"{.columns n=" + n + "}", key, ""})
 	}
-	// The largest 64-bit signed integer is the limit; the error names the cause.
+	// Too many for the width (D-64), up to the largest 64-bit signed integer. Above that the
+	// number itself is too large, and the error names this cause.
 	tests = append(tests,
-		divCase{attrs: "{.columns n=9223372036854775807}"},
+		divCase{"{.columns n=12}", key, "12"},
+		divCase{"{.columns n=9223372036854775807}", key, "9223372036854775807"},
 		divCase{"{.columns n=9223372036854775808}", key, "too large"},
 		divCase{"{.columns n=99999999999999999999999}", key, "too large"})
 	runDivs(t, testStyles, tests)

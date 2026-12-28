@@ -52,11 +52,34 @@ func fillPageLayouts(l *Layout) {
 	if l.Layout == nil {
 		return
 	}
-	own := &PageLayout{Columns: l.Layout.Columns, Page: l.Page, Margins: l.Margins}
+	own := l.PageLayout(DefaultPageLayout)
 	for name, entry := range l.Layout.PageLayouts {
 		filled := &PageLayout{}
 		merge(reflect.ValueOf(filled).Elem(), reflect.ValueOf(own).Elem())
 		merge(reflect.ValueOf(filled).Elem(), reflect.ValueOf(entry).Elem())
 		l.Layout.PageLayouts[name] = filled
 	}
+}
+
+// PageLayout returns the page layout that {layout name} selects: the document's
+// own for DefaultPageLayout, otherwise the entry of page_layouts, or nil when
+// there is none. The result shares memory with l.
+func (l *Layout) PageLayout(name string) *PageLayout {
+	if name == DefaultPageLayout {
+		own := &PageLayout{Page: l.Page, Margins: l.Margins}
+		if l.Layout != nil {
+			own.Columns = l.Layout.Columns
+		}
+		return own
+	}
+	if l.Layout == nil {
+		return nil
+	}
+	return l.Layout.PageLayouts[name]
+}
+
+// TextWidth returns the width between the left and the right margin in pt. p must
+// come from Resolved.
+func (p *PageLayout) TextWidth() float64 {
+	return p.Page.Width.Value - p.Margins.Left.Value - p.Margins.Right.Value
 }

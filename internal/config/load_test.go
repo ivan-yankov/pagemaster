@@ -36,7 +36,15 @@ func TestLoadValidFixtures(t *testing.T) {
 		},
 		{
 			name: "layout.yml",
-			load: func(p string) (any, error) { return LoadLayout(p) },
+			// Only the keys of the file are compared: Layout may also carry key
+			// positions (tasks 027 and 058).
+			load: func(p string) (any, error) {
+				l, err := LoadLayout(p)
+				if err != nil {
+					return nil, err
+				}
+				return &Layout{Page: l.Page, Margins: l.Margins, Layout: l.Layout, Numbering: l.Numbering, Refs: l.Refs}, nil
+			},
 			file: "layout.yml",
 			want: &Layout{
 				Page: &Page{

@@ -165,9 +165,9 @@ All are `E-SRC-DIRECTIVE` at the `{`, reported by `resolve.Check` (D-49). A cont
 - `E-I18N-LANG` (doc 10) does not depend on these two errors: without `language`, every `{bibliography}` gets it too. Errors are reported in the order of their positions in the document; at the same `{`, `E-I18N-LANG` comes first.
 - A `{layout}` name that is neither an entry of `page_layouts` nor `default` is an error.
 - The active layout is the document's own until the first `{layout}`, and it carries across content files.
-- `{colbreak}` needs an enclosing div with the class `columns`, or an active layout with more than one column. A div with the class `columns` counts also when its `n` is missing or invalid, so its own error causes no second one.
+- `{colbreak}` needs an enclosing div with the class `columns`, or an active layout with more than one column. A div with the class `columns` counts also when its `n` is missing or invalid (also too large), so its own error causes no second one.
 - `{colbreak}` anywhere inside a div with a class error (see Classes and keys; a misplaced `.titlepage` does not count here) or an `E-SRC-DIV-SYNTAX` opening fence is not checked for columns, because the author may have meant `.columns`. Such a div has no style, so it is not a `keep_together` block; another enclosing `keep_together` block still gives the error.
-- After an unknown `{layout}` name at the top level, or a `{layout}` with invalid arguments, the active layout is unknown: `{colbreak}` is not checked for columns until the next valid `{layout}`.
+- After an unknown `{layout}` name at the top level, or a `{layout}` with invalid arguments, the active layout is unknown: until the next valid `{layout}`, `{colbreak}` is not checked for columns, and the `n` of `.columns` is not checked against the width (see Classes and keys).
 - `{colbreak}` anywhere inside a `keep_together` block is an error, whether the `.columns` div is inside or outside that block (doc 06 INV-PAGE-6 names the blocks). This check does not depend on the active layout.
 - One `{colbreak}` gives at most one error; the `keep_together` error comes before the error for missing columns.
 
@@ -202,8 +202,14 @@ Checked by `resolve.Check` (D-49), also in nested divs. All errors are reported 
 - `.columns` always means the multi-column div. A user style named `columns` loads without an error and can be a `based_on` parent, but `.columns` does not apply it and still requires `n`.
 - `.titlepage` is allowed only at the top level of a content file. In a list item, blockquote or div it is `E-SRC-DIV-CLASS` at the fence; its other checks run as usual: its class is known, so it keeps its style, and its keys and the directives in it are checked like those of a title page at the top level.
 - `.columns` requires the key `n`, the number of columns: a whole number, 2 or more, written with digits only. A value above 9223372036854775807 (64-bit signed integer) is an invalid `n`, and the hint says that the number is too large. No other class uses a key.
+- Upper limit of `n` (D-64): each column must be at least 5em of `body` wide (doc 06 INV-PAGE-7). A larger `n` is an invalid `n`. The message names the values that do not fit, and the hint gives a change that removes the error.
+  - The width that is divided is the text width of the active layout, or its column width when that layout has several columns. In a title page it is always the full text width of the active layout. Inside another `.columns` div it is the column width of that div.
+  - A div whose only class is `titlepage` counts as a title page here also when it has an error of its own: a wrong key (`{.titlepage n=2}`) or a wrong place (a misplaced `.titlepage`).
+  - When the active layout is unknown (see Context checks), this limit is not checked.
+  - Inside an outer div that has the class `columns` and any class or key error of its own (a missing, invalid, repeated or too large `n`, an unknown key, or a second class), this limit is not checked either, because the outer width is not reliable and one mistake gives one error. This holds also in a misplaced title page inside such a div. Any other faulty outer div without the class `columns`, except a title page as above, changes nothing: the known width around it still counts.
+  - Known limit: offsets, list items, borders and padding are not subtracted. So in a list item, a block quote or a box the columns can be narrower than 5em without a message.
 - `E-SRC-DIV-CLASS`, at most one per div: no class, more than one class (also the same class repeated), an unknown class, or a misplaced `.titlepage`. A div with this error has no style, also when one of its classes names one; the exception is a misplaced `.titlepage`.
-- `E-SRC-DIV-KEY`, one per wrong key name: a repeated key, a key the class does not use (`{.abstract n=2}`), an invalid `n`, or a missing `n` on `.columns`. A repeated key is reported once and its values are not checked.
+- `E-SRC-DIV-KEY`, one per wrong key name: a repeated key, a key the class does not use (`{.abstract n=2}`), an invalid `n` (also one above the upper limit), or a missing `n` on `.columns`. A repeated key is reported once and its values are not checked.
 - When the class is in error, only repeated keys are checked, because the class decides which keys are allowed. This does not hold for a misplaced `.titlepage`.
 - A div whose opening fence is `E-SRC-DIV-SYNTAX` has no attributes, so it has no style either, and gets neither error.
 

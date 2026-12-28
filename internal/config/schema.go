@@ -58,6 +58,10 @@ type Layout struct {
 	// layout.footer.style, by key. It is nil when the file sets neither, and for
 	// layouts built in code.
 	stylePositions map[string]Position
+
+	// pagePositions holds where the file sets the page size, the margins and the
+	// columns of each page layout. It is nil for layouts built in code.
+	pagePositions map[pageKey]Position
 }
 
 // Page is layout.yml `page`. A size name in the file is stored as its width and

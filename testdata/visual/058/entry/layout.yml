@@ -1,0 +1,3 @@
+layout:
+  page_layouts:
+    narrow: { page: { width: 60mm } }

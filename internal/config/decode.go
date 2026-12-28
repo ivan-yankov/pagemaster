@@ -261,6 +261,10 @@ func (d *decoder) length(n *yaml.Node, dst reflect.Value, path string) {
 		d.add(n, CodeNegative, fmt.Sprintf("%s must not be negative (found %s)", path, n.Value), negativeHint)
 		return
 	}
+	if e := checkPageLength(path, n.Value, l); e != nil {
+		d.add(n, e.Code, e.Message, e.Hint)
+		return
+	}
 	dst.Set(reflect.ValueOf(&l))
 }
 

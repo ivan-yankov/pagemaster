@@ -317,7 +317,7 @@ func TestINV_PAGE_7_Gap(t *testing.T) {
 	realTypst(t)
 	const image = "![](flat.png){- width=100%}\n\n"
 	content := func(n int) string { return strings.Repeat(image+"{colbreak}\n\n", n-1) + image }
-	for _, size := range []float64{10, 18} {
+	for _, size := range []float64{10, 15} { // three columns of 5em fit at 15pt (D-64)
 		for _, n := range []int{2, 3} {
 			div := fmt.Sprintf("::: {.columns n=%d}\n%s:::\n\n", n, content(n))
 			for _, tc := range []struct {

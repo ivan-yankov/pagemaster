@@ -134,7 +134,8 @@ func decodeAsset[T any](path string) (*T, error) {
 // Last, the numbering patterns, reference formats (doc 05) and header and footer
 // texts (doc 06) are parsed. Loaded files are already checked, so errors there
 // come from layers built in Go and have no position. The styles of the header
-// and footer are checked here too, because they can come from any layer.
+// and footer are checked here too, because they can come from any layer, and so
+// are the limits of the text area and the columns of every page layout (D-64).
 //
 // Errors on the merged styles are reported at the key that declares the
 // offending value, in the file of its layer (D-39).
@@ -150,12 +151,14 @@ func Resolve(template, project Layer) (*Resolved, error) {
 	if out.Styles, err = flattenDeclared(merged, decls); err != nil {
 		return nil, err
 	}
+	written := writtenPages(out.Layout)
 	if err := convertLengths(out, merged, decls); err != nil {
 		return nil, err
 	}
 	errs := append(resolveNumbering(out), resolveRefs(out)...)
 	errs = append(errs, resolvePageTexts(out)...)
 	errs = append(errs, checkHeaderStyles(out, merged, decls, base, template, project)...)
+	errs = append(errs, checkPageLimits(out, written, decls, base, template, project)...)
 	if len(errs) > 0 {
 		return nil, errs
 	}

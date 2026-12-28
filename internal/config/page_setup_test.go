@@ -210,8 +210,8 @@ func TestNamedPageSizeMerge(t *testing.T) {
 		{"null keeps the name", "page: a5", "page: ~",
 			map[string]any{"page.width": inPt(148, UnitMM), "page.height": inPt(210, UnitMM)}},
 		{"height over a name, in an entry", "layout: { page_layouts: { a: { page: a5 } } }",
-			"layout: { page_layouts: { a: { page: { height: 50mm } } } }",
-			map[string]any{e + "page.width": inPt(148, UnitMM), e + "page.height": inPt(50, UnitMM)}},
+			"layout: { page_layouts: { a: { page: { height: 90mm } } } }",
+			map[string]any{e + "page.width": inPt(148, UnitMM), e + "page.height": inPt(90, UnitMM)}},
 		{"an entry is filled from the name of the document", "", "{ page: a5, layout: { page_layouts: { a: { page: { width: 200mm } } } } }",
 			map[string]any{e + "page.width": inPt(200, UnitMM), e + "page.height": inPt(210, UnitMM)}},
 	} {

@@ -87,7 +87,7 @@ func (w *dictWriter) layout(cfg *config.Resolved) {
 	l := cfg.Layout
 	w.dict("layout", func() {
 		w.dict("page_layouts", func() { w.pageLayouts(l) })
-		w.raw("column_gap", length(columnGap(cfg)))
+		w.raw("column_gap", length(cfg.ColumnGap()))
 		field(w, "indent_step", l.Layout.IndentStep, length)
 		w.running("header", cfg.Header, l.Layout.Header, cfg.PGM)
 		w.running("footer", cfg.Footer, l.Layout.Footer, cfg.PGM)
@@ -155,13 +155,6 @@ func (w *dictWriter) pageLayouts(l *config.Layout) {
 	for _, name := range sortedKeys(l.Layout.PageLayouts) {
 		write(name, l.Layout.PageLayouts[name])
 	}
-}
-
-// columnGap returns the gap between columns: 1.5em of the body font (INV-PAGE-7).
-func columnGap(cfg *config.Resolved) config.Length {
-	gap := *cfg.Styles[paragraphStyle].Font.Size
-	gap.Value *= 1.5
-	return gap
 }
 
 // running writes the header or the footer. An empty array is a text that is not

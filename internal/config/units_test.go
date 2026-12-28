@@ -111,6 +111,7 @@ func TestINV_CFG_3(t *testing.T) {
 	t.Run("conversion", testLengthConversion)
 	t.Run("em font size", testEmFontSize)
 	t.Run("numbering lengths", testNumberingLengths)
+	t.Run("page limits", testPageLimitLengths)
 }
 
 // numberingLengthKeys are the layout.yml lengths of doc 05 and their value

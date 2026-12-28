@@ -66,6 +66,7 @@ func decodeBytes[T any](path string, data []byte) (*T, error) {
 			f.positions = stylePositions(path, root)
 		case *Layout:
 			f.stylePositions = headerStylePositions(path, root)
+			f.pagePositions = pageKeyPositions(path, root)
 		}
 	}
 	return out, nil

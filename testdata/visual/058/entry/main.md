@@ -1,0 +1,5 @@
+alfa
+
+{layout narrow}
+
+beta

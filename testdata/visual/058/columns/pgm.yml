@@ -1,0 +1,3 @@
+language: en
+content: [main.md]
+output: { file: visual-058-columns.pdf }
