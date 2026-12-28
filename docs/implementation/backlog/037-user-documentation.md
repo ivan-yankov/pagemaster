@@ -1,6 +1,6 @@
 # 037. User documentation
 
-**Depends on:** 035, 036  
+**Depends on:** 035, 036, 060  
 **Read (design docs):** `docs/design/03-source-format.md`, `docs/design/04-config-and-styles.md`, `docs/design/05-numbering-and-lists.md`, `docs/design/07-math-refs-bibliography.md`, `docs/design/09-cli.md`, `docs/design/10-fonts-and-i18n.md`  
 **Agents:** doc-keeper (writes), then verify snippets by building them
 

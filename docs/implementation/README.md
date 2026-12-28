@@ -119,7 +119,7 @@ Status values: `todo`, `doing`, `done`.
 | 034 | [`pgm add` (optional)](backlog/034-add-command.md) | 033 | todo |
 | 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051, 056 | todo |
 | 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | done |
-| 037 | [User documentation](backlog/037-user-documentation.md) | 035, 036 | todo |
+| 037 | [User documentation](backlog/037-user-documentation.md) | 035, 036, 060 | todo |
 | 038 | [CI hardening and release](backlog/038-ci-hardening-and-release.md) | 035, 036, 004 | todo |
 
 ### G. Added later (bugs, changes, new needs)
@@ -147,3 +147,4 @@ Status values: `todo`, `doing`, `done`.
 | 057 | [Block quote output](backlog/057-block-quote-output.md) | 025, 026 | done |
 | 058 | [Page size, margin and column checks](backlog/058-page-size-margin-column-checks.md) | 006, 020, 027, 029, 043, 048 | done |
 | 059 | [Front matter key `abstract`](backlog/059-front-matter-abstract-key.md) | 018, 020, 028, 049 | done |
+| 060 | [Built-in help for every command](backlog/060-built-in-command-help.md) | 005, 010, 022, 033, 036, 051, 053 | todo |
