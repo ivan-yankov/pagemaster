@@ -643,6 +643,7 @@ func TestINV_PAGE_6(t *testing.T) {
 		{"figure", "hn", "## k%[1]dh\n\n![k%[1]dn](fig.png)", 1},
 		{"table", "hn", "## k%[1]dh\n\n| k%[1]dn |\n|---|\n| cell |", 1},
 		{"div", "hn", "## k%[1]dh\n\n::: {.abstract}\nk%[1]dn\n:::", 1},
+		{"quote", "hn", "## k%[1]dh\n\n> k%[1]dn", 1},
 		{"columns div", "hn", "## k%[1]dh\n\n::: {.columns n=2}\nk%[1]dn\n:::", 1},
 		{"in a document with two columns", "hn", "## k%[1]dh\n\nk%[1]dn", 2},
 	} {

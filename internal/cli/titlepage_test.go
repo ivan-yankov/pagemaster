@@ -389,11 +389,15 @@ func TestIntegrationTallTitlePage(t *testing.T) {
 // An image in a title page or in another box is reduced to the height of the page
 // inside the border and the padding, like outside of it (doc 03, Figures). Content that
 // is measured without a height limit would leave it too tall.
+//
+// The same holds for a block quote (doc 06, Open point): without keep_together also after
+// other text, with keep_together when the image is its only block.
 func TestIntegrationTallImageInDiv(t *testing.T) {
 	realTypst(t)
 	const area = smallBottom - smallTop
 	const boxed = "  titlepage: { border: { width: 3pt }, padding: 7pt }\n"
 	const panel = "  panel: { based_on: body, kind: box, border: { width: 3pt }, padding: 7pt, valign: top }\n"
+	const keptQuote = "  quote: { keep_together: true }\n"
 	for _, tc := range []struct {
 		name, div, styles, content string
 		texts                      []string // of the pages of the div
@@ -407,10 +411,17 @@ func TestIntegrationTallImageInDiv(t *testing.T) {
 		{"title page, text before", "titlepage", "", "bravo\n\n![](tall.png){-}", []string{"bravo", ""}, 0, area},
 		{"box", "panel", panel, "![](tall.png){-}", []string{""}, 10, area - 20},
 		{"box, caption", "panel", panel, "![bravo](tall.png)", []string{"Figure 0.1. bravo"}, 10, 0},
+		{"quote, text before", "quote", "", "bravo\n\n![](tall.png){-}", []string{"bravo", ""}, 0, area},
+		{"quote, keep_together", "quote", keptQuote, "![](tall.png){-}", []string{""}, 0, area},
+		{"quote, keep_together, caption", "quote", keptQuote, "![bravo](tall.png)", []string{"Figure 0.1. bravo"}, 0, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			dir := elementProject(t, "alfa\n\n"+pageBreak+"::: {."+tc.div+"}\n"+tc.content+"\n:::\n\nomega\n", smallPage+headerFooter(nil, nil),
+			block, left := "::: {."+tc.div+"}\n"+tc.content+"\n:::\n", smallLeft
+			if tc.div == "quote" {
+				block, left = quoted(tc.content), smallLeft+20
+			}
+			dir := elementProject(t, "alfa\n\n"+pageBreak+block+"\nomega\n", smallPage+headerFooter(nil, nil)+"  indent_step: 2em\n",
 				map[string]string{"styles.yml": serif10 + tc.styles, "tall.png": redPNG(t, 300, 900)})
 			pages := smallPages(t, dir)
 			wantPages(t, "text", pages, bodyOf, append(append([]string{"alfa"}, tc.texts...), "omega")...)
@@ -429,7 +440,7 @@ func TestIntegrationTallImageInDiv(t *testing.T) {
 			img := images[0]
 			height := img.bottom - img.top
 			wantPixels(t, "width of the image", img.right-img.left, height/3)
-			wantPixels(t, "middle of the image", (img.left+img.right)/2, (smallLeft+smallRight)/2)
+			wantPixels(t, "middle of the image", (img.left+img.right)/2, (left+smallRight)/2)
 			if tc.height > 0 {
 				wantPixels(t, "top of the image", img.top, smallTop+tc.inset)
 				wantPixels(t, "height of the image", height, tc.height)

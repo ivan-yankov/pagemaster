@@ -104,34 +104,34 @@ Task 028 needs a container for fenced divs too: a new flow, `base` after the con
 
 Output:
 
-- [ ] `> A quote.` gives the form of doc 08 in style `quote`, without `E-EMIT-UNSUPPORTED`. The test fails before the change
-- [ ] Golden test of `body.typ` with a quote that holds two paragraphs, a heading, an ordered and a bullet list, a display equation, a figure, a table and a nested quote, with text before and after it
-- [ ] Gaps: exactly one weak `v` at each boundary, with the length of `style.Gap`: before and after the quote, between its blocks, around a nested quote, between two quotes in a row, and none at the start of a quote (INV-BE-3)
-- [ ] The style of a paragraph in a quote, in a nested quote, and in a list in a quote is as decided; a project change to `quote` reaches it
-- [ ] A leading TAB in a quote (`> \tx`) adds one `tab_size` of the paragraph's style; the first paragraph of a list item in a quote has none (INV-SRC-2)
-- [ ] A node without output in a quote is `E-EMIT-UNSUPPORTED` at its own position, and the quote is not reported; several are reported in document order (INV-BE-8)
-- [ ] An empty quote gives what doc 04 says
-- [ ] `{continue}` in a quote continues the list of that quote, and a list after the quote continues the list before it, in the printed numbers
+- [x] `> A quote.` gives the form of doc 08 in style `quote`, without `E-EMIT-UNSUPPORTED`. The test fails before the change
+- [x] Golden test of `body.typ` with a quote that holds two paragraphs, a heading, an ordered and a bullet list, a display equation, a figure, a table and a nested quote, with text before and after it
+- [x] Gaps: exactly one weak `v` at each boundary, with the length of `style.Gap`: before and after the quote, between its blocks, around a nested quote, between two quotes in a row, and none at the start of a quote (INV-BE-3)
+- [x] The style of a paragraph in a quote, in a nested quote, and in a list in a quote is as decided; a project change to `quote` reaches it
+- [x] A leading TAB in a quote (`> \tx`) adds one `tab_size` of the paragraph's style; the first paragraph of a list item in a quote has none (INV-SRC-2)
+- [x] A node without output in a quote is `E-EMIT-UNSUPPORTED` at its own position, and the quote is not reported; several are reported in document order (INV-BE-8)
+- [x] An empty quote gives what doc 04 says
+- [x] `{continue}` in a quote continues the list of that quote, and a list after the quote continues the list before it, in the printed numbers
 
 Source map:
 
-- [ ] Every line of a nested block maps to the first source line of that block, not of the quote; the lines of the quote itself map as doc 08 says (INV-BE-7)
+- [x] Every line of a nested block maps to the first source line of that block, not of the quote; the lines of the quote itself map as doc 08 says (INV-BE-7)
 
 Layout (integration, skipped without Typst):
 
-- [ ] Left edge of the text, and right edge of its lines, for a quote at the top level, under a level-2 heading, with `scope_indent: false`, and for a nested quote
-- [ ] Positions in a quote of a heading of level 1 and 2, the text under it, markers and texts of a nested list, an equation with its number, a figure with `width=100%` and a table
-- [ ] The text after a quote with a heading in it, and after a quote in a list item, starts at the `base` as decided
-- [ ] A quote as later block and as first block of a list item; as first block, the marker stands alone on its line
-- [ ] Marker, pattern and bullet of a list in a quote in a list item are as decided
-- [ ] A heading, equation, figure and table in a quote have the next number, and references to them from outside the quote show it. The heading has one entry in `{toc}`, with the right page number
-- [ ] `{toc}` in a quote prints the table with the gaps of doc 08
-- [ ] A long quote breaks across pages. With `quote: { keep_together: true }` a quote that fits on one page is not broken; with `keep_with_next: true` its end stays with the next block
-- [ ] A tall image in a quote, with and without `keep_together`, is printed as doc 06 says
-- [ ] `quote: { font: { background: ... } }` is drawn as decided
-- [ ] A Typst error in the second block of a quote (an unknown variable in a display equation) is reported at the Markdown line of that block
-- [ ] `TestBuildUnsupportedContent` and `TestNotEmittedYet` are changed as in Scope and still check their original rules
-- [ ] `go vet ./... && go test ./...` is green
+- [x] Left edge of the text, and right edge of its lines, for a quote at the top level, under a level-2 heading, with `scope_indent: false`, and for a nested quote
+- [x] Positions in a quote of a heading of level 1 and 2, the text under it, markers and texts of a nested list, an equation with its number, a figure with `width=100%` and a table
+- [x] The text after a quote with a heading in it, and after a quote in a list item, starts at the `base` as decided
+- [x] A quote as later block and as first block of a list item; as first block, the marker stands alone on its line
+- [x] Marker, pattern and bullet of a list in a quote in a list item are as decided
+- [x] A heading, equation, figure and table in a quote have the next number, and references to them from outside the quote show it. The heading has one entry in `{toc}`, with the right page number
+- [x] `{toc}` in a quote prints the table with the gaps of doc 08
+- [x] A long quote breaks across pages. With `quote: { keep_together: true }` a quote that fits on one page is not broken; with `keep_with_next: true` its end stays with the next block
+- [x] A tall image in a quote, with and without `keep_together`, is printed as doc 06 says
+- [x] `quote: { font: { background: ... } }` is drawn as decided
+- [x] A Typst error in the second block of a quote (an unknown variable in a display equation) is reported at the Markdown line of that block
+- [x] `TestBuildUnsupportedContent` and `TestNotEmittedYet` are changed as in Scope and still check their original rules
+- [x] `go vet ./... && go test ./...` is green
 
 If task 056 is done first, the golden test also has inline math in a quote.
 
@@ -148,3 +148,6 @@ INV-STY-5, INV-STY-6, INV-NUM-6, INV-NUM-9, INV-NUM-10, INV-NUM-11, INV-PAGE-6, 
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+- [ ] new-task: `{colbreak}` as the first or last block of a block quote or fenced div gives a wrong result without an error. First (`::: {.columns n=2}`, `alfa`, `> {colbreak}`, `>`, `> bravo`): column 2 stays empty and `bravo` is on the next page. Last (`> bravo`, `>`, `> {colbreak}`, then `delta`): no break, `delta` is below `bravo` in column 1. A quote with only `{colbreak}` does not break either. Same with `layout.columns: 2` and with `::: {.note}`, so it is not caused by task 057; between two blocks of a quote, and first in a list item, it works. Docs 03 (Block directives, Context checks) and 06 (INV-PAGE-6, INV-PAGE-7) allow it and name no limit. Decide: an error in `resolve.Check`, a fix in the emitter, or a documented limit
+- [x] (fixed) `TestIntegrationQuoteRightEdge` (`internal/cli/quotes_test.go`) tests these cases. Finding, handled as fix-now because an acceptance item had no full test: the acceptance item on left and right edge is tested for the right edge only at the top level (`TestIntegrationQuoteElements`, `TestIntegrationQuoteBackground`). Under a level-2 heading, with `scope_indent: false` and for a nested quote only the left edge is tested (`TestINV_NUM_10_Divs`). The review measured these cases with `quote: { align: right }`: all lines end at the right margin. Add a test case for them
+- [ ] later: doc 08 (Library responsibilities) says `pm-quote(base, markers, cell)` has "the same arguments" as `pm-box`, but the signature of `pm-box` there does not show `cell`, which `assets/typst/pgm.typ` has. Add `cell: false` to it

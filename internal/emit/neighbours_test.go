@@ -10,7 +10,7 @@ import (
 // they change on the page is tested in notes_place_test.go and places_test.go.
 func TestNeighbourArguments(t *testing.T) {
 	const keep = placeStyles + "  list_item: { keep_together: true }\n  code: { keep_together: true }\n" +
-		"  note: { based_on: body, keep_with_next: true }\n"
+		"  note: { based_on: body, keep_with_next: true }\n  quote: { keep_with_next: true }\n"
 	const note = "\n\n[^n]: x\n"
 	for _, tc := range []struct {
 		name, src string
@@ -23,12 +23,17 @@ func TestNeighbourArguments(t *testing.T) {
 		{"first paragraph in .columns", "a\n\n::: {.columns n=2}\nb\n\nc\n:::\n", `#pm-p("body", `, "after-kept: true"},
 		{"paragraph after a div with keep_with_next", "::: {.note}\na\n:::\n\nb\n", `#pm-p("body"`, "after-kept: true"},
 		{"paragraph in such a div", "::: {.note}\na\n\nb\n:::\n", `#pm-p("note"`, ""},
+		{"paragraph after a quote with keep_with_next", "> a\n\nb\n", `#pm-p("body"`, "after-kept: true"},
+		{"paragraph in such a quote", "> a\n>\n> b\n", `#pm-p("quote"`, ""},
 		{"keep_together in the page flow", "a\n\n- b\n", `#pm-item(`, ""},
 		{"keep_together after a heading", "# a\n\n- b\n", `#pm-item(`, "after-kept: true, cell: true"},
 		{"keep_together in .columns", "::: {.columns n=2}\na\n\n- b\n:::\n", `#pm-item(`, "cell: true"},
 		{"keep_together of code after a heading", "# a\n\n```\nb\n```\n", `#pm-code(`, "cell: true"},
 		{"heading without a note", "# a\n\nb\n", `#pm-heading(`, ""},
 		{"heading with a note", "# a[^n]\n\nb" + note, `#pm-heading(`, "reserve: 8pt"},
+		{"heading with a note before a quote", "# a[^n]\n\n> b" + note, `#pm-heading(`, "reserve: 14pt"},
+		{"heading with a note before a quote in .columns", "# a[^n]\n\n::: {.columns n=2}\n> b\n:::" + note, `#pm-heading(`, "reserve: 14pt"},
+		{"heading with a note before an empty quote", "# a[^n]\n\n>\n\nb" + note, `#pm-heading(`, "reserve: 8pt"},
 		{"heading with a note at the end", "# a[^n]" + note, `#pm-heading(`, "reserve: 0pt"},
 		{"heading with a note in .columns", "::: {.columns n=2}\n# a[^n]\n:::" + note, `#pm-heading(`, ""},
 		{"figure without a note", "![a](a.png)\n", `#pm-figure(`, ""},

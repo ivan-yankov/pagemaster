@@ -379,6 +379,11 @@
   style, base, markers, cell, body,
 ))<pm-box>]
 
+// A block quote: a fenced div of style quote, one indent_step further to the right.
+#let pm-quote(base: 0pt, markers: none, cell: false, body) = pm-box(
+  "quote", base: base + resolved.layout.indent_step, markers: markers, cell: cell, body,
+)
+
 // A title page. The emitter writes the page breaks around it.
 #let pm-titlepage(body) = [#metadata(body)<pm-titlepage>]
 

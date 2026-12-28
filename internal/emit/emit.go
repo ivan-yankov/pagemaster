@@ -22,9 +22,12 @@ const CodeUnsupported = "E-EMIT-UNSUPPORTED"
 
 const unsupportedHint = "remove it; this version of pgm cannot output it yet"
 
-// paragraphStyle is the style of a plain paragraph outside of every div (doc 04,
-// "Markdown element to style").
+// paragraphStyle is the style of a plain paragraph outside of every div and block quote
+// (doc 04, "Markdown element to style").
 const paragraphStyle = "body"
+
+// quoteStyle is the style of a block quote and of the plain paragraphs in it.
+const quoteStyle = "quote"
 
 // itemStyle is the style of the text of a list item and of a marker alone on its
 // line. Later paragraphs of the item are plain paragraphs.
@@ -134,11 +137,11 @@ type bodyWriter struct {
 	errs         config.Errors
 }
 
-// container is the state of the document or of a fenced div: each is a flow and an
-// area of its own (doc 05, Layout model).
+// container is the state of the document, a fenced div or a block quote: each is a flow
+// and an area of its own (doc 05, Layout model).
 type container struct {
 	paragraphs string        // style of the plain paragraphs
-	inDiv      bool          // false for the document
+	inDiv      bool          // in a div or block quote, false for the document
 	base       config.Length // offset of the current scope
 	listBase   config.Length // base where the outermost open list starts
 	listDepth  int           // number of open lists
@@ -155,14 +158,14 @@ func newContainer(paragraphs string) container {
 
 func (b *bodyWriter) document(doc *ir.Document) {
 	b.container = newContainer(paragraphStyle)
-	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-code, pm-box, pm-titlepage, pm-ref, pm-note, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout\n")
+	b.write("#import \"pgm.typ\": pm-p, pm-heading, pm-item, pm-equation, pm-figure, pm-table, pm-code, pm-box, pm-quote, pm-titlepage, pm-ref, pm-note, pm-toc, pm-lof, pm-lot, pm-idx, pm-index, pm-bibliography, pm-appendix-start, pm-pages, pm-page-layout\n")
 	b.blocks(doc, doc.Children, "")
 }
 
 // blocks writes the blocks of one parent. lead is the place argument of the first
 // block when it stands below a marker alone on its line, otherwise "".
 func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
-	nodes = withoutEmptyDivs(nodes)
+	nodes = withoutEmptyContainers(nodes)
 	for i, n := range nodes {
 		place := b.place()
 		startsItem := i == 0 && lead != ""
@@ -186,6 +189,8 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 			b.codeBlock(n, place)
 		case *ir.Div:
 			b.div(doc, n, place)
+		case *ir.Blockquote:
+			b.blockquote(doc, n, place)
 		case *ir.Directive:
 			switch n.Name {
 			case "toc":
@@ -329,7 +334,7 @@ func (b *bodyWriter) paragraph(n *ir.Paragraph) {
 	args += b.textArgs(b.paragraphs, n.Children)
 	b.block(b.paragraphs, n.Pos, fmt.Sprintf("#pm-p(%s)[%s]", args, b.text(n.Children)))
 	if b.inDiv {
-		b.afterKept = false // the flags of the style are those of the div
+		b.afterKept = false // the flags of the style are those of the div or quote
 	}
 }
 
@@ -361,7 +366,7 @@ func (b *bodyWriter) list(doc *ir.Document, n *ir.List) {
 		// An element below it starts at the text of the item, which only Typst can
 		// measure.
 		var content []ir.Node
-		text, rest := "", withoutEmptyDivs(item.Children)
+		text, rest := "", withoutEmptyContainers(item.Children)
 		lead := fmt.Sprintf(", base: %s, markers: %s", length(markerX), array(all))
 		if len(rest) > 0 {
 			if p, ok := rest[0].(*ir.Paragraph); ok {
@@ -593,8 +598,6 @@ func (b *bodyWriter) unsupported(n ir.Node) {
 // describe names a node in the words of the user documentation.
 func describe(n ir.Node) string {
 	switch n := n.(type) {
-	case *ir.Blockquote:
-		return "a block quote"
 	case *ir.Div:
 		return "a fenced div"
 	case *ir.Directive:

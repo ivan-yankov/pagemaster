@@ -89,8 +89,16 @@ func TestNotEmittedYet(t *testing.T) {
 		{"unsupported node in a heading", &ir.Heading{Pos: inner, Level: 1, Children: []ir.Node{
 			textNode(inner), unknownNode{outer},
 		}}},
-		// Only the outermost node is reported.
-		{"blockquote with an unsupported node inside", &ir.Blockquote{Pos: outer, Children: children}},
+		// The quote is emitted since task 057, so the node inside is reported.
+		{"unsupported node in a quote", &ir.Blockquote{Pos: inner, Children: []ir.Node{unknownNode{outer}}}},
+		// Only the outermost node is reported. A list item outside of a list cannot be
+		// emitted. It stands for a node with children, because ir.Walk finds the children
+		// only of the types of package ir, so with a type of this test a second report could
+		// not happen.
+		{"unsupported block with an unsupported node inside", &ir.ListItem{Pos: outer, Children: children}},
+		{"unsupported inline node with an unsupported node inside", &ir.Paragraph{Pos: inner, Children: []ir.Node{
+			textNode(inner), &ir.ListItem{Pos: outer, Children: children},
+		}}},
 		// The list, the item and the paragraph are emitted, so the node inside is
 		// reported.
 		{"unsupported node in a list item", &ir.List{Pos: inner, Children: []ir.Node{&ir.ListItem{Pos: inner, Children: []ir.Node{

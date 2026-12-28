@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
@@ -29,7 +30,7 @@ func (b *bodyWriter) div(doc *ir.Document, n *ir.Div, place string) {
 			b.write("\n#set page(columns: 1)\n")
 			b.oneColumn = true
 		}
-		b.divBlock(doc, n, class, "#pm-titlepage()[")
+		b.containerBlock(doc, n.Pos, n.Children, class, "#pm-titlepage()[")
 		b.prev = ""
 		b.afterKept = false
 		b.pageUsed = true
@@ -37,9 +38,18 @@ func (b *bodyWriter) div(doc *ir.Document, n *ir.Div, place string) {
 	default:
 		open := "#pm-box(" + quote(class) + place + b.keepArg(class) + ")["
 		b.boundary(class)
-		b.divBlock(doc, n, class, open)
+		b.containerBlock(doc, n.Pos, n.Children, class, open)
 		b.ended(class)
 	}
+}
+
+// blockquote writes a block quote like a div of style quote. The library adds its indent
+// (D-61). place is the argument for its offset. n is not empty.
+func (b *bodyWriter) blockquote(doc *ir.Document, n *ir.Blockquote, place string) {
+	args := strings.TrimPrefix(place+b.keepArg(quoteStyle), ", ")
+	b.boundary(quoteStyle)
+	b.containerBlock(doc, n.Pos, n.Children, quoteStyle, "#pm-quote("+args+")[")
+	b.ended(quoteStyle)
 }
 
 // columnsDiv writes a .columns div. It has no style, so its neighbours see its first and
@@ -66,7 +76,7 @@ func (b *bodyWriter) columnsDiv(doc *ir.Document, n *ir.Div) {
 // firstStyle returns the style that the block before nodes sees: that of the first
 // block, also inside .columns divs.
 func (b *bodyWriter) firstStyle(nodes []ir.Node) string {
-	for _, n := range withoutEmptyDivs(nodes) {
+	for _, n := range withoutEmptyContainers(nodes) {
 		switch n := n.(type) {
 		case *ir.Heading:
 			return headingStyle(n.Level)
@@ -78,6 +88,8 @@ func (b *bodyWriter) firstStyle(nodes []ir.Node) string {
 			return figureStyle
 		case *ir.Table:
 			return tableStyle
+		case *ir.Blockquote:
+			return quoteStyle
 		case *ir.Div:
 			if class := n.Attrs.Classes[0]; class != columnsClass {
 				return class
@@ -96,35 +108,41 @@ func (b *bodyWriter) firstStyle(nodes []ir.Node) string {
 	return b.paragraphs
 }
 
-// divBlock writes the call that starts with open, with the blocks of n as its
-// content. The state of the container around it applies again afterwards.
-func (b *bodyWriter) divBlock(doc *ir.Document, n *ir.Div, class, open string) {
+// containerBlock writes the call that starts with open, with the blocks of the div or
+// block quote at pos as its content. paragraphs is the style of the plain paragraphs in
+// it. The state of the container around it applies again afterwards.
+func (b *bodyWriter) containerBlock(doc *ir.Document, pos ir.Pos, children []ir.Node, paragraphs, open string) {
 	outer := b.container
-	b.container = newContainer(class)
+	b.container = newContainer(paragraphs)
 	b.inDiv = true
 	b.write("\n")
-	b.mapped(n.Pos, open)
-	b.blocks(doc, n.Children, "")
-	b.mapped(n.Pos, "]")
+	b.mapped(pos, open)
+	b.blocks(doc, children, "")
+	b.mapped(pos, "]")
 	b.container = outer
 }
 
-// withoutEmptyDivs returns nodes without the divs that print nothing, so the blocks
-// around them are neighbours (doc 04, Spacing model).
-func withoutEmptyDivs(nodes []ir.Node) []ir.Node {
-	return slices.DeleteFunc(slices.Clone(nodes), isEmptyDiv)
+// withoutEmptyContainers returns nodes without the divs and block quotes that print
+// nothing, so the blocks around them are neighbours (doc 04, Spacing model).
+func withoutEmptyContainers(nodes []ir.Node) []ir.Node {
+	return slices.DeleteFunc(slices.Clone(nodes), isEmptyContainer)
 }
 
-// isEmptyDiv reports whether n is a div that holds nothing but empty divs. In a .columns
-// div a {colbreak} does not count either (D-55).
-func isEmptyDiv(n ir.Node) bool {
-	div, ok := n.(*ir.Div)
-	if !ok {
+// isEmptyContainer reports whether n is a div or block quote that holds nothing but empty
+// ones. In a .columns div a {colbreak} does not count either (D-55).
+func isEmptyContainer(n ir.Node) bool {
+	var children []ir.Node
+	columns := false
+	switch n := n.(type) {
+	case *ir.Div:
+		children, columns = n.Children, slices.Contains(n.Attrs.Classes, columnsClass)
+	case *ir.Blockquote:
+		children = n.Children
+	default:
 		return false
 	}
-	columns := slices.Contains(div.Attrs.Classes, columnsClass)
-	return !slices.ContainsFunc(div.Children, func(c ir.Node) bool {
+	return !slices.ContainsFunc(children, func(c ir.Node) bool {
 		d, ok := c.(*ir.Directive)
-		return !isEmptyDiv(c) && !(columns && ok && d.Name == "colbreak")
+		return !isEmptyContainer(c) && !(columns && ok && d.Name == "colbreak")
 	})
 }

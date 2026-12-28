@@ -144,6 +144,6 @@ Status values: `todo`, `doing`, `done`.
 | 054 | [Output names and source files in build/](backlog/054-output-names-and-build-paths.md) | 010, 018, 020, 022, 026 | done |
 | 055 | [Unclosed raw text in math](backlog/055-unclosed-raw-text-in-math.md) | 016, 026, 045 | done |
 | 056 | [Inline math output](backlog/056-inline-math-output.md) | 026 | done |
-| 057 | [Block quote output](backlog/057-block-quote-output.md) | 025, 026 | todo |
+| 057 | [Block quote output](backlog/057-block-quote-output.md) | 025, 026 | done |
 | 058 | [Page size, margin and column checks](backlog/058-page-size-margin-column-checks.md) | 006, 020, 027, 029, 043, 048 | todo |
 | 059 | [Front matter key `abstract`](backlog/059-front-matter-abstract-key.md) | 018, 020, 028, 049 | todo |

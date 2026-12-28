@@ -400,6 +400,7 @@ type offsetCase struct {
 func TestINV_NUM_10_Divs(t *testing.T) {
 	realTypst(t)
 	const mixed = "## x {-}\n\nalfa\n\n::: {.plain}\nbravo\n\n### y {-}\n\ncharlie\n\n- delta\n:::\n\necho\n\n- foxtrot\n"
+	const quotes = "> alfa\n\n## x {-}\n\n> bravo\n>\n> > charlie\n>\n> delta\n\necho\n"
 	for _, tc := range []offsetCase{
 		{"heading in a div under a heading", mixed, true,
 			"20 x\n20 alfa\n20 bravo\n60 y\n60 charlie\n60 ● delta\n20 echo\n20 ● foxtrot"},
@@ -428,6 +429,20 @@ func TestINV_NUM_10_Divs(t *testing.T) {
 		{"first in a nested item", "- alfa\n  - ::: {.panel}\n    bravo\n    :::\n", true, "0 ● alfa\n20 ○\n90 bravo"},
 		{"first in an item, without scope_indent", "- alfa\n  - ::: {.panel}\n    bravo\n    :::\n\n    charlie\n", false, "0 ● alfa\n20 ○\n90 bravo\n0 charlie"},
 		{"empty", "alfa\n\n::: {.panel}\n:::\n\n- ::: {.panel}\n  :::\n- bravo\n", true, "0 alfa\n0 ●\n0 ● bravo"},
+
+		// Block quotes: the same rules, and one indent_step more for each quote, also without
+		// scope_indent (D-61). A div of class quote has no step.
+		{"quotes", quotes, true, "20 alfa\n20 x\n40 bravo\n60 charlie\n40 delta\n20 echo"},
+		{"quotes, without scope_indent", quotes, false, "20 alfa\n20 x\n20 bravo\n40 charlie\n20 delta\n0 echo"},
+		{"headings and lists in a quote", "> # x {-}\n>\n> alfa\n>\n> ## y {-}\n>\n> bravo\n>\n> - charlie\n>\n>   delta\n>\n>   1) echo\n\nfoxtrot\n", true,
+			"20 x\n20 alfa\n40 y\n40 bravo\n40 ● charlie\n40 delta\n60 a. echo\n0 foxtrot"},
+		{"quotes in items", "- alfa\n\n  > bravo\n  >\n  > - charlie\n\n  delta\n\n  - echo\n\n    > foxtrot\n" +
+			"- > golf\n  >\n  > ## x {-}\n  >\n  > 1) hotel\n\n  india\n- juliett\n", true,
+			"0 ● alfa\n20 bravo\n20 ● charlie\n0 delta\n20 ○ echo\n40 foxtrot\n0 ●\n80 golf\n100 x\n100 1) hotel\n0 india\n0 ● juliett"},
+		{"quotes and divs", "> ::: {.panel}\n> alfa\n>\n> > bravo\n> :::\n>\n> charlie\n\n::: {.panel}\n> delta\n:::\n\n::: {.quote}\necho\n:::\n", true,
+			"30 alfa\n50 bravo\n20 charlie\n30 delta\n0 echo"},
+		{"continue in a quote", "1) alfa\n\n> 4) bravo\n>\n> charlie\n>\n> {continue}\n> 1) delta\n\n{continue}\n1) echo\n", true,
+			"0 1) alfa\n20 4) bravo\n20 charlie\n20 5) delta\n0 2) echo"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -491,16 +506,21 @@ func TestINV_STY_5_Divs(t *testing.T) {
 // is on one page, with keep_with_next its end is on the page of the next block. The
 // number of lines before the div varies, so that the page ends at each of its lines; the
 // cases without a flag show that it does. Typst also moves a sticky block as a whole, so
-// nothing is said about page breaks in a div with only keep_with_next.
+// nothing is said about page breaks in a div with only keep_with_next. A block quote uses
+// the flags of the style quote in the same way.
 func TestINV_PAGE_6_Divs(t *testing.T) {
 	realTypst(t)
 	const first, last = 4, 14 // a page has 11 or 12 lines
-	for _, kind := range []string{"paragraph", "box"} {
+	for _, kind := range []string{"paragraph", "box", "quote"} {
 		for _, together := range bothCounts {
 			for _, next := range bothCounts {
 				t.Run(fmt.Sprintf("%s, keep_together %t, keep_with_next %t", kind, together, next), func(t *testing.T) {
 					t.Parallel()
-					style := fmt.Sprintf("  note: { based_on: body, keep_together: %t, keep_with_next: %t", together, next)
+					name := "note"
+					if kind == "quote" {
+						name = "quote"
+					}
+					style := fmt.Sprintf("  %s: { based_on: body, keep_together: %t, keep_with_next: %t", name, together, next)
 					if kind == "box" {
 						style += ", kind: box, border: { width: 1pt }, padding: 2pt, valign: top"
 					}
@@ -510,7 +530,13 @@ func TestINV_PAGE_6_Divs(t *testing.T) {
 							src.WriteString(pageBreak)
 						}
 						src.WriteString(strings.Repeat("filler\n\n", n))
-						fmt.Fprintf(&src, "::: {.note}\nd%da\n\nd%db\n\nd%dc\n:::\n\nd%dn\n\n", n, n, n, n)
+						content := fmt.Sprintf("d%da\n\nd%db\n\nd%dc", n, n, n)
+						if kind == "quote" {
+							src.WriteString(quoted(content))
+						} else {
+							src.WriteString("::: {.note}\n" + content + "\n:::\n")
+						}
+						fmt.Fprintf(&src, "\nd%dn\n\n", n)
 					}
 					pages := smallPages(t, elementProject(t, src.String(), smallPage+headerFooter(nil, nil), map[string]string{"styles.yml": serif10 + style + " }\n"}))
 					on := map[string]int{}

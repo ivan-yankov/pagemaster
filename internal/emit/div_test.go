@@ -86,6 +86,8 @@ func TestLastTOCStyleInContainers(t *testing.T) {
 		{"too deep in the div", toc + "# x\n\n::: {.note}\n#### x {-}\n:::\n", 11 + 3},
 		{"nested containers", toc + "# x\n\n::: {.outer}\n- a\n\n  ::: {.note}\n  ## x\n  :::\n:::\n", 13 + 3},
 		{"title page", toc + "# x\n\n::: {.titlepage}\n## x\n:::\n", 13 + 3},
+		{"quote", toc + "# x\n\n> ## x\n", 13 + 3},
+		{"{toc} in a quote", "> {toc}\n>\n> last\n>\n> ## x {-}\n", 13 + 6},
 		{"{toc} in a div too", "::: {.note}\n{toc}\n\nlast\n\n## x {-}\n:::\n", 13 + 30},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -105,12 +107,25 @@ func TestLastTOCStyleInContainers(t *testing.T) {
 func TestINV_BE_7_Divs(t *testing.T) {
 	out := emitList(t, elementsConfig(t, divGapStyles),
 		"alfa\n\n::: {.outer}\nbravo\n\n- charlie\n\n  ::: {.note}\n  delta\n\n  echo\n  :::\n:::\n\nfoxtrot\n\n::: {.titlepage}\n# golf\n\nhotel\n:::\n")
-	words := map[string]int{"alfa": 1, "bravo": 4, "charlie": 6, "delta": 9, "echo": 11, "foxtrot": 15, "golf": 18, "hotel": 20}
-	fences := []struct {
-		call string
-		line int
-	}{{`#pm-box("outer"`, 3}, {`#pm-box("note"`, 8}, {"#pm-titlepage(", 17}}
+	// The gaps: 2 around the first div, 2 in it, 1 in the nested one, 1 in the title
+	// page. There is none next to a title page, which has pages of its own; a weak one
+	// there would do nothing (doc 04, INV-STY-5), so it is not counted as wrong.
+	checkContainerLines(t, out,
+		map[string]int{"alfa": 1, "bravo": 4, "charlie": 6, "delta": 9, "echo": 11, "foxtrot": 15, "golf": 18, "hotel": 20},
+		[]fenceLine{{`#pm-box("outer"`, 3}, {`#pm-box("note"`, 8}, {"#pm-titlepage(", 17}}, 6)
+}
 
+// fenceLine is the start of the call of a container and its source line.
+type fenceLine struct {
+	call string
+	line int
+}
+
+// checkContainerLines checks the source map of a document with containers, which are
+// opened in the order of fences: the lines with the words, the first and the last line of
+// every container, and at least minGaps lines with a gap, which have no position.
+func checkContainerLines(t *testing.T, out *Output, words map[string]int, fences []fenceLine, minGaps int) {
+	t.Helper()
 	lookup := func(n int, what string, want int) {
 		t.Helper()
 		if pos, ok := out.SourceMap.Lookup(n); !ok || pos.File != "main.md" || pos.Line != want {
@@ -118,7 +133,7 @@ func TestINV_BE_7_Divs(t *testing.T) {
 		}
 	}
 	seen, opened, closed, gaps := map[string]bool{}, 0, 0, 0
-	var open []int // the fences of the divs that are not closed yet
+	var open []int // the source lines of the containers that are not closed yet
 	body := generated(t, out, "body.typ")
 	for i, line := range strings.Split(body, "\n") {
 		for word, source := range words {
@@ -127,17 +142,16 @@ func TestINV_BE_7_Divs(t *testing.T) {
 				lookup(i+1, word, source)
 			}
 		}
-		for _, f := range fences {
-			if strings.Contains(line, f.call) {
-				opened++
-				open = append(open, f.line)
-				lookup(i+1, f.call, f.line)
-			}
+		if opened < len(fences) && strings.Contains(line, fences[opened].call) {
+			f := fences[opened]
+			opened++
+			open = append(open, f.line)
+			lookup(i+1, f.call, f.line)
 		}
 		switch trimmed := strings.TrimSpace(line); {
 		case strings.HasPrefix(trimmed, "]") && len(open) > 0:
 			closed++
-			lookup(i+1, "end of a div", open[len(open)-1])
+			lookup(i+1, "end of a container", open[len(open)-1])
 			open = open[:len(open)-1]
 		case anyV.MatchString(line):
 			gaps++
@@ -149,11 +163,9 @@ func TestINV_BE_7_Divs(t *testing.T) {
 			}
 		}
 	}
-	// The gaps: 2 around the first div, 2 in it, 1 in the nested one, 1 in the title
-	// page. There is none next to a title page, which has pages of its own; a weak one
-	// there would do nothing (doc 04, INV-STY-5), so it is not counted as wrong.
-	if len(seen) != len(words) || opened != 3 || closed != 3 || gaps < 6 {
-		t.Errorf("%d words, %d divs opened, %d closed, %d gaps; want %d, 3, 3 and at least 6:\n%s", len(seen), opened, closed, gaps, len(words), body)
+	if n := len(fences); len(seen) != len(words) || opened != n || closed != n || gaps < minGaps {
+		t.Errorf("%d words, %d containers opened, %d closed, %d gaps; want %d, %d, %d and at least %d:\n%s",
+			len(seen), opened, closed, gaps, len(words), n, n, minGaps, body)
 	}
 }
 

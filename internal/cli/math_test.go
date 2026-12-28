@@ -199,6 +199,7 @@ func TestIntegrationInlineMathError(t *testing.T) {
 		{"after a comment", "alfa $x // note$\n\nbravo $x // note$ and\n$nosuch$\n", 3},
 		{"list item", "alfa\n\n- bravo\n- charlie\n  $nosuch$\n", 4},
 		{"table", "alfa\n\n| b |\n|---|\n| $nosuch$ |\n\n: c\n", 3},
+		{"display equation in a quote", "alfa\n\n> bravo\n>\n> $$\n> nosuch\n> $$\n", 5}, // task 057
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
