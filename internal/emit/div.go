@@ -90,6 +90,8 @@ func (b *bodyWriter) firstStyle(nodes []ir.Node) string {
 			return tableStyle
 		case *ir.Blockquote:
 			return quoteStyle
+		case *ir.RawTypst:
+			return rawNeighbourStyle // not that of the container
 		case *ir.Div:
 			if class := n.Attrs.Classes[0]; class != columnsClass {
 				return class

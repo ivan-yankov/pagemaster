@@ -6,8 +6,8 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 |---|---|
 | `pgm init <type> [dir]` | create a new document project (article, book, or local template); flags in doc 11 |
 | `pgm add chapter\|appendix <slug>` | optional: add a content file and register it in `pgm.yml` (doc 11) |
-| `pgm build [--typst-path <file>] [--allow-typst-mismatch] [dir]` | validate, emit, compile to PDF |
-| `pgm check [--strict] [dir]` | validate config, locale (doc 10), labels, refs, citations, image files (doc 03, Figures); no Typst needed |
+| `pgm build [--typst-path <file>] [--allow-typst-mismatch] [--no-raw] [dir]` | validate, emit, compile to PDF |
+| `pgm check [--strict] [--no-raw] [dir]` | validate config, locale (doc 10), labels, refs, citations, image files (doc 03, Figures); no Typst needed |
 | `pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]` | list fonts visible to the build; report missing families |
 | `pgm doctor [--typst-path <file>]` | report Typst presence/version, fonts dirs, platform |
 | `pgm version` | version, pinned Typst version |
@@ -17,6 +17,8 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 Common flags: `--strict`, `--verbose`, `--typst-path`, `--out`, `--keep-build`.
 
 `pgm build` and `pgm fonts` also take `--allow-typst-mismatch` (development only): a wrong Typst version is the warning `W-TYPST-VERSION` instead of an error (doc 08).
+
+`pgm build` and `pgm check` take `--no-raw`: every raw Typst block is the error `E-SRC-RAW-DISABLED` at its opening fence, with exit code 1 (doc 03, Raw Typst; D-63). All blocks are reported, in the order of all check messages (see Error format). `pgm build` then stops before it locates Typst, and `pgm check` never runs it (INV-CLI-1). A document without raw blocks is not affected.
 
 The flags of `pgm build` and `pgm check` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
 
@@ -57,6 +59,8 @@ styles.yml:12:19: error E-CFG-NEGATIVE: spacing.after_same must be >= 0 (hint: u
 ```
 
 The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 08, 10), the missing parts are left out: `file:line: error ...` or `file: error ...`. A message that belongs to no file has the prefix `pgm` instead: `pgm: error E-TYPST-MISSING: ... (hint: ...)`. Messages from Typst may have no hint (doc 08, Diagnostics).
+
+Order of the messages: `pgm check` and `pgm build` print all messages of the checks, errors and warnings together, sorted by file name, then line, then column. This covers configuration, locale, content files, `resolve.Check` and image files. File names are compared byte by byte as printed, so the order of `content` in `pgm.yml` does not matter: with `content: [z.md, a.md]` the messages for `a.md` come first. A message without a line or column comes before those with one. Messages at the same position keep the order in which the checks report them. The rule does not cover the messages of the later stages of `pgm build` (doc 08: INV-BE-8 and Diagnostics).
 
 For errors on merged styles the file path identifies the layer (D-39); which key is reported is defined in doc 04, "Positions of merged-style errors".
 

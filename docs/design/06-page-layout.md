@@ -59,7 +59,7 @@ The document's own layout is the top-level `page` and `margins` and `layout.colu
 - Entries merge by name and by key across base, template and project, like other maps (doc 04, Files). Unset values are filled after the merge.
 - An entry with a `null` value (`wide:`) is the same as `wide: {}`: it declares the entry and sets nothing (doc 04, Files).
 - `{layout default}` returns to the document's own layout. `default` is a reserved name: an entry called `default`, also with a `null` value, is `E-CFG-VALUE` at that key.
-- `{layout name}` starts a new page only if the current page is not empty, also when the named layout is already active. So there is no blank page at the start of the document or directly after `{pagebreak}`, `{pages}` or another `{layout}`; the empty page gets the new layout. Directly after a title page there is one break. `{pagebreak}` directly after `{layout}` leaves an empty page in the new layout (INV-PAGE-2). A `{layout}` that ends the document starts an empty last page, like `{pages}`.
+- `{layout name}` starts a new page only if the current page is not empty, also when the named layout is already active. So there is no blank page at the start of the document or directly after `{pagebreak}`, `{pages}` or another `{layout}`; the empty page gets the new layout. Exception: a page with a raw Typst block is never empty (INV-PAGE-3). Directly after a title page there is one break. `{pagebreak}` directly after `{layout}` leaves an empty page in the new layout (INV-PAGE-2). A `{layout}` that ends the document starts an empty last page, like `{pages}`.
 - Error codes and positions: doc 04, Config validation checklist and Positions of page layout errors.
 
 ## Headers and footers
@@ -114,7 +114,7 @@ number = section.start + (page - section.page)
 
 - INV-PAGE-1: Page size and margins always come from the active layout; there is no per-page override other than `{layout name}`.
 - INV-PAGE-2: `{pagebreak}` always starts a new page, even on an empty page when explicit (no silent suppression).
-- INV-PAGE-3: After `{pages format=... start=...}`, page numbers start again from `start` in the given format (`arabic` or `roman`). It starts a new page only if the current page is not empty, so it gives no blank page at the start of the document or right after `{pagebreak}`. `{appendix}` prints nothing, so a page that holds only `{appendix}` is empty, for `{pages}` and for `{layout}`. Header/footer placeholders follow it. The library computes the numbers from the start of the section and the physical page, without the title pages that are not counted (INV-PAGE-4); Typst's `counter(page)` is not changed.
+- INV-PAGE-3: After `{pages format=... start=...}`, page numbers start again from `start` in the given format (`arabic` or `roman`). It starts a new page only if the current page is not empty, so it gives no blank page at the start of the document or right after `{pagebreak}`. `{appendix}` prints nothing, so a page that holds only `{appendix}` is empty, for `{pages}` and for `{layout}`. Exception: a raw Typst block (doc 03, Raw Typst) always counts as content of the page, also when it is empty or prints nothing, because `pgm` cannot know what it prints. So `{pages}` or `{layout}` after a raw block at the start of the document starts a new page, and the first page can be blank. Header/footer placeholders follow it. The library computes the numbers from the start of the section and the physical page, without the title pages that are not counted (INV-PAGE-4); Typst's `counter(page)` is not changed.
 - `{pagebreak}`, `{pages}` and `{layout}` are allowed only at the top level of a content file (doc 03, Block directives), because Typst cannot start a page inside a container.
 - INV-PAGE-4: A title page has no header and no footer. With `layout.titlepage.counts: false` its pages have no number and the numbers skip them: the next page has the number the title page would have had. With `true` they are counted like other pages, but the number is not printed on them. This holds in every section, for `{page}`, `{pages}`, the table of contents, the lists of figures and tables and the index. An entry for a heading, figure or table on a title page that is not counted shows no page number (the leader stays). The index leaves out occurrences on title pages that are not counted.
 - INV-PAGE-5: `valign` is honoured only for boxes, table cells and the title page (R-STY-6). The title page is a box whose height is the page body, or the part of it above the footnotes (Title page). A box other than the title page is as high as its content, so its `valign` changes nothing visible. It is still required (doc 04 INV-STY-9), and there is no warning.
@@ -159,8 +159,8 @@ Placed by `{index}` (D-56). It may be used more than once; each one prints the w
 
 Entries:
 
-- Two terms are one entry when their texts are equal after emphasis is removed, every run of white space becomes one space, and the ends are trimmed. Case counts: `Matrix` and `matrix` are two entries. Unicode forms are not normalised.
-- The entry shows this text, without emphasis. `text.smart_quotes` applies as in the text.
+- Two terms are one entry when their texts are equal after emphasis is removed, every run of white space, including line ends and hard line breaks (doc 03), becomes one space, and the ends are trimmed. Case counts: `Matrix` and `matrix` are two entries. Unicode forms are not normalised.
+- The entry shows this text, without emphasis, and is sorted by it. `text.smart_quotes` applies as in the text.
 
 Order, computed in Go:
 
@@ -203,7 +203,7 @@ Title page (D-54):
 
 - A document can have any number of title pages, at any position at the top level of a content file (doc 03, Classes and keys). Only the class name `titlepage` makes a title page; a div whose style is based on `titlepage` is an ordinary box.
 - `layout.titlepage.counts` is a boolean, base default `false`: whether title pages use page numbers (INV-PAGE-4, Page numbering). It holds for the whole document and is not allowed in an entry of `page_layouts`. Errors: doc 04, Config validation checklist.
-- A title page starts a new page unless the current one is empty. What follows it starts on the next page. A title page that ends the document gives no blank page after it.
+- A title page starts a new page unless the current one is empty (a page with a raw Typst block is never empty, INV-PAGE-3). What follows it starts on the next page. A title page that ends the document gives no blank page after it.
 - `{pagebreak}` or `{pages}` directly after a title page makes that one break, so there is no blank page between the title page and what follows. INV-PAGE-2 still holds, because the title page is not empty. Exception: when that directive is the last thing in the document, it starts an empty last page, as it does after ordinary text.
 - A title page has one column and the full text width, whatever the number of columns of the active layout. The page size and margins are those of the active layout, and its columns apply again after it.
 - Footnotes of a title page stand at the bottom of the same page, and `valign` places the content in the space above them. They give no blank page. Exception: when text and notes together are slightly too tall for the page, a note in a block directly after a heading can come on a page of its own (Footnotes, known limits).

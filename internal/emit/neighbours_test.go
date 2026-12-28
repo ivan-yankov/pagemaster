@@ -34,6 +34,7 @@ func TestNeighbourArguments(t *testing.T) {
 		{"heading with a note before a quote", "# a[^n]\n\n> b" + note, `#pm-heading(`, "reserve: 14pt"},
 		{"heading with a note before a quote in .columns", "# a[^n]\n\n::: {.columns n=2}\n> b\n:::" + note, `#pm-heading(`, "reserve: 14pt"},
 		{"heading with a note before an empty quote", "# a[^n]\n\n>\n\nb" + note, `#pm-heading(`, "reserve: 8pt"},
+		{"heading with a note before raw Typst in a quote", "> # a[^n]\n>\n> ```{=typst}\n> b\n> ```" + note, `#pm-heading(`, "reserve: 8pt"},
 		{"heading with a note at the end", "# a[^n]" + note, `#pm-heading(`, "reserve: 0pt"},
 		{"heading with a note in .columns", "::: {.columns n=2}\n# a[^n]\n:::" + note, `#pm-heading(`, ""},
 		{"figure without a note", "![a](a.png)\n", `#pm-figure(`, ""},

@@ -159,6 +159,7 @@ const (
 //   - math is captured before emphasis (INV-SRC-7);
 //   - figures, tables, footnotes, citations, cross-references and index
 //     terms have their own parsers (INV-SRC-9), not the goldmark ones;
+//   - hard line breaks after an escaped backslash are read (doc 03);
 //   - a trailing attribute set is read before emphasis is paired;
 //   - emphasis markers without a partner are recorded (INV-SRC-9).
 func newParser(st *state) parser.Parser {
@@ -188,6 +189,7 @@ func newParser(st *state) parser.Parser {
 			util.Prioritized(bracketInlineParser{st}, 310),
 			util.Prioritized(refInlineParser{}, 320),
 			util.Prioritized(attrsParser{}, 330),
+			util.Prioritized(backslashParser{}, 340),
 			util.Prioritized(&emphasisParser{st: st}, 500),
 		),
 	)
@@ -601,19 +603,20 @@ func (c *converter) fallbackBlock(n ast.Node) ir.Node {
 func (c *converter) inlines(n ast.Node) []ir.Node {
 	var out []ir.Node
 	for ch := n.FirstChild(); ch != nil; ch = ch.NextSibling() {
+		if t, ok := ch.(*ast.Text); ok {
+			nodes, last := c.text(t)
+			out = append(out, nodes...)
+			ch = last
+			continue
+		}
 		out = append(out, c.inline(ch)...)
 	}
 	return out
 }
 
+// inline converts an inline node that is not text; see text.
 func (c *converter) inline(n ast.Node) []ir.Node {
 	switch n := n.(type) {
-	case *ast.Text:
-		v := literal(n.Segment.Value(c.src))
-		if n.SoftLineBreak() || n.HardLineBreak() {
-			v += "\n"
-		}
-		return []ir.Node{&ir.Text{Pos: c.pos(n.Segment.Start), Value: v}}
 	case *ast.CodeSpan:
 		code := c.st.codeSpans[n]
 		return []ir.Node{&ir.Code{Pos: c.pos(code.start), Text: code.text}}

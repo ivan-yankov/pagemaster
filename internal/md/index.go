@@ -114,7 +114,7 @@ func (s *state) closeBracket(block text.Reader, pc parser.Context) ast.Node {
 	return n
 }
 
-// isTermContent reports whether only text and emphasis follow open in its block.
+// isTermContent reports whether only text, emphasis and line breaks follow open in its block.
 // Emphasis is not paired yet, so there are no nested nodes to look at. An invalid
 // marker or term is text.
 func isTermContent(open ast.Node) bool {
@@ -145,7 +145,8 @@ func (s *state) pairInTerm(open *parser.Delimiter, end int, src []byte, pc parse
 	parser.ProcessDelimiters(open, pc)
 }
 
-// isBlank reports whether n and the nodes after it have only white space as text.
+// isBlank reports whether n and the nodes after it have only white space as text. A line
+// break is a flag of a text node, so it counts as white space.
 func isBlank(n ast.Node, src []byte) bool {
 	for ; n != nil; n = n.NextSibling() {
 		switch n := n.(type) {

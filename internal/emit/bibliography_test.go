@@ -62,7 +62,7 @@ func emitCited(t *testing.T, cfg *config.Resolved, src string) *Output {
 	if cfg.PGM.Bibliography != nil {
 		cfg.BibFile = []byte(bib.String())
 	}
-	res, err := resolve.Check(c.Doc, c.Labels, resolve.BibEntries([]byte(bib.String()), "refs.bib"), cfg)
+	res, err := resolve.Check(c.Doc, c.Labels, resolve.BibEntries([]byte(bib.String()), "refs.bib"), cfg, resolve.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

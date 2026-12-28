@@ -109,6 +109,11 @@ func typstPathFlag(fs *flag.FlagSet) **string {
 	return &path
 }
 
+// noRawFlag defines --no-raw (doc 03, Raw Typst).
+func noRawFlag(fs *flag.FlagSet) *bool {
+	return fs.Bool("no-raw", false, "report raw Typst blocks as errors")
+}
+
 // usageError reports a usage problem followed by the usage text on stderr.
 func usageError(e env, msg string) int {
 	fmt.Fprintf(e.stderr, "pgm: %s\n\n", msg)

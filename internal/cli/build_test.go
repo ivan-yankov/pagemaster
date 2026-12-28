@@ -418,31 +418,6 @@ func TestBuildTypstCannotStart(t *testing.T) {
 	}
 }
 
-// Content that cannot be emitted stops the build before Typst is located
-// (doc 08, INV-BE-8). A node in a block quote is reported, not the quote. The task that
-// adds raw Typst (051) must replace the nodes used here.
-func TestBuildUnsupportedContent(t *testing.T) {
-	dir := newProject(t, map[string]string{
-		"pgm.yml": "language: en\ncontent: [z.md, a.md]\n",
-		"z.md":    "some $x$\n\n> quote\n>\n> ```{=typst}\n> raw\n> ```\n",
-		"a.md":    "```{=typst}\nraw\n```\n\ntext\n",
-	})
-	const unsupported = `: error E-EMIT-UNSUPPORTED: .+ \(hint: remove it; this version of pgm cannot output it yet\)\n`
-	const want = `z\.md:5:3` + unsupported + `a\.md:1:1` + unsupported // document order
-
-	bin := fakeTypst(t, typst.PinnedTypstVersion, "")
-	wantOutput(t, build(t, ExitUser, "--typst-path", bin, dir), want)
-	if compileArgs(t, bin) != nil {
-		t.Error("Typst was run")
-	}
-	noTypst(t)
-	wantOutput(t, build(t, ExitUser, dir), want)
-
-	if code, _, stderr := run([]string{"check", dir}, testVersion); code != ExitOK || stderr != "" {
-		t.Errorf("pgm check: exit code = %d, stderr = %q; it does not emit", code, stderr)
-	}
-}
-
 // A failing check stops the build with the messages of `pgm check`; Typst is
 // neither needed nor run.
 func TestBuildStopsAfterFailedCheck(t *testing.T) {

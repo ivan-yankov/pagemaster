@@ -38,6 +38,7 @@ func allNodes() []struct {
 	add("Strong", func(p Pos) Node { return &Strong{Pos: p} })
 	add("Underline", func(p Pos) Node { return &Underline{Pos: p} })
 	add("Code", func(p Pos) Node { return &Code{Pos: p} })
+	add("LineBreak", func(p Pos) Node { return &LineBreak{Pos: p} })
 	add("List", func(p Pos) Node { return &List{Pos: p} })
 	add("ListItem", func(p Pos) Node { return &ListItem{Pos: p} })
 	add("Blockquote", func(p Pos) Node { return &Blockquote{Pos: p} })

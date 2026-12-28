@@ -2,8 +2,8 @@
 // rendering (doc 01, stage 4): labels and references, citation keys, heading
 // levels, the language, the numbering of ordered lists with {continue}, the
 // context of directives, the classes and keys of fenced divs, and the languages
-// of code blocks. It also numbers the index terms and sorts the entries of the
-// index. It reads no files.
+// of code blocks. On request it rejects raw Typst blocks. It also numbers the
+// index terms and sorts the entries of the index. It reads no files.
 package resolve
 
 import (
@@ -15,7 +15,7 @@ import (
 
 // Codes of the semantic checks (doc 07, Reference and citation codes; doc 05,
 // INV-NUM-13, Ordered lists and {continue}; doc 10, Locale error codes; doc 03,
-// Block directives, Context checks, Classes and keys, Code blocks).
+// Block directives, Context checks, Classes and keys, Code blocks, Raw Typst).
 const (
 	CodeUnknownLabel    = "E-REF-UNKNOWN"
 	CodeLabelKind       = "E-REF-KIND"
@@ -33,6 +33,8 @@ const (
 	CodeDirective = "E-SRC-DIRECTIVE"
 	CodeDivClass  = "E-SRC-DIV-CLASS"
 	CodeDivKey    = "E-SRC-DIV-KEY"
+	// CodeRawDisabled: a raw Typst block with --no-raw.
+	CodeRawDisabled = "E-SRC-RAW-DISABLED"
 	// CodeIndexEmpty: {index} in a document without index terms.
 	CodeIndexEmpty = "W-SRC-INDEX-EMPTY"
 	// CodeUnknownCodeLang: a code block in a language that Typst does not know.
@@ -57,9 +59,14 @@ type IndexEntry struct {
 	Terms []int // the numbers of its terms, ascending
 }
 
+// Options are the choices of the user that change the checks.
+type Options struct {
+	NoRaw bool // --no-raw: raw Typst blocks are not allowed (doc 03, Raw Typst)
+}
+
 // Check checks the document. Errors are returned as config.Errors in
 // document order, together with the result.
-func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Resolved) (*Result, error) {
+func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Resolved, opts Options) (*Result, error) {
 	errs, refs := checkLabels(doc, labels)
 	citeErrs, warnings := checkCitations(doc, bib, cfg)
 	errs = append(errs, citeErrs...)
@@ -69,6 +76,9 @@ func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Reso
 	errs = append(errs, checkHeadingLevels(doc, cfg)...)
 	errs = append(errs, checkLanguage(doc, cfg, refs)...)
 	errs = append(errs, checkContext(doc, cfg)...)
+	if opts.NoRaw {
+		errs = append(errs, checkRaw(doc)...)
+	}
 
 	res := &Result{ListStart: starts, Warnings: warnings}
 	res.TermNumber, res.Index = indexTerms(doc, cfg)

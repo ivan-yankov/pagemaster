@@ -48,12 +48,16 @@ func indexTerms(doc *ir.Document, cfg *config.Resolved) (map[*ir.IndexTerm]int, 
 }
 
 // termText returns the text of a term without emphasis, with single spaces and without
-// white space at its ends. White space is that of the parser: U+00A0 is not.
+// white space at its ends. White space is that of the parser and hard line breaks: U+00A0
+// is not.
 func termText(t *ir.IndexTerm) string {
 	var b strings.Builder
 	ir.Walk(t, func(n ir.Node) bool {
-		if text, ok := n.(*ir.Text); ok {
-			b.WriteString(text.Value)
+		switch n := n.(type) {
+		case *ir.Text:
+			b.WriteString(n.Value)
+		case *ir.LineBreak:
+			b.WriteByte('\n')
 		}
 		return true
 	})

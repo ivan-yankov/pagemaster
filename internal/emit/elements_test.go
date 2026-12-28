@@ -170,7 +170,7 @@ func emitContentFile(t *testing.T, cfg *config.Resolved, name, src string) *Outp
 	if err != nil {
 		t.Fatal(err)
 	}
-	res, err := resolve.Check(c.Doc, c.Labels, nil, cfg)
+	res, err := resolve.Check(c.Doc, c.Labels, nil, cfg, resolve.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

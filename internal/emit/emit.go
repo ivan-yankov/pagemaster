@@ -26,6 +26,10 @@ const unsupportedHint = "remove it; this version of pgm cannot output it yet"
 // (doc 04, "Markdown element to style").
 const paragraphStyle = "body"
 
+// rawNeighbourStyle is the style that the neighbours of a raw Typst block see, also in a
+// div or block quote. The block itself has none (doc 04, Spacing model).
+const rawNeighbourStyle = paragraphStyle
+
 // quoteStyle is the style of a block quote and of the plain paragraphs in it.
 const quoteStyle = "quote"
 
@@ -187,6 +191,8 @@ func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 			b.table(n, place)
 		case *ir.CodeBlock:
 			b.codeBlock(n, place)
+		case *ir.RawTypst:
+			b.rawTypst(n)
 		case *ir.Div:
 			b.div(doc, n, place)
 		case *ir.Blockquote:
@@ -336,6 +342,24 @@ func (b *bodyWriter) paragraph(n *ir.Paragraph) {
 	if b.inDiv {
 		b.afterKept = false // the flags of the style are those of the div or quote
 	}
+}
+
+// rawTypst writes a raw Typst block unchanged, in a scope of its own (doc 08, Emission
+// rules). A source line can be several lines for Typst; all of them map to it.
+func (b *bodyWriter) rawTypst(n *ir.RawTypst) {
+	b.boundary(rawNeighbourStyle)
+	b.write("\n")
+	b.mapped(n.Pos, "#[")
+	if n.Text != "" {
+		pos := n.Pos
+		for _, line := range strings.Split(strings.TrimSuffix(n.Text, "\n"), "\n") {
+			pos.Line++
+			b.mapped(pos, line)
+		}
+	}
+	b.mapped(n.Pos, "]")
+	b.ended(rawNeighbourStyle)
+	b.afterKept = false // the flags of the style are not those of the block
 }
 
 // list writes the items of a list and the blocks in them as siblings with
@@ -527,6 +551,8 @@ func (b *bodyWriter) inline(w *markupWriter, nodes []ir.Node) {
 			}
 		case *ir.Code:
 			w.call("raw(" + quote(n.Text) + ")")
+		case *ir.LineBreak:
+			w.call("linebreak()")
 		case *ir.MathInline:
 			w.raw(inlineMath(n.Source))
 		default:
@@ -602,8 +628,6 @@ func describe(n ir.Node) string {
 		return "a fenced div"
 	case *ir.Directive:
 		return "the directive {" + n.Name + "}"
-	case *ir.RawTypst:
-		return "a raw Typst block"
 	}
 	return fmt.Sprintf("an element of type %T", n)
 }

@@ -29,16 +29,17 @@ const (
 // localesDir is the project directory with locale overrides (doc 10).
 const localesDir = "locales"
 
-// runCheck implements `pgm check [--strict] [dir]` (doc 09). It validates the
+// runCheck implements `pgm check [--strict] [--no-raw] [dir]` (doc 09). It validates the
 // project configuration and locale, that referenced files exist, and the
 // document. It never runs Typst (INV-CLI-1).
 func runCheck(e env, args []string) int {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	strict := fs.Bool("strict", false, "report warnings as errors")
+	noRaw := noRawFlag(fs)
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(e.stdout, "Usage: pgm check [--strict] [dir]")
+			fmt.Fprintln(e.stdout, "Usage: pgm check [--strict] [--no-raw] [dir]")
 			return ExitOK
 		}
 		return usageError(e, "check: "+err.Error())
@@ -51,7 +52,7 @@ func runCheck(e env, args []string) int {
 		dir = fs.Arg(0)
 	}
 
-	_, diags, err := checkProject(dir)
+	_, diags, err := checkProject(dir, resolve.Options{NoRaw: *noRaw})
 	if err != nil {
 		return internalError(e, err)
 	}
@@ -80,7 +81,7 @@ type checkedProject struct {
 // document, collecting every user message as a diagnostic. The document is not
 // read when the configuration has errors (doc 01, error policy). The project is
 // nil when a diagnostic is an error. A non-nil error is an internal error.
-func checkProject(dir string) (*checkedProject, []Diagnostic, error) {
+func checkProject(dir string, opts resolve.Options) (*checkedProject, []Diagnostic, error) {
 	p, cfg, errs, err := loadConfig(dir)
 	if err != nil {
 		return nil, nil, err
@@ -88,7 +89,7 @@ func checkProject(dir string) (*checkedProject, []Diagnostic, error) {
 	if cfg == nil {
 		return nil, configDiagnostics(dir, errs), nil
 	}
-	return checkDocument(p, cfg)
+	return checkDocument(p, cfg, opts)
 }
 
 // loadConfig loads the project in dir, resolves its configuration over its
@@ -209,7 +210,7 @@ func configDiagnostics(dir string, errs config.Errors) []Diagnostic {
 // image files. Its diagnostics name files as written in pgm.yml. Source errors
 // stop it before the semantic checks (doc 01, error policy). The project is nil
 // when a diagnostic is an error. A non-nil error is an internal error.
-func checkDocument(p *project.Project, cfg *config.Resolved) (*checkedProject, []Diagnostic, error) {
+func checkDocument(p *project.Project, cfg *config.Resolved, opts resolve.Options) (*checkedProject, []Diagnostic, error) {
 	var errs, readErrs, warnings config.Errors
 	bibSrc, err := p.ReadBibliography()
 	if err != nil && !errors.As(err, &readErrs) {
@@ -237,7 +238,7 @@ func checkDocument(p *project.Project, cfg *config.Resolved) (*checkedProject, [
 	}
 	var checked *checkedProject
 	if err == nil {
-		res, err := resolve.Check(content.Doc, content.Labels, resolve.BibEntries(bibSrc, p.Bibliography), cfg)
+		res, err := resolve.Check(content.Doc, content.Labels, resolve.BibEntries(bibSrc, p.Bibliography), cfg, opts)
 		if err != nil && !errors.As(err, &errs) {
 			return nil, nil, err
 		}

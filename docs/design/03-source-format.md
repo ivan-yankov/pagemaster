@@ -51,6 +51,28 @@ A lone carriage return (not followed by a line feed) is not a line end; it is an
 - The characters of a valid attribute set are not content: they are never emphasis markers and cannot close one (`# T {#sec:a_}` has no error).
 - Where another rule calls source that is not recognised as a construct literal or ordinary text, its emphasis markers are still read: `<https://x.org/_a>` and `# T {#sec:_a b}` give `E-SRC-EMPHASIS`. The exception is a figure line that cannot be read (see Figures).
 
+### Hard line breaks
+
+A line end inside a paragraph is a soft break, which prints as a space, or a hard break, which starts a new line in the PDF (D-62). A hard break has two forms, directly before the line end (LF or CRLF):
+
+- two or more spaces;
+- one backslash that is not itself escaped.
+
+| Before the line end | Result |
+|---|---|
+| `a`, or `a` and one space | soft break |
+| `a` and two or more spaces | one hard break |
+| `a\` | hard break |
+| `a\\` | a literal backslash and a soft break |
+| `a\` and one space | a literal backslash and a soft break |
+| `a` and a TAB, or `a`, two spaces and a TAB | soft break: only the spaces directly before the line end count |
+| `a`, a TAB and two spaces | hard break |
+
+- At the end of a paragraph neither form is a break: trailing spaces are dropped, and a backslash is literal text. This also holds when the next line starts another block.
+- Inside inline code, inline math and citations the line end follows the rules of that element and is never a hard break.
+- Inside an index term a hard break is allowed (see Index terms).
+- Position: the first space of the run of spaces directly before the line end, or the backslash. It is the same for LF and CRLF.
+
 ### CommonMark constructs not in the dialect
 
 The following are not recognised; their source characters stay literal text (escaped, INV-SRC-5): thematic breaks (`---`, `***`, `* * *`; use `{pagebreak}` for structure), setext headings (a line of `===` or `---` under text; the line is ordinary text and continues an open paragraph), HTML blocks and inline HTML (use a `{=typst}` block), links `[t](url)` and `[t][ref]`, autolinks `<https://..>`, link reference definitions. Images `![..](..)` exist only as figures, each on a line of its own; an image in running text is an error (see Figures). Indented code blocks: see INV-SRC-1. Backslash escapes and entity references work as in CommonMark.
@@ -88,6 +110,7 @@ Optional YAML block at the top of the first content file. Its only key is `abstr
 |---|---|---|
 | Headings | `#` to `######` | Numbers are generated, never typed. Optional label: `# Title {#sec:intro}` |
 | Emphasis | `*it*` or `_it_`, `**bold**`, `__underline__` | `*it*` and `_it_` are equal; `__x__` is underline in this dialect (not bold). The forms can be nested. A marker without a partner is an error (see Emphasis markers) |
+| Hard line break | two or more spaces, or `\`, at the line end | only inside a paragraph (see Hard line breaks) |
 | Inline code | `` `x` ``, ` `` x `` ` | verbatim text: no emphasis, math, attributes, escapes or entities inside. As in CommonMark, one space is stripped at each end when both are present (and the content is not only spaces), and line endings become spaces. Style: doc 04 |
 | Lists | `-`, `*`, `1.`, `1)` | nesting by structure |
 | Math | `$x$`, `$$ x $$` | Typst syntax, see doc 07 |
@@ -98,7 +121,7 @@ Optional YAML block at the top of the first content file. Its only key is `abstr
 | Cross-ref | `{@eq:energy}` | resolved at render time |
 | Index term | `[term]{.idx}` | printed in place and listed by `{index}` (see Index terms) |
 | Code | fenced, language optional | highlighting by engine (see Code blocks) |
-| Raw Typst | fenced block with info string exactly `{=typst}` | escape hatch, off with `--no-raw` |
+| Raw Typst | fenced block with info string exactly `{=typst}` | escape hatch; an error with `--no-raw` (see Raw Typst) |
 
 A fenced code block still open at the end of its container or content file is `E-SRC-CODE-UNCLOSED`, reported at its opening fence; the code block stays in the IR with its content. A block whose info string starts with `{` gives `E-SRC-RAW` instead (see Raw Typst).
 
@@ -297,8 +320,8 @@ A figure label must have kind `fig` or `sch`, a table label kind `tbl`. Another 
 - The `{` follows the `]` directly. The set ends at the first `}` on the same line, and its only item is one `.idx`.
 - Brackets match as in figure captions: balanced brackets are part of the term; escaped brackets and those inside code or math do not count. After an escaped `[`, a set at the end of a heading or table caption belongs to that heading or caption: `# T \[a]{#sec:a}` has the label. A term may cross a line break inside its paragraph, but not a block or a table cell.
 - The `[` of `[^`, `[@` and `![` never opens an index term, whether the marker is valid or not. The `]` that matches it is not the end of a term either, and a `{...}` after that `]` is read as if this section did not exist: it is the attribute set of a heading or table caption that ends with it, otherwise literal text. Exception: `{@...}` there is read as a cross-reference (INV-SRC-9, Cross-references).
-- The term holds text and emphasis, and at least one character that is not white space. Inline code, math, footnotes, citations, cross-references and another index term inside it are not allowed. An invalid marker or an invalid index term inside it is text, so it does not make the outer term invalid. Emphasis may also stand around the term: `*[term]{.idx}*`.
-- White space here is space, tab and line end, judged after entities are decoded: `[&#32;]{.idx}` is an empty term, but `[&nbsp;]{.idx}` is a valid term that looks empty in the index.
+- The term holds text, emphasis and hard line breaks, and at least one character that is not white space. A hard break prints as a break in place; in the index entry it counts as one space, like a soft break (doc 06, Alphabetical index). Inline code, math, footnotes, citations, cross-references and another index term inside it are not allowed. An invalid marker or an invalid index term inside it is text, so it does not make the outer term invalid. Emphasis may also stand around the term: `*[term]{.idx}*`.
+- White space here is space, tab and line end, also a hard line break, judged after entities are decoded: `[&#32;]{.idx}` is an empty term, but `[&nbsp;]{.idx}` is a valid term that looks empty in the index.
 - For the emphasis markers in a term, its brackets count as the edges of the block (see Emphasis markers). An invalid term is not a block of its own: in `[b *c]{.x} d*` the two `*` are a pair.
 - All errors are `E-SRC-INDEX` at the `[`, at most one per term, the first that applies: wrong or unclosed set, empty term, content that is not allowed. Errors of the content itself, such as `E-SRC-EMPHASIS`, are reported separately.
 - Hint, always the same: `write [term]{.idx} with plain or emphasized text, or a backslash before the "[" for literal text`.
@@ -322,6 +345,11 @@ A fenced code block is one block in style `code`, placed as doc 05, Layout model
 - Only container markers, container indentation and the fence's own indentation (as defined in INV-SRC-8) are removed. Everything else, including line ends, is kept. An empty block is allowed.
 - A raw block still open at the end of its container or content file is `E-SRC-RAW`, reported at its opening fence.
 - At most one of `E-SRC-RAW` and `E-SRC-CODE-UNCLOSED` (see Elements) is reported per block: an unclosed block with an invalid info string (`{=latex}`) gives only `E-SRC-RAW`.
+- Each raw block has its own scope: its `#set`, `#show`, `#let` and `#import` do not reach the text after it (doc 08, Emission rules; D-63). Space around it: doc 04, Spacing model.
+- With `--no-raw` (doc 09) every raw block is the error `E-SRC-RAW-DISABLED` at its opening fence, reported by `resolve.Check`: one error per block, also in containers. `resolve.Check` returns the errors in document order; `pgm` prints them in the order of doc 09, Error format. Without the flag there is no message.
+  - Message: `raw Typst block is not allowed with --no-raw`. Hint: `remove the block, or run pgm without --no-raw`.
+  - A block with `E-SRC-RAW` for its info string is a code block, not raw Typst, so it never gets this error.
+  - An unclosed `{=typst}` block gives only `E-SRC-RAW`. As every error of `internal/md`, it stops the pipeline before `resolve.Check` (doc 01, Error policy), so no `E-SRC-RAW-DISABLED` is reported in that run, also not for other raw blocks.
 - `datetime.today()` returns 1970-01-01, because builds do not read the clock (doc 08, D-37).
 
 ## Multi-file content

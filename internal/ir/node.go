@@ -94,6 +94,11 @@ type Code struct {
 	Text string
 }
 
+// LineBreak is a hard line break (doc 03, Hard line breaks). A soft break is part of a Text.
+type LineBreak struct {
+	Pos Pos
+}
+
 // List is a bullet or ordered list; its children are ListItem nodes. The
 // source delimiter is not kept (INV-SRC-4). Start is the start number of an
 // ordered list as typed in the source (doc 05, Ordered lists); it is 0 for
@@ -213,7 +218,7 @@ type Ref struct {
 }
 
 // IndexTerm is an index term `[term]{.idx}` (doc 03, Index terms). Children are the
-// text and emphasis of the term.
+// text, emphasis and hard line breaks of the term.
 type IndexTerm struct {
 	Pos      Pos
 	Children []Node
@@ -257,6 +262,7 @@ func (n *Emphasis) Position() Pos    { return n.Pos }
 func (n *Strong) Position() Pos      { return n.Pos }
 func (n *Underline) Position() Pos   { return n.Pos }
 func (n *Code) Position() Pos        { return n.Pos }
+func (n *LineBreak) Position() Pos   { return n.Pos }
 func (n *List) Position() Pos        { return n.Pos }
 func (n *ListItem) Position() Pos    { return n.Pos }
 func (n *Blockquote) Position() Pos  { return n.Pos }

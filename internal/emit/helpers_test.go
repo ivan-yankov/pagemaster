@@ -68,7 +68,7 @@ func emitContent(t *testing.T, c *md.Content, cfg *config.Resolved) *Output {
 			t.Fatalf("%s: the test source has a %T; it must be plain paragraphs and headings", n.Position(), n)
 		}
 	}
-	res, err := resolve.Check(c.Doc, c.Labels, nil, cfg)
+	res, err := resolve.Check(c.Doc, c.Labels, nil, cfg, resolve.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

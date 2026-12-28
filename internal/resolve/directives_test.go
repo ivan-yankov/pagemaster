@@ -317,7 +317,7 @@ func checkWithSourceErrors(t *testing.T, cfg *config.Resolved, src string, sourc
 	c, err := md.ParseFiles([]md.File{file("m.md", src)})
 	list, _ := err.(config.Errors)
 	wantPlaces(t, list, sourceErrs)
-	_, err = Check(c.Doc, c.Labels, nil, cfg)
+	_, err = Check(c.Doc, c.Labels, nil, cfg, Options{})
 	list, _ = err.(config.Errors)
 	return list
 }

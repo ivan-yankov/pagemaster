@@ -92,6 +92,8 @@ func isNil(n Node) bool {
 		return n == nil
 	case *Code:
 		return n == nil
+	case *LineBreak:
+		return n == nil
 	case *MathInline:
 		return n == nil
 	case *MathDisplay:

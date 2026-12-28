@@ -282,12 +282,16 @@ func TestINV_CLI_1(t *testing.T) {
 		name     string
 		fixture  string
 		wantCode int
+		flags    []string
 	}{
-		{"valid article", "article", ExitOK},
-		{"valid book", "book", ExitOK},
-		{"config errors", "multi-errors", ExitUser},
-		{"missing content", "missing-content", ExitUser},
-		{"output name and files in build/", "output-and-build-paths", ExitUser},
+		{"valid article", "article", ExitOK, nil},
+		{"valid book", "book", ExitOK, nil},
+		{"config errors", "multi-errors", ExitUser, nil},
+		{"missing content", "missing-content", ExitUser, nil},
+		{"output name and files in build/", "output-and-build-paths", ExitUser, nil},
+		{"raw Typst", "raw-typst", ExitOK, nil},
+		{"raw Typst with --no-raw", "raw-typst", ExitUser, []string{"--no-raw"}},
+		{"no raw Typst with --no-raw", "article", ExitOK, []string{"--no-raw"}},
 	}
 	for _, tc := range tests {
 		for _, withFake := range []bool{true, false} {
@@ -305,7 +309,7 @@ func TestINV_CLI_1(t *testing.T) {
 					}
 				}
 				t.Setenv("PATH", bin)
-				code, _, stderr := run([]string{"check", projectFixture(tc.fixture)}, testVersion)
+				code, _, stderr := run(append(append([]string{"check"}, tc.flags...), projectFixture(tc.fixture)), testVersion)
 				if code != tc.wantCode {
 					t.Errorf("exit code = %d, want %d\nstderr:\n%s", code, tc.wantCode, stderr)
 				}

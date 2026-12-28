@@ -181,6 +181,8 @@ func TestINV_CLI_2(t *testing.T) {
 		{"check bad styles", []string{"check", projectFixture("bad-styles")}},
 		{"check output name and files in build/", []string{"check", projectFixture("output-and-build-paths")}},
 		{"build output name and files in build/", []string{"build", projectFixture("output-and-build-paths")}},
+		{"check raw Typst with --no-raw", []string{"check", "--no-raw", projectFixture("raw-typst")}},
+		{"build raw Typst with --no-raw", []string{"build", "--no-raw", projectFixture("raw-typst")}},
 		{"check no config", []string{"check", projectFixture("no-config")}},
 		{"check usage", []string{"check", "a", "b"}},
 	}

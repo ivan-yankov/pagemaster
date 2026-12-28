@@ -1,0 +1,4 @@
+template: article
+language: en
+content: [main.md]
+output: { file: visual-051-ok.pdf }

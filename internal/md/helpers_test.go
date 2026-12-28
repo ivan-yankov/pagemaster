@@ -96,6 +96,8 @@ func label(n ir.Node) string {
 		return fmt.Sprintf("Text %q", n.Value)
 	case *ir.Code:
 		return fmt.Sprintf("Code %q", n.Text)
+	case *ir.LineBreak:
+		return "LineBreak"
 	case *ir.Emphasis:
 		return "Emphasis"
 	case *ir.Strong:

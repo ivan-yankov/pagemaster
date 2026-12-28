@@ -82,9 +82,10 @@ func sampleTree() *Document {
 	bq := &Blockquote{Pos: p()}
 	bqPara := &Paragraph{Pos: p()}
 	quoted, inlineCode := &Text{Pos: p(), Value: "quoted"}, &Code{Pos: p(), Text: "x"}
+	lineBreak := &LineBreak{Pos: p()}
 	term := &IndexTerm{Pos: p()}
 	term.Children = []Node{&Text{Pos: p(), Value: "term"}}
-	bqPara.Children = []Node{quoted, inlineCode, term}
+	bqPara.Children = []Node{quoted, inlineCode, lineBreak, term}
 	bq.Children = []Node{bqPara}
 
 	doc.Children = []Node{h, para, list, md, fig, tbl, div, dir, code, raw, bq}
@@ -92,7 +93,7 @@ func sampleTree() *Document {
 }
 
 // treeSize is the number of nodes in sampleTree.
-const treeSize = 50
+const treeSize = 51
 
 // visit walks root and records the type and line of every visited node.
 func visit(root Node, stop func(Node) bool) (types []string, lines []int) {

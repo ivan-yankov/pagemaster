@@ -9,16 +9,18 @@ import (
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/emit"
+	"github.com/ivan-yankov/pagemaster/internal/resolve"
 	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
 
-const buildUsage = "Usage: pgm build [--typst-path <file>] [--allow-typst-mismatch] [dir]"
+const buildUsage = "Usage: pgm build [--typst-path <file>] [--allow-typst-mismatch] [--no-raw] [dir]"
 
 // buildOptions are the arguments of `pgm build`.
 type buildOptions struct {
 	dir           string
 	typstPath     *string // nil without the flag
 	allowMismatch bool
+	noRaw         bool
 }
 
 // runBuild implements `pgm build` (doc 09).
@@ -28,6 +30,7 @@ func runBuild(e env, args []string) int {
 	fs.SetOutput(io.Discard)
 	typstPath := typstPathFlag(fs)
 	fs.BoolVar(&opts.allowMismatch, "allow-typst-mismatch", false, "accept another Typst version")
+	noRaw := noRawFlag(fs)
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			fmt.Fprintln(e.stdout, buildUsage)
@@ -41,14 +44,14 @@ func runBuild(e env, args []string) int {
 	if fs.NArg() == 1 {
 		opts.dir = fs.Arg(0)
 	}
-	opts.typstPath = *typstPath
+	opts.typstPath, opts.noRaw = *typstPath, *noRaw
 	return buildProject(e, opts)
 }
 
 // buildProject runs the stages of doc 01 and stops after the first one that
 // fails.
 func buildProject(e env, opts buildOptions) int {
-	checked, diags, err := checkProject(opts.dir)
+	checked, diags, err := checkProject(opts.dir, resolve.Options{NoRaw: opts.noRaw})
 	if err != nil {
 		return internalError(e, err)
 	}

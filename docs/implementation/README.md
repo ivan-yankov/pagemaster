@@ -138,7 +138,7 @@ Status values: `todo`, `doing`, `done`.
 | 048 | [Directive and fenced div checks](backlog/048-directive-and-div-checks.md) | 006, 007, 008, 014, 015, 020 | done |
 | 049 | [Document metadata in pgm.yml](backlog/049-document-metadata-in-pgm-yml.md) | 018, 020, 022, 042 | done |
 | 050 | [Crossref and xdata parents reported as unused](backlog/050-crossref-parents-reported-unused.md) | 020 | done |
-| 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022, 025, 028, 057 | todo |
+| 051 | [Hard line breaks and raw Typst output](backlog/051-hard-breaks-and-raw-typst.md) | 012, 017, 022, 025, 028, 057 | done |
 | 052 | [Inline emphasis output](backlog/052-inline-emphasis-output.md) | 022, 023 | done |
 | 053 | [Typst diagnostics and CLI cleanup](backlog/053-typst-diagnostics-and-cli-cleanup.md) | 021, 022, 023, 036 | done |
 | 054 | [Output names and source files in build/](backlog/054-output-names-and-build-paths.md) | 010, 018, 020, 022, 026 | done |

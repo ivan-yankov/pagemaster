@@ -25,7 +25,7 @@ func emitList(t *testing.T, cfg *config.Resolved, src string) *Output {
 	if err != nil {
 		t.Fatalf("the test source has source errors: %v", err)
 	}
-	res, err := resolve.Check(c.Doc, c.Labels, nil, cfg)
+	res, err := resolve.Check(c.Doc, c.Labels, nil, cfg, resolve.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

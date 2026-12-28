@@ -113,7 +113,7 @@ func TestCodeLanguageAfterRawError(t *testing.T) {
 	for i, lang := range []string{"{=html}", "{.python}", "{ =typst }", "{", "nolang"} {
 		doc.Children = append(doc.Children, &ir.CodeBlock{Pos: ir.Pos{File: "main.md", Line: 4*i + 1, Col: 1}, Lang: lang, Text: "x\n"})
 	}
-	res, err := Check(doc, ir.NewLabels(), nil, testConfig(t, "en", []string{"{n}"}))
+	res, err := Check(doc, ir.NewLabels(), nil, testConfig(t, "en", []string{"{n}"}), Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -26,11 +26,16 @@ func checkFiles(t *testing.T, bib string, files ...md.File) (*md.Content, *Resul
 
 func checkFilesWith(t *testing.T, cfg *config.Resolved, bib string, files ...md.File) (*md.Content, *Result, config.Errors) {
 	t.Helper()
+	return checkFilesOptions(t, cfg, Options{}, bib, files...)
+}
+
+func checkFilesOptions(t *testing.T, cfg *config.Resolved, opts Options, bib string, files ...md.File) (*md.Content, *Result, config.Errors) {
+	t.Helper()
 	c, err := md.ParseFiles(files)
 	if err != nil {
 		t.Fatalf("the test source has source errors: %v", err)
 	}
-	res, err := Check(c.Doc, c.Labels, BibEntries([]byte(bib), "refs.bib"), cfg)
+	res, err := Check(c.Doc, c.Labels, BibEntries([]byte(bib), "refs.bib"), cfg, opts)
 	if res == nil {
 		t.Fatalf("Check returned no result (err %v); it must return one also with errors", err)
 	}
