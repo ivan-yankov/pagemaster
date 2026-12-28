@@ -5,14 +5,11 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"slices"
 	"strings"
 
-	"github.com/ivan-yankov/pagemaster/assets"
 	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/i18n"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
@@ -314,16 +311,8 @@ func templateLayer(p *project.Project) (config.Layer, bool, error) {
 	case p.Template == "":
 		return config.Layer{}, true, nil
 	}
-	// The built-in article and book templates carry no layout.yml or
-	// styles.yml yet, so their layer is empty. Fail loudly once they gain
-	// such files, instead of silently ignoring them.
-	for _, f := range []string{layoutFile, stylesFile} {
-		name := path.Join("templates", p.Template, f)
-		if _, err := fs.Stat(assets.FS, name); err == nil {
-			return config.Layer{}, false, fmt.Errorf("built-in template file %s is not loaded by check", name)
-		}
-	}
-	return config.Layer{}, true, nil
+	layer, err := config.BuiltinTemplate(p.Template)
+	return layer, err == nil, err
 }
 
 // projectPath returns file relative to the project directory with forward

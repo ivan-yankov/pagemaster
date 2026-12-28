@@ -115,7 +115,7 @@ Status values: `todo`, `doing`, `done`.
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 025, 028, 029, 030, 031, 049, 056, 058, 059 | todo |
+| 033 | [Templates and `pgm init`](backlog/033-templates-and-init.md) | 022, 020, 025, 028, 029, 030, 031, 049, 056, 058, 059 | done |
 | 034 | [`pgm add` (optional)](backlog/034-add-command.md) | 033 | todo |
 | 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051, 056 | todo |
 | 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | done |

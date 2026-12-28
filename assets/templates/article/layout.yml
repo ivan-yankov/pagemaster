@@ -1,0 +1,41 @@
+# Page, headers and footers, and numbering.
+# A key that is missing here keeps its value from the template and the built-in defaults.
+# User guide: docs/user/en/configuration.md in the PageMaster repository.
+
+# Page size: width and height, or a name such as a4, a5 or letter.
+page: { width: 210mm, height: 297mm }
+
+# Space between the text and the edges of the page.
+margins: { top: 25mm, bottom: 25mm, left: 25mm, right: 25mm }
+
+# Columns, offsets, headers and footers, page numbers and the table of contents.
+layout:
+  columns: 1
+  indent_step: 1.2em         # offset added for each level of headings and lists
+  scope_indent: true         # text starts at the offset of its heading; false: at the margin
+  header:                    # placeholders: {title} {author} {date} {chapter} {page} {pages}
+    left: "{author}"
+    center: ""
+    right: "{title}"
+    first_page: none         # none: no header on the first page; same: as on the other pages
+  footer:
+    left: ""
+    center: "{page}"
+    right: ""
+    first_page: same
+  page_numbering: { format: arabic, start: 1 }   # format: arabic or roman
+  toc: { depth: 3, leader: dots }                # used by {toc}; leader: dots or none
+
+# Number formats: {h1}, {h2}, ... are the numbers of the headings, {n} is the number of the element.
+# With reset_on: h1 the numbers start again in every section; with never they do not.
+numbering:
+  heading:
+    levels: ["{h1}.", "{h1}.{h2}.", "{h1}.{h2}.{h3}."]   # one entry for each heading level
+  appendix: { pattern: "{n:alpha_upper}" }               # Appendix A, B, ...
+  equation: { pattern: "({n})", reset_on: never }
+  figure: { pattern: "{n}", reset_on: never }
+  table: { pattern: "{n}", reset_on: never }
+  scheme: { pattern: "{n}", reset_on: never }
+  list:                                                  # one entry for each level of nested lists
+    ordered: ["{n}.", "{n:alpha})", "{n:roman_lower})"]
+    bullets: ["●", "○", "–"]

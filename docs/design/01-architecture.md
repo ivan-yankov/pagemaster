@@ -16,7 +16,7 @@ docs/
 
 ## Dependency rules (enforced by review)
 
-- `scaffold` is the only package that writes new project files; it reads embedded assets only.
+- `scaffold` is the only package that writes new project files; it reads only the chosen templates, built-in (embedded) or local (doc 11).
 - `config`, `style`, `ir` do not import `md`, `emit`, or `typst`.
 - `config.Error` / `config.Errors` is the shared diagnostic type, for document errors too (`ir`, `md`, `resolve` and `project` use it), so `config` never imports `ir`.
 - `config` may import `numbering` (to check and parse patterns). `numbering` imports no other internal package, in its tests too, because `ir` imports `config`.

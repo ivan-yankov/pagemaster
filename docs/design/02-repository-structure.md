@@ -33,7 +33,7 @@ pagemaster/
 │   ├── typst/                    locate, verify, run Typst; parse diagnostics        [021]
 │   ├── emit/                     IR + config -> Typst files, source map, escaping    [022..032]
 │   ├── fonts/                    font listing via `typst fonts`, `pgm fonts`         [036]
-│   └── scaffold/                 `pgm init` / `pgm add` from embedded templates      [033, 034]
+│   └── scaffold/                 `pgm init` / `pgm add` from templates               [033, 034]
 │
 ├── assets/                       embedded into the binary (go:embed, one Go package)
 │   ├── templates/
@@ -58,7 +58,7 @@ pagemaster/
 ## Placement rules
 
 - New logic goes into the package named for its responsibility. A new package needs a line in `01-architecture.md` and here first.
-- Files that `pgm init` creates live ONLY under `assets/templates/<type>/scaffold/` (INV-INIT-7).
+- `pgm init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template; no list of scaffold files is hard-coded in Go (INV-INIT-7). This holds for the built-in templates under `assets/templates/<name>/`; local templates (doc 11) have the same structure.
 - Language-dependent user-visible text lives in `assets/locales/`, never in Go or Typst code (INV-I18N-1).
 - Generated output is never committed: `build/` directories (also in examples) are git-ignored. Golden files in `testdata/golden/` are the only committed generated files.
 - Fixtures used by one package may live in `internal/<pkg>/testdata/`; the top-level `testdata/` is for shared fixtures and golden `.typ` files.

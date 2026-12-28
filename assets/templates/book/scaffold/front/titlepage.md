@@ -1,0 +1,7 @@
+::: {.titlepage}
+::: {.doctitle}
+{{title}}
+:::
+
+{{author}}
+:::

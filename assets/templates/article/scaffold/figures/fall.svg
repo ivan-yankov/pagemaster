@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240">
+  <title>Distance of a free fall as a function of time</title>
+  <g fill="none" stroke="#c8c8c8" stroke-width="1">
+    <path d="M150 210V20M250 210V20M350 210V20"/>
+    <path d="M50 170H370M50 130H370M50 90H370M50 50H370"/>
+  </g>
+  <path d="M50 10V210H385" fill="none" stroke="#000000" stroke-width="2"/>
+  <path d="M46 14L50 4L54 14ZM381 206L391 210L381 214Z" fill="#000000"/>
+  <path d="M50 210Q200 210 350 33.4" fill="none" stroke="#1f5fa8" stroke-width="3"/>
+  <g fill="#1f5fa8">
+    <circle cx="150" cy="190.4" r="5"/>
+    <circle cx="250" cy="131.5" r="5"/>
+    <circle cx="350" cy="33.4" r="5"/>
+  </g>
+</svg>

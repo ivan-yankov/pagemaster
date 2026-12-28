@@ -12,22 +12,29 @@ dir:    target directory (default: ./<name>); created if missing
 
 flags:  --name <name>        `name` in pgm.yml, gives the output file and the default of --title (default: dir name)
         --title <text>       `title` in pgm.yml (default: name)
-        --author <text>      `author` in pgm.yml
+        --author <text>      `author` in pgm.yml (default: `null`, not set)
         --lang <bg|en|...>   document language (default: bg)
         --template <name>    template to copy styles/layout from (default: same as type)
-        --force              allow writing into a non-empty directory; existing files are still never overwritten unless listed with --overwrite
-        --overwrite          with --force, overwrite files that exist
-        --dry-run            print the files that would be created
+        --force              allow a non-empty directory; existing files are kept
+        --overwrite          only with --force: replace existing files that the template also has; other files are never touched
+        --dry-run            print the lines of a normal run, write nothing
 ```
 
-The name given by `--name` must satisfy the output name rule of doc 04 (D-41), because it also gives the default `output.file`, `<name>.pdf`.
+- At least one of `dir` and `--name` is required. The default name is the last element of the absolute path of `dir`. Without `dir`, the names `.` and `..` are refused.
+- The name, given or default, must satisfy the output name rule of doc 04 (D-41), because it also gives the default `output.file`, `<name>.pdf`.
+- An empty `--title` or `--author` counts as not given. In Markdown, a missing author is empty text.
+- `--lang` must have a built-in locale (doc 10); the message lists them. The sample texts are English for every `--lang` in version 1.
+- Output: one line per file, sorted by path in byte order: `create <path>`, `keep <path>` or `overwrite <path>`. The path is relative to `dir`, with `/`. A normal run prints the same lines as `--dry-run`.
+- Order of arguments, errors and exit codes: doc 09.
 
-- INV-INIT-1: `init` writes only into `dir`; it refuses a non-empty `dir` without `--force`; it never overwrites an existing file without `--overwrite`.
-- INV-INIT-2: Works offline: all scaffold files come from embedded assets.
+Invariants:
+
+- INV-INIT-1: `init` writes only into `dir`; it refuses a non-empty `dir` without `--force`; with `--force` alone it keeps every existing file; with `--force --overwrite` it replaces the existing files that the template also has and never touches other files.
+- INV-INIT-2: Works offline: a built-in template comes only from embedded assets, a local one only from `./templates/<name>/`.
 - INV-INIT-3: Deterministic: same arguments give byte-identical files (no timestamps).
-- INV-INIT-4: A freshly created project passes `pgm check` and builds with `pgm build` without edits (given Typst and fonts are available). This is an integration test for both types.
-- INV-INIT-5: Generated YAML files carry short English comments explaining each key and a pointer to the user guide.
-- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content` (keys of doc 04); it writes no key to a front matter, because none is allowed (doc 03, Front matter; D-52, D-65); the project layout below is created exactly, including empty directories (with a `.gitkeep`).
+- INV-INIT-4: A freshly created project passes `pgm check` and builds with `pgm build` without edits (given Typst and fonts are available). This is an integration test for both types. This does not cover a project where `--force` kept existing files.
+- INV-INIT-5: Generated YAML files carry short English comments explaining each top-level key and a pointer to the user guide, which describes the nested keys.
+- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content`, `bibliography`, `fonts` (keys of doc 04), for both types; it writes no key to a front matter, because none is allowed (doc 03, Front matter; D-52, D-65); the project layout below is created exactly, including empty directories (with a `.gitkeep`).
 
 Optional (backlog task 034, MAY): `pgm add chapter <slug>` creates `chapters/NN-<slug>.md` with a heading and appends it to `content:` in `pgm.yml` (text-level append; comments preserved); `pgm add appendix <slug>` likewise with a leading `{appendix}`.
 
@@ -62,7 +69,7 @@ my-book/
   appendices/
     a-supplement.md    starts with {appendix}
   refs.bib
-  figures/
+  figures/             empty; your images
   fonts/
   locales/             empty; optional label overrides (<lang>.yml)
   templates/           empty; optional project-local templates
@@ -74,14 +81,24 @@ A sample that contains a citation also contains one `{bibliography}`, in both ty
 
 ## Templates
 
-A template is a directory with `layout.yml`, `styles.yml`, optional `fonts/` and `locales/`, plus a `scaffold/` directory listing the files and directories `init` creates for that type (path and content, with placeholders `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}`). A template has no `pgm.yml` of its own: that file belongs to the project. A template that needs other `output`, `fonts` or `text` values in new projects sets them in `scaffold/pgm.yml`, which `init` writes into the project.
+A template is a directory with `layout.yml`, `styles.yml` and a `scaffold/` directory, which holds the other files and directories `init` creates for that type (path and content, with placeholders `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}`, `{{template}}`). The built-in templates `article` and `book` have both YAML files; a local template may omit `layout.yml` or `styles.yml`: `init` then creates no such file, and the values come from `base`. A template has no `pgm.yml` of its own: that file belongs to the project. A template that needs other `output`, `fonts` or `text` values in new projects sets them in `scaffold/pgm.yml`, which `init` writes into the project.
 
 - Built-in (embedded in the binary, see `assets/templates/`): `base` (always loaded first at build time), `article`, `book`.
 - Local templates: `<project>/templates/<name>/` (same structure); `pgm init <name>` can use a template found in the current directory's `templates/`.
 - Name resolution: a local `templates/<name>/` wins over a built-in template of the same name.
 - `template: base` is rejected: `base` is always loaded first and is not a selectable template (D-27).
 - `init` copies the template's `layout.yml` and `styles.yml` into the project so they are editable; at build time project files override the template (merge rules in doc 04).
-- INV-INIT-7: `scaffold/` is the single source of truth for what `init` creates; no file lists are hard-coded in Go.
+- The built-in templates define every style that any built-in scaffold uses, so each built-in type works with each built-in `--template`. A local template must define the styles that the scaffold uses; otherwise `pgm check` reports them.
+- `layout.yml` and `styles.yml` come only from the root of the chosen template (`--template`, otherwise the type); a file that it omits is not created. `scaffold/` must not contain either file directly in its root: a type that does is refused as a usage error (exit 2, doc 09), and the message names the file.
+- INV-INIT-7: `init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template, each only if the template has it; no list of scaffold files is hard-coded in Go.
+
+### Placeholders
+
+- `{{template}}` is the template that gave `layout.yml` and `styles.yml` (`--template`, otherwise the type). For a local template it is `null`: the project has a full copy of each of the two files that the template has, and does not need the template (D-66). `init` does not copy the template directory. Fonts and locale files for new projects go in `scaffold/fonts/` and `scaffold/locales/`.
+- Placeholders are replaced in one pass, only in `.yml`, `.yaml` and `.md` files in `scaffold/`. Inserted values are not scanned again, and unknown `{{...}}` text stays. All other files, file names, and the template's `layout.yml` and `styles.yml` are copied unchanged.
+- YAML: the placeholder is the whole value, without quotes (`title: {{title}}`). `init` writes a double-quoted string, or `null`.
+- Markdown: use it in running text, not in code, math, raw Typst or attributes. `init` puts a backslash before every ASCII punctuation character.
+- Values must be valid UTF-8 without control characters or line separators (the character set of D-58).
 
 ## Referenced paths
 

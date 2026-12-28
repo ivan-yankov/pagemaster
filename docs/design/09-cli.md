@@ -22,6 +22,18 @@ Common flags: `--strict`, `--verbose`, `--typst-path`, `--out`, `--keep-build`.
 
 The flags of `pgm build` and `pgm check` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
 
+`pgm init` is the exception: `<type>` and `[dir]` come before the flags. An argument after the flags is a usage error, and the message states the order. `pgm init -h` works without a type.
+
+## Errors of `pgm init`
+
+| Exit code | Code | Case |
+|---|---|---|
+| 2 | none | missing or extra argument; unknown flag; unknown type or template (including `base`, a path, or a type without `scaffold/pgm.yml`); a type with `layout.yml` or `styles.yml` directly in `scaffold/` (the message names the file; doc 11, Templates); unknown language; invalid name, title or author; `--overwrite` without `--force` (always, even if `dir` is empty) |
+| 1 | `E-INIT-DIR` | `dir` is not empty and `--force` is missing, or `dir` is not a directory |
+| 1 | `E-INIT-WRITE` | a file or directory cannot be created |
+
+All checks run before the first write, also with `--dry-run`. `init` never follows a symbolic link inside `dir`: a link at or above a path to be created is `E-INIT-WRITE`. Flags and values: doc 11 (D-66).
+
 ## Environment commands
 
 For every command here, `-h` prints the usage of the command and exits 0, as for the other commands.
