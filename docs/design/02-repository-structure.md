@@ -33,7 +33,7 @@ pagemaster/
 │   ├── typst/                    locate, verify, run Typst; parse diagnostics        [021]
 │   ├── emit/                     IR + config -> Typst files, source map, escaping    [022..032]
 │   ├── fonts/                    font listing via `typst fonts`, `pgm fonts`         [036]
-│   └── scaffold/                 `pgm init` / `pgm add` from templates               [033, 034]
+│   └── scaffold/                 `pgm init` from templates; `pgm add`                [033, 034]
 │
 ├── assets/                       embedded into the binary (go:embed, one Go package)
 │   ├── templates/

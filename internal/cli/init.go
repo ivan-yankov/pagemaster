@@ -74,7 +74,7 @@ func runInit(e env, args []string) int {
 		err = plan.Write()
 	}
 	if err != nil {
-		return initError(e, err)
+		return scaffoldError(e, "init", err)
 	}
 	fmt.Fprint(e.stdout, plan)
 	return ExitOK
@@ -90,14 +90,17 @@ func leadingArgs(args []string, limit int) (leading, rest []string) {
 	return args[:n], args[n:]
 }
 
-func initError(e env, err error) int {
+// scaffoldError reports an error of internal/scaffold for the given command.
+func scaffoldError(e env, command string, err error) int {
 	var usage scaffold.UsageError
 	if errors.As(err, &usage) {
-		return usageError(e, "init: "+usage.Error())
+		return usageError(e, command+": "+usage.Error())
 	}
 	var errs config.Errors
 	if errors.As(err, &errs) {
-		return printDiagnostics(e, DiagnosticsFromConfig(errs))
+		diags := DiagnosticsFromConfig(errs)
+		SortDiagnostics(diags)
+		return printDiagnostics(e, diags)
 	}
 	return internalError(e, err)
 }

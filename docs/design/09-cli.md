@@ -5,7 +5,7 @@ Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 | Command | Purpose |
 |---|---|
 | `pgm init <type> [dir]` | create a new document project (article, book, or local template); flags in doc 11 |
-| `pgm add chapter\|appendix <slug>` | optional: add a content file and register it in `pgm.yml` (doc 11) |
+| `pgm add chapter\|appendix <slug>` | optional: add a content file to the project in the current directory and register it in `pgm.yml` (doc 11) |
 | `pgm build [--typst-path <file>] [--allow-typst-mismatch] [--no-raw] [dir]` | validate, emit, compile to PDF |
 | `pgm check [--strict] [--no-raw] [dir]` | validate config, locale (doc 10), labels, refs, citations, image files (doc 03, Figures); no Typst needed |
 | `pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]` | list fonts visible to the build; report missing families |
@@ -33,6 +33,37 @@ The flags of `pgm build` and `pgm check` come before the directory: `pgm check -
 | 1 | `E-INIT-WRITE` | a file or directory cannot be created |
 
 All checks run before the first write, also with `--dry-run`. `init` never follows a symbolic link inside `dir`: a link at or above a path to be created is `E-INIT-WRITE`. Flags and values: doc 11 (D-66).
+
+## Output and errors of `pgm add`
+
+Optional (doc 11, Adding content files; D-67). `pgm add` has no flags except `-h`, which also works after `chapter` or `appendix` and exits 0. Output on success:
+
+```text
+create chapters/03-getting-started.md
+update pgm.yml
+```
+
+Errors of `pgm add`:
+
+| Exit code | Code | Case |
+|---|---|---|
+| 2 | none | missing or extra argument, a kind other than `chapter` or `appendix`, unknown flag, invalid slug (the message gives the rule and an example) |
+| 1 | `E-PRJ-*`, `E-CFG-*`, `E-SRC-*` | no project; invalid `pgm.yml`, or one that cannot be read, for example because it is a directory (`E-CFG-READ`); missing or invalid content files, including duplicate labels |
+| 1 | `E-ADD-CONTENT` | `content` cannot be edited safely, or has no correct place for a chapter |
+| 1 | `E-ADD-NUMBER` | no number or letter is left |
+| 1 | `E-ADD-WRITE` | a file or directory cannot be created or replaced, or `chapters/` or `appendices/` cannot be read; the target exists; `pgm.yml`, `chapters/` or `appendices/` is a symbolic link; `chapters` or `appendices` is not a directory |
+
+Positions and hints of the `E-ADD-*` codes (no column):
+
+| Code | Case | Position | Hint |
+|---|---|---|---|
+| `E-ADD-CONTENT` | shape of `content` | `pgm.yml` with the line of the `content` key or of the neighbouring item; only the file if the key is missing | `write content as a block list, one "- path" per line` |
+| `E-ADD-CONTENT` | other content before `{appendix}` | the content file with the line of `{appendix}` | `move {appendix} to the start of its own file` |
+| `E-ADD-CONTENT` | the chapter would come before a first file with front matter; not reported if the case above applies | the content file with the line of `{appendix}` | `move {appendix} to its own file after the first one` |
+| `E-ADD-NUMBER` | no number or letter is left | the directory, `chapters` or `appendices`, no line | `rename the file with the highest number`, or `rename the file with the highest letter` |
+| `E-ADD-WRITE` | cannot be read, created or replaced | the path concerned, no line | `check the permissions and the free space` |
+| `E-ADD-WRITE` | the target exists, or a path is not of the expected type | the path concerned, no line | `move or rename it` |
+| `E-ADD-WRITE` | symbolic link | the path concerned, no line | `replace the link with a real file or directory` |
 
 ## Environment commands
 
@@ -70,7 +101,7 @@ chapters/02.md:41:7: error E-REF-UNKNOWN: unknown label "eq:energy2" (hint: did 
 styles.yml:12:19: error E-CFG-NEGATIVE: spacing.after_same must be >= 0 (hint: use 0 or a positive length, e.g. 0pt)
 ```
 
-The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 08, 10), the missing parts are left out: `file:line: error ...` or `file: error ...`. A message that belongs to no file has the prefix `pgm` instead: `pgm: error E-TYPST-MISSING: ... (hint: ...)`. Messages from Typst may have no hint (doc 08, Diagnostics).
+The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 08, 10, and `E-ADD-*` above), the missing parts are left out: `file:line: error ...` or `file: error ...`. A message that belongs to no file has the prefix `pgm` instead: `pgm: error E-TYPST-MISSING: ... (hint: ...)`. Messages from Typst may have no hint (doc 08, Diagnostics).
 
 Order of the messages: `pgm check` and `pgm build` print all messages of the checks, errors and warnings together, sorted by file name, then line, then column. This covers configuration, locale, content files, `resolve.Check` and image files. File names are compared byte by byte as printed, so the order of `content` in `pgm.yml` does not matter: with `content: [z.md, a.md]` the messages for `a.md` come first. A message without a line or column comes before those with one. Messages at the same position keep the order in which the checks report them. The rule does not cover the messages of the later stages of `pgm build` (doc 08: INV-BE-8 and Diagnostics).
 

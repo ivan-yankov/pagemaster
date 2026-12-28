@@ -16,7 +16,7 @@ docs/
 
 ## Dependency rules (enforced by review)
 
-- `scaffold` is the only package that writes new project files; it reads only the chosen templates, built-in (embedded) or local (doc 11).
+- `scaffold` is the only package that writes new project files; it reads only the chosen templates, built-in (embedded) or local, and, for `pgm add`, the project, through `internal/project`; there it also updates `pgm.yml` (doc 11).
 - `config`, `style`, `ir` do not import `md`, `emit`, or `typst`.
 - `config.Error` / `config.Errors` is the shared diagnostic type, for document errors too (`ir`, `md`, `resolve` and `project` use it), so `config` never imports `ir`.
 - `config` may import `numbering` (to check and parse patterns). `numbering` imports no other internal package, in its tests too, because `ir` imports `config`.
@@ -37,7 +37,7 @@ docs/
 
 ## Error policy
 
-- All user-facing errors carry `file:line:col` (only a line, or no position, where the definition of the code says so: docs 04, 08, 10), a stable code (`E-...`; a warning turned into an error by `--strict` keeps its `W-...` code, doc 09) and a one-line fix hint. Messages from Typst may have no column and no hint (doc 08, Diagnostics).
+- All user-facing errors carry `file:line:col` (only a line, or no position, where the definition of the code says so: docs 04, 08, 09, 10), a stable code (`E-...`; a warning turned into an error by `--strict` keeps its `W-...` code, doc 09) and a one-line fix hint. Messages from Typst may have no column and no hint (doc 08, Diagnostics).
 - Positions in content files: line and column are 1-based, and the column counts bytes (a Cyrillic letter counts as two). A block's position is its first non-blank character or its marker, an emphasis is at its opening delimiter, and a paragraph indented by one TAB is at column 2. Columns in config (YAML) files count characters.
 - Config errors are collected and reported together. Document errors are collected per stage; a failing stage stops the pipeline after reporting.
 - Typst errors are mapped back through the source map; unmapped ones are shown with the generated file position, or with the prefix `pgm` when Typst gives no location (doc 08, Diagnostics).

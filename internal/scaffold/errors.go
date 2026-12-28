@@ -3,6 +3,7 @@ package scaffold
 import (
 	"errors"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -10,7 +11,7 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/config"
 )
 
-// Error codes (doc 09, "Errors of pgm init").
+// Error codes of `pgm init` (doc 09, "Errors of pgm init").
 const (
 	// CodeDir: the target is not empty and --force is missing, or it is not a
 	// directory.
@@ -46,6 +47,10 @@ func reason(err error) string {
 	var pathErr *fs.PathError
 	if errors.As(err, &pathErr) {
 		err = pathErr.Err
+	}
+	var linkErr *os.LinkError
+	if errors.As(err, &linkErr) {
+		err = linkErr.Err
 	}
 	return err.Error()
 }

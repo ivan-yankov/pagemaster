@@ -36,7 +36,74 @@ Invariants:
 - INV-INIT-5: Generated YAML files carry short English comments explaining each top-level key and a pointer to the user guide, which describes the nested keys.
 - INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content`, `bibliography`, `fonts` (keys of doc 04), for both types; it writes no key to a front matter, because none is allowed (doc 03, Front matter; D-52, D-65); the project layout below is created exactly, including empty directories (with a `.gitkeep`).
 
-Optional (backlog task 034, MAY): `pgm add chapter <slug>` creates `chapters/NN-<slug>.md` with a heading and appends it to `content:` in `pgm.yml` (text-level append; comments preserved); `pgm add appendix <slug>` likewise with a leading `{appendix}`.
+## Adding content files
+
+Optional (backlog task 034, MAY; D-67).
+
+`pgm add chapter <slug>` and `pgm add appendix <slug>` work on the project in the current directory. They do not search parent directories. They work in every project, whatever its template, and create `chapters/` or `appendices/` if it is missing. Output, errors and exit codes: doc 09.
+
+### Slug and heading
+
+- A slug is lower-case ASCII letters and digits in groups joined by single hyphens: `[a-z0-9]+(-[a-z0-9]+)*`.
+- The heading is the slug with spaces for hyphens and the first character in upper case if it is a letter: `getting-started` gives `# Getting started`, and `2nd-look` gives `# 2nd look`. It has no label. The user edits it.
+
+### File names
+
+| | Chapter | Appendix |
+|---|---|---|
+| Name | `chapters/NN-<slug>.md` | `appendices/<letter>-<slug>.md` |
+| Existing names that count | 1 to 3 digits, `-`, anything, `.md` | one ASCII letter in either case, `-`, anything, `.md` |
+| Next | highest number + 1, at least two digits (`99` gives `100`) | the letter after the highest |
+| First | `01` | `a` |
+| Limit | after `999`: `E-ADD-NUMBER` | after `z`: `E-ADD-NUMBER` |
+
+- Only names in the directory count, listed in `content` or not. Gaps are not filled.
+- The number or letter only names the file. The printed number comes from the order in `content`.
+- The same slug may be used again, because the new file gets another number.
+
+### File content
+
+UTF-8, LF, final newline:
+
+- Chapter, and appendix when the document already has `{appendix}`: `{pagebreak}`, blank line, `# <Heading>`.
+- Appendix when the document has no `{appendix}`: `{appendix}`, blank line, then the same.
+- Only a top-level `{appendix}` counts, found by parsing the content files, not by file or directory names.
+
+### Place in `content`
+
+- An appendix goes at the end of the list, also after a file that ends with `{bibliography}`; the user moves `{bibliography}` if it must come last.
+- A chapter goes directly before the first file that contains `{appendix}`, or at the end if there is none. With several `{appendix}` the first one counts.
+- If that file has other content before `{appendix}`, there is no correct place, and the result is `E-ADD-CONTENT`.
+- If the chapter would become the first entry and the current first file has front matter (also an empty block), the result is `E-ADD-CONTENT` too, because front matter is allowed only in the first file (doc 03, Front matter). If that file also has other content before `{appendix}`, only the error for that content is reported.
+
+### Editing `pgm.yml`
+
+- `pgm add` inserts one line, `- <path>`, with the indentation and line ending of the neighbouring item. No other byte changes. If the file has no final newline, it still has none afterwards.
+- The line goes directly after the preceding item, or before the first item if there is none. Comments above the next item therefore stay with that item. The one exception is a chapter inserted before the first item: the new line goes directly above the item's own line, so a comment above the first item ends up above the new line.
+- If the neighbouring item has no line ending (last line of a file without a final newline), the line break is that of the preceding line in the file, CRLF or LF.
+- `content` must be a block list with at least one item, and the neighbouring item must be on one line. Quoted items, comments, blank lines, CRLF and any valid indentation are supported.
+- Everything else is `E-ADD-CONTENT`: a flow list (including `[]`), an empty, `null` or missing `content`, or a neighbouring item over several lines.
+- Before writing, the new text is parsed again. The `content` list must be the old one plus the new entry, and all other keys must be unchanged. Otherwise it is `E-ADD-CONTENT`.
+
+### Order of work
+
+1. Check the arguments.
+2. Load the project and parse all content files. Any error found here is printed as by `pgm check`, and nothing is written. Warnings are not printed. `layout.yml` and `styles.yml` are not read. Errors that only the semantic checks of `pgm check` find (unknown references, citations, a second `{appendix}`) do not stop `pgm add`; duplicate labels are found while parsing (`E-SRC-LABEL-DUPLICATE`) and do stop it.
+3. Choose the name, prepare the new `pgm.yml` and check both targets, including that `pgm.yml` can be opened for writing.
+4. Create the content file. It must not exist.
+5. Write `pgm.yml` to a temporary file in the same directory, with the same permissions, and rename it over the old one.
+
+If step 5 fails, `pgm add` removes the new file, the temporary file and any directory it created. If that also fails, the message names what is left. An interruption can leave an unlisted file, but never an entry without a file.
+
+### Invariants of `pgm add`
+
+- INV-ADD-1: On any error found by the checks, no file or directory is created or changed.
+- INV-ADD-2: The new `pgm.yml` without the inserted line is byte-identical to the old one, except for the line break needed when the old file had no final newline.
+- INV-ADD-3: An existing content file is never overwritten, also when it appears between the checks and the write.
+- INV-ADD-4: A chapter is never placed after `{appendix}`, and `pgm add` never adds a second `{appendix}`.
+- INV-ADD-5: A project fresh from `pgm init article` or `book` passes `pgm check` after any sequence of successful `pgm add` commands.
+- INV-ADD-6: If `pgm.yml` cannot be replaced, it is unchanged and the new content file is removed; if that removal fails too, the message names what is left.
+- INV-ADD-7: The same project and arguments give the same files and output.
 
 ## Structure created by `pgm init article my-article`
 

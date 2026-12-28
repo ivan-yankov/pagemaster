@@ -42,6 +42,7 @@ type command struct {
 func commands() []command {
 	return []command{
 		{name: "init", summary: "create a new document project: an article, a book or a local template", run: runInit},
+		{name: "add", summary: "add a chapter or an appendix to the project in the current directory", run: addContent},
 		{name: "build", summary: "check the project and compile it to a PDF in build/", run: runBuild},
 		{name: "check", summary: "validate the configuration, labels, references and citations; no Typst needed", run: runCheck},
 		{name: "fonts", summary: "list the fonts visible to the build and report missing families", run: runFonts},
