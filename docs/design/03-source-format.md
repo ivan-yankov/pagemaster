@@ -86,22 +86,25 @@ A line whose content is three or more `*`, or three or more `-`, separated by sp
 
 ## Front matter
 
-Optional YAML block at the top of the first content file. Its only key is `abstract` (optional short text). The document metadata `title`, `subtitle`, `author`, `date` and `keywords` is set only in `pgm.yml` (doc 04, Document metadata; D-52); the PDF metadata and the header/footer placeholders come from there. Title page content is authored in Markdown (see `::: {.titlepage}`).
+Optional YAML block at the top of the first content file. It has no allowed key (D-65). The block is still recognised, so that each key gets a precise message, for example in a file written for another tool. The document metadata `title`, `subtitle`, `author`, `date` and `keywords` is set only in `pgm.yml` (doc 04, Document metadata; D-52); the PDF metadata and the header/footer placeholders come from there. Title page and abstract are written in Markdown, as `::: {.titlepage}` and `::: {.abstract}` divs (see Fenced divs).
 
 - A content file whose first line is `---` starts with a front matter block. The `---` stands at the first column (after an optional byte order mark); only spaces or tabs may follow it. The block ends at the next line of the same form. `...` does not close it, and an indented `---` is not a delimiter. Line ends may be LF or CRLF. For literal text write `\---`. A `---` on any later line does not open front matter.
 - Front matter is allowed only in the first content file. The following errors are `E-SRC-FRONT-MATTER`:
   - A block in a later file: at its opening `---`. Its content is not read or checked; the text after the block is read normally.
   - A block that is not closed: at its opening `---`, the only error for that file; nothing else in the file is read.
   - Invalid YAML, or more than one YAML document: position is the line only. For some structural errors (an unclosed `[`, a `- c` line inside a mapping) it is the line where the enclosing list or mapping starts.
-  - Content that is not a mapping (also a block holding only `~`), a value of the wrong type, or a repeated key: at the value or the repeated key. The other keys are still read. A repeated key keeps its first value.
-- `abstract` takes one scalar. Any scalar is accepted and its text is kept as written, without conversion: `abstract: 2026` needs no quotes. A null value counts as not set. YAML aliases are resolved. An empty block is allowed.
-- Each of the moved keys `title`, `subtitle`, `author`, `date` and `keywords` is the error `E-SRC-FRONTMATTER-KEY`, reported at the key:
-  - The error is the same when `pgm.yml` sets the same value, another value or none.
-  - The value is not checked: a null value or one of the wrong type gives only this error.
-  - Several moved keys give one error each, in source order. `abstract` and the body are still read.
-  - A repeated moved key gives this error at the first occurrence and the repeated-key error `E-SRC-FRONT-MATTER` at each repeat.
-  - Message: `front matter key "<key>" is not allowed`. Hint: `remove it here and set it in pgm.yml`.
-- Any other key is unknown and gives the warning `W-SRC-UNKNOWN-KEY`, reported at the key; its value is ignored. The hint offers only `abstract` as an allowed key, never a moved key, also when the unknown key looks like one (`titel`).
+  - Content that is not a mapping (also a block holding only `~`): at that content.
+  - A repeated key that is a scalar, whether rejected or unknown: at each repeat. The first occurrence gets its own error or warning (next rules), and the other keys are still read. Message: `repeated front matter key "<key>", first set at line <n>`. Hint, for every key: `remove all entries of this key`.
+- An empty block, or one with only YAML comments, is allowed and gives no message.
+- The keys `abstract`, `title`, `subtitle`, `author`, `date` and `keywords` are rejected. Each is the error `E-SRC-FRONTMATTER-KEY`, reported at the key:
+  - Message: `front matter key "<key>" is not allowed`.
+  - Hint for `abstract`: `remove it here and write the text in a "::: {.abstract}" div`.
+  - Hint for the other five: `remove it here and set it in pgm.yml`. The error is the same when `pgm.yml` sets the same value, another value or none.
+  - The value is not checked: a null value, a list or a multi-line text gives only this error.
+- Any other key is unknown and gives the warning `W-SRC-UNKNOWN-KEY`, reported at the key; its value is ignored. Message: `unknown front matter key "<key>" is ignored`. Hint, for every unknown key: `front matter has no keys; set the document metadata in pgm.yml`. There is no "did you mean", also for a key that looks like a rejected one (`abstrakt`, `titel`).
+  - A key that is itself a list or a mapping (`[a]: b`, `? {a: 1}`) is unknown too, with the same hint. Message: `unknown front matter key a list is ignored` or `unknown front matter key a mapping is ignored`. Repeats of such keys are not checked: each occurrence gives its own warning.
+- Several rejected keys give one error each, in source order, and several unknown keys one warning each, in source order. Errors in the body are still reported.
+- A YAML alias used as a key is resolved before the key is checked.
 - Front matter leaves no block in the document. Positions after it are the real lines of the file.
 
 ## Elements

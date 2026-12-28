@@ -69,38 +69,28 @@ func checkErrors(t *testing.T, errs []*config.Error, want ...string) {
 	}
 }
 
-// Front matter has only the key abstract, and its text is kept as written. It
-// gives no error and no warning (task 049; doc 03, Front matter).
+// The fixture has an abstract of several lines and a body. The error is at the key and
+// the body is still read (doc 03, Front matter; D-65).
 func TestFrontMatterAbstract(t *testing.T) {
 	fixture, err := os.ReadFile(filepath.Join("testdata", "frontmatter.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	tests := []struct {
-		name, src string
-		want      FrontMatter
-	}{
-		{"fixture, folded text", string(fixture), FrontMatter{Abstract: "Кратък текст: first line and second line."}},
-		{"plain", "---\nabstract: Short text.\n---\n", FrontMatter{Abstract: "Short text."}},
-		{"quoted", "---\nabstract: \"a: \\\"b\\\" # c\"\n---\n", FrontMatter{Abstract: `a: "b" # c`}},
-		{"markup characters", "---\nabstract: a *b* _c_ $d$ {@eq:x}\n---\n", FrontMatter{Abstract: "a *b* _c_ $d$ {@eq:x}"}},
-		{"literal block", "---\nabstract: |-\n  a\n\n  b\n---\n", FrontMatter{Abstract: "a\n\nb"}},
-		{"byte order mark", bom + "---\nabstract: T\n---\n", FrontMatter{Abstract: "T"}},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			c, errs := parseFiles(t, "a.md", tc.src)
-			checkErrors(t, errs)
-			checkNoWarnings(t, c)
-			checkFrontMatter(t, c, tc.want)
-		})
+	c, errs := parseFiles(t, "a.md", string(fixture))
+	checkMessages(t, "errors", errs, rejectedKey("a.md:2:1", "abstract"))
+	checkNoWarnings(t, c)
+	checkBlocks(t, c,
+		"  Heading level=1 @a.md:7:1", `    Text "Intro" @a.md:7:3`,
+		"  Paragraph @a.md:9:1", `    Text "Body text." @a.md:9:1`)
+	if l, ok := c.Labels.Lookup("sec:intro"); !ok || l.Pos.String() != "a.md:7:1" {
+		t.Errorf("Lookup(sec:intro) = %v, %v; want position a.md:7:1", l, ok)
 	}
 }
 
 // Front matter leaves nothing in the document, and the positions of what
 // follows are the real ones in the file.
 func TestFrontMatterBodyPositions(t *testing.T) {
-	const fm = "---\nabstract: T\n---\n"
+	const fm = "---\n# T\n---\n"
 	tests := []struct {
 		name, src    string
 		blocks, errs []string
@@ -137,54 +127,36 @@ func TestFrontMatterBodyPositions(t *testing.T) {
 	})
 }
 
-// An unknown front matter key is a warning: it is not part of the error, and
-// the known key and the body are still read. The hint offers only abstract as an
-// allowed key, never a key that is set in pgm.yml (doc 03, D-52).
+// An unknown front matter key is a warning: it is not part of the error, and the body
+// is still read. The hint is the same for every key and offers none, also when the
+// key looks like a rejected one (doc 03, D-65).
 func TestUnknownFrontMatterKeyIsWarning(t *testing.T) {
 	tests := []struct {
 		name, src string
 		// want lists "key@position" in source order.
-		want     []string
-		abstract string
+		want []string
 	}{
-		{"one", "---\nabstract: T\ntitel: X\n---\npar\n", []string{"titel@a.md:3:1"}, "T"},
-		{"two in source order", "---\nzeta: 1\nabstract: T\nalpha: [x]\n---\npar\n",
-			[]string{"zeta@a.md:2:1", "alpha@a.md:4:1"}, "T"},
-		{"byte order mark", bom + "---\nfoo: x\n---\npar\n", []string{"foo@a.md:2:1"}, ""},
+		{"one", "---\n# T\ntitel: X\n---\npar\n", []string{"titel@a.md:3:1"}},
+		{"two in source order", "---\nzeta: 1\n# T\nalpha: [x]\n---\npar\n", []string{"zeta@a.md:2:1", "alpha@a.md:4:1"}},
+		{"value is ignored", "---\nfoo: ~\nbar: {a: [b]}\nbaz: |\n  a\n  b\nqux:\n---\npar\n",
+			[]string{"foo@a.md:2:1", "bar@a.md:3:1", "baz@a.md:4:1", "qux@a.md:7:1"}},
+		{"byte order mark", bom + "---\nfoo: x\n---\npar\n", []string{"foo@a.md:2:1"}},
 		{"like the moved keys", "---\ntitel: a\nsubtitel: b\nautor: c\ndatee: d\nkeyword: e\n---\npar\n",
-			[]string{"titel@a.md:2:1", "subtitel@a.md:3:1", "autor@a.md:4:1", "datee@a.md:5:1", "keyword@a.md:6:1"}, ""},
+			[]string{"titel@a.md:2:1", "subtitel@a.md:3:1", "autor@a.md:4:1", "datee@a.md:5:1", "keyword@a.md:6:1"}},
 		// Keys are case sensitive.
-		{"a moved key in another case", "---\nTitle: a\n---\npar\n", []string{"Title@a.md:2:1"}, ""},
-		{"like abstract", "---\nabstrakt: a\n---\npar\n", []string{"abstrakt@a.md:2:1"}, ""},
+		{"rejected keys in another case", "---\nTitle: a\nAbstract: b\n---\npar\n", []string{"Title@a.md:2:1", "Abstract@a.md:3:1"}},
+		{"like abstract", "---\nabstrakt: a\n---\npar\n", []string{"abstrakt@a.md:2:1"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			var want []string
+			for _, w := range tc.want {
+				key, pos, _ := strings.Cut(w, "@")
+				want = append(want, unknownKey(pos, key))
+			}
 			c, errs := parseFiles(t, "a.md", tc.src)
 			checkErrors(t, errs)
-			if len(c.Warnings) != len(tc.want) {
-				t.Fatalf("got %d warnings %v, want %d", len(c.Warnings), c.Warnings, len(tc.want))
-			}
-			for i, w := range c.Warnings {
-				key, pos, _ := strings.Cut(tc.want[i], "@")
-				if posOf(w) != pos {
-					t.Errorf("warning %d at %s, want %s", i, posOf(w), pos)
-				}
-				if w.Code != codeUnknownKey {
-					t.Errorf("warning %d: Code = %q, want %q", i, w.Code, codeUnknownKey)
-				}
-				if !strings.Contains(w.Message, key) {
-					t.Errorf("warning %d: Message %q does not name the key %q", i, w.Message, key)
-				}
-				if !strings.Contains(w.Hint, "abstract") {
-					t.Errorf("warning %d: Hint %q does not offer abstract", i, w.Hint)
-				}
-				for _, moved := range movedKeys {
-					if strings.Contains(w.Hint, moved) {
-						t.Errorf("warning %d: Hint %q offers %q, which is not allowed in front matter", i, w.Hint, moved)
-					}
-				}
-			}
-			checkFrontMatter(t, c, FrontMatter{Abstract: tc.abstract})
+			checkMessages(t, "warnings", c.Warnings, want...)
 			if len(c.Doc.Children) != 1 {
 				t.Errorf("got %d blocks, want the body paragraph", len(c.Doc.Children))
 			}
@@ -208,7 +180,7 @@ func TestParseFilesConcatenates(t *testing.T) {
 			"  Paragraph @a.md:1:1", `    Text "one" @a.md:1:1`,
 			"  Paragraph @b.md:1:1", `    Text "two" @b.md:1:1`}, nil},
 		{"front matter in the first file only shifts that file", []string{
-			"a.md", "---\nabstract: T\n---\none\n", "b.md", "two\n"}, []string{
+			"a.md", "---\n# T\n---\none\n", "b.md", "two\n"}, []string{
 			"  Paragraph @a.md:4:1", `    Text "one" @a.md:4:1`,
 			"  Paragraph @b.md:1:1", `    Text "two" @b.md:1:1`}, nil},
 		{"empty file adds nothing", []string{"a.md", "one\n", "e.md", "", "b.md", "two\n"}, []string{

@@ -50,6 +50,14 @@ func movedKeyText(key string) string {
 	return `front matter key "` + key + `" is not allowed (hint: remove it here and set it in pgm.yml)`
 }
 
+// abstractKeyText is the message and the hint for the key abstract (doc 03, D-65).
+const abstractKeyText = `front matter key "abstract" is not allowed (hint: remove it here and write the text in a "::: {.abstract}" div)`
+
+// unknownKeyText is the message and the hint for any other key.
+func unknownKeyText(key string) string {
+	return `unknown front matter key "` + key + `" is ignored (hint: front matter has no keys; set the document metadata in pgm.yml)`
+}
+
 // Expected messages of the fixtures, in output order.
 func docErrorsWant() []docDiag {
 	return []docDiag{
@@ -83,13 +91,15 @@ func TestCheckDocument(t *testing.T) {
 		{"doc-errors", ExitUser, docErrorsWant()},
 		{"doc-warnings", ExitOK, docWarningsWant()},
 		{"unknown-front-matter-key", ExitOK, []docDiag{
-			docWarn("main.md", 3, 1, "W-SRC-UNKNOWN-KEY", "titel"),
+			docWarn("main.md", 2, 1, "W-SRC-UNKNOWN-KEY", unknownKeyText("abstrakt")),
+			docWarn("main.md", 3, 1, "W-SRC-UNKNOWN-KEY", unknownKeyText("titel")),
 		}},
 		// Task 049: metadata keys in front matter. pgm.yml sets the same title,
-		// another author and none of the other keys.
+		// another author and none of the other keys. Task 059: abstract.
 		{"moved-front-matter-keys", ExitUser, []docDiag{
 			docErr("main.md", 2, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("title")),
 			docErr("main.md", 3, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("subtitle")),
+			docErr("main.md", 4, 1, "E-SRC-FRONTMATTER-KEY", abstractKeyText),
 			docErr("main.md", 5, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("author")),
 			docErr("main.md", 6, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("date")),
 			docErr("main.md", 7, 1, "E-SRC-FRONTMATTER-KEY", movedKeyText("keywords")),

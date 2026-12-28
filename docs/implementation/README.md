@@ -146,4 +146,4 @@ Status values: `todo`, `doing`, `done`.
 | 056 | [Inline math output](backlog/056-inline-math-output.md) | 026 | done |
 | 057 | [Block quote output](backlog/057-block-quote-output.md) | 025, 026 | done |
 | 058 | [Page size, margin and column checks](backlog/058-page-size-margin-column-checks.md) | 006, 020, 027, 029, 043, 048 | done |
-| 059 | [Front matter key `abstract`](backlog/059-front-matter-abstract-key.md) | 018, 020, 028, 049 | todo |
+| 059 | [Front matter key `abstract`](backlog/059-front-matter-abstract-key.md) | 018, 020, 028, 049 | done |

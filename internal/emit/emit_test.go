@@ -184,7 +184,7 @@ func TestINV_BE_6(t *testing.T) {
 // block, also when the word is on a later line of the block (doc 08).
 func TestINV_BE_7(t *testing.T) {
 	out := emitFiles(t,
-		md.File{Name: "main.md", Src: []byte("---\nabstract: T\n---\n\nalfa text\nbravo = text\n\n\n\ndelta\n\n# hotel\n")},
+		md.File{Name: "main.md", Src: []byte("---\n# T\n---\n\nalfa text\nbravo = text\n\n\n\ndelta\n\n# hotel\n")},
 		md.File{Name: "chapters/01.md", Src: []byte("golf\n\nkilo ]\n#x lima\nmike\n")},
 		md.File{Name: "chapters/02.md", Src: []byte("\n\ntango\n")},
 	)

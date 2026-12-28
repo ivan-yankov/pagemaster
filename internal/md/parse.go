@@ -34,16 +34,15 @@ type File struct {
 
 // Content is the document assembled from all content files.
 type Content struct {
-	Doc         *ir.Document
-	FrontMatter FrontMatter
-	Labels      *ir.Labels
+	Doc    *ir.Document
+	Labels *ir.Labels
 	// Warnings never stop a build; their codes start with "W-".
 	Warnings config.Errors
 }
 
 // ParseFiles parses content files in order into one document (doc 03,
-// Multi-file content). Front matter is read from the first file; in any
-// other file it is an error. Labels are global across the files. All errors
+// Multi-file content). Front matter is checked in the first file; in
+// any other file it is an error. Labels are global across the files. All errors
 // are returned together as config.Errors, in file order and by position
 // within a file; the content is still returned.
 func ParseFiles(files []File) (*Content, error) {
@@ -64,8 +63,7 @@ func ParseFiles(files []File) (*Content, error) {
 			errs = append(errs, frontMatterError(start, "front matter is allowed only in the first content file",
 				`move it to the first file, or write \--- for literal text`))
 		case found:
-			fm, fmErrs, warnings := readFrontMatter(block, f.Name)
-			c.FrontMatter = fm
+			fmErrs, warnings := checkFrontMatter(block, f.Name)
 			errs = append(errs, fmErrs...)
 			c.Warnings = append(c.Warnings, warnings...)
 		}

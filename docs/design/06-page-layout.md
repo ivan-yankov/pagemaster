@@ -204,7 +204,7 @@ Placed by `{bibliography}` (D-57), at most once per document (doc 03, Context ch
 
 ## Title page, abstract, keywords
 
-Title page and abstract are fenced divs with same-named styles. Keywords come from `keywords` in `pgm.yml` (doc 04, Document metadata) and go to the PDF metadata (doc 08). There is no directive that prints them; to show them, write them as text, for example in the `abstract` div.
+Title page and abstract are fenced divs with same-named styles. The `::: {.abstract}` div is the only way to write an abstract; the front matter key `abstract` is an error (doc 03, Front matter; D-65). Keywords come from `keywords` in `pgm.yml` (doc 04, Document metadata) and go to the PDF metadata (doc 08). There is no directive that prints them; to show them, write them as text, for example in the `abstract` div.
 
 Title page (D-54):
 

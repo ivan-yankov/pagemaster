@@ -24,12 +24,6 @@ const (
 	CodeUnknownKey     = "W-SRC-UNKNOWN-KEY"
 )
 
-// FrontMatter holds the front matter fields (doc 03, Front matter). A field
-// that is not set is empty. The document metadata is in config.PGM (D-52).
-type FrontMatter struct {
-	Abstract string
-}
-
 // splitFrontMatter finds the front matter block of a content file, after an
 // optional byte order mark. found reports that src opens a block, closed that the
 // block ends. block is the text between the delimiters. body is src with
@@ -74,23 +68,23 @@ func isFrontMatterDelimiter(line []byte) bool {
 	return string(bytes.TrimRight(line, " \t")) == "---"
 }
 
-// frontMatterReader decodes one front matter block and collects its errors
+// frontMatterReader checks one front matter block and collects its errors
 // and warnings.
 type frontMatterReader struct {
 	file     string
 	block    []byte
-	fm       FrontMatter
 	errs     config.Errors
 	warnings config.Errors
 }
 
-// readFrontMatter decodes block, the text that starts on line 2 of file.
-func readFrontMatter(block []byte, file string) (FrontMatter, config.Errors, config.Errors) {
+// checkFrontMatter checks block, the text that starts on line 2 of file. No
+// key is allowed (doc 03, Front matter; D-65), so there is no value to return.
+func checkFrontMatter(block []byte, file string) (errs, warnings config.Errors) {
 	r := &frontMatterReader{file: file, block: block}
 	if root := r.parse(); root != nil {
 		r.mapping(root)
 	}
-	return r.fm, r.errs, r.warnings
+	return r.errs, r.warnings
 }
 
 // parse returns the root node of the block, or nil if the block has no
@@ -207,10 +201,7 @@ func frontMatterError(p ir.Pos, msg, hint string) *config.Error {
 	return &config.Error{File: p.File, Line: p.Line, Col: p.Col, Code: CodeFrontMatter, Message: msg, Hint: hint}
 }
 
-// abstractKey is the only key that front matter may set.
-const abstractKey = "abstract"
-
-// mapping reads the keys of the block. Of a repeated key the first is kept.
+// mapping reports every key of the block.
 func (r *frontMatterReader) mapping(root *yaml.Node) {
 	if root.Kind != yaml.MappingNode {
 		r.errorAt(root, "front matter must be a mapping of keys, got "+describeYAML(root),
@@ -219,7 +210,7 @@ func (r *frontMatterReader) mapping(root *yaml.Node) {
 	}
 	firstLine := map[string]int{}
 	for i := 0; i+1 < len(root.Content); i += 2 {
-		k, v := root.Content[i], root.Content[i+1]
+		k := root.Content[i]
 		key := resolveAlias(k)
 		if key.Kind != yaml.ScalarNode {
 			r.unknownKey(k, describeYAML(key))
@@ -228,50 +219,35 @@ func (r *frontMatterReader) mapping(root *yaml.Node) {
 		name := key.Value
 		if line, ok := firstLine[name]; ok {
 			r.errorAt(k, fmt.Sprintf("repeated front matter key %q, first set at line %d", name, line),
-				"keep only one of the entries")
+				"remove all entries of this key")
 			continue
 		}
 		firstLine[name] = r.pos(r.offset(k.Line, k.Column)).Line
 		switch name {
-		case abstractKey:
-			r.fm.Abstract = r.scalar(name, v)
+		case "abstract":
+			r.rejectedKey(k, name, `remove it here and write the text in a "::: {.abstract}" div`)
 		case "title", "subtitle", "author", "date", "keywords":
-			r.movedKey(k, name)
+			r.rejectedKey(k, name, "remove it here and set it in pgm.yml")
 		default:
 			r.unknownKey(k, strconv.Quote(name))
 		}
 	}
 }
 
-// movedKey reports a key that is set only in pgm.yml. Its value is not checked.
-func (r *frontMatterReader) movedKey(k *yaml.Node, name string) {
+// rejectedKey reports a key whose content belongs elsewhere; hint says where.
+// Its value is not checked.
+func (r *frontMatterReader) rejectedKey(k *yaml.Node, name, hint string) {
 	p := r.pos(r.offset(k.Line, k.Column))
 	r.errs = append(r.errs, &config.Error{File: p.File, Line: p.Line, Col: p.Col, Code: CodeFrontMatterKey,
 		Message: fmt.Sprintf("front matter key %q is not allowed", name),
-		Hint:    "remove it here and set it in pgm.yml"})
+		Hint:    hint})
 }
 
 func (r *frontMatterReader) unknownKey(k *yaml.Node, name string) {
 	p := r.pos(r.offset(k.Line, k.Column))
-	hint := "allowed keys: " + abstractKey
-	if s := config.Suggest(resolveAlias(k).Value, []string{abstractKey}); s != "" {
-		hint = fmt.Sprintf("did you mean %q?", s)
-	}
 	r.warnings = append(r.warnings, &config.Error{File: p.File, Line: p.Line, Col: p.Col,
-		Code: CodeUnknownKey, Message: fmt.Sprintf("unknown front matter key %s is ignored", name), Hint: hint})
-}
-
-// scalar returns the text of a scalar as written; null is not set.
-func (r *frontMatterReader) scalar(key string, n *yaml.Node) string {
-	v := resolveAlias(n)
-	if v.Kind != yaml.ScalarNode {
-		r.errorAt(n, fmt.Sprintf("%s: expected a text, got %s", key, describeYAML(v)), "write one value")
-		return ""
-	}
-	if isNullYAML(v) {
-		return ""
-	}
-	return v.Value
+		Code: CodeUnknownKey, Message: fmt.Sprintf("unknown front matter key %s is ignored", name),
+		Hint: "front matter has no keys; set the document metadata in pgm.yml"})
 }
 
 func resolveAlias(n *yaml.Node) *yaml.Node {

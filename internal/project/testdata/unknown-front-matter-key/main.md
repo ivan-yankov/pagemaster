@@ -1,5 +1,5 @@
 ---
-abstract: T
+abstrakt: T
 titel: X
 ---
 Text.

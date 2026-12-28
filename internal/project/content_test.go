@@ -58,8 +58,8 @@ func TestParseContentOrder(t *testing.T) {
 	if got := blockPositions(c); !reflect.DeepEqual(got, want) {
 		t.Errorf("blocks at %q, want %q", got, want)
 	}
-	if want := (md.FrontMatter{Abstract: "Няколко файла"}); !reflect.DeepEqual(c.FrontMatter, want) {
-		t.Errorf("front matter = %+v, want %+v", c.FrontMatter, want)
+	if len(c.Warnings) != 0 {
+		t.Errorf("unexpected warnings: %v", c.Warnings)
 	}
 	for label, want := range map[string]string{
 		"sec:front": "z-front.md:5:1", "sec:two": "chapters/02.md:1:1", "sec:one": "chapters/01.md:2:1",
@@ -92,20 +92,27 @@ func TestParseContentUnknownFrontMatterKey(t *testing.T) {
 	if err != nil {
 		t.Errorf("ParseContent: %v, want no error", err)
 	}
-	if len(c.Warnings) != 1 {
-		t.Fatalf("got %d warnings %v, want 1", len(c.Warnings), c.Warnings)
+	want := []struct{ pos, key string }{{"main.md:2:1", "abstrakt"}, {"main.md:3:1", "titel"}}
+	if len(c.Warnings) != len(want) {
+		t.Fatalf("got %d warnings %v, want %d", len(c.Warnings), c.Warnings, len(want))
 	}
-	if got := errPos(c.Warnings[0]); got != "main.md:3:1" {
-		t.Errorf("warning at %s, want main.md:3:1", got)
-	}
-	if got := c.Warnings[0].Code; got != "W-SRC-UNKNOWN-KEY" {
-		t.Errorf("Code = %q, want W-SRC-UNKNOWN-KEY", got)
+	for i, w := range want {
+		got := c.Warnings[i]
+		if errPos(got) != w.pos || got.Code != "W-SRC-UNKNOWN-KEY" {
+			t.Errorf("got %s at %s, want W-SRC-UNKNOWN-KEY at %s", got.Code, errPos(got), w.pos)
+		}
+		if want := fmt.Sprintf("unknown front matter key %q is ignored", w.key); got.Message != want {
+			t.Errorf("Message = %q, want %q", got.Message, want)
+		}
+		if want := "front matter has no keys; set the document metadata in pgm.yml"; got.Hint != want {
+			t.Errorf("Hint = %q, want %q", got.Hint, want)
+		}
 	}
 }
 
-// A moved key in front matter is the same error when pgm.yml sets the same value,
-// another value or none (doc 03, Front matter; D-52).
-func TestParseContentMovedFrontMatterKey(t *testing.T) {
+// A rejected key in front matter is the same error when pgm.yml sets the same value,
+// another value or none (doc 03, Front matter; D-52, D-65).
+func TestParseContentRejectedFrontMatterKey(t *testing.T) {
 	const front = "---\nabstract: A\ntitle: T\nsubtitle: T\nauthor: T\ndate: T\nkeywords: [T]\n---\ntext\n"
 	for _, tc := range []struct{ name, metadata string }{
 		{"same", "title: T\nsubtitle: T\nauthor: T\ndate: T\nkeywords: [T]\n"},
@@ -122,24 +129,28 @@ func TestParseContentMovedFrontMatterKey(t *testing.T) {
 			}
 			c, err := p.ParseContent()
 			list := errorList(t, err)
-			keys := []string{"title", "subtitle", "author", "date", "keywords"}
+			keys := []string{"abstract", "title", "subtitle", "author", "date", "keywords"}
 			if len(list) != len(keys) {
 				t.Fatalf("got %d errors, want %d:\n%v", len(list), len(keys), list)
 			}
 			for i, key := range keys {
 				e := list[i]
-				if want := fmt.Sprintf("main.md:%d:1", 3+i); e.Code != "E-SRC-FRONTMATTER-KEY" || errPos(e) != want {
+				if want := fmt.Sprintf("main.md:%d:1", 2+i); e.Code != "E-SRC-FRONTMATTER-KEY" || errPos(e) != want {
 					t.Errorf("got %s at %s, want E-SRC-FRONTMATTER-KEY at %s", e.Code, errPos(e), want)
 				}
 				if want := fmt.Sprintf("front matter key %q is not allowed", key); e.Message != want {
 					t.Errorf("Message = %q, want %q", e.Message, want)
 				}
-				if want := "remove it here and set it in pgm.yml"; e.Hint != want {
+				want := "remove it here and set it in pgm.yml"
+				if key == "abstract" {
+					want = `remove it here and write the text in a "::: {.abstract}" div`
+				}
+				if e.Hint != want {
 					t.Errorf("Hint = %q, want %q", e.Hint, want)
 				}
 			}
-			if want := (md.FrontMatter{Abstract: "A"}); !reflect.DeepEqual(c.FrontMatter, want) {
-				t.Errorf("front matter = %+v, want %+v", c.FrontMatter, want)
+			if got := blockPositions(c); !reflect.DeepEqual(got, []string{"main.md:9:1"}) {
+				t.Errorf("blocks at %q, want the body at main.md:9:1", got)
 			}
 		})
 	}

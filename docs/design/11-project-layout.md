@@ -27,7 +27,7 @@ The name given by `--name` must satisfy the output name rule of doc 04 (D-41), b
 - INV-INIT-3: Deterministic: same arguments give byte-identical files (no timestamps).
 - INV-INIT-4: A freshly created project passes `pgm check` and builds with `pgm build` without edits (given Typst and fonts are available). This is an integration test for both types.
 - INV-INIT-5: Generated YAML files carry short English comments explaining each key and a pointer to the user guide.
-- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content` (keys of doc 04); it writes no metadata key to a front matter (`E-SRC-FRONTMATTER-KEY`, D-52); the project layout below is created exactly, including empty directories (with a `.gitkeep`).
+- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content` (keys of doc 04); it writes no key to a front matter, because none is allowed (doc 03, Front matter; D-52, D-65); the project layout below is created exactly, including empty directories (with a `.gitkeep`).
 
 Optional (backlog task 034, MAY): `pgm add chapter <slug>` creates `chapters/NN-<slug>.md` with a heading and appends it to `content:` in `pgm.yml` (text-level append; comments preserved); `pgm add appendix <slug>` likewise with a leading `{appendix}`.
 
@@ -38,7 +38,7 @@ my-article/
   pgm.yml              project: name, title, author, language, template, content, bibliography, fonts
   layout.yml           page, margins, header/footer, numbering, offsets (starter copy of the template)
   styles.yml           styles with based_on (starter copy of the template)
-  article.md           sample content: heading, formula with label, reference, figure, table, citation, footnote, `{bibliography}`; no metadata in front matter (it is in pgm.yml)
+  article.md           sample content: heading, formula with label, reference, figure, table, citation, footnote, `{bibliography}`; no front matter keys (the metadata is in pgm.yml)
   refs.bib             sample bibliography entry
   figures/             images (contains one small sample image)
   fonts/               project font files (add your own)
