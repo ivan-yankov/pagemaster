@@ -15,10 +15,11 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/emit"
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 	"github.com/ivan-yankov/pagemaster/internal/md"
+	"github.com/ivan-yankov/pagemaster/internal/numbering"
 	"github.com/ivan-yankov/pagemaster/internal/resolve"
 )
 
-// Tests for task 035: the projects in examples/ are also end-to-end tests (doc 11, doc 12).
+// Tests for tasks 035 and 063: the projects in examples/ are also end-to-end tests (doc 11, doc 12).
 // The tests that run Typst build a copy, so nothing is written into examples/.
 
 // example is a project in examples/ with what its PDF must have.
@@ -26,13 +27,13 @@ type example struct {
 	name               string
 	minPages, maxPages int
 	// headings are numbers that must stand before the title of a heading of the document.
+	// {appendix} stands for the word of the document's language.
 	headings []string
 	// equations are numbers that must stand beside a display equation.
 	equations []string
-	// text has regular expressions for the text of the PDF, with every run of white space
-	// replaced by one space. {figure}, {table} and {appendix} stand for the words of the
-	// document's language.
-	text []string
+	// captions are the numbers of the numbered elements with a caption, by kind and in
+	// document order.
+	captions map[string][]string
 }
 
 var examples = []example{
@@ -40,15 +41,14 @@ var examples = []example{
 		name: "article", minPages: 2, maxPages: 15,
 		headings:  []string{"1.", "2.", "1.1."},
 		equations: []string{"(1)"},
-		text:      []string{`{figure} 1\b`, `{table} 1\b`},
+		captions:  map[string][]string{"figure": {"1", "2"}, "table": {"1"}, "scheme": {"1"}},
 	},
 	{
 		name: "book", minPages: 8, maxPages: 40,
-		headings:  []string{"1.", "1.1.", "2.", "2.1.", "2.1.1."},
+		headings:  []string{"1.", "1.1.", "2.", "2.1.", "2.1.1.", "{appendix} A"}, // INV-NUM-3
 		equations: []string{"(2.1)"},
-		text: []string{
-			`{figure} [1-9]\.1\b`, `{table} 2\.1\b`,
-			`{appendix} A\b`, `{table} A\.1\b`, // INV-NUM-3
+		captions: map[string][]string{
+			"figure": {"1.1", "2.1"}, "table": {"2.1", "A.1", "C.1"}, "scheme": {"2.1"}, // INV-NUM-3
 		},
 	},
 }
@@ -134,46 +134,53 @@ func TestIntegrationExamples(t *testing.T) {
 	}
 }
 
-// Acceptance: the text of the PDF has the expected numbers.
+// Acceptance: the text of the PDF has the expected numbers. The pages of {toc}, {lof} and
+// {lot} repeat the numbers of headings and captions, so they are left out. A caption is
+// searched with its caption_sep and its text, which a reference to the element does not have.
 func TestIntegrationExamplesNumbers(t *testing.T) {
 	realTypst(t)
-	tool, err := exec.LookPath("pdftotext")
-	if err != nil {
-		t.Skip("pdftotext is not installed; the numbers in the PDF are not checked")
-	}
 	for _, ex := range examples {
 		t.Run(ex.name, func(t *testing.T) {
 			dir := copyExample(t, ex.name)
 			checked := checkExample(t, dir)
-			// -layout keeps the space between an equation and its number, so that a citation
-			// or a reference, which can look the same, is not taken for the number.
-			out, err := exec.Command(tool, "-layout", "-enc", "UTF-8", buildExample(t, dir), "-").Output()
-			if err != nil {
-				t.Fatal(err)
-			}
-			text := strings.Join(strings.Fields(string(out)), " ")
+			out := strings.Join(withoutListings(t, checked, examplePages(t, dir)), "\f")
+			text := " " + oneSpace(out)
 
 			titles := headingTitles(checked.doc)
 			for _, number := range ex.headings {
+				number = strings.ReplaceAll(number, "{appendix}", checked.cfg.Labels.Kinds["appendix"])
 				if !slices.ContainsFunc(titles, func(title string) bool {
-					return strings.Contains(" "+text, " "+number+" "+title)
+					return strings.Contains(text, " "+number+" "+title)
 				}) {
 					t.Errorf("no heading has the number %q", number)
 				}
 			}
 			for _, number := range ex.equations {
-				if !regexp.MustCompile(`(?m) {3,}` + regexp.QuoteMeta(number) + `( {3,}|$)`).Match(out) {
+				if !regexp.MustCompile(`(?m) {3,}` + regexp.QuoteMeta(number) + `( {3,}|$)`).MatchString(out) {
 					t.Errorf("no equation has the number %q", number)
 				}
 			}
-			var words []string
-			for kind, word := range checked.cfg.Labels.Kinds {
-				words = append(words, "{"+kind+"}", regexp.QuoteMeta(word))
-			}
-			for _, want := range ex.text {
-				want = strings.NewReplacer(words...).Replace(want)
-				if !regexp.MustCompile(want).MatchString(text) {
-					t.Errorf("the text of the PDF does not match %q", want)
+			captions := captionTexts(t, checked.doc)
+			layout := checked.cfg.Layout.Numbering
+			for _, kind := range []struct {
+				name string
+				sep  *string
+			}{
+				{"figure", layout.Figure.CaptionSep},
+				{"table", layout.Table.CaptionSep},
+				{"scheme", layout.Scheme.CaptionSep},
+			} {
+				numbers := ex.captions[kind.name]
+				if len(numbers) == 0 || len(captions[kind.name]) != len(numbers) {
+					t.Errorf("the captions of kind %s are %q, want one for each of the numbers %q, at least 1",
+						kind.name, captions[kind.name], numbers)
+					continue
+				}
+				for i, number := range numbers {
+					want := oneSpace(checked.cfg.Labels.Kinds[kind.name] + " " + number + *kind.sep + captions[kind.name][i])
+					if !strings.Contains(text, " "+want) {
+						t.Errorf("no caption starts with %q", want)
+					}
 				}
 			}
 			if t.Failed() {
@@ -183,18 +190,269 @@ func TestIntegrationExamplesNumbers(t *testing.T) {
 	}
 }
 
+// Acceptance: an example has an ordered list with a typed start number, and the PDF shows it.
+// A list directly after {continue} ignores its typed number (doc 05).
+func TestIntegrationExamplesListStart(t *testing.T) {
+	found := map[string][]*ir.List{}
+	for _, ex := range examples {
+		var before ir.Node // {continue} has no children, so its list is the next node
+		for _, n := range nodesOf[ir.Node](checkExample(t, exampleDir(ex.name)).doc) {
+			d, _ := before.(*ir.Directive)
+			if list, ok := n.(*ir.List); ok && list.Ordered && list.Start != 1 && (d == nil || d.Name != "continue") {
+				found[ex.name] = append(found[ex.name], list)
+			}
+			before = n
+		}
+	}
+	if len(found) == 0 {
+		t.Fatal("no example has an ordered list with a typed start number other than 1, not directly after {continue}")
+	}
+	realTypst(t)
+	for name, lists := range found {
+		t.Run(name, func(t *testing.T) {
+			dir := copyExample(t, name)
+			patterns := checkExample(t, dir).cfg.OrderedPatterns
+			text := " " + oneSpace(strings.Join(examplePages(t, dir), "\f"))
+			for _, list := range lists {
+				item := leadingText(t, list.Children[0])
+				// The pattern depends on the nesting level; each of them shows the number.
+				if !slices.ContainsFunc(patterns, func(p numbering.Pattern) bool {
+					return strings.Contains(text, " "+oneSpace(p.Format(numbering.Values{N: list.Start})+" "+item))
+				}) {
+					t.Errorf("%s: the PDF does not have the number %d before %q:\n%s", list.Pos, list.Start, item, text)
+				}
+			}
+		})
+	}
+}
+
+// Acceptance: an example cites an entry with crossref to a parent that is not cited, and the
+// bibliography shows a field of the parent that the entry does not have.
+func TestIntegrationExamplesCrossref(t *testing.T) {
+	type inheritance struct {
+		child, parent string
+		values        []string // values that only the parent has
+	}
+	found := map[string][]inheritance{}
+	for _, ex := range examples {
+		checked := checkExample(t, copyExample(t, ex.name))
+		cited := map[string]bool{}
+		for _, c := range nodesOf[*ir.Citation](checked.doc) {
+			for _, key := range c.Keys {
+				cited[key] = true
+			}
+		}
+		entries := bibFields(checked.cfg.BibFile)
+		for child, fields := range entries {
+			parent := fields["crossref"]
+			if !cited[child] || cited[parent] || entries[parent] == nil {
+				continue
+			}
+			in := inheritance{child: child, parent: parent}
+			for name, value := range entries[parent] {
+				// A number, such as a year, can also be in a date or a page number.
+				if fields[name] == "" && regexp.MustCompile(`\pL{3}`).MatchString(value) && !inOtherEntry(entries, parent, value) {
+					in.values = append(in.values, value)
+				}
+			}
+			found[ex.name] = append(found[ex.name], in)
+		}
+	}
+	if len(found) == 0 {
+		t.Fatal("no example cites an entry with crossref to an entry that is not cited")
+	}
+	realTypst(t)
+	for name, all := range found {
+		t.Run(name, func(t *testing.T) {
+			dir := copyExample(t, name)
+			title := checkExample(t, dir).cfg.Labels.Bibliography
+			// The title is a line of its own; a running header has more text on its line.
+			_, list, ok := strings.Cut(linesOneSpace(strings.Join(examplePages(t, dir), "\n")), "\n"+title+"\n")
+			if !ok {
+				t.Fatalf("the PDF has no line %q", title)
+			}
+			list = oneSpace(list)
+			for _, in := range all {
+				if !slices.ContainsFunc(in.values, func(value string) bool { return strings.Contains(list, value) }) {
+					t.Errorf("%s: the bibliography has none of the values %q, which only its parent %s has:\n%s",
+						in.child, in.values, in.parent, list)
+				}
+			}
+		})
+	}
+}
+
+// inOtherEntry tells whether an entry other than key has value in a field.
+func inOtherEntry(entries map[string]map[string]string, key, value string) bool {
+	for other, fields := range entries {
+		for _, v := range fields {
+			if other != key && strings.Contains(v, value) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// bibFields returns the fields of the entries of a .bib file by key and by name in lower
+// case. A field is on one line, as in the examples.
+func bibFields(src []byte) map[string]map[string]string {
+	field := regexp.MustCompile(`^\s*(\w+)\s*=\s*[{"](.*)[}"]\s*,?\s*$`)
+	entries, lines := resolve.BibEntries(src, "refs.bib"), strings.Split(string(src), "\n")
+	all := map[string]map[string]string{}
+	for i, e := range entries {
+		end := len(lines)
+		if i+1 < len(entries) {
+			end = entries[i+1].Pos.Line - 1
+		}
+		fields := map[string]string{}
+		for _, line := range lines[e.Pos.Line-1 : end] {
+			if m := field.FindStringSubmatch(line); m != nil {
+				fields[strings.ToLower(m[1])] = oneSpace(strings.NewReplacer("{", "", "}", "").Replace(m[2]))
+			}
+		}
+		all[e.Key] = fields
+	}
+	return all
+}
+
+// examplePages builds the example in dir and returns the text of every page of the PDF. The
+// test is skipped without pdftotext.
+func examplePages(t *testing.T, dir string) []string {
+	t.Helper()
+	tool, err := exec.LookPath("pdftotext")
+	if err != nil {
+		t.Skip("pdftotext is not installed; the text of the PDF is not checked")
+	}
+	// -layout keeps the space between an equation and its number, so that a citation
+	// or a reference, which can look the same, is not taken for the number.
+	out, err := exec.Command(tool, "-layout", "-enc", "UTF-8", buildExample(t, dir), "-").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Split(strings.TrimSuffix(string(out), "\f"), "\f")
+}
+
+// withoutListings leaves out the pages of {toc}, {lof} and {lot}: from the page with the
+// title of the list to the page before the next heading of the document. It fails when it
+// does not find them, so that a list is never searched by mistake.
+func withoutListings(t *testing.T, checked *checkedProject, pages []string) []string {
+	t.Helper()
+	labels := checked.cfg.Labels
+	titles := map[string]string{"toc": labels.Contents, "lof": labels.ListOfFigures, "lot": labels.ListOfTables}
+	listing := make([]bool, len(pages))
+	nodes := nodesOf[ir.Node](checked.doc)
+	for i, n := range nodes {
+		d, ok := n.(*ir.Directive)
+		if !ok {
+			continue
+		}
+		listTitle, ok := titles[d.Name]
+		if !ok {
+			continue
+		}
+		if listTitle == "" {
+			t.Fatalf("{%s} has no title, so its pages cannot be found", d.Name)
+		}
+		first := slices.IndexFunc(pages, func(page string) bool {
+			return strings.Contains("\n"+linesOneSpace(page)+"\n", "\n"+listTitle+"\n")
+		})
+		if first < 0 {
+			t.Fatalf("{%s}: no page has the title %q", d.Name, listTitle)
+		}
+		next := slices.IndexFunc(nodes[i:], func(n ir.Node) bool { _, ok := n.(*ir.Heading); return ok })
+		if next < 0 {
+			t.Fatalf("{%s}: no heading follows, so the end of the list is not known", d.Name)
+		}
+		title := headingTitle(nodes[i+next].(*ir.Heading))
+		if title == "" {
+			t.Fatalf("{%s}: the next heading is not plain text", d.Name)
+		}
+		// The number of the heading can be missing. An entry of a list ends with a page number.
+		length := slices.IndexFunc(pages[first:], func(page string) bool {
+			return regexp.MustCompile(`(?m)(^| )` + regexp.QuoteMeta(title) + `$`).MatchString(linesOneSpace(page))
+		})
+		if length < 1 {
+			t.Fatalf("{%s}: the heading %q is not on a page after page %d, where the list starts", d.Name, title, first+1)
+		}
+		for page := first; page < first+length; page++ {
+			listing[page] = true
+		}
+	}
+	var rest []string
+	for i, page := range pages {
+		if !listing[i] {
+			rest = append(rest, page)
+		}
+	}
+	return rest
+}
+
+// oneSpace replaces every run of white space with one space.
+func oneSpace(s string) string {
+	return strings.Join(strings.Fields(s), " ")
+}
+
+// linesOneSpace is oneSpace for each line of s.
+func linesOneSpace(s string) string {
+	lines := strings.Split(s, "\n")
+	for i, line := range lines {
+		lines[i] = oneSpace(line)
+	}
+	return strings.Join(lines, "\n")
+}
+
 // headingTitles returns the titles of the headings that are plain text.
 func headingTitles(doc *ir.Document) []string {
 	var titles []string
-	ir.Walk(doc, func(n ir.Node) bool {
-		if h, ok := n.(*ir.Heading); ok && len(h.Children) == 1 {
-			if text, ok := h.Children[0].(*ir.Text); ok {
-				titles = append(titles, strings.Join(strings.Fields(text.Value), " "))
+	for _, h := range nodesOf[*ir.Heading](doc) {
+		if title := headingTitle(h); title != "" {
+			titles = append(titles, title)
+		}
+	}
+	return titles
+}
+
+// headingTitle returns the title of a heading that is plain text, otherwise "".
+func headingTitle(h *ir.Heading) string {
+	if len(h.Children) == 1 {
+		if text, ok := h.Children[0].(*ir.Text); ok {
+			return oneSpace(text.Value)
+		}
+	}
+	return ""
+}
+
+// captionTexts returns the start of the captions of the numbered elements, by kind and in
+// document order.
+func captionTexts(t *testing.T, doc *ir.Document) map[string][]string {
+	t.Helper()
+	texts := map[string][]string{}
+	for _, n := range nodesOf[ir.Node](doc) {
+		switch n := n.(type) {
+		case *ir.Figure:
+			if n.Caption != nil && !n.Attrs.Unnumbered {
+				texts[n.Kind()] = append(texts[n.Kind()], leadingText(t, n.Caption))
+			}
+		case *ir.Table:
+			if n.Caption != nil && !n.Attrs.Unnumbered {
+				texts["table"] = append(texts["table"], leadingText(t, n.Caption))
 			}
 		}
-		return true
-	})
-	return titles
+	}
+	return texts
+}
+
+// leadingText returns the first text below n, up to a change of style, a formula or the like.
+func leadingText(t *testing.T, n ir.Node) string {
+	t.Helper()
+	for _, text := range nodesOf[*ir.Text](n) {
+		if s := oneSpace(text.Value); s != "" {
+			return s
+		}
+	}
+	t.Fatalf("%s: no text", n.Position())
+	return ""
 }
 
 // Acceptance: the generated Typst equals the golden files, and two runs give the same files.

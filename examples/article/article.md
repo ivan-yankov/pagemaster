@@ -102,7 +102,7 @@ Then wait until the string stops turning. The next steps are done once for each 
 {continue}
 
 1. Pull the bob aside by less than 10° and let it go without a push.
-2. Count "zero" when the bob passes the lowest point, and start the stopwatch.
+2. Count "zero" when the bob passes the lowest point, and start the stopwatch. Count "one", "two" and so on each time it passes this point in the same direction as at "zero". The bob passes it twice in each period, so do not count the passes in the opposite direction.
 3. Stop the stopwatch at the count of twenty.
 
 ::: {.note}
@@ -133,7 +133,15 @@ The workshop notes give the same advice in a shorter form [@example2025]:
 - is less sensitive to small errors of the length.
 :::
 
-We used four lengths between 0.4 m and 1 m.
+We used four lengths between 0.4 m and 1 m, as in an earlier talk about the same experiment [@example2024].
+
+## Completing the series
+
+The procedure goes on after step 5, where the stopwatch was stopped:
+
+6. Write down the length and the time of the twenty periods.
+7. Set the next length and repeat steps 2 to 6.
+8. After the last length, divide each time by twenty to get the period $T$.
 
 # Results {#sec:results}
 

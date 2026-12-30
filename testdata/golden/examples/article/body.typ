@@ -194,7 +194,7 @@ $, numbered: false, base: 13.2pt)
 
 #v(2pt, weak: true)
 
-#pm-item("4.", ("3.", "4.", "5."), 13.2pt)[Count "zero" when the bob passes the lowest point, and start the stopwatch\.]
+#pm-item("4.", ("3.", "4.", "5."), 13.2pt)[Count "zero" when the bob passes the lowest point, and start the stopwatch\. Count "one", "two" and so on each time it passes this point in the same direction as at "zero"\. The bob passes it twice in each period, so do not count the passes in the opposite direction\.]
 
 #v(2pt, weak: true)
 
@@ -263,7 +263,27 @@ $, numbered: false, base: 13.2pt)
 
 #v(6pt, weak: true)
 
-#pm-p("body", base: 13.2pt)[We used four lengths between 0\.4 m and 1 m\.]
+#pm-p("body", base: 13.2pt)[We used four lengths between 0\.4 m and 1 m, as in an earlier talk about the same experiment #cite(label("example2024"));\.]
+
+#v(20pt, weak: true)
+
+#pm-heading(2)[Completing the series]
+
+#v(6pt, weak: true)
+
+#pm-p("body", base: 13.2pt, after-kept: true)[The procedure goes on after step 5, where the stopwatch was stopped:]
+
+#v(6pt, weak: true)
+
+#pm-item("6.", ("6.", "7.", "8."), 13.2pt)[Write down the length and the time of the twenty periods\.]
+
+#v(2pt, weak: true)
+
+#pm-item("7.", ("6.", "7.", "8."), 13.2pt)[Set the next length and repeat steps 2 to 6\.]
+
+#v(2pt, weak: true)
+
+#pm-item("8.", ("6.", "7.", "8."), 13.2pt)[After the last length, divide each time by twenty to get the period $T$\.]
 
 #v(22pt, weak: true)
 

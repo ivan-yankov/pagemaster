@@ -39,15 +39,24 @@ Three `later` follow-ups of task 035 were reported but not done. Affected: `inte
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] `TestIntegrationExamplesNumbers` passes for both examples with real Typst and `pdftotext` (run, not skipped)
-- [ ] With the numbers temporarily removed from all headings in `pgm.typ`, the test fails for the article and for the book. The result is recorded in this file and the change is reverted
-- [ ] With the label word and number temporarily removed from all captions in `pgm.typ`, the test fails for the article and for the book. The result is recorded in this file and the change is reverted
-- [ ] Test: at least one example has an ordered list whose typed start number is not 1, and the PDF text shows that number before the text of its first item
-- [ ] Test: at least one example cites an entry with `crossref` to an entry that is not cited, and the PDF text of the bibliography shows a field inherited from the parent
-- [ ] `pgm check` still gives no message for both examples (`checkExample`), so no `W-CITE-UNUSED`
-- [ ] The counting step in `article.md` and in the golden `article/body.typ` has "in the same direction"
-- [ ] The diff of the golden files has only the changes of this task, and `TestGoldenExamples`, `TestINV_ARCH_1_Examples`, `TestIntegrationExamples` and `TestExamplesCoverage` are green
-- [ ] `go vet ./... && go test ./...` is green
+- [x] `TestIntegrationExamplesNumbers` passes for both examples with real Typst and `pdftotext` (run, not skipped)
+- [x] With the numbers temporarily removed from all headings in `pgm.typ`, the test fails for the article and for the book. The result is recorded in this file and the change is reverted
+- [x] With the label word and number temporarily removed from all captions in `pgm.typ`, the test fails for the article and for the book. The result is recorded in this file and the change is reverted
+- [x] Test: at least one example has an ordered list whose typed start number is not 1, and the PDF text shows that number before the text of its first item
+- [x] Test: at least one example cites an entry with `crossref` to an entry that is not cited, and the PDF text of the bibliography shows a field inherited from the parent
+- [x] `pgm check` still gives no message for both examples (`checkExample`), so no `W-CITE-UNUSED`
+- [x] The counting step in `article.md` and in the golden `article/body.typ` has "in the same direction"
+- [x] The diff of the golden files has only the changes of this task, and `TestGoldenExamples`, `TestINV_ARCH_1_Examples`, `TestIntegrationExamples` and `TestExamplesCoverage` are green
+- [x] `go vet ./... && go test ./...` is green
+
+## Results
+
+Temporary changes of `assets/typst/pgm.typ`, one at a time, each run with `go test -count=1 ./internal/cli -run 'TestIntegrationExamplesNumbers$'` and then reverted (`git diff --stat assets/` is empty). Neither gave a compile error.
+
+| Change | Article | Book |
+|---|---|---|
+| Heading numbers removed: in `show heading`, the arguments `it, if it.numbering != none { ... }, pm-appendix.get(),` replaced by `it, none, false,` | fails: `no heading has the number` "1.", "2.", "1.1." | fails: the same for "1.", "1.1.", "2.", "2.1.", "2.1.1.", "Appendix A" |
+| Label word and number of captions removed: in `pm-draw-caption`, `let number = if it.numbering != none {` replaced by `let number = if false {` | fails: `no caption starts with` "Figure 1. ...", "Figure 2. ...", "Table 1. ...", "Scheme 1. ..." | fails: the same for Figures 1.1 and 2.1, Tables 2.1, A.1 and C.1, Scheme 2.1 |
 
 ## Invariants covered
 
@@ -58,3 +67,5 @@ INV-ARCH-1, INV-REF-5 (existing tests stay green)
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [ ] later: in the PDF of `examples/article`, the heading "3.3. Completing the series" and its intro line are at the bottom of page 3, and the list 6 to 8 starts on page 4. Cosmetic; a different place or wording of the section avoids it.
