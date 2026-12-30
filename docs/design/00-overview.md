@@ -29,13 +29,13 @@ Division of labour: **Go decides everything that is static** (configuration, inh
 | D-04 | Go resolves config and computes inter-paragraph gaps; Typst never reads YAML. Go emits one generated Typst data file. |
 | D-05 | Output is PDF only in v1. |
 | D-06 | Linux + macOS required, Windows best effort. |
-| D-07 | No hyphenation, straight quotes in v1; settings exist and are emitted explicitly. |
+| D-07 | No hyphenation in v1. Quotes are straight by default, typographic with `text.smart_quotes: true`. Both settings exist and are emitted explicitly. |
 | D-08 | Source dialect: CommonMark + extensions (attributes, fenced divs, block directives, math, footnotes, pipe tables). Indented code blocks are disabled. Thematic breaks, setext headings, HTML, links, autolinks and link reference definitions are disabled (doc 03). |
 | D-09 | Heading/equation/figure/table numbers use Typst counters with number-format functions generated from config. Fallback if spike fails: numbers computed in Go. |
 | D-10 | All offsets are length units (pt, mm, em), never character counts. |
 | D-11 | Typst is an external binary with a version pinned by the `pgm` release. |
-| D-13 | New document projects are created only by `pgm init <type>` from embedded or local templates (doc 09, 11; local templates: D-66). |
 | D-12 | Cross-reference syntax `{@label}`; citation syntax `[@key]`. |
+| D-13 | New document projects are created only by `pgm init <type>` from embedded or local templates (doc 09, 11; local templates: D-66). |
 | D-14 | Pinned Typst version is 0.15.1 (backlog 001). Fonts embedded in the Typst binary stay enabled as the last fallback. Typst diagnostics are read from the human format with `--color never` (doc 08). |
 | D-15 | No OpenType feature control in v1: `pgm` passes only `lang`; styles cannot set Typst `stylistic-set` or other OpenType features. Fonts with Bulgarian forms only in a stylistic set (FreeSerif, IBM Plex Sans) give Russian forms; user documentation recommends fonts with Bulgarian forms in `locl`, but only after the check by eye (doc 10). May be revisited through a new backlog task. |
 | D-16 | `pgm.typ` never sets Typst `fallback: false`. Reason: backlog 001 showed text in a missing family is dropped silently with `fallback: false` (`spike/001-environment/out/font-path-compile.log`, pdftotext output) (doc 10). |
@@ -106,6 +106,7 @@ Division of labour: **Go decides everything that is static** (configuration, inh
 
 Every invariant has an ID `INV-<AREA>-<n>`; tests are named after the ID.
 
+- Architecture: doc 01 (`INV-ARCH-*`)
 - Source format: doc 03 (`INV-SRC-*`)
 - Config and styles: doc 04 (`INV-CFG-*`, `INV-STY-*`)
 - Numbering and lists: doc 05 (`INV-NUM-*`)
@@ -113,7 +114,7 @@ Every invariant has an ID `INV-<AREA>-<n>`; tests are named after the ID.
 - Math, refs, bibliography: doc 07 (`INV-REF-*`)
 - Backend: doc 08 (`INV-BE-*`)
 - CLI: doc 09 (`INV-CLI-*`)
-- Fonts: doc 10 (`INV-FONT-*`)
+- Fonts and localisation: doc 10 (`INV-FONT-*`, `INV-I18N-*`)
 - Scaffolding, adding content files: doc 11 (`INV-INIT-*`, `INV-ADD-*`)
 
 ## Design documents

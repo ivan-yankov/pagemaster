@@ -78,7 +78,7 @@ Text under second point.
 |---|---|---|
 | R-STR-1 | Table of contents. | MUST |
 | R-STR-2 | Bibliography (BibTeX input, one or two citation styles at start). | MUST |
-| R-STR-3 | Cross references to chapters, paragraphs, formulas, figures, tables with dynamic numbering resolved at render time. | MUST |
+| R-STR-3 | Cross references to chapters, sections, appendices, equations, figures and tables with dynamic numbering resolved at render time. | MUST |
 | R-STR-4 | Footnotes. | MUST |
 | R-STR-5 | Lists of figures and tables. | SHOULD |
 | R-STR-6 | Alphabetical index. | SHOULD |
@@ -133,7 +133,7 @@ Text under second point.
 |---|---|---|
 | R-I18N-1 | Localised labels ("Chapter", "Figure", "Table", "Appendix", ...) live in separate, easily maintained locale files. | MUST |
 | R-I18N-2 | Document language is configurable and passed to the engine (Bulgarian letter forms via `lang: bg`). | MUST |
-| R-I18N-3 | Standard straight quotes by default; typographic quotes are future work. | MUST |
+| R-I18N-3 | Standard straight quotes by default; typographic quotes with `text.smart_quotes: true`. | MUST |
 | R-I18N-4 | No hyphenation in v1; setting reserved. | MUST |
 | R-I18N-5 | Font selection is configurable and works on each platform; fonts can be bundled with a project. | MUST |
 

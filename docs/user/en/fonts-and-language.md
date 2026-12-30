@@ -50,6 +50,8 @@ fonts: { paths: [fonts], ignore_system: true }
 
 Then the document does not depend on what is installed on the computer. `paths` can have other directories too.
 
+With `ignore_system: true`, a character that no available font has is printed as a box, and `pgm build` gives no message. There is an error only if `output.pdf_standard` is set. So look at unusual characters in the finished PDF, and add a font that has them to `fonts/`.
+
 ## Checking fonts
 
 <!-- snippet: sh project=article -->

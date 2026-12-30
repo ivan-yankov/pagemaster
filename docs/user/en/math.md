@@ -99,6 +99,16 @@ $$
 $$ {#eq:square}
 ```
 
+A long display formula is not broken automatically. If it is wider than the text column, it is printed over its number and leaves the column. This happens easily with two columns. Split such a formula yourself with `\`:
+
+<!-- snippet: markdown -->
+```md
+$$
+(a + b)^6 &= a^6 + 6 a^5 b + 15 a^4 b^2 + 20 a^3 b^3 \
+&+ 15 a^2 b^4 + 6 a b^5 + b^6
+$$ {#eq:sixth}
+```
+
 Mean and standard deviation:
 
 <!-- snippet: markdown -->

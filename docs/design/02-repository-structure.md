@@ -14,7 +14,7 @@ pagemaster/
 │
 ├── .claude/
 │   ├── agents/                   Claude Code subagent definitions (they read docs/design)
-│   └── commands/                 slash commands: task.md, status.md, review.md, newtask.md (procedure for backlog work)
+│   └── commands/                 slash commands: task.md, status.md, review.md, newtask.md, followups.md (procedure for backlog work); gitmsg.md, gittaskmsg.md (commit messages); author.md (write or convert PageMaster text)
 │
 ├── .github/workflows/            ci.yml: Linux + macOS (+ optional Windows); release.yml: release of a tag v* (doc 12) [005, 038]
 │

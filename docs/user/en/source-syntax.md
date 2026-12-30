@@ -83,6 +83,13 @@ The second numbered list starts from 3, because `{continue}` stands before it. T
 - For a nested list, start the line below the text of the outer item. The number of spaces does not change the offset in the PDF.
 - A list starts from the number that you typed for its first item. The next numbers are counted automatically.
 
+A paragraph that starts with a number, a full stop and a space becomes a list item too. So `2024. Was good` is item 2024 of a list. To keep it as text, write a backslash before the full stop:
+
+<!-- snippet: markdown -->
+```md
+2024\. Was good
+```
+
 ## Math
 
 <!-- snippet: markdown -->

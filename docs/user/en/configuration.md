@@ -62,7 +62,7 @@ output: { file: report.pdf }
 | `bibliography` | `.bib` file with the sources |
 | `bibliography_style` | style of the citations and the bibliography |
 | `output` | `file`: another name for the PDF; `pdf_standard`: `null` (the default) for an ordinary PDF, or `a-2b`, `a-2u`, `a-3b`, `a-3u` or `a-4` for an archival PDF/A |
-| `text` | `smart_quotes`: typographic quotes, see [Fonts and language](fonts-and-language.md) |
+| `text` | `smart_quotes`: typographic quotes, see [Fonts and language](fonts-and-language.md); `edge_probe_extra`: a text with unusual characters, for example `"Ẩ⇶"`, that overlap the neighbouring block when the spacing is 0pt; `pgm` then makes room for them; `""` (the default) adds none |
 | `fonts` | directories with fonts, see [Fonts and language](fonts-and-language.md) |
 
 `title` and `author` do not print a title on the first page. Write it in the text, as in the `article.md` of a new project.
@@ -185,7 +185,7 @@ Every new style must have `based_on`. Only `body` has none.
 | `line_gap` | clear space between the lines of a paragraph |
 | `tab_size` | first-line indent, when the paragraph starts with a tab |
 | `keep_with_next` | `true`: stays on one page with the next block |
-| `keep_together` | `true`: is not split between two pages |
+| `keep_together` | `true`: is not split between two pages. The block must fit on one page, otherwise its end is lost |
 | `kind` | `paragraph` or `box` |
 | `border`, `padding` | only for a box: the border and the distance to the text |
 | `valign` | for a box and a table cell: `top`, `center` or `bottom` |

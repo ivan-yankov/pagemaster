@@ -20,6 +20,7 @@
   ```
 
 - Decision (D-16): `pgm.typ` never sets `fallback: false`. Reason: backlog 001 showed (`spike/001-environment/out/font-path-compile.log`) that with `fallback: false` text in a missing family is dropped silently with only a warning; with the default `fallback: true` the text is kept in another font and `pgm` reports `W-FONT-MISSING`.
+- Known limit: with `fonts.ignore_system: true`, a character that no available font has is printed as a box, and the build gives no message. It is an error only with `output.pdf_standard`.
 - No usable font at all is the error `E-FONT-NONE` (exit code 1; detection: doc 08, Diagnostics). Hint: `add font files to a directory in fonts.paths, set fonts.ignore_system: false, or install the official Typst <version>`, where `<version>` is the pinned version (D-14).
 - PageMaster does not bundle fonts. Users put font files in the project `fonts/` directory. Recommended open-licensed families (backlog 001, S0.1):
 
@@ -51,7 +52,7 @@
 - `language: bg` in `pgm.yml` is passed to the engine as `lang` so that Bulgarian letter forms (OpenType `locl`) are used when the font provides them. No PageMaster code is needed beyond passing it; documentation recommends suitable fonts. Confirmed in backlog 001: `lang: "bg"` turns on the font's `cyrl/BGR` `locl` rules; whether the result looks Bulgarian depends only on the font.
 - `language` has no code default (INV-CFG-2). When it is not set, `pgm` emits no `lang`, and Typst uses its own default, `en`.
 - Some fonts put Bulgarian forms in a stylistic set instead of `locl` (FreeSerif `ss01`, IBM Plex Sans `ss06`). Decision (D-15): not in v1. `pgm` passes only `lang`; styles cannot set `stylistic-set` or other OpenType features, so such fonts give Russian forms. Fonts reported to have Bulgarian forms in `locl` (Source Serif 4, Source Sans 3) are candidates: user documentation recommends them for Bulgarian forms only after the check by eye (see Fonts above).
-- Hyphenation off (FW-01), straight quotes (FW-02).
+- Hyphenation is off (FW-01). Quotes are straight by default, typographic with `text.smart_quotes: true` (D-07, doc 04).
 
 ## Locale files
 
@@ -77,6 +78,7 @@ names:
 
 - The example is `bg.yml`. `en.yml` has the same keys with the English labels, such as `index: "Index"`.
 - `names.section` (en "Section", bg "Раздел") is used by references to headings of every level, except level-1 appendix headings, which use `names.appendix` (doc 05, `refs`).
+- `names.chapter`, `names.abstract` and `names.keywords` are never printed. Authors who need these words type them in the text.
 - INV-I18N-1: No user-visible label is hard-coded in Go or Typst; everything comes from locale keys. A missing key is an error (`E-I18N-LABEL`).
 
 ### Locale error codes
