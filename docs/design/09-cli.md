@@ -290,7 +290,7 @@ font dir: fonts (found)
 
 ```text
 chapters/02.md:41:7: error E-REF-UNKNOWN: unknown label "eq:energy2" (hint: did you mean "eq:energy"?)
-styles.yml:12:19: error E-CFG-NEGATIVE: spacing.after_same must be >= 0 (hint: use 0 or a positive length, e.g. 0pt)
+styles.yml:12:19: error E-CFG-NEGATIVE: style "body": spacing.after_same must not be negative (found -2pt) (hint: use 0 or a positive length, e.g. 0pt)
 ```
 
 The fix hint is always written as `(hint: ...)`. With `pgm check --strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 08, 10, and `E-ADD-*` above), the missing parts are left out: `file:line: error ...` or `file: error ...`. A message that belongs to no file has the prefix `pgm` instead: `pgm: error E-TYPST-MISSING: ... (hint: ...)`. Messages from Typst may have no hint (doc 08, Diagnostics).

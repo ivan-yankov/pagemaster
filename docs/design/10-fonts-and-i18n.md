@@ -49,7 +49,7 @@
 
 - `language: bg` in `pgm.yml` is passed to the engine as `lang` so that Bulgarian letter forms (OpenType `locl`) are used when the font provides them. No PageMaster code is needed beyond passing it; documentation recommends suitable fonts. Confirmed in backlog 001: `lang: "bg"` turns on the font's `cyrl/BGR` `locl` rules; whether the result looks Bulgarian depends only on the font.
 - `language` has no code default (INV-CFG-2). When it is not set, `pgm` emits no `lang`, and Typst uses its own default, `en`.
-- Some fonts put Bulgarian forms in a stylistic set instead of `locl` (FreeSerif `ss01`, IBM Plex Sans `ss06`). Decision (D-15): not in v1. `pgm` passes only `lang`; styles cannot set `stylistic-set` or other OpenType features, so such fonts give Russian forms. Documentation recommends fonts with Bulgarian forms in `locl` (Source Serif 4, Source Sans 3).
+- Some fonts put Bulgarian forms in a stylistic set instead of `locl` (FreeSerif `ss01`, IBM Plex Sans `ss06`). Decision (D-15): not in v1. `pgm` passes only `lang`; styles cannot set `stylistic-set` or other OpenType features, so such fonts give Russian forms. Fonts reported to have Bulgarian forms in `locl` (Source Serif 4, Source Sans 3) are candidates: user documentation recommends them for Bulgarian forms only after the check by eye (see Fonts above).
 - Hyphenation off (FW-01), straight quotes (FW-02).
 
 ## Locale files

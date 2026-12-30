@@ -1,77 +1,283 @@
 # Команден интерфейс
 
-Статус: шаблон. Съдържанието се пише в задача 037 (`docs/implementation/backlog/037-user-documentation.md`).
-Източник на истината (за автора, не за читателя): `docs/design/` документи 09 (на английски).
-Съответен файл на другия език: `../en/cli.md`. Структурата е една и съща.
-
 Всички команди на `pgm`.
 
 ## Общо
 
-<!-- TODO(037): Формат на командите, флагове на няколко команди (`--typst-path`). -->
-
-_Пример (проверен с компилиране):_
-
-```text
-(example)
+<!-- snippet: sh -->
+```sh
+pgm help
 ```
+
+<!-- snippet: output -->
+```text
+Usage: pgm <command> [arguments]
+
+Commands:
+  init         create a new document project: an article, a book or a local template
+  add          add a chapter or an appendix to the project in the current directory
+  build        check the project and compile it to a PDF in build/
+  check        validate the configuration, locale, labels, references, citations and image files; no Typst needed
+  fonts        list the fonts visible to the build and report missing families
+  doctor       report the Typst version, the font directories and the platform
+  setup typst  install the pinned Typst version
+  version      print the pgm version and the pinned Typst version
+  help         print this list, or the help of one command
+
+Run "pgm help <command>" or "pgm <command> --help" for the help of one command.
+```
+
+Помощта за една команда показва флаговете ѝ, кодовете за изход и пример: `pgm help build` или `pgm build --help`.
+
+`pgm check`, `pgm build` и `pgm fonts` приемат папката на проекта. Без нея работят в текущата папка. При тях флаговете се пишат преди папката: `pgm check --strict my-article`. При `pgm init` е обратното: първо вид и папка, после флагове.
+
+Някои флагове са общи за няколко команди:
+
+| Флаг | Команди | Значение |
+|---|---|---|
+| `--typst-path <file>` | `build`, `fonts`, `doctor` | коя програма Typst да се използва |
+| `--allow-typst-mismatch` | `build`, `fonts` | друга версия на Typst дава предупреждение, а не грешка; само за разработка |
+| `--no-raw` | `build`, `check` | блоковете със суров Typst са грешка |
+
+Без `--typst-path` програмата търси Typst в `~/.pgm/bin`, а после в `PATH`. Папката `~/.pgm` може да се смени с променливата на средата `PGM_HOME`.
 
 ## `pgm init`
 
-<!-- TODO(037): Типове (`article`, `book`), флагове, какво създава, защо не презаписва. -->
+<!-- snippet: sh -->
+```sh
+pgm init article my-article --title "Свободно падане" --author "Анна Примерова"
+```
 
-_Пример (проверен с компилиране):_
+Създава нов проект. Видът е `article` (статия), `book` (книга) или името на ваш шаблон в папка `templates/`.
 
+| Флаг | По подразбиране | Значение |
+|---|---|---|
+| `--name <name>` | името на папката | име на проекта и на PDF файла |
+| `--title <text>` | името на проекта | заглавие |
+| `--author <text>` | не е зададен | автор |
+| `--lang <language>` | `bg` | език на документа: `bg` или `en` |
+| `--template <name>` | същият като вида | шаблон за `layout.yml` и `styles.yml` |
+| `--force` | изключен | позволява папка, която не е празна; наличните файлове се запазват |
+| `--overwrite` | изключен | само заедно с `--force`: заменя наличните файлове, които има и в шаблона |
+| `--dry-run` | изключен | само показва какво ще се създаде |
+
+### Защо не презаписва
+
+За да не изгубите работата си, `pgm init` отказва папка, в която вече има файлове:
+
+<!-- snippet: sh exit=1 -->
+```sh
+pgm init article my-article
+pgm init article my-article
+```
+
+<!-- snippet: output -->
 ```text
-(example)
+my-article: error E-INIT-DIR: the directory is not empty (hint: choose another directory, or use --force to add the missing files and keep the existing ones)
+```
+
+С `--force` се добавят само липсващите файлове. Редовете `keep` показват запазените:
+
+<!-- snippet: sh project=article -->
+```sh
+pgm init article . --force
+```
+
+<!-- snippet: output -->
+```text
+keep .gitignore
+keep article.md
+keep figures/fall.svg
+keep fonts/.gitkeep
+keep layout.yml
+keep pgm.yml
+keep refs.bib
+keep styles.yml
 ```
 
 ## `pgm check`
 
-<!-- TODO(037): Какво проверява; `--strict`; пример с грешка. -->
-
-_Пример (проверен с компилиране):_
-
-```text
-(example)
+<!-- snippet: sh -->
+```sh
+pgm init article my-article
+pgm check --strict my-article
 ```
+
+Проверява проекта, без да създава PDF и без да има нужда от Typst: YAML файловете, надписите, синтаксиса на текста, етикетите и препратките, цитатите и дали изображенията съществуват. Ако няма грешки, не отпечатва нищо.
+
+| Флаг | Значение |
+|---|---|
+| `--strict` | предупрежденията са грешки |
+| `--no-raw` | блоковете със суров Typst са грешка |
+
+Пример за грешка в текста:
+
+<!-- snippet: markdown error=E-SRC-DIRECTIVE -->
+```md
+{pagebrake}
+```
+
+<!-- snippet: output -->
+```text
+article.md:1:1: error E-SRC-DIRECTIVE: unknown directive "pagebrake" (hint: use one of: pagebreak, continue, toc, lof, lot, bibliography, index, appendix, pages, layout, colbreak)
+```
+
+Грешки в самите формули се виждат едва при `pgm build`.
 
 ## `pgm build`
 
-<!-- TODO(037): Какво прави; къде е резултатът. -->
-
-_Пример (проверен с компилиране):_
-
-```text
-(example)
+<!-- snippet: sh -->
+```sh
+pgm init article my-article
+pgm build my-article
 ```
+
+Прави същите проверки като `pgm check` и след това създава PDF файла. Тук той е `my-article/build/my-article.pdf`. При грешка нов PDF няма. Предупрежденията не спират компилирането.
+
+Останалите файлове в `build/` са междинни. Не ги променяйте, защото всяко компилиране ги записва отново.
+
+Командата приема флаговете `--typst-path`, `--allow-typst-mismatch` и `--no-raw`, описани в началото. Флагът `--strict` е само за `pgm check`.
 
 ## `pgm add`
 
-<!-- TODO(037): Добавяне на глава или приложение (ако е реализирано). -->
-
-_Пример (проверен с компилиране):_
-
-```text
-(example)
+<!-- snippet: sh project=book -->
+```sh
+pgm add chapter results
 ```
+
+<!-- snippet: output -->
+```text
+create chapters/03-results.md
+update pgm.yml
+```
+
+Създава файл за нова глава със следващия номер и го записва в `content` на `pgm.yml`, преди приложенията. Файлът започва нова страница и има заглавие, направено от името: `# Results`. Сменете го с вашето.
+
+Приложение се добавя накрая и получава следващата буква:
+
+<!-- snippet: sh project=book -->
+```sh
+pgm add appendix tables
+```
+
+<!-- snippet: output -->
+```text
+create appendices/b-tables.md
+update pgm.yml
+```
+
+Командата се изпълнява в папката на проекта. Името се пише с малки латински букви и цифри, с тире между думите:
+
+<!-- snippet: sh project=book exit=2 -->
+```sh
+pgm add chapter "Нова глава"
+```
+
+<!-- snippet: output -->
+```text
+pgm: add: invalid slug "Нова глава": use lower-case ASCII letters and digits, with single hyphens between words, for example getting-started
+...
+```
+
+В `pgm.yml` списъкът `content` трябва да е с по един файл на ред, както го създава `pgm init`.
 
 ## `pgm fonts`, `pgm doctor`, `pgm setup typst`, `pgm version`
 
-<!-- TODO(037): По един пример за всяка. -->
+### `pgm fonts`
 
-_Пример (проверен с компилиране):_
-
-```text
-(example)
+<!-- snippet: sh project=article -->
+```sh
+pgm fonts
 ```
+
+<!-- snippet: output -->
+```text
+...
+Libertinus Serif
+  normal 400 100% (embedded)
+...
+```
+
+Показва шрифтовете, които Typst вижда, и предупреждава за тези, които липсват. Как се чете списъкът е обяснено в [Шрифтове и език](fonts-and-language.md).
+
+### `pgm doctor`
+
+<!-- snippet: sh project=article -->
+```sh
+pgm doctor
+```
+
+<!-- snippet: output -->
+```text
+pgm: ...
+platform: ...
+pgm home: ...
+typst: 0.15.1 (...)
+font dir: fonts (found)
+```
+
+Показва средата: версии, система, къде е Typst и дали съществуват папките с шрифтове на проекта. Използвайте я първо, когато нещо не работи.
+
+### `pgm setup typst`
+
+<!-- snippet: sh -->
+```sh
+pgm setup typst
+```
+
+Инсталира нужната версия на Typst в `~/.pgm/bin`. Има нужда от интернет. Ако тази версия вече е там, не променя нищо.
+
+### `pgm version`
+
+<!-- snippet: sh -->
+```sh
+pgm version
+```
+
+<!-- snippet: output -->
+```text
+pgm ...
+typst 0.15.1 (pinned)
+```
+
+Показва версията на `pgm` и версията на Typst, която е нужна.
 
 ## Кодове за изход и формат на грешките
 
-<!-- TODO(037): Таблица на кодовете 0-4; формат `файл:ред:колона: error КОД: текст`. -->
-
-_Пример (проверен с компилиране):_
-
-```text
-(example)
+<!-- snippet: sh exit=1 -->
+```sh
+pgm check no-such-dir
 ```
+
+<!-- snippet: output -->
+```text
+pgm.yml: error E-PRJ-NO-CONFIG: project directory does not exist (hint: pass the directory that contains pgm.yml, or create a project with pgm init)
+```
+
+Всяко съобщение е на един ред: `файл:ред:колона: error КОД: текст (hint: съвет)`. При предупреждение вместо `error` пише `warning`, а кодът започва с `W-`. Редът и колоната липсват, когато не са известни, както в примера. Когато съобщението не е за определен файл, на мястото на файла пише `pgm`.
+
+| Код за изход | Значение |
+|---|---|
+| 0 | успех; може да има предупреждения |
+| 1 | грешка в проекта или документа |
+| 2 | сгрешена команда, флаг или аргумент |
+| 3 | Typst липсва, е друга версия или не може да се инсталира |
+| 4 | вътрешна грешка на `pgm` |
+
+Кодът за изход е удобен в скриптове: всичко, различно от 0, означава неуспех.
+
+При сгрешена команда се отпечатва обяснение, а след него списъкът на командите:
+
+<!-- snippet: sh exit=2 -->
+```sh
+pgm init article my-article
+pgm check my-article --strict
+```
+
+<!-- snippet: output -->
+```text
+pgm: check: unexpected argument "--strict"
+...
+```
+
+Тук флагът трябва да е преди папката.

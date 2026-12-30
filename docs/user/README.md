@@ -10,7 +10,7 @@ How to write and build documents with PageMaster. Not for the developers of the 
 
 ## Съдържание / Contents
 
-Статус: шаблони. Съдържанието се пише в задача 037. / Status: templates. Content is written in task 037.
+Статус: написана и на двата езика. Всеки пример се изпълнява от теста `TestUserDocsSnippets`. / Status: written in both languages. Every example is run by the test `TestUserDocsSnippets`.
 
 | Файл / File | Български | English | Източник / Source (design) |
 |---|---|---|---|
@@ -26,11 +26,11 @@ How to write and build documents with PageMaster. Not for the developers of the 
 ## Правила за писане / Writing rules
 
 1. Само поведение, което съществува. Без вътрешности на системата (номера на инварианти, имена на пакети). / Only behaviour that exists. No internals (invariant IDs, package names).
-2. Всеки пример с код е проверен с компилиране. Първо се пише примерът във `examples/` или в тест, после се копира тук. / Every code example is verified by building. The example is first written in `examples/` or a test, then copied here.
+2. Всеки пример с код се проверява от теста `TestUserDocsSnippets` в `internal/cli/user_docs_test.go`. Над всеки ограден блок стои маркер, например `<!-- snippet: markdown -->`, който казва как се проверява блокът. Блок без маркер е грешка. Видовете маркери са описани в началото на теста. / Every code example is checked by the test `TestUserDocsSnippets` in `internal/cli/user_docs_test.go`. Above every fenced block there is a marker, for example `<!-- snippet: markdown -->`, which says how the block is checked. A block without a marker is an error. The kinds of markers are described at the start of the test.
 3. Един и същ термин за едно и също нещо, по речника по-долу. / One term for one thing, per the glossary below.
 4. Кратки изречения; първо пример, после обяснение. / Short sentences; example first, then explanation.
-5. Структурата на `bg/` и `en/` е еднаква: същите заглавия в същия ред. / `bg/` and `en/` have the same headings in the same order.
-6. HTML коментарите `<!-- TODO(037) -->` са указания за автора и се махат, когато разделът е написан. / HTML comments `<!-- TODO(037) -->` are author hints; remove them when the section is written.
+5. Структурата на `bg/` и `en/` е еднаква: същите заглавия и същите маркери в същия ред. / `bg/` and `en/` have the same headings and the same markers in the same order.
+6. В страниците не остават указания за автора (`TODO`). Единствените HTML коментари са маркерите от правило 2. / No author hints (`TODO`) remain in the pages. The only HTML comments are the markers of rule 2.
 
 ## Речник / Glossary
 

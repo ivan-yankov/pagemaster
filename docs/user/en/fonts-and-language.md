@@ -1,57 +1,166 @@
 # Fonts and language
 
-Status: template. Content is written in task 037 (`docs/implementation/backlog/037-user-documentation.md`).
-Source of truth (for the author, not the reader): `docs/design/` documents 10.
-Matching file in the other language: `../bg/fonts-and-language.md`. Same structure.
-
 How to get correct Bulgarian text and suitable fonts.
 
 ## Fonts
 
-<!-- TODO(037): The project `fonts/` folder; recommended families (Cyrillic, open licence); how to set them in a style. -->
+The font of the whole document is set in the style `body`, and that of program code in the style `code`:
 
-_Example (verified by building):_
-
-```text
-(example)
+<!-- snippet: yaml file=styles.yml -->
+```yaml
+styles:
+  body:
+    font: { family: "Libertinus Serif", size: 11pt }
+  code:
+    font: { family: "DejaVu Sans Mono", size: 9pt }
 ```
+
+The name is the one that `pgm fonts` shows. By default the text uses Noto Serif and the code uses DejaVu Sans Mono. Formulas always use New Computer Modern Math.
+
+`pgm` finds fonts in three places:
+
+1. in the directory `fonts/` of the project;
+2. among the fonts of the system;
+3. in Typst itself: Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
+
+PageMaster brings no other fonts. If your computer does not have Noto Serif, download it and put its files in `fonts/`, or choose another font.
+
+### Suitable fonts
+
+These fonts have Cyrillic letters and an open licence:
+
+| Font | Licence | Bulgarian letter forms |
+|---|---|---|
+| Noto Serif, Noto Sans | OFL | not confirmed |
+| DejaVu Serif, DejaVu Sans, DejaVu Sans Mono | free (Bitstream Vera) | no |
+| Liberation Serif, Liberation Sans, Liberation Mono | OFL | no |
+| PT Serif | OFL | not confirmed |
+| Source Serif 4, Source Sans 3 | OFL | reported, but not checked by us |
+
+For the Bulgarian forms see "Bulgarian language" below.
+
+### The same result on every computer
+
+Put all the fonts that you need in `fonts/` and turn off those of the system:
+
+<!-- snippet: yaml file=pgm.yml -->
+```yaml
+fonts: { paths: [fonts], ignore_system: true }
+```
+
+Then the document does not depend on what is installed on the computer. `paths` can have other directories too.
 
 ## Checking fonts
 
-<!-- TODO(037): `pgm fonts`: reading the report; missing-family warning. -->
-
-_Example (verified by building):_
-
-```text
-(example)
+<!-- snippet: sh project=article -->
+```sh
+pgm fonts
 ```
+
+<!-- snippet: output -->
+```text
+...
+DejaVu Sans Mono
+  normal 400 100% (embedded)
+...
+Libertinus Serif
+  normal 400 100% (embedded)
+...
+```
+
+The line without an indent is the name of the font. Below it are its variants: kind (`normal` or `italic`), weight (400 is regular, 700 is bold), width and file. `(embedded)` means that the font is built into Typst.
+
+If a style uses a font that is missing, the list is followed by the warning `W-FONT-MISSING` with the name of the font and the styles that use it. `pgm build` gives the same warning. The PDF is created, but with another font. Add the font files to `fonts/`, or change `family` in `styles.yml`.
+
+`pgm check` does not check fonts.
 
 ## Bulgarian language
 
-<!-- TODO(037): `language: bg`; correct Bulgarian letter forms; which fonts have them. -->
-
-_Example (verified by building):_
-
-```text
-(example)
+<!-- snippet: yaml file=pgm.yml -->
+```yaml
+language: bg
 ```
+
+This is the value in a new project. It decides:
+
+- the words that `pgm` adds: "Фигура" (figure), "Таблица" (table), "Съдържание" (contents) and others;
+- which forms of the letters are used, if the font has more than one.
+
+The possible languages are `bg` and `en`.
+
+### Bulgarian letter forms
+
+In Bulgarian typography, letters such as "д", "л" and "т" have a form of their own, different from the Russian one. Whether you see it depends only on the font:
+
+- Source Serif 4 and Source Sans 3 are reported to have the Bulgarian forms and to use them for Bulgarian text, but we have not checked them. If you choose one of them, look at the letters in the finished PDF.
+- DejaVu, Liberation and Libertinus Serif have only the Russian forms.
+- Some fonts, for example FreeSerif, keep the Bulgarian forms as an additional set. `pgm` cannot turn it on, and the text keeps the Russian forms.
 
 ## Labels
 
-<!-- TODO(037): Where "Chapter", "Figure", "Table", "Appendix" come from; changing them with `locales/bg.yml`. -->
+The words "Figure", "Table", "Appendix" and "Contents" come from a built-in list for the language of the document. To change some of them in a Bulgarian document, create the file `locales/bg.yml` in the project:
 
-_Example (verified by building):_
-
-```text
-(example)
+<!-- snippet: yaml file=locales/bg.yml -->
+```yaml
+names:
+  figure: "Фиг."
+  table: "Табл."
+  bibliography: "Използвана литература"
 ```
+
+Write only the labels that you change. For an English document the file is `locales/en.yml`:
+
+<!-- snippet: yaml file=locales/en.yml -->
+```yaml
+names:
+  figure: "Fig."
+  bibliography: "Bibliography"
+```
+
+| Key | Bulgarian | English | Where it appears |
+|---|---|---|---|
+| `figure` | Фигура | Figure | captions and cross-references |
+| `table` | Таблица | Table | captions and cross-references |
+| `scheme` | Схема | Scheme | captions and cross-references |
+| `section` | Раздел | Section | cross-references to headings |
+| `appendix` | Приложение | Appendix | headings of appendices and cross-references |
+| `equation` | Формула | Equation | cross-references, if their format has `{name}` |
+| `contents` | Съдържание | Contents | title of `{toc}` |
+| `list_of_figures` | Списък на фигурите | List of Figures | title of `{lof}` |
+| `list_of_tables` | Списък на таблиците | List of Tables | title of `{lot}` |
+| `index` | Азбучен указател | Index | title of `{index}` |
+| `bibliography` | Литература | References | title of `{bibliography}` |
+
+The list also has the keys `chapter` ("Chapter"), `abstract` ("Abstract") and `keywords` ("Keywords"), but `pgm` does not print these words yet. If you need them, type them in the text.
 
 ## Quotes and hyphenation
 
-<!-- TODO(037): Straight quotes and no syllable hyphenation in version 1. -->
+By default quotes are printed as they are written. If you want typographic quotes, type them directly:
 
-_Example (verified by building):_
+<!-- snippet: markdown -->
+```md
+The book “Two New Sciences” is from the year 1638.
 
-```text
-(example)
+These are "straight" quotes.
 ```
+
+Straight quotes can be turned into typographic ones automatically. Write in `pgm.yml`:
+
+<!-- snippet: yaml file=pgm.yml -->
+```yaml
+text: { smart_quotes: true }
+```
+
+Words are not hyphenated at the end of a line. In version 1 this cannot be turned on:
+
+<!-- snippet: yaml file=pgm.yml error=E-CFG-VALUE -->
+```yaml
+text: { hyphenation: true }
+```
+
+<!-- snippet: output -->
+```text
+pgm.yml:1:22: error E-CFG-VALUE: text.hyphenation: hyphenation is not available in version 1 (hint: remove the key or write hyphenation: false)
+```
+
+If the spaces between words become too large with justified text, set `align: left` in the style `body`.
