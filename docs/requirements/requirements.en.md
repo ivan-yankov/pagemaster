@@ -26,7 +26,7 @@ Priorities used below: MUST, SHOULD (planned, may slip), MAY (optional).
 | R-GEN-5 | Source content is Markdown (dialect in design doc 03). | MUST |
 | R-GEN-6 | Linux and macOS supported; Windows nice to have. | MUST / MAY |
 | R-GEN-7 | Implementation: Go CLI + Typst as layout engine + YAML configuration. | MUST |
-| R-GEN-8 | The file structure of a document project (article, book) is created by the CLI with an argument (`init <type>`), from embedded templates, and builds without edits. | MUST |
+| R-GEN-8 | The file structure of a document project (article, book) is created by the CLI with an argument (`init <type>`), from embedded templates, and builds without edits. A local template can be used too. | MUST |
 
 ## 3. Page layout
 

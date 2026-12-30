@@ -2,7 +2,7 @@
 
 Typesetting system for scientific papers, books and teaching materials, organised as a code base. Write Markdown, configure layout in YAML, build a PDF with one command. Layout is separate from content; formulas use Typst math; Typst does the page layout.
 
-Status: design complete, implementation not started. Working names: `PageMaster`, CLI `pgm`.
+Status: version 1 is implemented; all tasks of the backlog are done. There are no ready-made packages yet: build `pgm` from this repository. Working names: `PageMaster`, CLI `pgm`.
 
 ## How it works
 
@@ -12,16 +12,28 @@ Markdown + YAML  --(Go: parse, validate, resolve)-->  Typst files  --(Typst)--> 
 
 Go handles everything static (configuration, style inheritance, spacing, validation). Typst handles everything dynamic (pagination, counters, page numbers, references, bibliography).
 
-## Planned CLI
+## Installation
 
 ```sh
-pgm init article my-article    # creates the whole document project structure
-cd my-article
-pgm check                      # validate config, labels, citations
-pgm build                      # produces build/<name>.pdf
-pgm fonts                      # list usable fonts
-pgm doctor                     # check Typst and environment
+make build                     # creates bin/pgm; copy it to a directory in PATH
+pgm setup typst                # installs the pinned Typst in ~/.pgm/bin (Linux, macOS)
 ```
+
+## CLI
+
+```sh
+pgm init article my-article    # create a project: article, book or a local template
+cd my-article
+pgm check                      # validate config, labels, references, citations, images
+pgm build                      # produce build/<name>.pdf
+pgm add chapter results        # add a chapter or an appendix to the project
+pgm fonts                      # list the fonts visible to the build
+pgm doctor                     # report Typst, font directories and platform
+pgm version                    # print the versions of pgm and the pinned Typst
+pgm help build                 # help of one command; pgm help lists all
+```
+
+All commands and flags: `docs/user/en/cli.md`.
 
 ## Source example
 
@@ -44,7 +56,7 @@ Linux or macOS (Windows best effort); Go to build; Typst at a pinned version (sh
 ## Repository
 
 ```text
-cmd/pgm/  internal/  assets/  examples/  testdata/  spike/  docs/  .claude/{agents,commands}/
+cmd/pgm/  internal/  assets/  examples/  testdata/  spike/  scripts/  docs/  .claude/{agents,commands}/
 ```
 
 Annotated tree: `docs/design/02-repository-structure.md`.

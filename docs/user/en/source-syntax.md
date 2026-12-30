@@ -220,6 +220,7 @@ The model is described in {@sec:model}
 
 - The word "Figure" comes from the cross-reference, so do not type it. The exception is the equation: its cross-reference is only the number.
 - The number of a heading ends with a full stop, if its format has one. So do not add a second full stop at the end of a sentence, as in the example.
+- In the middle of a sentence this full stop is printed too: "Section 1. describes the model". To avoid it, remove the last full stop from the formats in `numbering.heading.levels` in `layout.yml`, for example `levels: ["{h1}", "{h1}.{h2}", "{h1}.{h2}.{h3}"]`. Then the headings have no full stop after the number either, and you type the one at the end of a sentence yourself.
 - A label is unique in the whole document, not only in its file.
 - An element with `{-}` cannot have a cross-reference, because it has no number.
 

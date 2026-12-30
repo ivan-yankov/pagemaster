@@ -61,7 +61,7 @@ output: { file: report.pdf }
 | `content` | the content files, in the order of the document |
 | `bibliography` | `.bib` file with the sources |
 | `bibliography_style` | style of the citations and the bibliography |
-| `output` | `file`: another name for the PDF; `pdf_standard`: for example `a-2b` for an archival PDF/A |
+| `output` | `file`: another name for the PDF; `pdf_standard`: `null` (the default) for an ordinary PDF, or `a-2b`, `a-2u`, `a-3b`, `a-3u` or `a-4` for an archival PDF/A |
 | `text` | `smart_quotes`: typographic quotes, see [Fonts and language](fonts-and-language.md) |
 | `fonts` | directories with fonts, see [Fonts and language](fonts-and-language.md) |
 
@@ -77,6 +77,8 @@ A number in the place of a text needs quotes: `title: "2026"`. Only `date` does 
 - the path of a `.csl` file in the project, for example `styles/journal.csl`.
 
 `pgm check` checks that the `.csl` file exists. An unknown style name is found only by `pgm build`. The two `iso-690` styles print some words, such as `Vol.` and `Available from`, in English also in a Bulgarian document.
+
+The default style `iso-690-numeric` prints citations as "(1)". In a new article the numbers of the equations look the same, because their format is `({n})`. To tell them apart, choose another style: `bibliography_style: ieee` prints "[1]".
 
 ## Page and headers/footers
 
@@ -104,7 +106,7 @@ layout:
 | `{title}`, `{author}`, `{date}` | the value from `pgm.yml` |
 | `{chapter}` | the current level-1 heading |
 
-With `first_page: none` the header or footer is missing on the first page, and with `same` it is there too. The styles `header` and `footer` set the font.
+With `first_page: none` the header or footer is missing on the first page, and with `same` it is there too. The styles `header` and `footer` set the font. With the key `style` you can choose another style, but not a box.
 
 ### Roman and arabic page numbers
 
@@ -316,6 +318,7 @@ numbering:
 - `scope_indent: true` (the default) puts the text below a heading at the offset of the heading. With `false` the paragraphs start at the left margin.
 - `min_width` in `heading` is the smallest space for the number. If it is large enough, the titles of one level start on one line.
 - `marker_min_width` is the smallest space for the number or the bullet in a list. When a number is wider, the whole list moves.
+- `gap`, in `heading` and in `list`, is the space between the number or the bullet and the text. The default is `0.5em`.
 
 With `scope_indent: true` the result looks like this:
 

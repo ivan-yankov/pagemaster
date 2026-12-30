@@ -12,6 +12,7 @@
     normal 400 100% /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf
   ```
 
+- A variable font is one line in this list. Its weight and stretch are ranges if the font has these axes, for example `normal 400-700 100% <path>`, and it is sorted by the start of the range. A font with an italic or slant axis also has only one line, under the style of the axis default, so its italic is not visible in the list.
 - After the list, `pgm fonts` compares it with the used families: `font.family` of every resolved style, including `code` (the set that `pgm.typ` measures, INV-BE-2). The match is on the whole name, case-insensitive. Each missing family gives one warning on stderr, sorted by family, with the style names in alphabetical order, without a position. Spellings that differ only in case give one warning, with the spelling of the alphabetically first style:
 
   ```text

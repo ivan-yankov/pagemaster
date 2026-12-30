@@ -9,14 +9,14 @@ pagemaster/
 ├── CLAUDE.md                     short entry instructions for Claude Code
 ├── README.md                     what the system is, how to use it in brief
 ├── go.mod                        Go module (final module path set by task 005)
-├── Makefile                      build, test, vet, golden-update (wrappers over go)
+├── Makefile                      build, test, vet, golden-update (wrappers over go); release (runs scripts/release.sh)
 ├── .gitignore
 │
 ├── .claude/
 │   ├── agents/                   Claude Code subagent definitions (they read docs/design)
 │   └── commands/                 slash commands: task.md, status.md, review.md, newtask.md (procedure for backlog work)
 │
-├── .github/workflows/            CI: Linux + macOS (+ optional Windows)            [005, 038]
+├── .github/workflows/            ci.yml: Linux + macOS (+ optional Windows); release.yml: release of a tag v* (doc 12) [005, 038]
 │
 ├── cmd/pgm/                      main.go only: wiring, calls internal/cli          [005]
 │
@@ -46,6 +46,7 @@ pagemaster/
 ├── examples/                     article/, book/: full sample projects, also integration tests [035]
 ├── testdata/                     shared fixtures (config/, md/); golden/ expected generated .typ files
 ├── spike/                        hand-written Typst experiments, one directory per task [001-004, 023, 024, 026-032, 039, 040]
+├── scripts/                      release.sh, release-smoke.sh: build and smoke-test a release (doc 12) [038]; visual-NNN.sh, demo-*.sh: manual visual checks of backlog tasks
 │
 └── docs/
     ├── README.md                 map of the documentation areas
@@ -58,7 +59,7 @@ pagemaster/
 ## Placement rules
 
 - New logic goes into the package named for its responsibility. A new package needs a line in `01-architecture.md` and here first.
-- `pgm init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template; no list of scaffold files is hard-coded in Go (INV-INIT-7). This holds for the built-in templates under `assets/templates/<name>/`; local templates (doc 11) have the same structure.
+- `pgm init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template, each only if the template has it; no list of scaffold files is hard-coded in Go (INV-INIT-7). This holds for the built-in templates under `assets/templates/<name>/`; local templates (doc 11) have the same structure.
 - Language-dependent user-visible text lives in `assets/locales/`, never in Go or Typst code (INV-I18N-1).
 - Generated output is never committed: `build/` directories (also in examples) are git-ignored. Golden files in `testdata/golden/` are the only committed generated files.
 - Fixtures used by one package may live in `internal/<pkg>/testdata/`; the top-level `testdata/` is for shared fixtures and golden `.typ` files.

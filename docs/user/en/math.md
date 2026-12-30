@@ -62,7 +62,7 @@ Typst commands have no backslash, and their arguments are in parentheses. Parent
 | `x \in A` | `x in A` | element of a set |
 | `\infty`, `\partial`, `\nabla` | `infinity`, `partial`, `nabla` | symbols |
 | `\vec{a}`, `\hat{x}`, `\bar{x}` | `arrow(a)`, `hat(x)`, `macron(x)` | mark above a letter |
-| `\mathbb{R}`, `\mathbf{x}` | `RR`, `bold(x)` | look of the letter |
+| `\mathbb{R}`, `\mathbf{x}` | `RR`, `upright(bold(x))` | look of the letter |
 | `5\,\text{kg}` | `5 thin "kg"` | text and units |
 
 ## Examples

@@ -83,9 +83,9 @@ UTF-8, LF, final newline:
 2. Load the project and parse all content files. Any error found here is printed as by `pgm check`, and nothing is written. Warnings are not printed. `layout.yml` and `styles.yml` are not read. Errors that only the semantic checks of `pgm check` find (unknown references, citations, a second `{appendix}`) do not stop `pgm add`; duplicate labels are found while parsing (`E-SRC-LABEL-DUPLICATE`) and do stop it.
 3. Choose the name, prepare the new `pgm.yml` and check both targets, including that `pgm.yml` can be opened for writing.
 4. Create the content file. It must not exist.
-5. Write `pgm.yml` to a temporary file in the same directory, with the same permissions, and rename it over the old one.
+5. Write the new `pgm.yml` to a temporary file `pgm.yml.<random>.tmp` in the same directory, with the same permissions, and rename it over the old one.
 
-If step 5 fails, `pgm add` removes the new file, the temporary file and any directory it created. If that also fails, the message names what is left. An interruption can leave an unlisted file, but never an entry without a file.
+If step 5 fails, `pgm add` removes the new file, the temporary file and any directory it created. If that also fails, the message names what is left. An interruption can leave an unlisted content file and the temporary file, but never an entry without a file.
 
 ### Invariants of `pgm add`
 
@@ -94,8 +94,8 @@ If step 5 fails, `pgm add` removes the new file, the temporary file and any dire
 - INV-ADD-3: An existing content file is never overwritten, also when it appears between the checks and the write.
 - INV-ADD-4: A chapter is never placed after `{appendix}`, and `pgm add` never adds a second `{appendix}`.
 - INV-ADD-5: A project fresh from `pgm init article` or `book` passes `pgm check` after any sequence of successful `pgm add` commands.
-- INV-ADD-6: If `pgm.yml` cannot be replaced, it is unchanged and the new content file is removed; if that removal fails too, the message names what is left.
-- INV-ADD-7: The same project and arguments give the same files and output.
+- INV-ADD-6: If `pgm.yml` cannot be replaced, it is unchanged, and the new content file and the temporary file are removed; if a removal fails too, the message names what is left.
+- INV-ADD-7: The same project and arguments give the same files and output. Exception: if the temporary file cannot be removed (INV-ADD-6), its random name is on the disk and in the message.
 
 ## Structure created by `pgm init article my-article`
 
@@ -145,6 +145,7 @@ A template is a directory with `layout.yml`, `styles.yml` and a `scaffold/` dire
 - Built-in (embedded in the binary, see `assets/templates/`): `base` (always loaded first at build time), `article`, `book`.
 - Local templates: `<project>/templates/<name>/` (same structure); `pgm init <name>` can use a template found in the current directory's `templates/`.
 - Name resolution: a local `templates/<name>/` wins over a built-in template of the same name.
+- `init` looks for local templates in the current directory, `check` and `build` in the project. So `pgm init article dir --force`, run outside `dir`, writes `template: "article"` also when `dir/templates/article/` exists, and `check` and `build` then use that local template, not the built-in one. INV-INIT-4 does not cover this case.
 - `template: base` is rejected: `base` is always loaded first and is not a selectable template (D-27).
 - `init` copies the template's `layout.yml` and `styles.yml` into the project so they are editable; at build time project files override the template (merge rules in doc 04).
 - The built-in templates define every style that any built-in scaffold uses, so each built-in type works with each built-in `--template`. A local template must define the styles that the scaffold uses; otherwise `pgm check` reports them.

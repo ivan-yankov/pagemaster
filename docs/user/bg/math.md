@@ -62,7 +62,7 @@ $$ a = F / m $$ {-}
 | `x \in A` | `x in A` | принадлежност |
 | `\infty`, `\partial`, `\nabla` | `infinity`, `partial`, `nabla` | символи |
 | `\vec{a}`, `\hat{x}`, `\bar{x}` | `arrow(a)`, `hat(x)`, `macron(x)` | знак над буква |
-| `\mathbb{R}`, `\mathbf{x}` | `RR`, `bold(x)` | вид на буквата |
+| `\mathbb{R}`, `\mathbf{x}` | `RR`, `upright(bold(x))` | вид на буквата |
 | `5\,\text{kg}` | `5 thin "kg"` | текст и мерни единици |
 
 ## Примери
