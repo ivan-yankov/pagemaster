@@ -52,6 +52,10 @@ Control: `keep` built with `null`, checked as 2b, is FAIL, as it must be. The tw
 
 Built with `scripts/release.sh 0.1.0-rc.1` on Linux. The workflows use Go 1.27, whose macOS binaries have `LC_UUID` (checked in both `darwin` archives); those of Go 1.22 have none. The `linux_amd64` archive passed `scripts/release-smoke.sh` in a clean `debian:stable-slim` container (with `ca-certificates` and `xz-utils`): `pgm version` is right, `pgm doctor` gives exit code 3 before `pgm setup typst` and 0 after it. The other archives were only built, not run. The workflows `ci.yml` and `release.yml` have not run on GitHub yet: the repository has no remote.
 
+### Re-verification after 061-063
+
+On 2026-12-30, on commit `da0e00e`: `go vet` and `go test ./...` green, `scripts/visual-038.sh` gives the same table, and the archives of `scripts/release.sh 0.1.0-rc.1` build; the `linux_amd64` one passed `scripts/release-smoke.sh` in the same clean container.
+
 ### Requirement coverage
 
 Every MUST requirement of `requirements.en.md`. Test names are Go tests in `internal/`; "file" means that the requirement is about documents and is met by the named files, not by a test.
@@ -65,10 +69,10 @@ Every MUST requirement of `requirements.en.md`. Test names are Go tests in `inte
 | R-GEN-5 | `TestINV_SRC_1`, `TestINV_SRC_2`, `TestIntegrationExamples` |
 | R-GEN-6 | Linux: the whole test suite. macOS: `.github/workflows/ci.yml`, not run yet (first Acceptance item) |
 | R-GEN-7 | `TestIntegrationRealTypst`, `TestLoadValidFixtures` |
-| R-GEN-8 | `TestINV_INIT_4`, `TestINV_CLI_4` |
+| R-GEN-8 | `TestINV_INIT_4`, `TestINV_CLI_4`, `TestInitTemplateChoice` |
 | R-PAGE-1 | `TestIntegrationPageSizeAndMargins`, `TestNamedPageSizes` |
 | R-PAGE-2 | `TestIntegrationPageSizeAndMargins` |
-| R-PAGE-3 | `TestIntegrationMetadataPlaceholders`, `TestIntegrationChapter`, `TestIntegrationHeaderFooterPlaces` |
+| R-PAGE-3 | `TestIntegrationMetadataPlaceholders`, `TestIntegrationChapter`, `TestIntegrationHeaderFooterPlaces`, `TestIntegrationChapterOfDirectives` |
 | R-PAGE-4 | `TestINV_PAGE_3` |
 | R-PAGE-5 | `TestINV_PAGE_2` |
 | R-PAGE-6 | `TestINV_PAGE_5` |
@@ -82,7 +86,7 @@ Every MUST requirement of `requirements.en.md`. Test names are Go tests in `inte
 | R-NUM-7 | `TestIntegrationListMarkers` |
 | R-NUM-8 | `TestINV_NUM_6`, `TestINV_NUM_6_Lists` |
 | R-NUM-9 | `TestINV_SRC_3`, `TestINV_NUM_6`, `TestIntegrationNormativeExample` |
-| R-NUM-10 | `TestINV_NUM_7`, `TestINV_NUM_7_Lists`, `TestINV_NUM_7_ListAlign`, `TestHeadingAlign` |
+| R-NUM-10 | `TestINV_NUM_7`, `TestINV_NUM_7_Lists`, `TestINV_NUM_7_ListAlign`, `TestHeadingAlign`, `TestIntegrationTOCAlign`, `TestIntegrationLOFAlign` |
 | R-STR-1 | `TestIntegrationTOCNumbers` |
 | R-STR-2 | `TestIntegrationBibliographyStyle`, `TestIntegrationCitations` |
 | R-STR-3 | `TestIntegrationReferenceFormats`, `TestIntegrationReferencePlaces` |
@@ -135,3 +139,6 @@ Every MUST requirement of `requirements.en.md`. Test names are Go tests in `inte
 - [x] (code: reported) later: the search for the Noto Serif files is in two test helpers, `notoSerifPaths` (`internal/emit/render_test.go`) and `notoSerifRegular` (`internal/cli/fonts_test.go`); sharing them needs a helper package
 - [x] (code: reported) later: the repository has no `LICENSE` file, so the release archives contain only the binary; the owner decides on a license before the first public release
 - [x] (code: reported) later: set to `done` by decision of the owner with two Acceptance boxes open, because they need GitHub: a green run of `ci.yml` on Linux and macOS, and the smoke test of the macOS and arm64 archives by `release.yml`. Tick them after the first runs
+- [x] (doc applied) later: Results, Requirement coverage, R-GEN-8: the requirement now also says "A local template can be used too", but the cited `TestINV_INIT_4` and `TestINV_CLI_4` use only the built-in types. Cite `TestInitTemplateChoice` (`internal/cli/init_test.go`) too: it runs `pgm init` with a local type and a local `--template`, and `pgm check` on the project of the local type
+- [x] (doc applied) later: Results, Requirement coverage, R-NUM-10: no cited test covers the exception for entries of the table of contents and of the lists of figures and tables (`TestHeadingAlign` covers only headings). Cite `TestIntegrationTOCAlign` (`internal/cli/toc_layout_test.go`) and `TestIntegrationLOFAlign` (`internal/cli/lof_test.go`)
+- [x] (doc applied) later: Results, Requirement coverage, R-PAGE-3: since task 062 the titles of `{toc}`, `{lof}`, `{lot}`, `{index}` and `{bibliography}` also set `{chapter}` (doc 06, Placeholders; D-69), and the cited `TestIntegrationChapter` covers only headings. Cite `TestIntegrationChapterOfDirectives` (`internal/cli/chapter_titles_test.go`) too

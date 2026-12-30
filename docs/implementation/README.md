@@ -120,7 +120,7 @@ Status values: `todo`, `doing`, `done`.
 | 035 | [Examples as integration tests](backlog/035-examples-as-integration-tests.md) | 033, 029, 030, 031, 051, 056 | done |
 | 036 | [`pgm fonts`, `pgm doctor`, `pgm setup typst`](backlog/036-fonts-doctor-setup-commands.md) | 021 | done |
 | 037 | [User documentation](backlog/037-user-documentation.md) | 035, 036, 060 | done |
-| 038 | [CI hardening and release](backlog/038-ci-hardening-and-release.md) | 035, 036, 004, 061, 062, 063 | todo |
+| 038 | [CI hardening and release](backlog/038-ci-hardening-and-release.md) | 035, 036, 004, 061, 062, 063 | done |
 
 ### G. Added later (bugs, changes, new needs)
 
