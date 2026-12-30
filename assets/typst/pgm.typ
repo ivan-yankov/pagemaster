@@ -641,17 +641,19 @@
   numbering(section.format, section.start + (place - section.page) - pm-skipped-pages(section.page, place))
 }
 
-// The text of {chapter}: the first level-1 heading that starts on the page, else the
-// last one before it (doc 06). Typst can put the metadata after a heading on the next
-// page (spike/027-page-sections), so the page is that of the heading. Needs context.
+// The text of {chapter}: the first chapter title that starts on the page, else the last one
+// before it (doc 06). A chapter title is a level-1 heading or the title of a directive, see
+// pm-draw-title. Typst can put the metadata <pm-chapter> after a heading on the next page
+// (spike/027-page-sections), so the page is that of the heading. The metadata <pm-title>
+// stands in the title itself, so the page is its own. Needs context.
 #let pm-chapter() = {
   let current = here().page()
   let start = 1
   let chapter = none
-  for it in query(heading.where(level: 1).or(<pm-chapter>)) {
-    if it.func() == heading {
-      start = it.location().page()
-    } else if start <= current {
+  for it in query(heading.where(level: 1).or(<pm-chapter>).or(<pm-title>)) {
+    let is-heading = it.func() == heading
+    if is-heading or it.label == <pm-title> { start = it.location().page() }
+    if not is-heading and start <= current {
       chapter = it.value
       if start == current { break }
     }
@@ -719,6 +721,14 @@
 // The lists below keep the blocks of keep_together in a cell, as in a .columns div: they have no
 // notes, and the title before the first entry has keep_with_next.
 
+// Draws the title of a directive, for example of {toc}. It is not a heading, but it sets
+// {chapter} (doc 06, D-69): the metadata is in the paragraph of the title, before the text, so
+// it is always on the page of its first line. An empty title prints nothing and does not count.
+#let pm-draw-title(title, edges) = pm-draw("toc_title", edges, cell: true, {
+  if title != "" [#metadata(title)<pm-title>]
+  title
+})
+
 // The end of an entry for the element at target: the leader and the page number, if the
 // page has one.
 #let pm-toc-tail(target) = {
@@ -748,7 +758,7 @@
       tail: pm-toc-tail(place), dest: place, it.body(),
     )
   }
-  pm-draw("toc_title", edges, cell: true, resolved.names.contents)
+  pm-draw-title(resolved.names.contents, edges)
   outline(title: none, depth: toc.depth, indent: 0pt)
 }
 
@@ -757,7 +767,7 @@
 #let pm-draw-list(kind, captions, edges) = {
   let gaps = resolved.layout.toc.gaps
   let elements = query(figure.where(kind: kind)).filter(it => it.numbering != none)
-  pm-draw("toc_title", edges, cell: true, resolved.names.at("list_of_" + kind + "s"))
+  pm-draw-title(resolved.names.at("list_of_" + kind + "s"), edges)
   for (i, (element, caption)) in elements.zip(captions).enumerate() {
     let place = element.location()
     let number = pm-format(
@@ -788,7 +798,7 @@
 #let pm-draw-index(entries, edges) = {
   let gaps = resolved.layout.toc.gaps
   let places = pm-term-places()
-  pm-draw("toc_title", edges, cell: true, resolved.names.index)
+  pm-draw-title(resolved.names.index, edges)
   for (i, (text, terms)) in entries.enumerate() {
     // In the first layout pass no place is known.
     let pages = terms.map(n => places.at(str(n), default: none)).filter(place => place != none)
@@ -811,7 +821,7 @@
 // author-date styles that of blocks. Needs context.
 #let pm-draw-bibliography(body, edges) = {
   let gaps = resolved.layout.bibliography.gaps
-  pm-draw("toc_title", edges, cell: true, resolved.names.bibliography)
+  pm-draw-title(resolved.names.bibliography, edges)
   if pm-has-citations() {
     v(gaps.title, weak: true)
     pm-block("bibliography", edges, cell: true, {

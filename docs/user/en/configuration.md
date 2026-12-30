@@ -104,7 +104,7 @@ layout:
 | `{page}` | the number of the page |
 | `{pages}` | the number of the last page with the same page numbering |
 | `{title}`, `{author}`, `{date}` | the value from `pgm.yml` |
-| `{chapter}` | the current level-1 heading |
+| `{chapter}` | the first level-1 heading on the page, else the last one before it; nothing before the first one. The titles of `{toc}`, `{lof}`, `{lot}`, `{index}` and `{bibliography}` count too |
 
 With `first_page: none` the header or footer is missing on the first page, and with `same` it is there too. The styles `header` and `footer` set the font. With the key `style` you can choose another style, but not a box.
 

@@ -149,5 +149,5 @@ Status values: `todo`, `doing`, `done`.
 | 059 | [Front matter key `abstract`](backlog/059-front-matter-abstract-key.md) | 018, 020, 028, 049 | done |
 | 060 | [Built-in help for every command](backlog/060-built-in-command-help.md) | 005, 010, 022, 033, 036, 051, 053 | done |
 | 061 | [`pgm.yml` directly in a local template](backlog/061-pgm-yml-in-local-template.md) | 010, 033, 034, 036, 042 | done |
-| 062 | [`{chapter}` on the Contents and References pages](backlog/062-chapter-header-on-contents-references.md) | 024, 027, 030, 033, 035 | todo |
+| 062 | [`{chapter}` on the Contents and References pages](backlog/062-chapter-header-on-contents-references.md) | 024, 027, 030, 033, 035 | done |
 | 063 | [Stricter number checks and richer examples](backlog/063-stricter-example-number-checks.md) | 035, 050 | todo |

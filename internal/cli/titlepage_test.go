@@ -167,7 +167,7 @@ func TestINV_PAGE_4_TOC(t *testing.T) {
 				if got := pages[1].body; got != "2. Bravo\ntitle\nCharlie" {
 					t.Errorf("the title page is\n%s", got)
 				}
-				wantPages(t, "header", pages, headerOf, "ch: Alfa", "", "ch: Bravo", "ch: Echo")
+				wantPages(t, "header", pages, headerOf, "ch: Contents", "", "ch: Bravo", "ch: Echo")
 			})
 		}
 	}

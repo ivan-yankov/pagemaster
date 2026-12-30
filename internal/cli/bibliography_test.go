@@ -259,21 +259,17 @@ func TestIntegrationBibliographyStyle(t *testing.T) {
 
 // Acceptance: a numeric style numbers in the order of the text, although the copies of a
 // heading and of captions stand before it. The copies in {toc}, {lof}, {lot} and {chapter}
-// show no citation.
+// show no citation. The heading is the first chapter title of page 2, so its copy in the
+// header there stands before the citations in the text.
 func TestIntegrationCitationsInCopies(t *testing.T) {
 	realTypst(t)
-	const src = "{toc}\n\n{lof}\n\n{lot}\n\n" + afterTOC + "\n\nText [@charlie].\n\n# One [@alfa] two\n\n" +
+	const src = "{toc}\n\n{lof}\n\n{lot}\n\n" + afterTOC + "\n\n" + pageBreak + "Text [@charlie].\n\n# One [@alfa] two\n\n" +
 		"![Fig [@bravo]](fig.png)\n\n" + twoRows + ": Tab [@bravo; @alfa]\n\n{bibliography}\n"
 	layout := headerFooter(map[string]string{"center": "{chapter}"}, nil) + "  toc: { leader: none }\n"
 	pages := a4Pages(t, bibProject(t, "en", "", src, map[string]string{"layout.yml": layout}))
-	if len(pages) != 1 {
-		t.Fatalf("%d pages, want 1", len(pages))
-	}
-	if got, want := pages[0].header, "One two"; got != want {
-		t.Errorf("the text of {chapter} is %q, want %q", got, want)
-	}
-	copies, rest, ok := strings.Cut(pages[0].body, "\n"+afterTOC+"\n")
-	if want := "Contents\n1. One two 1\nList of Figures\nFigure 1.1 Fig 1\nList of Tables\nTable 1.1 Tab 1"; !ok || copies != want {
+	wantPages(t, "header", pages, headerOf, "Contents", "One two")
+	copies, rest, ok := strings.Cut(pages[0].body+"\n"+pages[1].body, "\n"+afterTOC+"\n")
+	if want := "Contents\n1. One two 2\nList of Figures\nFigure 1.1 Fig 2\nList of Tables\nTable 1.1 Tab 2"; !ok || copies != want {
 		t.Errorf("the copies are\n%s\nwant\n%s", copies, want)
 	}
 	lines := strings.Split(rest, "\n")

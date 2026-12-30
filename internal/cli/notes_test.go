@@ -102,7 +102,7 @@ func TestIntegrationFootnoteCopies(t *testing.T) {
 	want = append(want, "head5 b\nFigure 1.1. Charlie6\n1.1. Delta7\nlast8\n6Note six\n7Note seven\n8Note eight")
 	wantPages(t, "text", pages, func(p printedPage) string { return strings.TrimSuffix(p.body, "\nx y") }, want...)
 
-	headers := []string{"ch:"}
+	headers := []string{"ch: Contents"}
 	for range pages[1:] {
 		headers = append(headers, `ch: Alfa a "b" it`)
 	}

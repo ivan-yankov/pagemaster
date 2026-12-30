@@ -190,7 +190,7 @@ func TestIntegrationLayoutNumbers(t *testing.T) {
 			pages := smallPages(t, elementProject(t, src, layout, nil))
 			first, number := "", ""
 			if firstPage == "same" {
-				first, number = "ch:", "1 of 3"
+				first, number = "ch: Contents", "1 of 3"
 			}
 			wantPages(t, "header", pages, headerOf, first, "ch: Alfa", "ch: Alfa", "ch: Charlie", "ch: Delta", "ch: Delta")
 			wantPages(t, "footer", pages, footerOf, number, "2 of 3", "3 of 3", "IV of VI", "V of VI", "VI of VI")
