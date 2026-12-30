@@ -84,7 +84,9 @@ The texts may contain `{page}`, `{pages}`, `{title}`, `{author}`, `{date}` and `
 
 `{title}`, `{author}` and `{date}` are the values of `title`, `author` and `date` in `pgm.yml` (doc 04, Document metadata). A list of authors is printed in its order, separated by a comma and a space: `A. Author, B. Author`. These values and the literal text of the header and footer are printed as written: `text.smart_quotes` does not change their quotes, and a line break in a value (`title: "A\nB"`) is kept. A value that is not set prints nothing; the literal text around the placeholder stays, and there is no message.
 
-`{chapter}` (in v1, D-22) is the text of the first level-1 heading that starts on the current page; if no level-1 heading starts on the page, the text of the last level-1 heading before the page; empty before the first level-1 heading. The text is the heading text without the heading number, footnotes, citations and emphasis; a reference or math in the heading is printed as in the heading, and so are quotes (`text.smart_quotes`). Inline code is printed as its plain text, in the style of the header or footer. Implementation: after each level-1 heading the emitter writes this text as `#metadata([<text>])<pm-chapter>` (doc 08, Emission rules), and the header queries the level-1 headings and `<pm-chapter>` with this rule. The page of a text is that of its heading, because Typst can put the metadata after a heading on the next page (`spike/027-page-sections`). The header never renders `heading.body`: a copy of the body duplicates footnotes in the heading and shifts their numbers (backlog 004, S0.10). The rule "last level-1 heading before the top of the page" is wrong when a chapter starts on the page.
+`{chapter}` (in v1, D-22, D-69) is the text of the first chapter title that starts on the current page; if no chapter title starts on the page, the text of the last one before the page; empty before the first one. A chapter title is a level-1 heading or the title printed by `{toc}`, `{lof}`, `{lot}`, `{index}` or `{bibliography}`, also in a fenced div. These five titles count like a level-1 heading for `{chapter}` only; they are not headings (see the sections on these directives). So the title of a table of contents stays in the header on its next pages, and in the text after it, until the next chapter title.
+
+For the title of a directive, the text is its locale label, for example `names.contents` (doc 10), and its page is the one on which the title is printed. For a heading, the text is the heading text without the heading number, footnotes, citations and emphasis; a reference or math in the heading is printed as in the heading, and so are quotes (`text.smart_quotes`). Inline code is printed as its plain text, in the style of the header or footer. Implementation: after each level-1 heading the emitter writes this text as `#metadata([<text>])<pm-chapter>` (doc 08, Emission rules), and the header queries the level-1 headings and `<pm-chapter>`, and applies this rule to them and to the titles of the directives. The page of a heading text is that of its heading, because Typst can put the metadata after a heading on the next page (`spike/027-page-sections`). The header never renders `heading.body`: a copy of the body duplicates footnotes in the heading and shifts their numbers (backlog 004, S0.10). The rule "last chapter title before the top of the page" is wrong when a chapter starts on the page.
 
 ### Placement
 
@@ -140,7 +142,7 @@ Table of contents (D-45):
 - Configuration: `layout.toc.depth` (1 to 3, default 3) and `layout.toc.leader` (`dots` or `none`, default `dots`). Invalid values: doc 04, Config validation checklist.
 - `{toc}` prints the label `names.contents` (doc 10) in style `toc_title`, then one entry in style `toc_<k>` for every heading of the document with level k <= `depth`, in document order. Without entries, only the title is printed. When `language` is not set, `{toc}` is an error (`E-I18N-LANG`, doc 10).
 - Numbers shown in entries are the displayed heading numbers, for a numbered level-1 appendix heading preceded by the appendix word (doc 05 INV-NUM-3). An unnumbered heading has an entry without a number.
-- The title is not a heading: it has no number and no entry, opens or closes no scope, and does not clear the list history.
+- The title is not a heading: it has no number and no entry, opens or closes no scope, and does not clear the list history. It does set `{chapter}` (Placeholders; D-69).
 - The table ignores the scope offset. An entry starts at `(k-1) * indent_step`, in a fenced div counted from the left edge of its content (doc 05, Layout model), and is laid out like a heading (doc 05), with its own number measured in the entry's style, using `numbering.heading.gap` and `min_width`. `align` of `toc_1..3` works as for headings (doc 05 INV-NUM-7, D-47): `center` and `right` align each line between `marker_x` and the right edge, without hanging indent. The last line is always filled by the leader space and the page number, so `align` shows only on the lines before it; with `center` and `right` the last line starts at `marker_x`, also when `leader` is `none`.
 - The page number is at the right edge of the last line, after the leader; with `leader: none` the space is empty. When the last word of the title fits on its line but not together with the page number, the page number goes to a line of its own, at the right edge; it never leaves the text area.
 - The leader has a fixed space of 0.3em on each side, to the title and to the page number. `underline: true` in `toc_1..3` underlines the whole entry, also the leader and the page number.
@@ -149,7 +151,7 @@ Table of contents (D-45):
 
 Lists of figures and tables (D-55):
 
-- `{lof}` prints the label `names.list_of_figures`, `{lot}` prints `names.list_of_tables` (doc 10), in style `toc_title`. Like the title of the table of contents, it is not a heading. When `language` is not set, the directive is an error (`E-I18N-LANG`).
+- `{lof}` prints the label `names.list_of_figures`, `{lot}` prints `names.list_of_tables` (doc 10), in style `toc_title`. Like the title of the table of contents, it is not a heading, but sets `{chapter}`. When `language` is not set, the directive is an error (`E-I18N-LANG`).
 - Every entry has the style `toc_2` and starts at offset 0, in a fenced div at the left edge of its content. The scope offset is ignored.
 - An entry is the label word and number, the caption, the leader and the page number: `Figure 1.1 Caption ..... 5`. There is no `caption_sep`. The label word and number together take the place of the heading number in a TOC entry: `numbering.heading.gap` and `min_width`, hanging indent, wrapping, `align`, `underline` and the place of the page number work as there.
 - `layout.toc.leader` applies to these lists too; `layout.toc.depth` does not.
@@ -185,7 +187,7 @@ Page numbers:
 
 Listing:
 
-- `{index}` prints the label `names.index` (doc 10) in style `toc_title`. Like the title of the table of contents, it is not a heading. When `language` is not set, the directive is an error (`E-I18N-LANG`).
+- `{index}` prints the label `names.index` (doc 10) in style `toc_title`. Like the title of the table of contents, it is not a heading, but sets `{chapter}`. When `language` is not set, the directive is an error (`E-I18N-LANG`).
 - Each entry is one block in style `toc_2`: the text, then `, ` and the page number for each page. Each page number is a link to the place of the term. A line can break after a comma, so a page number can start a line. `underline: true` in `toc_2` underlines the whole entry, also the commas and the page numbers.
 - An entry starts at offset 0, in a fenced div at the left edge of its content. The scope offset is ignored. Lines after the first are indented by `layout.indent_step`; with `align: center` or `right` there is no hanging indent.
 - There is no leader and there are no letter headings; `layout.toc` does not apply.
@@ -196,7 +198,7 @@ Listing:
 
 Placed by `{bibliography}` (D-57), at most once per document (doc 03, Context checks). Input, citation styles and known limits: doc 07.
 
-- `{bibliography}` prints the label `names.bibliography` (doc 10) in style `toc_title`. Like the title of the table of contents, it is not a heading: it has no number and no entry in the table of contents. When `language` is not set, the directive is an error (`E-I18N-LANG`).
+- `{bibliography}` prints the label `names.bibliography` (doc 10) in style `toc_title`. Like the title of the table of contents, it is not a heading: it has no number and no entry in the table of contents. It does set `{chapter}`. When `language` is not set, the directive is an error (`E-I18N-LANG`).
 - The list is one block in style `bibliography`. It starts at offset 0, in a fenced div at the left edge of its content. The scope offset is ignored.
 - The hanging indent and the number column of the entries come from the citation style, not from the configuration.
 - Gaps, also between the entries: doc 08 INV-BE-3.

@@ -1,6 +1,6 @@
 # 038. CI hardening and release
 
-**Depends on:** 035, 036, 004  
+**Depends on:** 035, 036, 004, 061, 062, 063  
 **Read (design docs):** `docs/design/12-testing.md`, `docs/design/08-typst-backend.md`  
 **Agents:** test-writer -> go-implementer -> design-reviewer
 
