@@ -134,3 +134,4 @@ Every MUST requirement of `requirements.en.md`. Test names are Go tests in `inte
 - [ ] later: `docs/user/en/getting-started.md` and `docs/user/bg/getting-started.md`, Installation, say that there are no ready-made packages. This becomes wrong with the first published release; then describe the archives, `SHA256SUMS` and `pgm setup typst`
 - [ ] later: the search for the Noto Serif files is in two test helpers, `notoSerifPaths` (`internal/emit/render_test.go`) and `notoSerifRegular` (`internal/cli/fonts_test.go`); sharing them needs a helper package
 - [ ] later: the repository has no `LICENSE` file, so the release archives contain only the binary; the owner decides on a license before the first public release
+- [ ] later: set to `done` by decision of the owner with two Acceptance boxes open, because they need GitHub: a green run of `ci.yml` on Linux and macOS, and the smoke test of the macOS and arm64 archives by `release.yml`. Tick them after the first runs
