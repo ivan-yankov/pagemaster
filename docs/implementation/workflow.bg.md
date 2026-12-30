@@ -157,3 +157,9 @@ echo '= Test' > /tmp/t.typ && typst compile /tmp/t.typ /tmp/t.pdf && ls -l /tmp/
 - За кодовите решавате: игнорирате, или пускате предложения ред на `/newtask`, после `/task NNN` с новия номер.
 
 Забележка: отмятането на редове във файловете на завършени задачи е единственото разрешено изключение от правилото да не се пипат завършени задачи. Командата го прави явно.
+
+## 13. pgm-author
+
+Use pgm-author to convert chapters/02-methods.md to .pgm.md
+Use pgm-author to write a .pgm.md text about <тема>, in Bulgarian, about 2 pages
+Use pgm-author to convert chapters/01.pgm.md to plain text
