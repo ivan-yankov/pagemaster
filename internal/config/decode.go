@@ -44,7 +44,7 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 	case t == reflect.TypeFor[*string]():
 		if d.text(n, path) {
 			v := n.Value
-			if e := cmp.Or(checkNumberingString(path, v), checkTOCLeader(path, v), checkRefFormat(path, v), checkPageString(path, v)); e != nil {
+			if e := cmp.Or(checkNumberingString(path, v), checkTOCLeader(path, v), checkRefFormat(path, v), checkPageString(path, v), checkPDFStandard(path, v)); e != nil {
 				d.add(n, e.Code, e.Message, e.Hint)
 				return
 			}

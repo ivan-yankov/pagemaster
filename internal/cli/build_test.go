@@ -191,6 +191,17 @@ func TestBuildInvocation(t *testing.T) {
 		{"all set", config + "fonts: { paths: [a, /b c], ignore_system: true }\noutput: { file: out.pdf, pdf_standard: a-2b }\n",
 			[]string{"--font-path", "a", "--font-path", "/b c", "--ignore-system-fonts", "--pdf-standard", "a-2b"}, "build/out.pdf"},
 	}
+	for _, std := range pdfStandards {
+		want := []string{"--font-path", "fonts"}
+		if std.value != "null" {
+			want = append(want, "--pdf-standard", std.value)
+		}
+		tests = append(tests, struct {
+			name, config string
+			want         []string
+			output       string
+		}{"pdf_standard " + std.value, config + "output: { pdf_standard: " + std.value + " }\n", want, "build/document.pdf"})
+	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := newProject(t, map[string]string{"pgm.yml": tc.config, "main.md": "текст\n"})

@@ -26,7 +26,8 @@ type PGM struct {
 	Fonts             *Fonts  `yaml:"fonts"`
 }
 
-// Output is pgm.yml `output`. PDFStandard nil means plain PDF (R-OUT-2).
+// Output is pgm.yml `output`. PDFStandard is one of the values in
+// checkPDFStandard; nil means plain PDF (R-OUT-2).
 type Output struct {
 	File        *string `yaml:"file"`
 	PDFStandard *string `yaml:"pdf_standard"`

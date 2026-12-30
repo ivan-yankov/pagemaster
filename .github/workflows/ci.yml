@@ -2,7 +2,12 @@ name: ci
 
 on:
   push:
+    branches: ['**'] # a tag runs these jobs through release.yml
   pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -11,11 +16,60 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      NOTO_URL: https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSerif-v2.015/NotoSerif-v2.015.zip
+      NOTO_SHA256: 0e9a43c8a4b94ac76f55069ed1d7385bbcaf6b99527a94deb5619e032b7e76c1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
-          go-version-file: go.mod
+          go-version: '1.27.x' # a supported Go; go.mod has the oldest one that builds pgm
+      - name: install the PDF tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: install the PDF tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install poppler xz
+      - name: install Noto Serif
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/noto.zip" "$NOTO_URL"
+          echo "$NOTO_SHA256  $RUNNER_TEMP/noto.zip" | shasum -a 256 -c -
+          unzip -q -j "$RUNNER_TEMP/noto.zip" 'NotoSerif/hinted/ttf/*' -d "$RUNNER_TEMP/noto"
+          echo "PGM_TEST_NOTO_SERIF_DIR=$RUNNER_TEMP/noto" >> "$GITHUB_ENV"
+      - name: install the pinned Typst
+        run: |
+          go run ./cmd/pgm setup typst
+          echo "$HOME/.pgm/bin" >> "$GITHUB_PATH"
+      # The integration tests skip when a tool is missing. This step fails instead.
+      # The tests look for Typst only in PATH; the empty PGM_HOME makes doctor do the same.
+      - name: check that no integration test will skip
+        run: |
+          PGM_HOME="$RUNNER_TEMP/no-home" go run ./cmd/pgm doctor
+          pdftotext -v
+          pdftoppm -v
+          xz --version
+          for variant in Regular Bold Italic BoldItalic; do
+            test -f "$PGM_TEST_NOTO_SERIF_DIR/NotoSerif-$variant.ttf"
+          done
+      - name: vet
+        run: go vet ./...
+      - name: test
+        run: go test ./...
+
+  # Best effort (doc 12): a failure does not fail the workflow. There is no pinned
+  # Typst for Windows (doc 08), so the integration tests skip here.
+  windows:
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - name: keep the line endings of the golden files
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x' # a supported Go; go.mod has the oldest one that builds pgm
       - name: vet
         run: go vet ./...
       - name: test

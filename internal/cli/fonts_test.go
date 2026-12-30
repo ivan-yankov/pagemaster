@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -276,6 +277,99 @@ func TestIntegrationFonts(t *testing.T) {
 	}
 	// The base styles use Noto Serif, which Typst does not embed.
 	wantOutput(t, stderr, missingFont("Noto Serif", `abstract, .*body, .*`))
+}
+
+// notoSerifRegular returns the content of NotoSerif-Regular.ttf, or skips the
+// test when the font is not installed. It looks in the same places as
+// notoSerifPaths of the internal/emit tests, which this package cannot import.
+func notoSerifRegular(t *testing.T) string {
+	t.Helper()
+	const (
+		env     = "PGM_TEST_NOTO_SERIF_DIR"
+		regular = "NotoSerif-Regular.ttf"
+	)
+	set := os.Getenv(env)
+	dirs := []string{set}
+	if set == "" {
+		dirs = []string{
+			"/usr/share/fonts", "/usr/local/share/fonts", "/Library/Fonts",
+			"/snap/kf6-core24/current/usr/share/fonts/truetype/noto",
+		}
+		if home, err := os.UserHomeDir(); err == nil {
+			dirs = append(dirs, filepath.Join(home, ".fonts"), filepath.Join(home, ".local", "share", "fonts"),
+				filepath.Join(home, "Library", "Fonts"))
+		}
+	}
+	found := ""
+	for _, dir := range dirs {
+		// Unreadable and missing directories are skipped.
+		filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && d.Name() == regular {
+				found = path
+				return filepath.SkipAll
+			}
+			return nil
+		})
+		if found != "" {
+			return readFile(t, found)
+		}
+	}
+	if set != "" {
+		t.Fatalf("%s=%s has no %s", env, set, regular)
+	}
+	t.Skipf("the font Noto Serif is not installed (%s not found); install it or set %s to its directory", regular, env)
+	return ""
+}
+
+// A font file in fonts/ of the project is found and embedded by the real Typst
+// (R-I18N-5). The control is the same project without the file: there the font
+// is missing, so it does not come from the system or from Typst itself.
+func TestIntegrationBundledFont(t *testing.T) {
+	realTypst(t)
+	font := notoSerifRegular(t)
+	for _, tc := range []struct {
+		name    string
+		bundled bool
+		stderr  string // regular expression for the whole output
+	}{
+		{"font file in fonts", true, ``},
+		{"control without the file", false,
+			`[^\n]+: warning W-FONT-MISSING: [^\n]*(?i:noto serif)[^\n]* \(hint: [^\n]+\)\n`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := newProject(t, map[string]string{
+				"pgm.yml":    "language: bg\ncontent: [main.md]\nfonts: { paths: [fonts], ignore_system: true }\n",
+				"styles.yml": "styles:\n  body: { font: { family: Noto Serif } }\n",
+				"main.md":    "Текст с шрифта на проекта.\n",
+			})
+			// The directory exists in both cases; only the file differs.
+			if err := os.Mkdir(filepath.Join(dir, "fonts"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if tc.bundled {
+				writeFile(t, filepath.Join(dir, "fonts", "NotoSerif-Regular.ttf"), font)
+			}
+
+			wantOutput(t, build(t, ExitOK, dir), tc.stderr)
+
+			pdf := readFile(t, filepath.Join(dir, "build", "document.pdf"))
+			var names []string
+			for _, m := range regexp.MustCompile(`/FontName\s*/[A-Z]{6}\+([\w-]+)`).FindAllStringSubmatch(pdf, -1) {
+				names = append(names, m[1])
+			}
+			// A font that is only named has a descriptor without a font file.
+			files := len(regexp.MustCompile(`/FontFile[23]?\s+\d+\s+\d+\s+R\b`).FindAllString(pdf, -1))
+			if len(names) == 0 || files != len(names) {
+				t.Errorf("fonts %q and %d embedded font files, want the same number, at least 1", names, files)
+			}
+			if tc.bundled && !slices.Equal(names, []string{"NotoSerif-Regular"}) {
+				t.Errorf("fonts of the PDF = %q, want only NotoSerif-Regular", names)
+			}
+			if !tc.bundled && strings.Contains(pdf, "NotoSerif") {
+				t.Errorf("the PDF has Noto Serif without the font file; its fonts: %q", names)
+			}
+		})
+	}
 }
 
 // A listing in an unknown form is an internal error (doc 09).

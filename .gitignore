@@ -1,5 +1,6 @@
 # build outputs
 /bin/
+/dist/
 build/
 *.pdf
 # OS / editor

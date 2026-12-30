@@ -1,0 +1,99 @@
+name: release
+
+# A tag such as v0.1.0 tests, builds, smoke-tests and publishes version 0.1.0.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x' # a supported Go; go.mod has the oldest one that builds pgm
+      - name: build the archives
+        run: scripts/release.sh "${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # Each archive runs on a new machine of its platform, without Go or Typst set up.
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, platform: linux_amd64 }
+          - { os: ubuntu-24.04-arm, platform: linux_arm64 }
+          - { os: macos-15-intel, platform: darwin_amd64 }
+          - { os: macos-latest, platform: darwin_arm64 }
+    runs-on: ${{ matrix.os }}
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v6 # for the script
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - name: verify the checksums
+        run: cd dist && shasum -a 256 -c SHA256SUMS
+      - name: smoke test
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          scripts/release-smoke.sh "dist/pgm_${version}_$PLATFORM.tar.gz" "$version"
+
+  # Best effort: publishing does not wait for it. Typst cannot be set up on
+  # Windows (doc 08), so doctor must report that it is missing (exit code 3).
+  smoke-windows:
+    needs: build
+    runs-on: windows-latest
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - name: smoke test
+        run: |
+          name=pgm_${GITHUB_REF_NAME#v}_windows_amd64
+          unzip -q "dist/$name.zip"
+          "$name/pgm.exe" version
+          code=0
+          "$name/pgm.exe" doctor || code=$?
+          test "$code" -eq 3
+
+  publish:
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - name: publish the release
+        run: |
+          flags=()
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes \
+            --title "pgm ${GITHUB_REF_NAME#v}" "${flags[@]}"
