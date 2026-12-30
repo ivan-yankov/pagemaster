@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -108,15 +109,18 @@ func TestNoRawOtherBlocks(t *testing.T) {
 	}
 }
 
-// Acceptance: the flag is in the usage text of its commands (doc 09), and not on another one.
+// Acceptance: the flag is in the help of its commands (doc 09), and not of another one.
 func TestNoRawUsage(t *testing.T) {
-	for _, tc := range []struct{ command, want string }{
-		{"build", "Usage: pgm build [--typst-path <file>] [--allow-typst-mismatch] [--no-raw] [dir]\n"},
-		{"check", "Usage: pgm check [--strict] [--no-raw] [dir]\n"},
-	} {
-		code, stdout, stderr := run([]string{tc.command, "-h"}, testVersion)
-		if code != ExitOK || stdout != tc.want || stderr != "" {
-			t.Errorf("pgm %s -h: exit code = %d, stdout = %q, stderr = %q; want %d, %q", tc.command, code, stdout, stderr, ExitOK, tc.want)
+	for _, tc := range []struct {
+		command string
+		want    bool
+	}{{"build", true}, {"check", true}, {"fonts", false}} {
+		help, err := parseHelp(helpOutput(t, tc.command, "-h"))
+		if err != nil {
+			t.Errorf("pgm %s -h: %v", tc.command, err)
+		}
+		if got := slices.Contains(flagNames(help), "--no-raw"); got != tc.want {
+			t.Errorf("--no-raw in the help of pgm %s: %t, want %t", tc.command, got, tc.want)
 		}
 	}
 	if code, _, _ := run([]string{"fonts", "--no-raw"}, testVersion); code != ExitUsage {

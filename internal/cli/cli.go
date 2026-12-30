@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
@@ -27,30 +28,46 @@ type env struct {
 	stderr  io.Writer
 	version string
 	release typst.Release // installed by `pgm setup typst`
+	// onFlags sees every flag set that a command parses with, before it parses. It
+	// is nil outside tests, which compare the flags with the help (D-68).
+	onFlags func(*flag.FlagSet)
 }
 
-// command is one subcommand. run receives the arguments after the
-// command name and returns an exit code.
+// command is one subcommand with its description. The description is the only
+// source of the command list and of the help; its texts are those of doc 09,
+// Command reference. The flags are not here: run defines them with their texts.
 type command struct {
-	name    string
-	summary string
-	run     func(e env, args []string) int
+	name      string // the first word, for example "setup"
+	argument  string // a fixed word after the name, for example "typst"
+	purpose   string
+	usage     string
+	arguments string // optional explanation of the arguments in the usage
+	exitCodes []exitCode
+	example   string
+	// run receives its own command and the arguments after the command name, and
+	// returns an exit code.
+	run func(e env, c command, args []string) int
 }
 
-// commands returns the subcommand table in the order shown in usage.
+// fullName returns the command as the user writes it after pgm.
+func (c command) fullName() string { return strings.TrimSpace(c.name + " " + c.argument) }
+
+// commands returns the subcommand table in the order of doc 09.
 // Built per call so the table is never shared mutable state.
 func commands() []command {
 	return []command{
-		{name: "init", summary: "create a new document project: an article, a book or a local template", run: runInit},
-		{name: "add", summary: "add a chapter or an appendix to the project in the current directory", run: addContent},
-		{name: "build", summary: "check the project and compile it to a PDF in build/", run: runBuild},
-		{name: "check", summary: "validate the configuration, labels, references and citations; no Typst needed", run: runCheck},
-		{name: "fonts", summary: "list the fonts visible to the build and report missing families", run: runFonts},
-		{name: "doctor", summary: "report the Typst version, the font directories and the platform", run: doctor},
-		{name: "setup", summary: "\"pgm setup typst\" installs the pinned Typst version", run: runSetup},
-		{name: "version", summary: "print the pgm version and the pinned Typst version", run: runVersion},
-		{name: "help", summary: "print this help", run: runHelp},
+		initCommand(), addCommand(), buildCommand(), checkCommand(), fontsCommand(),
+		doctorCommand(), setupCommand(), versionCommand(), helpCommand(),
 	}
+}
+
+func findCommand(name string) (c command, ok bool) {
+	for _, c := range commands() {
+		if c.name == name {
+			return c, true
+		}
+	}
+	return command{}, false
 }
 
 // Run executes pgm with args (program name excluded) and returns the
@@ -66,7 +83,7 @@ func dispatch(e env, args []string) int {
 	fs.SetOutput(io.Discard)
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
-			writeUsage(e.stdout)
+			writeCommandList(e.stdout)
 			return ExitOK
 		}
 		return usageError(e, err.Error())
@@ -76,50 +93,17 @@ func dispatch(e env, args []string) int {
 	if len(rest) == 0 {
 		return usageError(e, "no command given")
 	}
-	name := rest[0]
-	for _, c := range commands() {
-		if c.name == name {
-			return c.run(e, rest[1:])
-		}
+	c, ok := findCommand(rest[0])
+	if !ok {
+		return usageError(e, fmt.Sprintf("unknown command %q", rest[0]))
 	}
-	return usageError(e, fmt.Sprintf("unknown command %q", name))
+	return c.run(e, c, rest[1:])
 }
 
-// parseFlags parses the flags of a command. done is true when the command must
-// end with the exit code: after -h or a usage error.
-func parseFlags(e env, fs *flag.FlagSet, usage string, args []string) (code int, done bool) {
-	fs.SetOutput(io.Discard)
-	err := fs.Parse(args)
-	if errors.Is(err, flag.ErrHelp) {
-		fmt.Fprintln(e.stdout, usage)
-		return ExitOK, true
-	}
-	if err != nil {
-		return usageError(e, fs.Name()+": "+err.Error()), true
-	}
-	return ExitOK, false
-}
-
-// typstPathFlag defines --typst-path. The value stays nil when the flag is not
-// given, because an empty path counts as given (doc 08, Running Typst).
-func typstPathFlag(fs *flag.FlagSet) **string {
-	var path *string
-	fs.Func("typst-path", "the Typst binary to use", func(value string) error {
-		path = &value
-		return nil
-	})
-	return &path
-}
-
-// noRawFlag defines --no-raw (doc 03, Raw Typst).
-func noRawFlag(fs *flag.FlagSet) *bool {
-	return fs.Bool("no-raw", false, "report raw Typst blocks as errors")
-}
-
-// usageError reports a usage problem followed by the usage text on stderr.
+// usageError reports a usage problem followed by the command list on stderr.
 func usageError(e env, msg string) int {
 	fmt.Fprintf(e.stderr, "pgm: %s\n\n", msg)
-	writeUsage(e.stderr)
+	writeCommandList(e.stderr)
 	return ExitUsage
 }
 
@@ -127,25 +111,4 @@ func usageError(e env, msg string) int {
 func internalError(e env, err error) int {
 	fmt.Fprintf(e.stderr, "pgm: internal error: %v\n", err)
 	return ExitInternal
-}
-
-// writeUsage prints the top-level usage text.
-func writeUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: pgm <command> [arguments]")
-	fmt.Fprintln(w)
-	fmt.Fprintln(w, "Commands:")
-	for _, c := range commands() {
-		fmt.Fprintf(w, "  %-10s %s\n", c.name, c.summary)
-	}
-	fmt.Fprintln(w)
-	fmt.Fprintln(w, "Run \"pgm help\" or \"pgm -h\" to show this text.")
-}
-
-// runHelp prints usage to stdout. It takes no arguments.
-func runHelp(e env, args []string) int {
-	if len(args) > 0 {
-		return usageError(e, fmt.Sprintf("help: unexpected argument %q", args[0]))
-	}
-	writeUsage(e.stdout)
-	return ExitOK
 }

@@ -8,7 +8,7 @@ All `pgm` commands.
 
 ## Overview
 
-<!-- TODO(037): Command format, common flags (`--strict`, `--verbose`, `--typst-path`). -->
+<!-- TODO(037): Command format, flags of several commands (`--typst-path`). -->
 
 _Example (verified by building):_
 
@@ -28,7 +28,7 @@ _Example (verified by building):_
 
 ## `pgm check`
 
-<!-- TODO(037): What it checks; an error example. -->
+<!-- TODO(037): What it checks; `--strict`; an error example. -->
 
 _Example (verified by building):_
 
@@ -38,7 +38,7 @@ _Example (verified by building):_
 
 ## `pgm build`
 
-<!-- TODO(037): What it does; where the result is; `--keep-build`. -->
+<!-- TODO(037): What it does; where the result is. -->
 
 _Example (verified by building):_
 

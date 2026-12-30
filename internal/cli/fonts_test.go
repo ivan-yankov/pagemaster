@@ -300,20 +300,21 @@ func TestFontsMissingInTwoSpellings(t *testing.T) {
 	wantOutput(t, stderr, missingFont("No Such", "code, h5, h6"))
 }
 
-// -h prints the usage of the command (doc 09).
+// -h prints the help of the command: a purpose, then the usage (doc 09, Help). All parts are
+// compared with doc 09 in TestHelpMatchesDoc.
 func TestEnvironmentCommandsHelp(t *testing.T) {
 	for _, tc := range []struct {
 		args []string
 		want string
 	}{
-		{[]string{"fonts", "-h"}, "Usage: pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]\n"},
-		{[]string{"doctor", "-h"}, "Usage: pgm doctor [--typst-path <file>]\n"},
-		{[]string{"setup", "typst", "-h"}, "Usage: pgm setup typst\n"},
-		{[]string{"setup", "-h"}, "Usage: pgm setup typst\n"},
+		{[]string{"fonts", "-h"}, "pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]"},
+		{[]string{"doctor", "-h"}, "pgm doctor [--typst-path <file>]"},
+		{[]string{"setup", "typst", "-h"}, "pgm setup typst"},
+		{[]string{"setup", "-h"}, "pgm setup typst"},
 	} {
-		code, stdout, stderr := run(tc.args, testVersion)
-		if code != ExitOK || stdout != tc.want || stderr != "" {
-			t.Errorf("%q: exit code = %d, stdout = %q, stderr = %q; want %d, %q", tc.args, code, stdout, stderr, ExitOK, tc.want)
+		help, err := parseHelp(helpOutput(t, tc.args...))
+		if err != nil || help.usage != tc.want {
+			t.Errorf("%q: usage = %q, want %q; error: %v", tc.args, help.usage, tc.want, err)
 		}
 	}
 }

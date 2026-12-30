@@ -13,43 +13,46 @@ import (
 // defaultLanguage is the document language without --lang (doc 11).
 const defaultLanguage = "bg"
 
-const initUsage = `Usage: pgm init <type> [dir] [flags]
+func initCommand() command {
+	return command{
+		name:    "init",
+		purpose: "create a new document project: an article, a book or a local template",
+		usage:   "pgm init <type> [dir] [flags]",
+		arguments: `  type   article, book, or the name of a template in ./templates/
+  dir    the directory of the project; without it, ./<name>`,
+		exitCodes: []exitCode{
+			{ExitOK, "the project was created, or with --dry-run its files were listed"},
+			{ExitUser, "the directory cannot be used, or a file or directory cannot be created"},
+			{ExitUsage, usageErrorText},
+			{ExitInternal, internalErrorText},
+		},
+		example: "pgm init article my-article",
+		run:     runInit,
+	}
+}
 
-Creates a new document project.
-
-  type   article, book, or the name of a template in ./templates/
-  dir    the directory of the project; default: ./<name>
-
-Flags, after the type and the directory:
-  --name <name>       project name; gives the name of the PDF (default: the name of the directory)
-  --title <text>      document title (default: the project name)
-  --author <text>     document author (default: not set)
-  --lang <language>   document language, for example bg or en (default: bg)
-  --template <name>   template for layout.yml and styles.yml (default: the type)
-  --force             allow a directory that is not empty; existing files are kept
-  --overwrite         only with --force: replace existing files that the template also has
-  --dry-run           print the files and write nothing`
-
-// runInit implements `pgm init <type> [dir] [flags]` (docs 09 and 11).
-func runInit(e env, args []string) int {
+// runInit implements `pgm init` (docs 09 and 11).
+func runInit(e env, c command, args []string) int {
 	positional, flags := leadingArgs(args, 2)
-	fs := flag.NewFlagSet("init", flag.ContinueOnError)
-	name := fs.String("name", "", "")
-	title := fs.String("title", "", "")
-	author := fs.String("author", "", "")
-	lang := fs.String("lang", defaultLanguage, "")
-	template := fs.String("template", "", "")
-	force := fs.Bool("force", false, "")
-	overwrite := fs.Bool("overwrite", false, "")
-	dryRun := fs.Bool("dry-run", false, "")
-	if code, done := parseFlags(e, fs, initUsage, flags); done {
+	fs := newFlags(c)
+	name := fs.optional("name", "<name>", "the name of the directory",
+		"name in pgm.yml; gives the output file and the default of --title")
+	title := fs.optional("title", "<text>", "the project name", "title in pgm.yml")
+	author := fs.optional("author", "<text>", "null, not set", "author in pgm.yml")
+	lang := fs.value("lang", "<language>", defaultLanguage, "document language, for example bg or en")
+	template := fs.optional("template", "<name>", "the same as the type", "template to copy layout.yml and styles.yml from")
+	force := fs.toggle("force", "allow a directory that is not empty; existing files are kept")
+	overwrite := fs.toggle("overwrite",
+		"only with --force: replace existing files that the template also has; other files are never touched")
+	dryRun := fs.toggle("dry-run", "print the lines of a normal run, write nothing")
+	if code, done := parseFlags(e, c, fs, flags); done {
 		return code
 	}
 	if fs.NArg() > 0 {
-		return usageError(e, fmt.Sprintf("init: unexpected argument %q; the order is: pgm init <type> [dir] [flags]", fs.Arg(0)))
+		return usageError(e, fmt.Sprintf("init: unexpected argument %q; the order is: %s", fs.Arg(0), c.usage))
 	}
 	if len(positional) == 0 {
-		return usageError(e, "init: no type given; the order is: pgm init <type> [dir] [flags]")
+		return usageError(e, "init: no type given; the order is: "+c.usage)
 	}
 
 	opts := scaffold.Options{

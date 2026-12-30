@@ -2,27 +2,221 @@
 
 Binary `pgm`. Stdlib `flag` with a small subcommand dispatcher.
 
-| Command | Purpose |
+## Command reference
+
+This section is the only list of the commands, their flags and their exit codes. A test reads it and compares it with the help of `pgm` (D-68), so its form is fixed.
+
+Form of a command section, in this order, with a blank line between the parts and nothing else in the section:
+
+1. The heading, level 3: the command in backticks, without arguments.
+2. One line that starts with `Purpose: `.
+3. One line that starts with `Usage: `, then the usage in backticks.
+4. A table with the header `Flag`, `Default`, `Meaning`, one row per flag. The flag is in backticks, with the placeholder of its value if it takes one. A command without flags has the sentence `This command has no flags.` instead of the table.
+5. A table with the header `Exit code`, `Meaning`, one row per exit code that the command can return, in ascending order.
+6. One line that starts with `Example: `, then one command line in backticks.
+
+Form of a default:
+
+| Default | Used for |
 |---|---|
-| `pgm init <type> [dir]` | create a new document project (article, book, or local template); flags in doc 11 |
-| `pgm add chapter\|appendix <slug>` | optional: add a content file to the project in the current directory and register it in `pgm.yml` (doc 11) |
-| `pgm build [--typst-path <file>] [--allow-typst-mismatch] [--no-raw] [dir]` | validate, emit, compile to PDF |
-| `pgm check [--strict] [--no-raw] [dir]` | validate config, locale (doc 10), labels, refs, citations, image files (doc 03, Figures); no Typst needed |
-| `pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]` | list fonts visible to the build; report missing families |
-| `pgm doctor [--typst-path <file>]` | report Typst presence/version, fonts dirs, platform |
-| `pgm version` | version, pinned Typst version |
-| `pgm setup typst` | install the pinned Typst (doc 08, Installing Typst) |
-| `pgm watch` | optional, future (FW-09) |
+| a value in backticks and nothing else | a flag with a fixed default value |
+| `off` without backticks | a flag without a value; it is off unless given |
+| `none: ` without backticks, then text | a flag with a value but no fixed default; the text says what happens without the flag |
 
-Common flags: `--strict`, `--verbose`, `--typst-path`, `--out`, `--keep-build`.
+Every command has `-h` and `--help` (see Help), so they are not in the flag tables. A command that does not exist yet has ` (not available)` after the backticks in its heading. Its section has free text instead of the form, and `pgm` treats its name as an unknown command.
 
-`pgm build` and `pgm fonts` also take `--allow-typst-mismatch` (development only): a wrong Typst version is the warning `W-TYPST-VERSION` instead of an error (doc 08).
+### `pgm init`
 
-`pgm build` and `pgm check` take `--no-raw`: every raw Typst block is the error `E-SRC-RAW-DISABLED` at its opening fence, with exit code 1 (doc 03, Raw Typst; D-63). All blocks are reported, in the order of all check messages (see Error format). `pgm build` then stops before it locates Typst, and `pgm check` never runs it (INV-CLI-1). A document without raw blocks is not affected.
+Purpose: create a new document project: an article, a book or a local template
 
-The flags of `pgm build` and `pgm check` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
+Usage: `pgm init <type> [dir] [flags]`
 
-`pgm init` is the exception: `<type>` and `[dir]` come before the flags. An argument after the flags is a usage error, and the message states the order. `pgm init -h` works without a type.
+| Flag | Default | Meaning |
+|---|---|---|
+| `--name <name>` | none: the name of the directory | `name` in `pgm.yml`; gives the output file and the default of `--title` |
+| `--title <text>` | none: the project name | `title` in `pgm.yml` |
+| `--author <text>` | none: `null`, not set | `author` in `pgm.yml` |
+| `--lang <language>` | `bg` | document language, for example `bg` or `en` |
+| `--template <name>` | none: the same as the type | template to copy `layout.yml` and `styles.yml` from |
+| `--force` | off | allow a directory that is not empty; existing files are kept |
+| `--overwrite` | off | only with `--force`: replace existing files that the template also has; other files are never touched |
+| `--dry-run` | off | print the lines of a normal run, write nothing |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the project was created, or with `--dry-run` its files were listed |
+| 1 | the directory cannot be used, or a file or directory cannot be created |
+| 2 | usage error |
+| 4 | internal error |
+
+Example: `pgm init article my-article`
+
+### `pgm add`
+
+Purpose: add a chapter or an appendix to the project in the current directory
+
+Usage: `pgm add chapter|appendix <slug>`
+
+This command has no flags.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the content file was created and added to `pgm.yml` |
+| 1 | the project has an error, or the file cannot be added |
+| 2 | usage error |
+
+Example: `pgm add chapter getting-started`
+
+### `pgm build`
+
+Purpose: check the project and compile it to a PDF in `build/`
+
+Usage: `pgm build [--typst-path <file>] [--allow-typst-mismatch] [--no-raw] [dir]`
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--typst-path <file>` | none: searched in `$PGM_HOME/bin` (by default `~/.pgm/bin`), then in `PATH` | the Typst binary to use |
+| `--allow-typst-mismatch` | off | development only: a wrong Typst version is a warning, not an error |
+| `--no-raw` | off | report raw Typst blocks as errors |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the PDF was built; there may be warnings |
+| 1 | the project has an error, `build/` cannot be written, or Typst failed |
+| 2 | usage error |
+| 3 | Typst is missing or has the wrong version |
+| 4 | internal error |
+
+Example: `pgm build my-article`
+
+### `pgm check`
+
+Purpose: validate the configuration, locale, labels, references, citations and image files; no Typst needed
+
+Usage: `pgm check [--strict] [--no-raw] [dir]`
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--strict` | off | report warnings as errors |
+| `--no-raw` | off | report raw Typst blocks as errors |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the project has no errors; there may be warnings |
+| 1 | the project has an error, or with `--strict` a warning |
+| 2 | usage error |
+| 4 | internal error |
+
+Example: `pgm check --strict my-article`
+
+### `pgm fonts`
+
+Purpose: list the fonts visible to the build and report missing families
+
+Usage: `pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]`
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--typst-path <file>` | none: searched in `$PGM_HOME/bin` (by default `~/.pgm/bin`), then in `PATH` | the Typst binary to use |
+| `--allow-typst-mismatch` | off | development only: a wrong Typst version is a warning, not an error |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the fonts were listed, also when a family is missing |
+| 1 | the configuration has an error, or Typst failed |
+| 2 | usage error |
+| 3 | Typst is missing or has the wrong version |
+| 4 | internal error |
+
+Example: `pgm fonts my-article`
+
+### `pgm doctor`
+
+Purpose: report the Typst version, the font directories and the platform
+
+Usage: `pgm doctor [--typst-path <file>]`
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--typst-path <file>` | none: searched in `$PGM_HOME/bin` (by default `~/.pgm/bin`), then in `PATH` | the Typst binary to use |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the report was printed and Typst is usable |
+| 2 | usage error |
+| 3 | Typst is missing or has the wrong version |
+| 4 | internal error |
+
+Example: `pgm doctor`
+
+### `pgm setup typst`
+
+Purpose: install the pinned Typst version
+
+Usage: `pgm setup typst`
+
+This command has no flags.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the pinned Typst was installed, or was already there |
+| 2 | usage error |
+| 3 | Typst cannot be installed |
+
+Example: `pgm setup typst`
+
+### `pgm version`
+
+Purpose: print the pgm version and the pinned Typst version
+
+Usage: `pgm version`
+
+This command has no flags.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the versions were printed |
+| 2 | usage error |
+
+Example: `pgm version`
+
+### `pgm watch` (not available)
+
+Optional, future (FW-09).
+
+## Help
+
+`pgm help`, `pgm -h` and `pgm --help` print the command list: every available command in the order of the Command reference with its purpose, then `help`. The list ends by saying how to get the help of one command: `pgm help <command>` or `pgm <command> --help`.
+
+`pgm <command> -h`, `pgm <command> --help` and `pgm help <command>` print the same help of that command:
+
+- Order of the parts: purpose, usage, flags with their defaults, exit codes, example. The texts are those of the Command reference, without the backticks. The usage part may also explain the arguments, as for `pgm init` and `pgm add`.
+- For a command without flags, the sentence `This command has no flags.` stands in place of the flags.
+- `-h` and `--help` themselves are not listed.
+
+`pgm setup --help`, `pgm setup typst --help`, `pgm help setup` and `pgm help setup typst` print the same text.
+
+`pgm help` has no help text of its own and no section in the Command reference: `pgm help help`, `pgm help -h` and `pgm help --help` print the command list, as `pgm help` does.
+
+All help goes to stdout, with nothing on stderr and exit code 0. It works outside a project and without Typst, and writes no file.
+
+`pgm help` with an unknown command or too many arguments is a usage error: exit code 2, nothing on stdout, and the message names the argument, for example `nosuch` in `pgm help nosuch` and `extra` in `pgm help build extra`.
+
+`-h` and `--help` are read where a flag may stand (see Rules for flags): `pgm init -h` works without a type, `pgm add -h` also after `chapter` or `appendix`, and `pgm setup -h` before and after `typst`.
+
+## Rules for flags
+
+`--strict` exists today only in `pgm check`. It is not yet available in `pgm build`, where it is a usage error like any unknown flag.
+
+With `--allow-typst-mismatch` a wrong Typst version is the warning `W-TYPST-VERSION` instead of an error (doc 08).
+
+With `--no-raw` every raw Typst block is the error `E-SRC-RAW-DISABLED` at its opening fence, with exit code 1 (doc 03, Raw Typst; D-63). All blocks are reported, in the order of all check messages (see Error format). `pgm build` then stops before it locates Typst, and `pgm check` never runs it (INV-CLI-1). A document without raw blocks is not affected.
+
+The flags of `pgm build`, `pgm check` and `pgm fonts` come before the directory: `pgm check --strict dir`. `pgm check dir --strict` is a usage error (exit 2), because the stdlib `flag` package stops at the first argument.
+
+`pgm init` is the exception: `<type>` and `[dir]` come before the flags. An argument after the flags is a usage error, and the message states the order.
+
+What `pgm check` validates: locale in doc 10, image files in doc 03 (Figures).
 
 ## Errors of `pgm init`
 
@@ -32,11 +226,11 @@ The flags of `pgm build` and `pgm check` come before the directory: `pgm check -
 | 1 | `E-INIT-DIR` | `dir` is not empty and `--force` is missing, or `dir` is not a directory |
 | 1 | `E-INIT-WRITE` | a file or directory cannot be created |
 
-All checks run before the first write, also with `--dry-run`. `init` never follows a symbolic link inside `dir`: a link at or above a path to be created is `E-INIT-WRITE`. Flags and values: doc 11 (D-66).
+All checks run before the first write, also with `--dry-run`. `init` never follows a symbolic link inside `dir`: a link at or above a path to be created is `E-INIT-WRITE`. Rules for the values: doc 11 (D-66).
 
 ## Output and errors of `pgm add`
 
-Optional (doc 11, Adding content files; D-67). `pgm add` has no flags except `-h`, which also works after `chapter` or `appendix` and exits 0. Output on success:
+Rules: doc 11, Adding content files (D-67). Output on success:
 
 ```text
 create chapters/03-getting-started.md
@@ -67,9 +261,7 @@ Positions and hints of the `E-ADD-*` codes (no column):
 
 ## Environment commands
 
-For every command here, `-h` prints the usage of the command and exits 0, as for the other commands.
-
-`pgm setup typst` takes no flags except `-h`, not even the common ones; a missing or different argument is a usage error (exit 2). Steps and errors: doc 08, Installing Typst.
+`pgm setup typst`: a missing or different argument is a usage error (exit 2). Steps and errors: doc 08, Installing Typst.
 
 `pgm fonts`: config errors exit 1 before Typst is located; Typst problems exit 3. If `typst fonts` fails, the exit code is 1 with `E-TYPST-COMPILE`, as for every failed Typst run; if its output cannot be parsed, that is an internal error (exit 4). Content files are not parsed. Missing families give exit 0, because warnings do not fail. Output: doc 10, Fonts.
 
@@ -101,7 +293,7 @@ chapters/02.md:41:7: error E-REF-UNKNOWN: unknown label "eq:energy2" (hint: did 
 styles.yml:12:19: error E-CFG-NEGATIVE: spacing.after_same must be >= 0 (hint: use 0 or a positive length, e.g. 0pt)
 ```
 
-The fix hint is always written as `(hint: ...)`. With `--strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 08, 10, and `E-ADD-*` above), the missing parts are left out: `file:line: error ...` or `file: error ...`. A message that belongs to no file has the prefix `pgm` instead: `pgm: error E-TYPST-MISSING: ... (hint: ...)`. Messages from Typst may have no hint (doc 08, Diagnostics).
+The fix hint is always written as `(hint: ...)`. With `pgm check --strict` a warning is printed as `error` and keeps its `W-` code. Where a code is defined with a line only or with no position (docs 04, 08, 10, and `E-ADD-*` above), the missing parts are left out: `file:line: error ...` or `file: error ...`. A message that belongs to no file has the prefix `pgm` instead: `pgm: error E-TYPST-MISSING: ... (hint: ...)`. Messages from Typst may have no hint (doc 08, Diagnostics).
 
 Order of the messages: `pgm check` and `pgm build` print all messages of the checks, errors and warnings together, sorted by file name, then line, then column. This covers configuration, locale, content files, `resolve.Check` and image files. File names are compared byte by byte as printed, so the order of `content` in `pgm.yml` does not matter: with `content: [z.md, a.md]` the messages for `a.md` come first. A message without a line or column comes before those with one. Messages at the same position keep the order in which the checks report them. The rule does not cover the messages of the later stages of `pgm build` (doc 08: INV-BE-8 and Diagnostics).
 
@@ -113,7 +305,7 @@ For errors on merged styles the file path identifies the layer (D-39); which key
 | local template | `templates/<name>/styles.yml` |
 | embedded template, including `base` | `(built-in)/templates/<name>/styles.yml`, e.g. `(built-in)/templates/base/styles.yml` |
 
-Exit codes: 0 success; 1 user/document errors, including every failed Typst run (doc 08); 2 usage error; 3 environment error (Typst missing or wrong version, or a failed `pgm setup typst`); 4 internal error, including a Typst process that cannot be started after the version check.
+Exit codes of `pgm` as a whole (those of each command: Command reference): 0 success; 1 user/document errors, including every failed Typst run (doc 08); 2 usage error; 3 environment error (Typst missing or wrong version, or a failed `pgm setup typst`); 4 internal error, including a Typst process that cannot be started after the version check.
 
 - INV-CLI-1: `check` never invokes Typst.
 - INV-CLI-2: Output is deterministic: same inputs give same messages in same order.

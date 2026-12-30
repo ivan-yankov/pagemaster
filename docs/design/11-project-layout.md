@@ -9,17 +9,9 @@ pgm init <type> [dir] [flags]
 
 type:   article | book | <local template name>
 dir:    target directory (default: ./<name>); created if missing
-
-flags:  --name <name>        `name` in pgm.yml, gives the output file and the default of --title (default: dir name)
-        --title <text>       `title` in pgm.yml (default: name)
-        --author <text>      `author` in pgm.yml (default: `null`, not set)
-        --lang <bg|en|...>   document language (default: bg)
-        --template <name>    template to copy styles/layout from (default: same as type)
-        --force              allow a non-empty directory; existing files are kept
-        --overwrite          only with --force: replace existing files that the template also has; other files are never touched
-        --dry-run            print the lines of a normal run, write nothing
 ```
 
+- The flags, their defaults and their meaning: doc 09, Command reference, `pgm init`.
 - At least one of `dir` and `--name` is required. The default name is the last element of the absolute path of `dir`. Without `dir`, the names `.` and `..` are refused.
 - The name, given or default, must satisfy the output name rule of doc 04 (D-41), because it also gives the default `output.file`, `<name>.pdf`.
 - An empty `--title` or `--author` counts as not given. In Markdown, a missing author is empty text.
@@ -38,7 +30,7 @@ Invariants:
 
 ## Adding content files
 
-Optional (backlog task 034, MAY; D-67).
+Decision: D-67.
 
 `pgm add chapter <slug>` and `pgm add appendix <slug>` work on the project in the current directory. They do not search parent directories. They work in every project, whatever its template, and create `chapters/` or `appendices/` if it is missing. Output, errors and exit codes: doc 09.
 

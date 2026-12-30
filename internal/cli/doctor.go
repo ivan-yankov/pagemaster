@@ -2,7 +2,6 @@ package cli
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"os"
 
@@ -10,14 +9,28 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
 
-const doctorUsage = "Usage: pgm doctor [--typst-path <file>]"
+func doctorCommand() command {
+	return command{
+		name:    "doctor",
+		purpose: "report the Typst version, the font directories and the platform",
+		usage:   "pgm doctor [--typst-path <file>]",
+		exitCodes: []exitCode{
+			{ExitOK, "the report was printed and Typst is usable"},
+			{ExitUsage, usageErrorText},
+			{ExitEnv, typstErrorText},
+			{ExitInternal, internalErrorText},
+		},
+		example: "pgm doctor",
+		run:     doctor,
+	}
+}
 
 // doctor implements `pgm doctor` (doc 09, "Environment commands"). Only a
 // missing Typst or a wrong version is a problem.
-func doctor(e env, args []string) int {
-	fs := flag.NewFlagSet("doctor", flag.ContinueOnError)
-	typstPath := typstPathFlag(fs)
-	if code, done := parseFlags(e, fs, doctorUsage, args); done {
+func doctor(e env, c command, args []string) int {
+	fs := newFlags(c)
+	typstPath := fs.typstPath()
+	if code, done := parseFlags(e, c, fs, args); done {
 		return code
 	}
 	if fs.NArg() > 0 {

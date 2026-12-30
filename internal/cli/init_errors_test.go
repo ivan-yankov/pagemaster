@@ -67,7 +67,7 @@ func TestInitUsageErrors(t *testing.T) {
 		{"dot as a name without a directory", []string{"article", "--name", "."}, "name"},
 		{"two dots as a name without a directory", []string{"article", "--name", ".."}, "name"},
 	}
-	// The common flags of doc 09 do not belong to init.
+	// Flags of other commands, and names that no command has (D-68).
 	for _, flag := range []string{"--strict", "--verbose", "--keep-build", "--typst-path=x", "--out=x", "--no-raw"} {
 		name, _, _ := strings.Cut(strings.TrimLeft(flag, "-"), "=")
 		cases = append(cases, usageCase{flag, []string{"article", "doc", flag}, name})

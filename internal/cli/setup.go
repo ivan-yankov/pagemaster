@@ -3,7 +3,6 @@ package cli
 import (
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"os"
 	"os/signal"
@@ -12,23 +11,37 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
 
-const setupUsage = "Usage: pgm setup typst"
+func setupCommand() command {
+	return command{
+		name:     "setup",
+		argument: "typst",
+		purpose:  "install the pinned Typst version",
+		usage:    "pgm setup typst",
+		exitCodes: []exitCode{
+			{ExitOK, "the pinned Typst was installed, or was already there"},
+			{ExitUsage, usageErrorText},
+			{ExitEnv, "Typst cannot be installed"},
+		},
+		example: "pgm setup typst",
+		run:     runSetup,
+	}
+}
 
 // runSetup implements `pgm setup typst` (doc 08, "Installing Typst").
-func runSetup(e env, args []string) int {
+func runSetup(e env, c command, args []string) int {
 	// -h is accepted before and after the argument.
-	fs := flag.NewFlagSet("setup", flag.ContinueOnError)
-	if code, done := parseFlags(e, fs, setupUsage, args); done {
+	fs := newFlags(c)
+	if code, done := parseFlags(e, c, fs, args); done {
 		return code
 	}
 	if fs.NArg() == 0 {
-		return usageError(e, `setup: missing argument "typst"`)
+		return usageError(e, fmt.Sprintf("setup: missing argument %q", c.argument))
 	}
-	if fs.Arg(0) != "typst" {
+	if fs.Arg(0) != c.argument {
 		return usageError(e, fmt.Sprintf("setup: unexpected argument %q", fs.Arg(0)))
 	}
-	rest := flag.NewFlagSet("setup", flag.ContinueOnError)
-	if code, done := parseFlags(e, rest, setupUsage, fs.Args()[1:]); done {
+	rest := newFlags(c)
+	if code, done := parseFlags(e, c, rest, fs.Args()[1:]); done {
 		return code
 	}
 	if rest.NArg() > 0 {

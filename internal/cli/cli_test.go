@@ -185,6 +185,13 @@ func TestINV_CLI_2(t *testing.T) {
 		{"build raw Typst with --no-raw", []string{"build", "--no-raw", projectFixture("raw-typst")}},
 		{"check no config", []string{"check", projectFixture("no-config")}},
 		{"check usage", []string{"check", "a", "b"}},
+		{"help of an unknown command", []string{"help", "nosuch"}},
+	}
+	for _, c := range tableCommands(t) {
+		tests = append(tests, struct {
+			name string
+			args []string
+		}{"help " + c.doc.name, append([]string{"help"}, c.words()...)})
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

@@ -57,13 +57,13 @@ func TestAddUsageErrors(t *testing.T) {
 	})
 }
 
-// -h works in every place that doc 09 names, without a project, and the command is in the usage.
+// -h works in every place that doc 09 names, without a project, and the command is in the command list.
 func TestAddHelp(t *testing.T) {
 	root := newCwd(t)
 	for _, args := range [][]string{{"-h"}, {"--help"}, {"chapter", "-h"}, {"appendix", "-h"}} {
 		code, stdout, stderr := runAdd(t, args...)
-		if code != ExitOK || stderr != "" || !strings.HasPrefix(stdout, "Usage: pgm add ") {
-			t.Errorf("pgm add %q: exit code = %d, stdout = %q, stderr = %q, want the usage and exit code 0", args, code, stdout, stderr)
+		if code != ExitOK || stderr != "" || !strings.Contains(stdout, "\nUsage: pgm add chapter|appendix <slug>\n") {
+			t.Errorf("pgm add %q: exit code = %d, stdout = %q, stderr = %q, want the help and exit code 0", args, code, stdout, stderr)
 		}
 	}
 	if len(readTree(t, root)) != 0 {

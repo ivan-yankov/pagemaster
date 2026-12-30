@@ -51,23 +51,23 @@ The help of a command does not tell a user how to use it. Found by reading `inte
 
 Output:
 
-- [ ] For every command, `--help` prints the purpose in one line, the usage, every flag with its default, the exit codes with their meaning, and one example, in the order of doc 09
-- [ ] For every command, `pgm <command> -h`, `pgm <command> --help` and `pgm help <command>` print the same text to stdout, nothing to stderr, and exit with 0
-- [ ] `pgm setup --help`, `pgm setup typst --help`, `pgm help setup` and `pgm help setup typst` print the same text
-- [ ] A command without flags (`setup typst`, `version`) says so, as doc 09 defines
-- [ ] `pgm help nosuch` and `pgm help build extra` are usage errors: exit code 2, stdout empty, and the message names the argument
-- [ ] `pgm help`, `pgm -h` and `pgm --help` still list all commands, and say how to get the help of one command
-- [ ] Help works outside a project and without Typst, and writes no file
+- [x] For every command, `--help` prints the purpose in one line, the usage, every flag with its default, the exit codes with their meaning, and one example, in the order of doc 09
+- [x] For every command, `pgm <command> -h`, `pgm <command> --help` and `pgm help <command>` print the same text to stdout, nothing to stderr, and exit with 0
+- [x] `pgm setup --help`, `pgm setup typst --help`, `pgm help setup` and `pgm help setup typst` print the same text
+- [x] A command without flags (`setup typst`, `version`) says so, as doc 09 defines
+- [x] `pgm help nosuch` and `pgm help build extra` are usage errors: exit code 2, stdout empty, and the message names the argument
+- [x] `pgm help`, `pgm -h` and `pgm --help` still list all commands, and say how to get the help of one command
+- [x] Help works outside a project and without Typst, and writes no file
 
 Same facts everywhere:
 
-- [ ] A test reads `docs/design/09-cli.md` and checks, for each command, that every flag and exit code that doc 09 names for it is in its help, with the same default. It fails when a flag or an exit code is removed from the help
-- [ ] The test fails when it finds no section, flag table or exit codes for a command where doc 09 must have them, so a changed form of doc 09 cannot make it pass without checking anything
-- [ ] A test checks that every flag that a command defines is in its help, and that the help names no flag that the command does not define. It takes the flags from the `flag.FlagSet`, not from a list in the test
-- [ ] The tests cover all commands of the command table without a list of names in the test. A command that is in doc 09 but not in the table is accepted only if doc 09 marks it as not available
-- [ ] The example of each command is parsed without a usage error
-- [ ] The purpose, usage, flags, exit codes and example of a command are written in one place in `internal/cli`; the command list of `pgm help` uses the same purpose
-- [ ] `go vet ./... && go test ./...` is green
+- [x] A test reads `docs/design/09-cli.md` and checks, for each command, that every flag and exit code that doc 09 names for it is in its help, with the same default. It fails when a flag or an exit code is removed from the help
+- [x] The test fails when it finds no section, flag table or exit codes for a command where doc 09 must have them, so a changed form of doc 09 cannot make it pass without checking anything
+- [x] A test checks that every flag that a command defines is in its help, and that the help names no flag that the command does not define. It takes the flags from the `flag.FlagSet`, not from a list in the test
+- [x] The tests cover all commands of the command table without a list of names in the test. A command that is in doc 09 but not in the table is accepted only if doc 09 marks it as not available
+- [x] The example of each command is parsed without a usage error
+- [x] The purpose, usage, flags, exit codes and example of a command are written in one place in `internal/cli`; the command list of `pgm help` uses the same purpose
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -78,3 +78,10 @@ INV-CLI-2, INV-CLI-3
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+
+- [ ] new-task: add `--strict` to `pgm build` (warnings become errors, as in `pgm check`). Owner decision of 2026-12-30: wanted, but not part of this task. Docs 01 (Error policy) and 09 (Rules for flags) say that it is not yet available in `pgm build`; also reported in the follow-ups of task 022
+- [ ] later: the help prints `(default: none: the project name)` for the flags without a fixed default (`--name`, `--title`, `--author`, `--template`, `--typst-path`). This follows doc 09 (Form of a default; Help: "The texts are those of the Command reference"), but `default: none: null, not set` for `--author` is hard to read. Let doc 09 (Help) define a form without `none: `, then change `optional` and `typstPath` in `internal/cli/flags.go` and `describedBy` in `internal/cli/help_doc_test.go`
+- [ ] later: `prepareConfig` in `internal/scaffold/add.go` returns the raw error of `f.Close()`, which `scaffoldError` would report as an internal error with exit code 4. Doc 09 is right not to list 4 for `pgm add`: a file that cannot be replaced is `E-ADD-WRITE`, exit code 1. Wrap it with `cannotAdd(name, "write", err)`. In practice the close of a file without writes does not fail
+- [ ] later: no test finds a flag that is in the flag table and in the `FlagSet`, but missing from the usage line of doc 09 and of the command. All usages are complete today (checked by reading). It matters for the new-task `--strict` in `pgm build`: compare the flags in the usage with the table, unless the usage has `[flags]`
+- [ ] later: the comment of `defaultLanguage` in `internal/cli/init.go` names doc 11 for the default of `--lang`, which is now only in doc 09 (Command reference)

@@ -2,9 +2,7 @@ package cli
 
 import (
 	"errors"
-	"flag"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -26,20 +24,31 @@ const (
 // localesDir is the project directory with locale overrides (doc 10).
 const localesDir = "locales"
 
-// runCheck implements `pgm check [--strict] [--no-raw] [dir]` (doc 09). It validates the
+func checkCommand() command {
+	return command{
+		name:    "check",
+		purpose: "validate the configuration, locale, labels, references, citations and image files; no Typst needed",
+		usage:   "pgm check [--strict] [--no-raw] [dir]",
+		exitCodes: []exitCode{
+			{ExitOK, "the project has no errors; there may be warnings"},
+			{ExitUser, "the project has an error, or with --strict a warning"},
+			{ExitUsage, usageErrorText},
+			{ExitInternal, internalErrorText},
+		},
+		example: "pgm check --strict my-article",
+		run:     runCheck,
+	}
+}
+
+// runCheck implements `pgm check` (doc 09). It validates the
 // project configuration and locale, that referenced files exist, and the
 // document. It never runs Typst (INV-CLI-1).
-func runCheck(e env, args []string) int {
-	fs := flag.NewFlagSet("check", flag.ContinueOnError)
-	fs.SetOutput(io.Discard)
-	strict := fs.Bool("strict", false, "report warnings as errors")
-	noRaw := noRawFlag(fs)
-	if err := fs.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(e.stdout, "Usage: pgm check [--strict] [--no-raw] [dir]")
-			return ExitOK
-		}
-		return usageError(e, "check: "+err.Error())
+func runCheck(e env, c command, args []string) int {
+	fs := newFlags(c)
+	strict := fs.toggle("strict", "report warnings as errors")
+	noRaw := fs.noRaw()
+	if code, done := parseFlags(e, c, fs, args); done {
+		return code
 	}
 	if fs.NArg() > 1 {
 		return usageError(e, fmt.Sprintf("check: unexpected argument %q", fs.Arg(1)))

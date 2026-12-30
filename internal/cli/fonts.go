@@ -2,7 +2,6 @@ package cli
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"strings"
 
@@ -11,14 +10,29 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
 
-const fontsUsage = "Usage: pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]"
+func fontsCommand() command {
+	return command{
+		name:    "fonts",
+		purpose: "list the fonts visible to the build and report missing families",
+		usage:   "pgm fonts [--typst-path <file>] [--allow-typst-mismatch] [dir]",
+		exitCodes: []exitCode{
+			{ExitOK, "the fonts were listed, also when a family is missing"},
+			{ExitUser, "the configuration has an error, or Typst failed"},
+			{ExitUsage, usageErrorText},
+			{ExitEnv, typstErrorText},
+			{ExitInternal, internalErrorText},
+		},
+		example: "pgm fonts my-article",
+		run:     runFonts,
+	}
+}
 
 // runFonts implements `pgm fonts` (doc 09, "Environment commands").
-func runFonts(e env, args []string) int {
-	fs := flag.NewFlagSet("fonts", flag.ContinueOnError)
-	typstPath := typstPathFlag(fs)
-	allowMismatch := fs.Bool("allow-typst-mismatch", false, "accept another Typst version")
-	if code, done := parseFlags(e, fs, fontsUsage, args); done {
+func runFonts(e env, c command, args []string) int {
+	fs := newFlags(c)
+	typstPath := fs.typstPath()
+	allowMismatch := fs.allowMismatch()
+	if code, done := parseFlags(e, c, fs, args); done {
 		return code
 	}
 	if fs.NArg() > 1 {

@@ -324,7 +324,7 @@ func TestINV_CLI_1(t *testing.T) {
 
 // TestINV_CLI_3: messages are English and the fix hint is always one line
 // (doc 09, INV-CLI-3), also for a project whose language is bg. Every
-// output line is a complete standard message.
+// output line is a complete standard message. The help is English too.
 func TestINV_CLI_3(t *testing.T) {
 	for _, c := range checkCases() {
 		if c.wantCode == ExitOK {
@@ -343,6 +343,18 @@ func TestINV_CLI_3(t *testing.T) {
 					t.Errorf("message text is not plain English ASCII: found %q in\n%s", r, stderr)
 					break
 				}
+			}
+		})
+	}
+	helps := [][]string{{"help"}}
+	for _, c := range tableCommands(t) {
+		helps = append(helps, append([]string{"help"}, c.words()...))
+	}
+	for _, args := range helps {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			stdout := helpOutput(t, args...)
+			if i := strings.IndexFunc(stdout, func(r rune) bool { return r > unicode.MaxASCII }); i >= 0 {
+				t.Errorf("the help is not plain English ASCII: found %.8q in\n%s", stdout[i:], stdout)
 			}
 		})
 	}

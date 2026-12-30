@@ -2,9 +2,7 @@ package cli
 
 import (
 	"errors"
-	"flag"
 	"fmt"
-	"io"
 	"path"
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
@@ -13,7 +11,22 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
 
-const buildUsage = "Usage: pgm build [--typst-path <file>] [--allow-typst-mismatch] [--no-raw] [dir]"
+func buildCommand() command {
+	return command{
+		name:    "build",
+		purpose: "check the project and compile it to a PDF in build/",
+		usage:   "pgm build [--typst-path <file>] [--allow-typst-mismatch] [--no-raw] [dir]",
+		exitCodes: []exitCode{
+			{ExitOK, "the PDF was built; there may be warnings"},
+			{ExitUser, "the project has an error, build/ cannot be written, or Typst failed"},
+			{ExitUsage, usageErrorText},
+			{ExitEnv, typstErrorText},
+			{ExitInternal, internalErrorText},
+		},
+		example: "pgm build my-article",
+		run:     runBuild,
+	}
+}
 
 // buildOptions are the arguments of `pgm build`.
 type buildOptions struct {
@@ -24,19 +37,14 @@ type buildOptions struct {
 }
 
 // runBuild implements `pgm build` (doc 09).
-func runBuild(e env, args []string) int {
+func runBuild(e env, c command, args []string) int {
 	opts := buildOptions{dir: "."}
-	fs := flag.NewFlagSet("build", flag.ContinueOnError)
-	fs.SetOutput(io.Discard)
-	typstPath := typstPathFlag(fs)
-	fs.BoolVar(&opts.allowMismatch, "allow-typst-mismatch", false, "accept another Typst version")
-	noRaw := noRawFlag(fs)
-	if err := fs.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(e.stdout, buildUsage)
-			return ExitOK
-		}
-		return usageError(e, "build: "+err.Error())
+	fs := newFlags(c)
+	typstPath := fs.typstPath()
+	allowMismatch := fs.allowMismatch()
+	noRaw := fs.noRaw()
+	if code, done := parseFlags(e, c, fs, args); done {
+		return code
 	}
 	if fs.NArg() > 1 {
 		return usageError(e, fmt.Sprintf("build: unexpected argument %q", fs.Arg(1)))
@@ -44,7 +52,7 @@ func runBuild(e env, args []string) int {
 	if fs.NArg() == 1 {
 		opts.dir = fs.Arg(0)
 	}
-	opts.typstPath, opts.noRaw = *typstPath, *noRaw
+	opts.typstPath, opts.allowMismatch, opts.noRaw = *typstPath, *allowMismatch, *noRaw
 	return buildProject(e, opts)
 }
 
