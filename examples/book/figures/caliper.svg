@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 170" width="320" height="170">
+  <title>A caliper with a plate between its jaws</title>
+  <path d="M20 40H300V70H50V150L20 120Z" fill="#e4e4e4" stroke="#000000" stroke-width="1.5"/>
+  <path d="M130 34H200V76H160V120L130 150Z" fill="#c4d6ea" stroke="#000000" stroke-width="1.5"/>
+  <path d="M50 90H130V130H50Z" fill="#d9b98a" stroke="#000000" stroke-width="1.5"/>
+  <path d="M60 40v14M70 40v8M80 40v8M90 40v8M100 40v8M110 40v14M120 40v8M130 40v8M140 40v8M150 40v8M160 40v14M170 40v8M180 40v8M190 40v8M200 40v8M210 40v14M220 40v8M230 40v8M240 40v8M250 40v8M260 40v14M270 40v8M280 40v8" fill="none" stroke="#000000" stroke-width="1"/>
+</svg>

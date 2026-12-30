@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 10 370 220" width="370" height="220">
+  <title>Four readings, their mean and the band of one standard deviation</title>
+  <path d="M50 77.6H380V162.4H50Z" fill="#dce8f5"/>
+  <path d="M50 180H380M50 150H380M50 90H380M50 60H380" fill="none" stroke="#c8c8c8" stroke-width="1"/>
+  <path d="M50 120H380" fill="none" stroke="#a83232" stroke-width="2" stroke-dasharray="8 4"/>
+  <path d="M50 20V215H385" fill="none" stroke="#000000" stroke-width="2"/>
+  <path d="M46 24L50 14L54 24ZM381 211L391 215L381 219Z" fill="#000000"/>
+  <g fill="#1f5fa8">
+    <circle cx="120" cy="90.0" r="5"/>
+    <circle cx="190" cy="180.0" r="5"/>
+    <circle cx="260" cy="120.0" r="5"/>
+    <circle cx="330" cy="90.0" r="5"/>
+  </g>
+</svg>

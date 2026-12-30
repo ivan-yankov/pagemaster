@@ -1,0 +1,60 @@
+# Styles of the text. A style takes every property that it does not set from the style in based_on,
+# so a new font in body changes the whole document, except code.
+# The built-in styles that are not listed here, such as caption, quote, code, header and footnote,
+# can be changed in the same way.
+# User guide: docs/user/en/configuration.md in the PageMaster repository.
+
+# One entry for each style. The space between two blocks is "after" of the first plus "before" of
+# the second; "same" is for a neighbour of the same style, "other" for any other neighbour.
+styles:
+  body:                      # ordinary paragraphs
+    font: { family: "Noto Serif", size: 11pt, color: "#000000" }
+    align: justify           # left, center, right or justify
+    line_gap: 0.17em         # space between the lines of a paragraph
+    spacing: { after_same: 6pt, after_other: 6pt }
+
+  h1:                        # headings: # is h1, ## is h2, ### is h3
+    based_on: body
+    font: { size: 20pt }
+    bold: true
+    align: left
+    spacing: { before_other: 24pt, after_other: 14pt }
+  h2:
+    based_on: h1
+    font: { size: 14pt }
+    spacing: { before_other: 14pt, after_other: 6pt }
+  h3:
+    based_on: h2
+    font: { size: 12pt }
+    spacing: { before_other: 12pt }
+
+  titlepage:                 # the text in a "::: {.titlepage}" block, which has a page of its own
+    font: { size: 14pt }
+    align: center
+
+  # Your own styles. The text between the lines "::: {.doctitle}" and ":::" has the style doctitle.
+  doctitle:                  # the title of the document
+    based_on: body
+    font: { size: 28pt }
+    bold: true
+    align: center
+    spacing: { after_other: 24pt }
+  docauthor:                 # the author below the title, when there is no title page
+    based_on: body
+    font: { size: 14pt }
+    align: center
+    spacing: { after_other: 12pt }
+  code:                      # a short program stays on one page
+    keep_together: true
+  docsubtitle:               # the subtitle on the title page
+    based_on: docauthor
+    italic: true
+    spacing: { after_other: 30pt }
+  example:                   # a worked example: "::: {.example}"
+    kind: box
+    based_on: body
+    font: { background: "#f4f1e8" }
+    border: { width: 0.5pt }
+    padding: 8pt
+    valign: top
+    spacing: { before_other: 10pt, after_other: 12pt }

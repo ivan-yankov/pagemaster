@@ -1,0 +1,47 @@
+# Page, headers and footers, and numbering.
+# A key that is missing here keeps its value from the template and the built-in defaults.
+# User guide: docs/user/en/configuration.md in the PageMaster repository.
+
+# Page size: width and height, or a name such as a4, a5 or letter.
+page: { width: 210mm, height: 297mm }
+
+# Space between the text and the edges of the page. The left margin has room for the binding.
+margins: { top: 25mm, bottom: 25mm, left: 30mm, right: 25mm }
+
+# Columns, offsets, headers and footers, page numbers, the table of contents and the title page.
+layout:
+  columns: 1
+  indent_step: 1.2em         # offset added for each level of headings and lists
+  scope_indent: true         # text starts at the offset of its heading; false: at the margin
+  header:                    # placeholders: {title} {author} {date} {chapter} {page} {pages}
+    left: "{title}"
+    center: ""
+    right: "{chapter}"
+    first_page: none         # none: no header on the first page; same: as on the other pages
+  footer:
+    left: ""
+    center: "{page}"
+    right: ""
+    first_page: same
+  page_numbering: { format: arabic, start: 1 }   # until the first {pages ...}; format: arabic or roman
+  toc: { depth: 3, leader: dots }                # used by {toc}; leader: dots or none
+  page_layouts:                                  # used by {layout <name>}; other values are those above
+    landscape:
+      page: { width: 297mm, height: 210mm }
+      margins: { left: 25mm }
+    two_columns: { columns: 2 }
+  titlepage: { counts: false }                   # true: the title page counts in the page numbers
+
+# Number formats: {h1}, {h2}, ... are the numbers of the headings, {n} is the number of the element.
+# With reset_on: h1 the numbers start again in every chapter; with never they do not.
+numbering:
+  heading:
+    levels: ["{h1}.", "{h1}.{h2}.", "{h1}.{h2}.{h3}."]   # one entry for each heading level
+  appendix: { pattern: "{n:alpha_upper}" }               # Appendix A, B, ...
+  equation: { pattern: "({h1}.{n})", reset_on: h1 }
+  figure: { pattern: "{h1}.{n}", reset_on: h1 }
+  table: { pattern: "{h1}.{n}", reset_on: h1 }
+  scheme: { pattern: "{h1}.{n}", reset_on: h1 }
+  list:                                                  # one entry for each level of nested lists
+    ordered: ["{n}.", "{n:alpha})", "{n:roman_lower})"]
+    bullets: ["●", "○", "–"]

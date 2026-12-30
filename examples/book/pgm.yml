@@ -1,0 +1,39 @@
+# The project. Run "pgm check" to find mistakes and "pgm build" to create the PDF in build/.
+# More keys: date, bibliography_style, output, text.
+# User guide: docs/user/en/configuration.md in the PageMaster repository.
+
+# Project name. The PDF is build/<name>.pdf.
+name: "repeated-measurements"
+
+# Title, for the headers and the properties of the PDF. The printed title is in front/titlepage.md.
+title: "Repeated Measurements"
+
+# Subtitle and keywords. The keywords go to the properties of the PDF.
+subtitle: "A short guide to better readings"
+keywords: [measurement, mean, uncertainty]
+
+# Author, used like the title. A list for several authors; null means not set.
+author: "Boris Example"
+
+# Document language, for words such as "Figure" and "Contents": bg or en.
+language: "en"
+
+# Built-in template with the values that layout.yml and styles.yml do not set; null for none.
+template: "book"
+
+# Content files, in the order of the document. Add a line for each new chapter.
+content:
+  - front/titlepage.md
+  - front/preface.md
+  - chapters/01-introduction.md
+  - chapters/02-methods.md
+  - chapters/03-results.md
+  - appendices/a-supplement.md
+  - appendices/b-worksheet.md
+  - appendices/c-terms.md
+
+# BibTeX file with the sources that the text cites.
+bibliography: refs.bib
+
+# Directories with font files of the project. The fonts of the system are used too.
+fonts: { paths: [fonts] }

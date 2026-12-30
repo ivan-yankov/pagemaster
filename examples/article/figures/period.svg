@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240">
+  <title>Square of the period as a function of the length of a pendulum</title>
+  <path d="M110 210V20M170 210V20M230 210V20M290 210V20M350 210V20M50 165H370M50 120H370M50 75H370M50 30H370" fill="none" stroke="#c8c8c8" stroke-width="1"/>
+  <path d="M50 10V210H385" fill="none" stroke="#000000" stroke-width="2"/>
+  <path d="M46 14L50 4L54 14ZM381 206L391 210L381 214Z" fill="#000000"/>
+  <path d="M50 210L365 19.6" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+  <g fill="#1f5fa8">
+    <circle cx="170" cy="137.4" r="5"/>
+    <circle cx="230" cy="101.9" r="5"/>
+    <circle cx="290" cy="65.0" r="5"/>
+    <circle cx="350" cy="28.2" r="5"/>
+  </g>
+</svg>
