@@ -151,3 +151,6 @@ Status values: `todo`, `doing`, `done`.
 | 061 | [`pgm.yml` directly in a local template](backlog/061-pgm-yml-in-local-template.md) | 010, 033, 034, 036, 042 | done |
 | 062 | [`{chapter}` on the Contents and References pages](backlog/062-chapter-header-on-contents-references.md) | 024, 027, 030, 033, 035 | done |
 | 063 | [Stricter number checks and richer examples](backlog/063-stricter-example-number-checks.md) | 035, 050 | done |
+| 064 | [Input that loses content without a message](backlog/064-input-accepted-without-message.md) | 010, 018, 020, 030, 034, 036, 043, 061 | todo |
+| 065 | [Reject ignored attributes and info string text](backlog/065-reject-ignored-attributes.md) | 012, 013, 016, 017, 031, 044 | todo |
+| 066 | [Break words wider than the line](backlog/066-break-words-wider-than-line.md) | 022, 023, 026, 031 | todo |
