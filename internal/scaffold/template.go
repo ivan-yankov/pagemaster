@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/ivan-yankov/pagemaster/assets"
+	"github.com/ivan-yankov/pagemaster/internal/config"
 	"github.com/ivan-yankov/pagemaster/internal/project"
 )
 
@@ -63,19 +64,23 @@ func (t template) hasScaffold() bool {
 // projectFiles returns the scaffold of typ, with v for the placeholders, and the
 // unchanged config files from the root of source, sorted by path in byte order.
 // A config file name directly in the scaffold is a UsageError (doc 11,
-// "Templates").
+// "Templates"). It comes before the error for a pgm.yml directly in a template,
+// and that one before all read errors (doc 09, "Errors of pgm init").
 func projectFiles(typ, source template, v values) ([]file, error) {
 	configFiles := []string{"layout.yml", "styles.yml"}
 	// Only names are compared, so a broken link or a directory is refused too.
-	entries, err := fs.ReadDir(typ.fsys, scaffoldDir)
-	if err != nil {
-		return nil, typ.readError(scaffoldDir, err)
-	}
+	entries, readErr := fs.ReadDir(typ.fsys, scaffoldDir)
 	for _, e := range entries {
 		if slices.Contains(configFiles, e.Name()) {
 			return nil, usagef("template %q cannot be used as a type: move %s/%s to the root of the template",
 				typ.name, scaffoldDir, e.Name())
 		}
+	}
+	if err := checkTemplateConfigs(typ, source); err != nil {
+		return nil, err
+	}
+	if readErr != nil {
+		return nil, typ.readError(scaffoldDir, readErr)
 	}
 	files, err := typ.scaffoldFiles()
 	if err != nil {
@@ -96,6 +101,31 @@ func projectFiles(typ, source template, v values) ([]file, error) {
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].path < files[j].path })
 	return files, nil
+}
+
+// checkTemplateConfigs reports a pgm.yml directly in a local template, one error
+// per template, sorted by path.
+func checkTemplateConfigs(typ, source template) error {
+	templates := []template{typ}
+	if source.dir != typ.dir {
+		templates = append(templates, source)
+	}
+	var errs config.Errors
+	for _, t := range templates {
+		if !t.local {
+			continue
+		}
+		// A directory that cannot be searched is left to the read errors of init.
+		if e := project.CheckTemplateConfig(t.dir); e != nil && e.Code == project.CodeTemplateConfig {
+			e.File = printable(filepath.ToSlash(e.File))
+			errs = append(errs, e)
+		}
+	}
+	if len(errs) == 0 {
+		return nil
+	}
+	sort.Slice(errs, func(i, j int) bool { return errs[i].File < errs[j].File })
+	return errs
 }
 
 func (t template) scaffoldFiles() (files []file, err error) {

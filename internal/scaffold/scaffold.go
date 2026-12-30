@@ -52,8 +52,8 @@ const (
 )
 
 // NewPlan checks the arguments and the target directory and returns what to
-// write. It writes nothing. A wrong argument is a UsageError; a problem with the
-// target is config.Errors.
+// write. It writes nothing. A wrong argument is a UsageError; a problem with a
+// template or the target is config.Errors.
 func NewPlan(o Options) (*Plan, error) {
 	if o.Overwrite && !o.Force {
 		return nil, usagef("--overwrite needs --force")

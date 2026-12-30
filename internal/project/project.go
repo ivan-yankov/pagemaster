@@ -31,6 +31,9 @@ const (
 	CodeRead = "E-PRJ-READ"
 	// CodeNoConfig: the directory has no pgm.yml.
 	CodeNoConfig = "E-PRJ-NO-CONFIG"
+	// CodeTemplateConfig: a local template has a pgm.yml directly in its
+	// directory.
+	CodeTemplateConfig = "E-PRJ-TEMPLATE-CONFIG"
 )
 
 // hintBuildPath is the hint of CodeBuildPath.

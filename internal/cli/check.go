@@ -138,6 +138,11 @@ func loadConfig(dir string) (p *project.Project, cfg *config.Resolved, errs conf
 		}
 	}
 
+	if p != nil && p.TemplateDir != "" {
+		if e := project.CheckTemplateConfig(p.TemplateDir); e != nil {
+			errs = append(errs, e)
+		}
+	}
 	if p != nil && ok {
 		tmpl, tok, err := templateLayer(p)
 		if err := collect(err); err != nil {

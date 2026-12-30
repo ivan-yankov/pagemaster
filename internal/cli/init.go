@@ -22,7 +22,7 @@ func initCommand() command {
   dir    the directory of the project; without it, ./<name>`,
 		exitCodes: []exitCode{
 			{ExitOK, "the project was created, or with --dry-run its files were listed"},
-			{ExitUser, "the directory cannot be used, or a file or directory cannot be created"},
+			{ExitUser, "the template or the directory cannot be used, or a file or directory cannot be created"},
 			{ExitUsage, usageErrorText},
 			{ExitInternal, internalErrorText},
 		},

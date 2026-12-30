@@ -78,3 +78,25 @@ func TestUnreadableTemplate(t *testing.T) {
 		t.Errorf("the directory was created: %v", err)
 	}
 }
+
+// A pgm.yml directly in the template is found before the first write (doc 11, Templates). The
+// other cases are in internal/cli/template_config_test.go.
+func TestTemplateConfig(t *testing.T) {
+	plan, dir, err := localPlan(t, func(scaffold string) error {
+		return os.WriteFile(filepath.Join(scaffold, "..", "pgm.yml"), nil, 0o644)
+	})
+	var errs config.Errors
+	if !errors.As(err, &errs) || len(errs) != 1 {
+		t.Fatalf("NewPlan: %v, want one error", err)
+	}
+	e := errs[0]
+	if e.Code != "E-PRJ-TEMPLATE-CONFIG" || e.File != "templates/tpl/pgm.yml" || e.Line != 0 || e.Col != 0 {
+		t.Errorf("NewPlan: %+v, want E-PRJ-TEMPLATE-CONFIG at templates/tpl/pgm.yml without a position", e)
+	}
+	if plan != nil {
+		t.Error("NewPlan returns a plan with the error")
+	}
+	if _, err := os.Lstat(dir); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the directory was created: %v", err)
+	}
+}

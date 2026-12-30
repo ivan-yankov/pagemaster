@@ -305,6 +305,7 @@ func TestErrorCodes(t *testing.T) {
 		{"CodeRead", CodeRead, "E-PRJ-READ"},
 		{"CodeNoConfig", CodeNoConfig, "E-PRJ-NO-CONFIG"},
 		{"CodeImageOutside", CodeImageOutside, "E-PRJ-IMAGE-OUTSIDE"},
+		{"CodeTemplateConfig", CodeTemplateConfig, "E-PRJ-TEMPLATE-CONFIG"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

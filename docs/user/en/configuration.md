@@ -348,7 +348,7 @@ If you later change `template` in `pgm.yml`, the copied files still win. To see 
 
 Your own template with the name of a built-in one replaces it.
 
-To create new projects from the template, add to it a directory `scaffold/` with the files of the new project. One of them must be `pgm.yml`. Then, in the directory that contains `templates/`, write `pgm init report my-report`.
+To create new projects from the template, add to it a directory `scaffold/` with the files of the new project. One of them must be `pgm.yml`. Then, in the directory that contains `templates/`, write `pgm init report my-report`. A `pgm.yml` directly in `templates/report/` is an error.
 
 ## Common errors
 

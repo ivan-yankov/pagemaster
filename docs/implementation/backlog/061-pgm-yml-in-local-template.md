@@ -54,15 +54,15 @@ A `pgm.yml` directly in a local template that a command uses is an error with a 
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] Regression tests that reproduce the bug for `pgm init`, `pgm check` and `pgm build` fail before the fix and pass after. They need no Typst after the fix
-- [ ] The three commands report the code, file path, hint and exit code of the docs
-- [ ] `pgm init` creates no file or directory, also with `--dry-run` and with `--force`; `pgm build` writes no PDF
-- [ ] `pgm init` with a faulty type, and with a faulty local `--template`, gives what doc 11 says
-- [ ] An empty `pgm.yml`, an invalid one, a directory with this name and a broken link give what the docs say
-- [ ] The error is reported together with errors in the project's `layout.yml` or `styles.yml` and in the template's own files, in the order of doc 09
-- [ ] A local template with only `scaffold/pgm.yml`, a built-in template, and a faulty template that the project does not use give what the docs say
-- [ ] `pgm fonts`, `pgm doctor` and `pgm add` in a project with a faulty template give what the docs say
-- [ ] `go vet ./... && go test ./...` is green
+- [x] Regression tests that reproduce the bug for `pgm init`, `pgm check` and `pgm build` fail before the fix and pass after. They need no Typst after the fix
+- [x] The three commands report the code, file path, hint and exit code of the docs
+- [x] `pgm init` creates no file or directory, also with `--dry-run` and with `--force`; `pgm build` writes no PDF
+- [x] `pgm init` with a faulty type, and with a faulty local `--template`, gives what doc 11 says
+- [x] An empty `pgm.yml`, an invalid one, a directory with this name and a broken link give what the docs say
+- [x] The error is reported together with errors in the project's `layout.yml` or `styles.yml` and in the template's own files, in the order of doc 09
+- [x] A local template with only `scaffold/pgm.yml`, a built-in template, and a faulty template that the project does not use give what the docs say
+- [x] `pgm fonts`, `pgm doctor` and `pgm add` in a project with a faulty template give what the docs say
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -73,3 +73,13 @@ INV-INIT-4, INV-CLI-2, INV-CLI-3 (existing tests stay green)
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [x] (fixed) fix-now: doc 04, Project error codes, contradicts itself for an unknown `language`. `E-I18N-LANG` is reported at the `language:` key in `pgm.yml` (doc 10), so "when the project's `pgm.yml` has errors ... not reported" and its three exceptions exclude `E-PRJ-TEMPLATE-CONFIG`, but "reported together with the other configuration and locale errors" includes it. The code (`internal/cli/check.go`, `loadConfig`) reports both, which fits the intent; add the unknown language to the exceptions in doc 04
+- [x] (fixed) fix-now: no test has an unknown `language` together with a faulty template; add it to `TestTemplateConfigWithOtherErrors` (`internal/cli/template_config_test.go`), expecting `E-I18N-LANG` at `pgm.yml` and then `E-PRJ-TEMPLATE-CONFIG`
+- [x] (fixed) fix-now: `CheckTemplateConfig` (`internal/project/template_config.go`) returns nil for every `Lstat` error, not only "does not exist". With `chmod 644 templates/my` (or 000), `pgm check` and `pgm build` exit with 0 and no message although `templates/my/pgm.yml` exists. Doc 04 does not say what to report when the template directory cannot be searched; decide it there first
+- [ ] new-task: in the same case `layout.yml` and `styles.yml` of the template are ignored without a message too, because `exists` in `internal/cli/check.go` treats every `Stat` error as "no file" (older than this task; `pgm init --template` reports `E-INIT-WRITE`)
+- [ ] later: no test for `pgm init` with a `scaffold/` that cannot be listed (mode 111) and a faulty template. Checked by hand: only `E-PRJ-TEMPLATE-CONFIG` is printed, as doc 09 says; `projectFiles` (`internal/scaffold/template.go`) delays `readErr` for this
+- [ ] later: no test for a `templates/<name>` that is a symbolic link to a directory. Checked by hand: `check` and `init` report `templates/<name>/pgm.yml` correctly
+- [ ] later: since the fix round, a template directory that cannot be searched gives `E-CFG-READ` in `check`, `build` and `fonts`, so the `new-task` line above no longer passes silently in that case. What is left of it: `exists` in `internal/cli/check.go` still ignores a `layout.yml` or `styles.yml` whose `Stat` fails, for example a broken link
+- [ ] later: `docs/user/en/configuration.md` and `docs/user/bg/configuration.md` describe `E-CFG-READ` only as "the file cannot be read"; doc 04 now also uses it for a template directory that cannot be searched
+- [ ] later: `pgm init <type>` with a local type whose directory cannot be searched (mode 644) says "it has no scaffold/pgm.yml" (usage error, exit code 2), although the file exists; doc 09 gives `E-INIT-WRITE` for a template that cannot be read. `hasScaffold` in `internal/scaffold/template.go` treats every `Stat` error as "no file" (older than this task; nothing is created)
