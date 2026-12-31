@@ -82,21 +82,21 @@ A text search found no such input in `examples/`, `assets/` (templates), `docs/u
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] Regression tests that reproduce cases 1, 2 and 3 fail before the fix and pass after
-- [ ] Doc 03 stated the rule and every code before the tests were written, and each code, position, message and hint in the tests is that of doc 03
-- [ ] On a heading and on display math, a class alone, a pair alone, and each of them together with `#id` or `-` give the error
-- [ ] `{-}`, `{- -}`, `{#id}` and `{#id -}` on headings of all six levels and on display math give no error, and the label is registered
-- [ ] A rejected set leaves in the IR what doc 03 says, including whether its label is registered
-- [ ] A malformed set on a heading, and other text after display math, behave as doc 03 says
-- [ ] A display formula with a second math fault gives one math error, the one that doc 03 ranks first
-- [ ] An info string with one word, with white space around it, and an empty one give no new error, for backtick and tilde fences
-- [ ] An info string with more text gives the error after a space and after a TAB, for a known and an unknown language, and for `go {=typst}`
-- [ ] `{=typst}` stays raw Typst; an info string that starts with `{` gives only `E-SRC-RAW`; an unclosed block with extra text gives what doc 03 says
-- [ ] The errors have the right position in a list item, a block quote, a fenced div and a second content file, and with CRLF line ends
-- [ ] Several faulty elements are all reported in one run, in source order
-- [ ] `pgm check` and `pgm build` both exit with 1 for each case, and `pgm build` writes no PDF
-- [ ] New projects from `pgm init article` and `pgm init book`, both projects in `examples/`, and the snippets of the user docs give no new message
-- [ ] `go vet ./... && go test ./...` is green
+- [x] Regression tests that reproduce cases 1, 2 and 3 fail before the fix and pass after
+- [x] Doc 03 stated the rule and every code before the tests were written, and each code, position, message and hint in the tests is that of doc 03
+- [x] On a heading and on display math, a class alone, a pair alone, and each of them together with `#id` or `-` give the error
+- [x] `{-}`, `{- -}`, `{#id}` and `{#id -}` on headings of all six levels and on display math give no error, and the label is registered
+- [x] A rejected set leaves in the IR what doc 03 says, including whether its label is registered
+- [x] A malformed set on a heading, and other text after display math, behave as doc 03 says
+- [x] A display formula with a second math fault gives one math error, the one that doc 03 ranks first
+- [x] An info string with one word, with white space around it, and an empty one give no new error, for backtick and tilde fences
+- [x] An info string with more text gives the error after a space and after a TAB, for a known and an unknown language, and for `go {=typst}`
+- [x] `{=typst}` stays raw Typst; an info string that starts with `{` gives only `E-SRC-RAW`; an unclosed block with extra text gives what doc 03 says
+- [x] The errors have the right position in a list item, a block quote, a fenced div and a second content file, and with CRLF line ends
+- [x] Several faulty elements are all reported in one run, in source order
+- [x] `pgm check` and `pgm build` both exit with 1 for each case, and `pgm build` writes no PDF
+- [x] New projects from `pgm init article` and `pgm init book`, both projects in `examples/`, and the snippets of the user docs give no new message
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -107,3 +107,6 @@ INV-SRC-6, INV-SRC-7 (existing tests stay green, with the change to `TestINV_SRC
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [ ] later: no test covers "words are separated by spaces and tabs" only (doc 03, Code blocks): `internal/md` and `internal/resolve` tests stay green when `fence.language` (`internal/md/fences.go`) also splits at U+00A0, U+2003, VT, FF and CR. Add such an info string, for example `python`, U+00A0, `x`, to `TestInfoStringOtherResults` as one word.
+- [ ] later: `internal/emit/code_test.go:226`, `TestCodeBlockLanguage`: `strings.Cut(..., " ")` has no effect after `strings.TrimSpace`, because no input has a second word any more; remove it.

@@ -168,8 +168,8 @@ func TestHeadingAttrs(t *testing.T) {
 		text  string // merged heading text
 	}{
 		{"# Title {#sec:intro}", "{#sec:intro}", "Title"},
-		{"## Two words {#sec:two .note}", "{#sec:two .note}", "Two words"},
-		{"# Title {.x k=v}", "{.x k=v}", "Title"},
+		{"## Two words {#sec:two -}", "{#sec:two -}", "Two words"},
+		{"# Title {-}", "{-}", "Title"},
 		{"# Title {#sec:a}   ", "{#sec:a}", "Title"},
 		{"\t# Title {#sec:a}", "{#sec:a}", "Title"},
 		{"> # Quoted {#sec:q}", "{#sec:q}", "Quoted"},
@@ -265,7 +265,7 @@ func TestHeadingUnnumbered(t *testing.T) {
 		id   string
 	}{
 		{"# Preface {-}", true, ""},
-		{"# Preface {- .front}", true, ""},
+		{"# Preface {- -}", true, ""},
 		{"# Preface {#sec:preface -}", true, "sec:preface"},
 		{"# Preface {#sec:preface}", false, "sec:preface"},
 		{"# Preface", false, ""},
@@ -443,13 +443,18 @@ func TestLabelErrorsCollected(t *testing.T) {
 
 // Regression: inline markup inside a trailing attribute set belongs to the
 // set, not to the heading. The value keeps its raw source text and no
-// inline node from inside the braces leaks into the heading.
+// inline node from inside the braces leaks into the heading. A pair is an
+// error on a heading (task 065), so its value is read with ParseAttrs.
 func TestHeadingAttrsInlineMarkupInValue(t *testing.T) {
 	tests := []struct {
 		src   string
-		attrs string // fmtAttrs of the heading
+		attrs string // fmtAttrs of the set
 		want  string // dump without positions
 	}{
+		{"# T {#sec:_a_}", "{#sec:_a_}", lines(
+			"Document",
+			"  Heading level=1",
+			"    Text \"T\"")},
 		{"# T {k=`v`}", "{k=`v`}", lines(
 			"Document",
 			"  Heading level=1",
@@ -475,8 +480,16 @@ func TestHeadingAttrsInlineMarkupInValue(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.src, func(t *testing.T) {
 			doc, _, errs := parseLabels(t, tc.src, "t.md")
-			if len(errs) != 0 {
-				t.Fatalf("unexpected errors: %v", errs)
+			set := tc.src[strings.Index(tc.src, "{"):]
+			if got, ok := ParseAttrs(set); !ok || fmtAttrs(got) != tc.attrs {
+				t.Errorf("ParseAttrs(%q) = %s, %v; want %s", set, fmtAttrs(got), ok, tc.attrs)
+			}
+			attrs, wantErrs := tc.attrs, ""
+			if strings.Contains(set, "=") {
+				attrs, wantErrs = "{}", codeHeading+"@1:1"
+			}
+			if got := strings.Join(divErrors(t, errs, "t.md"), ","); got != wantErrs {
+				t.Errorf("errors = %q, want %q", got, wantErrs)
 			}
 			if got := dump(doc, false); got != tc.want {
 				t.Errorf("source: %q\ngot:\n%s\nwant:\n%s", tc.src, got, tc.want)
@@ -485,11 +498,8 @@ func TestHeadingAttrsInlineMarkupInValue(t *testing.T) {
 			if len(hs) != 1 {
 				t.Fatalf("got %d headings, want 1", len(hs))
 			}
-			if got := fmtAttrs(hs[0].Attrs); got != tc.attrs {
-				t.Errorf("attrs = %s, want %s", got, tc.attrs)
-			}
-			if hs[0].Attrs.ID != "" {
-				t.Errorf("label registered from %q", tc.src)
+			if got := fmtAttrs(hs[0].Attrs); got != attrs {
+				t.Errorf("attrs = %s, want %s", got, attrs)
 			}
 		})
 	}

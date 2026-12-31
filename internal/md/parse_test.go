@@ -180,7 +180,7 @@ func TestFencedCode(t *testing.T) {
 			lines("Document", `  CodeBlock lang="go" text="fmt.Println(1)\n"`)},
 		{"tildes no lang", "~~~\nplain\n~~~",
 			lines("Document", `  CodeBlock lang="" text="plain\n"`)},
-		{"lang is first word of info", "```python extra\nx\n```",
+		{"white space around lang", "``` \tpython\t \nx\n```",
 			lines("Document", `  CodeBlock lang="python" text="x\n"`)},
 		{"whitespace kept", "```\n    indented\n\tTab\n```",
 			lines("Document", `  CodeBlock lang="" text="    indented\n\tTab\n"`)},

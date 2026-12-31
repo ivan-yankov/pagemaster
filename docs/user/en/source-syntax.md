@@ -19,6 +19,7 @@ The number of `#` characters gives the level of the heading, from `#` to `######
 
 - `{#sec:method}` is a label. With it you make a cross-reference to the heading. The name after `sec:` has lower-case Latin letters, digits, `_` and `-`.
 - `{-}` removes the number.
+- Only a label and `-` are allowed in the braces. A class or a setting, such as `{.big}` or `{color=red}`, is the error `E-SRC-HEADING`.
 
 By default only the first three levels can have a number. For `####` and deeper levels, write `{-}` or add a format, see [Configuration](configuration.md). Otherwise you get the error `E-NUM-LEVEL`.
 
@@ -364,7 +365,7 @@ The function `sum` adds the numbers.
 ````
 
 - `>` sets a passage from another text apart.
-- Three backticks open and close program code. After the first ones you can write the language, so that the code gets colours. An unknown language gives the warning `W-SRC-CODE-LANG`.
+- Three backticks open and close program code. After the first ones you can write the language, so that the code gets colours. An unknown language gives the warning `W-SRC-CODE-LANG`. Write only the language there: more text, such as `python title="x.py"`, is the error `E-SRC-CODE-INFO`.
 - Code inside a line has one backtick on each side.
 
 ## Special characters

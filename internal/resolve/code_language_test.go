@@ -35,7 +35,7 @@ func codeWarnings(t *testing.T, src string) []string {
 // Acceptance: a language that Typst does not know is a warning at the opening fence, one per
 // block, in document order and wherever the block stands. A block without a language has none.
 func TestCodeLanguageWarning(t *testing.T) {
-	const src = "```nolang\na\n```\n\n~~~ golang extra words\nb\n~~~\n\n```\nc\n```\n\n- ```text\n  d\n  ```\n\n" +
+	const src = "```nolang\na\n```\n\n~~~ \tgolang\t \nb\n~~~\n\n```\nc\n```\n\n- ```text\n  d\n  ```\n\n" +
 		"::: {.abstract}\n  ```shell\n  e\n  ```\n:::\n\n> ```console\n> f\n> ```\n\n```python\ng\n```\n\n```nolang\nh\n```\n\n`nolang`\n\n```{=typst}\ni\n```\n"
 	_, res, errs := checkFiles(t, "", file("a.md", src), file("b.md", "text\n\n```foo\n```\n"))
 	wantPlaces(t, errs, nil)

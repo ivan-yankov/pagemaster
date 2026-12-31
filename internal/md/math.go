@@ -236,13 +236,18 @@ func (mathDisplayParser) CanInterruptParagraph() bool { return true }
 func (mathDisplayParser) CanAcceptIndentedLine() bool { return true }
 
 // mathDisplay converts a display formula and reports at most one math
-// error. Text after the formula that is not one attribute set is dropped as
-// a whole.
+// error. Text after the formula that is not one attribute set, or a set with
+// an item that is not allowed, is dropped as a whole, whichever error is
+// reported.
 func (c *converter) mathDisplay(n *mathDisplayNode) ir.Node {
 	m := &ir.MathDisplay{Pos: c.pos(c.blockPos(n)), Source: string(bytes.Trim(n.body, mathSpace))}
 	attrsOK := true
 	if n.rest != "" {
 		m.Attrs, attrsOK = ParseAttrs(n.rest)
+	}
+	itemFault := attrsFault(m.Attrs)
+	if itemFault != "" {
+		m.Attrs = ir.Attrs{}
 	}
 	fault := unclosedDelimiter(n.body)
 	switch {
@@ -260,6 +265,9 @@ func (c *converter) mathDisplay(n *mathDisplayNode) ir.Node {
 	case !attrsOK:
 		c.addError(m.Pos, CodeMathSyntax, fmt.Sprintf("unexpected %q after display math", n.rest),
 			`only one attribute set may follow, for example "$$ x $$ {#eq:name}"; put other text on the next line`)
+	case itemFault != "":
+		c.addError(m.Pos, CodeMathSyntax, "invalid attributes of display math: "+itemFault,
+			`only "#eq:name" and "-" are allowed, for example "$$ x $$ {#eq:name}"`)
 	}
 	return m
 }

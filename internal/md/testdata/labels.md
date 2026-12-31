@@ -2,7 +2,7 @@
 
 Text.
 
-## Background {#sec:background .note}
+## Background {#sec:background -}
 
   ### Deep {#sec:deep}
 

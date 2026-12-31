@@ -193,7 +193,6 @@ func TestEmphasisAndAttributes(t *testing.T) {
 	checkEmphasis(t, []emphasisCase{
 		{"heading label", "# T {#sec:a_}", h(txt("T")), nil},
 		{"heading label after emphasis", "# _T_ {#sec:_a_}", h(italic(txt("T"))), nil},
-		{"star in the set does not close", "# *a {k=b*}", h(txt("*a")), one("1:3", "*")},
 		{"underscore in the set does not close", "# _a {#sec:b_}", h(txt("_a")), one("1:3", "_")},
 		{"set does not close two characters", "# __a {#sec:b__}", h(txt("__a")), one("1:3", "__")},
 		{"table caption", "| h |\n|---|\n: _c {#tbl:b_}", docOf(node("Table {#tbl:b_}", row("h"), caption("_c"))), one("3:3", "_")},
@@ -203,6 +202,10 @@ func TestEmphasisAndAttributes(t *testing.T) {
 		{"malformed set", "# T {#sec:_a b}", h(txt("T {#sec:_a b}")), one("1:11", "_")},
 		{"escaped set", `# T \{#sec:a_}`, h(txt("T {#sec:a_}")), one("1:13", "_")},
 		{"set in a paragraph", "T {#sec:_a}", docOf(pText("T {#sec:_a}")), one("1:9", "_")},
+	})
+	// A pair is not allowed on a heading (task 065), but its characters are still not content.
+	checkMathErrors(t, []mathErrCase{
+		{"star in the set does not close", "# *a {k=b*}", h(txt("*a")), []string{codeEmphasis + "@1:3", codeHeading + "@1:1"}},
 	})
 }
 

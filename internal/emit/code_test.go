@@ -214,7 +214,7 @@ func TestCodeBlockLanguage(t *testing.T) {
 		info  string
 		known bool
 	}{
-		{"python", true}, {"Python", true}, {"c++", true}, {"python {x}", true},
+		{"python", true}, {"Python", true}, {"c++", true}, {" python ", true},
 		{"nolang", false}, {"golang", false}, {"text", false}, {"", false},
 	} {
 		t.Run(tc.info, func(t *testing.T) {
@@ -223,7 +223,7 @@ func TestCodeBlockLanguage(t *testing.T) {
 			got := queryStrings(t, out, show+generated(t, out, "body.typ"), "query(<lang>).map(m => m.value)")
 			want := "none"
 			if tc.known {
-				want, _, _ = strings.Cut(strings.ToLower(tc.info), " ")
+				want, _, _ = strings.Cut(strings.ToLower(strings.TrimSpace(tc.info)), " ")
 			}
 			if len(got) != 1 || strings.ToLower(got[0]) != want {
 				t.Errorf("the language is %q, want %s", got, want)

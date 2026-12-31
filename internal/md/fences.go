@@ -13,10 +13,11 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
 
-// Fenced block error codes (doc 03, Elements and Raw Typst).
+// Fenced block error codes (doc 03, Elements, Code blocks and Raw Typst).
 const (
 	CodeRaw          = "E-SRC-RAW"
 	CodeCodeUnclosed = "E-SRC-CODE-UNCLOSED"
+	CodeCodeInfo     = "E-SRC-CODE-INFO"
 )
 
 const rawInfo = "{=typst}"
@@ -98,7 +99,18 @@ func (t *trackingParser) skipItemIndent(li *ast.ListItem, line []byte, reader te
 	return true
 }
 
-// fenced converts a fenced code block or a raw Typst block.
+// language splits the info string of a code block into its first word, the
+// language, and the text after it. Only spaces and tabs separate words.
+func (f *fence) language() (lang, extra string) {
+	i := strings.IndexAny(f.info, " \t")
+	if i < 0 {
+		return f.info, ""
+	}
+	return f.info[:i], strings.TrimLeft(f.info[i:], " \t")
+}
+
+// fenced converts a fenced code block or a raw Typst block and reports at
+// most one error.
 func (c *converter) fenced(n *ast.FencedCodeBlock) ir.Node {
 	pos := c.pos(c.blockPos(n))
 	f := c.st.fences[n]
@@ -109,14 +121,18 @@ func (c *converter) fenced(n *ast.FencedCodeBlock) ir.Node {
 		}
 		return &ir.RawTypst{Pos: pos, Text: string(f.body)}
 	}
-	lang := string(n.Language(c.src))
-	if strings.HasPrefix(f.info, "{") {
+	lang, extra := f.language()
+	switch {
+	case strings.HasPrefix(f.info, "{"):
 		lang = f.info
 		c.addError(pos, CodeRaw, fmt.Sprintf("invalid info string %q of a fenced block", f.info),
 			`write "{=typst}" for raw Typst, or a language name without braces for code`)
-	} else if !f.closed {
+	case !f.closed:
 		c.addError(pos, CodeCodeUnclosed, "fenced code block is never closed",
 			"add a closing fence after its content, in the same list item, blockquote or div")
+	case extra != "":
+		c.addError(pos, CodeCodeInfo, fmt.Sprintf("unexpected %q after the language of a code block", extra),
+			`write only the language name after the opening fence, for example "python"`)
 	}
 	return &ir.CodeBlock{Pos: pos, Lang: lang, Text: string(f.body)}
 }

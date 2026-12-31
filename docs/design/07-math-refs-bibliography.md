@@ -8,7 +8,7 @@
 - Inline and display math use Typst's default math font, New Computer Modern Math, which is embedded in Typst (doc 10). There is no config key for it.
 - `$$ x $$` emits a block equation in style `equation`, centred by default (doc 05, Layout model), numbered via `numbering.equation`.
 - The rows of a multi-line formula are separated by Typst's own row gap of `0.65em`. The `line_gap` of the style `equation` does not apply between them, because rows of tall formulas nearly touch with `line_gap` (doc 04, Spacing model).
-- `$$ x $$ {#eq:name}` adds a label. `$$ x $$ {-}` is unnumbered. `{-#...}` is not valid (`E-SRC-MATH-SYNTAX`); write `{#eq:name -}`.
+- `$$ x $$ {#eq:name}` adds a label. `$$ x $$ {-}` is unnumbered. `{-#...}` is not valid (`E-SRC-MATH-SYNTAX`); write `{#eq:name -}`. Only `#id` and `-` are allowed: a class or a `key=value` pair (`{.big size=3}`) is `E-SRC-MATH-SYNTAX` too, and the whole set is dropped (doc 03, Attributes; D-71).
 - A label on display math must have kind `eq`. Another known kind is a kind mismatch, reported by `resolve` (INV-REF-3).
 - INV-REF-1: An unlabelled display formula is numbered but cannot be referenced.
 - INV-REF-2: The number ends at the right margin. For a formula of one line it stands on the baseline of the formula; for a formula of several lines it is vertically centred on the formula. This is the native Typst placement.

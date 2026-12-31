@@ -701,7 +701,7 @@ func TestINV_SRC_6(t *testing.T) {
 		{
 			name: "indented repeat",
 			files: []struct{ name, src string }{
-				{"a.md", "  # One {#sec:x .a}\n\n\t### Two {#sec:x -}\n"},
+				{"a.md", "  # One {- #sec:x}\n\n\t### Two {#sec:x -}\n"},
 			},
 			first: ir.Pos{File: "a.md", Line: 1, Col: 3},
 			dup:   ir.Pos{File: "a.md", Line: 3, Col: 2},

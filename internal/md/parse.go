@@ -17,6 +17,10 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/ir"
 )
 
+// CodeHeading is the error code of an attribute that is not allowed on a
+// heading (doc 03, Attributes).
+const CodeHeading = "E-SRC-HEADING"
+
 // Parse parses one content file. file is the name used in every node
 // position. Positions are 1-based lines and 1-based byte columns; a block
 // starts at its first non-whitespace character (doc 03, Dialect rules).
@@ -511,7 +515,7 @@ func (c *converter) block(n ast.Node) ir.Node {
 		}
 		return &ir.Paragraph{Pos: c.pos(off), Indent: c.indent(off), Children: c.inlines(n)}
 	case *ast.Heading:
-		return &ir.Heading{Pos: c.pos(c.blockPos(n)), Level: n.Level, Attrs: blockAttrs(n), Children: c.inlines(n)}
+		return c.heading(n)
 	case *ast.List:
 		l := &ir.List{Pos: c.pos(c.blockPos(n)), Ordered: n.IsOrdered(), Children: c.blocks(n)}
 		if l.Ordered {
@@ -552,6 +556,19 @@ func (c *converter) block(n ast.Node) ir.Node {
 	// Every block parser of the dialect is handled above; an unknown
 	// block keeps its source lines as a paragraph so no text is lost.
 	return c.fallbackBlock(n)
+}
+
+// heading converts a heading. A set with an item that is not allowed is
+// reported and dropped as a whole (doc 03, Attributes).
+func (c *converter) heading(n *ast.Heading) ir.Node {
+	h := &ir.Heading{Pos: c.pos(c.blockPos(n)), Level: n.Level, Attrs: blockAttrs(n)}
+	if fault := attrsFault(h.Attrs); fault != "" {
+		c.addError(h.Pos, CodeHeading, "invalid heading attributes: "+fault,
+			`only "#sec:name" ("#app:name" for an appendix) and "-" are allowed after a heading, for example "# Title {#sec:name}"`)
+		h.Attrs = ir.Attrs{}
+	}
+	h.Children = c.inlines(n)
+	return h
 }
 
 // indent reports whether the paragraph whose first character is at off

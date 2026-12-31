@@ -26,7 +26,9 @@ func TestRawTypst(t *testing.T) {
 		{"interrupts paragraph", "x\n```{=typst}\na\n```\ny", docOf(pText("x"), raw("a\n"), pText("y"))},
 
 		{"language is code", "```typst\na\n```", docOf(node(`CodeBlock lang="typst" text="a\n"`))},
-		{"language before the braces is code", "```go {=typst}\na\n```", docOf(node(`CodeBlock lang="go" text="a\n"`))},
+	})
+	checkMathErrors(t, []mathErrCase{
+		{"language before the braces is code", "```go {=typst}\na\n```", docOf(node(`CodeBlock lang="go" text="a\n"`)), at(codeCodeInfo, "1:1")},
 	})
 }
 
@@ -54,7 +56,7 @@ func TestRawTypstContainers(t *testing.T) {
 // error at the fence, and the block stays a code block. Its language is the
 // trimmed info string as written.
 func TestRawTypstInfo(t *testing.T) {
-	for _, info := range []string{"{=latex}", "{.python}", "{=Typst}", "{ =typst }", "{=typst", "{=typst}x", "{=typst} x", "{=typst .a}", "{}", "{", `{=a\_b} &amp;  x`} {
+	for _, info := range []string{"{=latex}", "{.python}", "{=Typst}", "{ =typst }", "{=typst", "{=typst}x", "{=typst} x", "{=typst}\tx", "{.python}\ttitle=x", "{=typst .a}", "{}", "{", `{=a\_b} &amp;  x`} {
 		for _, end := range []string{"  ```\n", ""} {
 			t.Run(fmt.Sprintf("%s closed=%v", info, end != ""), func(t *testing.T) {
 				doc, _, errs := parseLabels(t, "x\n\n  ``` \t"+info+" \t\n  a\n"+end, "t.md")

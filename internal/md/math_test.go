@@ -490,7 +490,7 @@ func TestMathDisplayAttrs(t *testing.T) {
 		{"unnumbered", "$$ x $$ {-}", "{-}", "", 1, 1},
 		{"unnumbered on closing line", "$$\nx\n$$ {-}", "{-}", "", 1, 1},
 		{"label and unnumbered", "$$ x $$ {#eq:a -}", "{#eq:a -}", "eq:a", 1, 1},
-		{"class and pair", "$$ x $$ {.c k=v}", "{.c k=v}", "", 1, 1},
+		{"unnumbered twice", "$$ x $$ {- -}", "{-}", "", 1, 1},
 		{"none", "$$ x $$", "{}", "", 1, 1},
 		// The kind is checked by resolve (doc 07, Math; INV-REF-3).
 		{"label of another kind", "$$ x $$ {#sec:a}", "{#sec:a}", "sec:a", 1, 1},

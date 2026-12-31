@@ -32,7 +32,7 @@ Equation {@eq:newton} is Newton's second law.
 - `{-}` removes the number.
 - `{@eq:newton}` prints the number, for example "(1)". Type the word "Equation" yourself.
 
-The label or `{-}` stands on the same line, right after the second `$$`. A formula without a label gets a number too, but it cannot have a cross-reference. The look of the number is set in `layout.yml`, see [Configuration](configuration.md).
+The label or `{-}` stands on the same line, right after the second `$$`. You can write both: `{#eq:newton -}`. Anything else in the braces, such as `{.big}` or `{size=3}`, is the error `E-SRC-MATH-SYNTAX`. A formula without a label gets a number too, but it cannot have a cross-reference. The look of the number is set in `layout.yml`, see [Configuration](configuration.md).
 
 ## From LaTeX to Typst
 
