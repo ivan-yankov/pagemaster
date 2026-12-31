@@ -1,0 +1,5 @@
+tables: 17 pages, 3806 words, words and places equal, pictures equal
+notes: 90 pages, 12581 words, words and places equal, pictures equal
+text: 80 pages, 14507 words, words and places equal, pictures equal
+article: 5 pages, 1350 words, words and places equal, pictures equal
+book: 15 pages, 3492 words, words and places equal, pictures equal

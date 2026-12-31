@@ -40,7 +40,7 @@ Writing the files: `pgm` replaces each generated file and the PDF instead of wri
 In this section and in Emission rules, a block quote counts as a fenced div of class `quote` (doc 05, Layout model; D-61).
 
 - `pm-p` draws nothing itself: it returns its arguments as labelled metadata (`<pm-p>`). `pm-heading` returns a native heading.
-- `pm-setup` wraps the document in one `context`, placed after `set text(lang:)` because the language can change glyphs. It measures the edges of all families used by styles once per document, not once per block. Show rules inside it, for `<pm-p>` and for `heading` (style `h<level>`), draw each block with its resolved style and the measured edges.
+- `pm-setup` wraps the document in one `context`, placed after `set text(lang:)` because the language can change glyphs. It measures the edges of all families used by styles once per document, not once per block. Show rules inside it, for `<pm-p>`, `heading` (style `h<level>`) and the other elements, draw each block with its resolved style and the measured edges. Those for `<pm-p>`, `<pm-item>`, `<pm-table>`, `<pm-figure>` and `<pm-box>` are set by the container of the block (`pm-container`: the document, a fenced div, also `.columns`, or a title page), because the drawing depends on the container (see Words wider than the line).
 - Paragraphs and list items are a plain `par`, with the offset as an indent of its lines (doc 05, Typst primitives), because Typst places a note on the page of its marker only when it sees the lines themselves (D-59). They are drawn as a block when one of these holds:
   - the style is `kind: box`, or has a background, `keep_with_next` or `keep_together`. This does not count for the paragraphs of a fenced div, whose frame and flags belong to the div;
   - `align` is `center` or `right` and the offset is not 0;
@@ -66,6 +66,20 @@ In this section and in Emission rules, a block quote counts as a fenced div of c
 - These rules need no extra layout passes, and the positions of blocks in a document without notes do not change (`out/1-same.txt`: 400 positions, all equal).
 - Evidence: `spike/023-block-styles` (`run.sh`, `out/results.txt`). With the flags on, no page break falls between kept blocks or inside a `keep_together` block; with them off, it does. A block carried as metadata sees the surrounding `lang` and size, and `measure()` draws it.
 - That `context` does not restrict page or document settings: `set page` and `set document` take effect inside it, so they can be set in `pm-setup` or later from `body.typ` (checked with Typst 0.15.1, backlog 023).
+
+### Words wider than the line
+
+The rule and its limits are in doc 03, Words wider than the line (D-72). Typst has no setting for it, so the library does it with `pm-fit(width, body)`. Evidence: `spike/066-long-words` (`run.sh`, `out/`).
+
+- `pm-fit` measures each word as a whole, also with emphasis or inline code inside. It puts breaks between the characters only of the words that are wider than `width`. The words after such a word, up to the next space, keep a break before them, because a break changes how Typst reads the rest of an address. Without a word that is too wide it returns `body` itself, so the output does not change.
+- It finds the places where Typst breaks by itself by measuring. Next to a formula, reference or citation this is not reliable, so there it also measures the parts together: when each part fits but all of them together do not, they count as one word. The library has only short lists of characters: white space, brackets and punctuation that stay with their neighbour, quotation marks, and ideographs.
+- The break is an empty `box()`. It shows no hyphen and adds nothing to the text of the PDF, while U+200B and U+00AD become part of the text (`out/separators.txt`). The emitter adds nothing either, so INV-BE-1 is unchanged.
+- The width is computed, not asked from `layout()`: the column width of the page, minus offset, frame and hanging indent. With `layout()` around the paragraph, the note was on another page than its marker in 6 of 15 positions; with the computed width in 0 of 15 (`out/methods-notes.txt`; D-59).
+- Each container hands the width of its area down to its blocks as a function, in its show rules, because `measure()` sees these too. A function is needed because the page layout can change inside the document. Therefore the show rules of the container also draw `pm-item` and `pm-table`. Columns inside a container hand down the width of one column; in nested containers only the innermost rule counts. A footnote gets the column width of the page, and the caption of a figure the width of the area in which the figure is drawn.
+- Only Typst knows the width of a table cell, so there `pm-fit` gets it from `layout()`. This is done only in a table with a word wider than an equal share of the table width (without the cell padding). In every other table each word fits its cell, because Typst makes a column as wide as its longest text, or at least as wide as an equal share. The column widths do not change (`out/columns.txt`).
+- `pm-fit` measures citations too, always as the whole citation group that stands in the document. Typst finds the text of a measured citation only through the same group in the document, and otherwise stops with `citation could not be located`. So `pm-fit` never cuts a group and never puts a break inside one.
+- Headings and the other places that doc 03 lists as not covered are drawn without `pm-fit`.
+- The method uses four Typst functions that have no public name: those of a sequence, of styled content, of a space and of an escaped character. When the pinned version changes, the tests of this rule must be run again.
 
 ## Emission rules
 

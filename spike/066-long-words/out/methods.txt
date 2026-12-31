@@ -1,0 +1,43 @@
+== plain
+Some text before a word that fits on the next line:
+measurementresultsoftheseries and more
+x
+abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdef
+y
+x
+abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcd
+y
+
+== always
+Some text before a word that fits on the next line: measu
+rementresultsoftheseries and more
+x abcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh
+abcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh y
+x abcdefghabcdefghabcdefghabcdefghabcdefghabcdefg
+habcdefghabcdefghabcdefghabcdefghabcdefgh y
+
+== show
+Some text before a word that fits on the next line:
+measurementresultsoftheseries and more
+x abcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh
+abcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh y
+x
+abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcd
+y
+
+== layout
+Some text before a word that fits on the next line:
+measurementresultsoftheseries and more
+x abcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh
+abcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh y
+x abcdefghabcdefghabcdefghabcdefghabcdefghabcdefg
+habcdefghabcdefghabcdefghabcdefghabcdefgh y
+
+== pm-fit
+Some text before a word that fits on the next line:
+measurementresultsoftheseries and more
+x abcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh
+abcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh y
+x abcdefghabcdefghabcdefghabcdefghabcdefghabcdefg
+habcdefghabcdefghabcdefghabcdefghabcdefgh y
+

@@ -1,0 +1,5 @@
+plain: note on another page than its marker in 0 of 15 places
+always: note on another page than its marker in 0 of 15 places
+show: note on another page than its marker in 0 of 15 places
+layout: note on another page than its marker in 6 of 15 places
+pm-fit: note on another page than its marker in 0 of 15 places

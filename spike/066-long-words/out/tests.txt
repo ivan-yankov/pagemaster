@@ -1,0 +1,15 @@
+ok  	github.com/ivan-yankov/pagemaster/assets	0.003s
+?   	github.com/ivan-yankov/pagemaster/cmd/pgm	[no test files]
+ok  	github.com/ivan-yankov/pagemaster/internal/cli	90.757s
+ok  	github.com/ivan-yankov/pagemaster/internal/config	1.466s
+ok  	github.com/ivan-yankov/pagemaster/internal/emit	84.630s
+ok  	github.com/ivan-yankov/pagemaster/internal/fonts	0.005s
+ok  	github.com/ivan-yankov/pagemaster/internal/i18n	0.009s
+ok  	github.com/ivan-yankov/pagemaster/internal/ir	0.005s
+ok  	github.com/ivan-yankov/pagemaster/internal/md	0.172s
+ok  	github.com/ivan-yankov/pagemaster/internal/numbering	0.006s
+ok  	github.com/ivan-yankov/pagemaster/internal/project	0.457s
+ok  	github.com/ivan-yankov/pagemaster/internal/resolve	0.921s
+ok  	github.com/ivan-yankov/pagemaster/internal/scaffold	0.030s
+ok  	github.com/ivan-yankov/pagemaster/internal/style	0.008s
+ok  	github.com/ivan-yankov/pagemaster/internal/typst	0.280s

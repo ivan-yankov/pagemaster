@@ -1,0 +1,28 @@
+https://example.org/abc-def_ghi/file.name.csv?x=1&y=22#top  ->  https:// | example. | org/ | abc- | def_ | ghi/ | file. | name. | csv? | x= | 1& | y= | 22# | top
+https://x.org/a8f3b2c19d7e4f60  ->  https:// | x. | org/ | a | 8 | f | 3 | b | 2 | c | 19 | d | 7 | e | 4 | f | 60
+https://x.org/a8f3b2c19d7e4f6  ->  https:// | x. | org/ | a | 8 | f | 3 | b | 2 | c | 19 | d | 7 | e | 4 | f | 6
+https://x.org/abcdefghijklmnopqrstuvwxyzabcdefgh  ->  https:// | x. | org/ | abcdefghijklmnopqrstuvwxyzabcdefgh
+www.example.org/abc-def_ghi  ->  www. | example. | org/ | abc- | def_ | ghi
+example.org/abc-def_ghi/file.name.csv?x=1&y=22  ->  example.org/ | abc- | def_ghi/ | file.name.csv? | x=1&y=22
+/home/user/data/file_name-01.tar.gz  ->  / | home/ | user/ | data/ | file_name-01.tar.gz
+C:\Users\name\file.txt  ->  C: | \Users\name\file.txt
+file_name.csv  ->  file_name.csv
+snake_case_name  ->  snake_case_name
+well-known  ->  well- | known
+a–b  ->  a– | b
+a—b  ->  a | — | b
+1/2  ->  1/2
+10-20  ->  10-20
+a/b  ->  a/ | b
+a­b  ->  a­ | b
+a b  ->  a b
+a⁠b  ->  a⁠b
+a​b  ->  a​ | b
+key=value  ->  key=value
+a+b  ->  a+b
+a|b  ->  a| | b
+f(x)[y]{z}  ->  f(x) | [y] | {z}
+измерване/резултат  ->  измерване/ | резултат
+измерване-резултат  ->  измерване- | резултат
+测量结果  ->  测 | 量 | 结 | 果
+éé  ->  éé

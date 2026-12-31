@@ -1,0 +1,52 @@
+1 49.69 70.87 111.60 | Contents
+1 83.01 70.87 111.60 | Contents
+1 103.07 70.87 83.90 89.29 | 1. x
+1 116.99 83.90 626.62 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+1 130.92 83.90 519.29 524.41 | .......................................................................................................... 4
+1 148.97 84.07 104.64 110.03 | 1.1. x
+1 164.39 104.64 760.27 | series_results_fileseries_results_fileseries_results_fileseries_results_fileseries_results_file.csv
+1 178.12 104.64 519.29 524.41 | ..................................................................................................... 6
+2 49.69 70.87 90.17 101.88 134.74 | List of Figures
+2 83.01 70.87 90.17 101.88 134.74 | List of Figures
+2 103.07 70.87 102.19 120.34 125.73 | Figure 1.1 x
+2 116.99 120.34 663.06 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+2 130.92 120.34 124.43 128.51 132.60 136.69 140.77 144.86 148.94 153.03 157.11 161.20 165.28 169.37 173.45 177.54 181.63 185.71 189.80 193.88 197.97 202.05 206.14 210.22 214.31 218.39 222.48 226.57 230.65 234.74 238.82 242.91 246.99 251.08 255.16 259.25 263.33 267.42 271.51 275.59 279.68 283.76 287.85 291.93 296.02 300.10 304.19 308.27 312.36 316.44 320.53 324.62 328.70 332.79 336.87 340.96 345.04 349.13 353.21 357.30 361.38 365.47 369.56 373.64 377.73 381.81 385.90 389.98 394.07 398.15 402.24 406.32 410.41 414.50 418.58 422.67 426.75 430.84 434.92 439.01 443.09 447.18 451.26 455.35 459.43 463.52 467.61 471.69 475.78 479.86 483.95 488.03 492.12 496.20 500.29 504.37 508.46 514.18 524.41 | . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+3 49.69 70.87 90.17 101.88 130.46 | List of Tables
+3 83.01 70.87 90.17 101.88 130.46 | List of Tables
+3 103.07 70.87 97.92 116.07 121.46 | Table 1.1 x
+3 116.99 116.07 658.78 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+3 130.92 116.07 120.15 124.24 128.33 132.41 136.50 140.59 144.68 148.76 152.85 156.94 161.03 165.11 169.20 173.29 177.38 181.46 185.55 189.64 193.73 197.81 201.90 205.99 210.08 214.16 218.25 222.34 226.43 230.51 234.60 238.69 242.78 246.86 250.95 255.04 259.13 263.21 267.30 271.39 275.48 279.56 283.65 287.74 291.83 295.91 300.00 304.09 308.18 312.26 316.35 320.44 324.52 328.61 332.70 336.79 340.87 344.96 349.05 353.14 357.22 361.31 365.40 369.49 373.57 377.66 381.75 385.84 389.92 394.01 398.10 402.19 406.27 410.36 414.45 418.54 422.62 426.71 430.80 434.89 438.97 443.06 447.15 451.24 455.32 459.41 463.50 467.59 471.67 475.76 479.85 483.94 488.02 492.11 496.20 500.29 504.37 508.46 514.18 524.41 | . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+4 35.77 70.87 76.26 | x
+4 49.69 70.87 613.58 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+4 83.01 70.87 83.90 89.29 | 1. x
+4 96.94 83.90 626.62 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+5 35.77 70.87 76.26 | x
+5 49.69 70.87 613.58 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+5 83.01 70.87 88.05 | text
+6 35.77 70.87 76.26 | x
+6 49.69 70.87 613.58 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+6 83.01 84.07 104.64 110.03 | 1.1. x
+6 98.42 104.64 760.27 | series_results_fileseries_results_fileseries_results_fileseries_results_fileseries_results_file.csv
+7 35.77 70.87 76.26 | x
+7 49.69 70.87 613.58 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+7 84.52 86.57 91.98 | x
+7 96.97 86.57 622.99 | series_results_fileseries_results_fileseries_results_fileseries_results_fileseries_results_file.csv
+8 35.77 70.87 76.26 | x
+8 49.69 70.87 613.58 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+8 83.01 84.07 100.57 105.59 | ● a
+8 108.58 86.57 91.98 | x
+8 121.03 86.57 622.99 | series_results_fileseries_results_fileseries_results_fileseries_results_fileseries_results_file.csv
+9 35.77 70.87 76.26 | x
+9 49.69 70.87 613.58 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+9 83.01 84.07 89.46 | x
+9 96.36 84.07 653.78 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults
+9 110.86 84.07 89.73 | y
+9 134.35 19.38 501.79 524.41 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults (1.1)
+11 49.69 70.87 95.89 | Index
+11 83.01 70.87 95.89 | Index
+11 104.94 84.07 629.20 | measurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresultsmeasurementresults,
+11 118.86 84.07 94.30 | 10
+12 49.69 70.87 119.37 | References
+12 83.01 70.87 119.37 | References
+12 103.07 70.87 90.96 103.78 127.93 160.19 203.53 250.45 341.50 | [1] A. Alfa, “First.” [Online]. Available: https://example.org/
+12 116.99 90.96 760.86 | abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz

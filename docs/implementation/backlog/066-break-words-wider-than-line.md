@@ -100,20 +100,20 @@ The owner named paragraphs, list items, captions, footnotes, table cells and inl
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] Regression tests that reproduce cases 1 and 2, and those of 3 to 6 that step 1 confirms, fail before the fix and pass after
-- [ ] Results answers every question of step 1 and every place listed as not in scope, with a command and an output file, and was filled in before the docs were changed
-- [ ] Doc 03 stated the rule and the remaining limit before the tests were written, and the tests follow it
-- [ ] In each place in scope, every part of a word that is too wide lies inside the text area, column or cell (`pdftotext -bbox`), and no character of the word is missing
-- [ ] The same in two columns, in a `.columns` div, and for a paragraph in a list item, a box and a block quote, except for limits stated in doc 03
-- [ ] In the table of case 2 no word reaches into the next cell, and the last column ends inside the table
-- [ ] Normal words do not change: `TestPositionsWithoutNotes` passes with its recorded files unchanged, and both projects in `examples/` give the same words at the same positions (`pdftotext -bbox`) as before the task
-- [ ] A word that fits on a line of its own, but not on the rest of the current line, moves to the next line whole; tested with a word just under and just over the line width, with `align: left` and `justify`
-- [ ] A table in which every word fits its cell has the same column widths as before
-- [ ] A break shows what doc 03 says about a hyphen, and the text extracted from the PDF has no characters that are not in the source, apart from the line ends
-- [ ] Long words in Cyrillic, with a combining mark, and with emphasis inside break as doc 03 says
-- [ ] Notes stay on the page of their marker: the existing footnote tests in `internal/emit` pass unchanged
-- [ ] Places that are not in scope print as before
-- [ ] `go vet ./... && go test ./...` is green
+- [x] Regression tests that reproduce cases 1 and 2, and those of 3 to 6 that step 1 confirms, fail before the fix and pass after
+- [x] Results answers every question of step 1 and every place listed as not in scope, with a command and an output file, and was filled in before the docs were changed
+- [x] Doc 03 stated the rule and the remaining limit before the tests were written, and the tests follow it
+- [x] In each place in scope, every part of a word that is too wide lies inside the text area, column or cell (`pdftotext -bbox`), and no character of the word is missing
+- [x] The same in two columns, in a `.columns` div, and for a paragraph in a list item, a box and a block quote, except for limits stated in doc 03
+- [x] In the table of case 2 no word reaches into the next cell, and the last column ends inside the table
+- [x] Normal words do not change: `TestPositionsWithoutNotes` passes with its recorded files unchanged, and both projects in `examples/` give the same words at the same positions (`pdftotext -bbox`) as before the task
+- [x] A word that fits on a line of its own, but not on the rest of the current line, moves to the next line whole; tested with a word just under and just over the line width, with `align: left` and `justify`
+- [x] A table in which every word fits its cell has the same column widths as before
+- [x] A break shows what doc 03 says about a hyphen, and the text extracted from the PDF has no characters that are not in the source, apart from the line ends
+- [x] Long words in Cyrillic, with a combining mark, and with emphasis inside break as doc 03 says
+- [x] Notes stay on the page of their marker: the existing footnote tests in `internal/emit` pass unchanged
+- [x] Places that are not in scope print as before
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -125,7 +125,55 @@ All acceptance items pass, `go vet ./... && go test ./...` is green, `design-rev
 
 ## Results (fill in during step 1)
 
+Run in `spike/066-long-words/` with Typst 0.15.1; `out/` is there too. "Before" is the PDF of the real `pgm build`; "after" is the same `build/` compiled with `lib/pgm-fix.typ`, which `make-fix.py` makes from `assets/typst/pgm.typ`.
+
+This is the prototype of step 1, made from the library at commit `bedbb98`: the final code in `assets/typst/pgm.typ` differs from it (quotation marks, nested columns, references and citations, addresses with formulas; four unnamed functions; citations are measured), and docs 03 and 08 describe the final code.
+
 | Question | Result and evidence | Decision |
 |---|---|---|
+| 1. Cases 1 to 6 | All six occur, 3 to 6 too. Beyond the right edge before the method: paragraph 75pt, table 36pt, captions 59pt, footnote 60pt, list item 72pt or more, inline code 29 to 75pt in all five places. Where the word also leaves the page, its end is missing in the text of the PDF. After the method: 0pt in every one, and no character is missing. `./run.sh places` -> `out/places.txt` (rows 1 to 6), `out/places.pdf` | 3 to 6 are confirmed; nothing is dropped |
+| 2. Where Typst breaks | After `-`, `/`, `?`, en dash and U+200B, on both sides of an em dash, between brackets and between ideographs. Not at `_`, `.`, `=`, `+`, `&`, U+00A0 or U+2060, and not in `1/2` or `10-20`. After `://` and in a text with `www.` it uses other rules: also after `.`, `_`, `=`, `&`, `#`, and between letters and digits, so an address with a long hash often breaks already. `./run.sh own` -> `out/own-breaks.txt` | A word is the text between two such places. The method asks Typst for them (`pm-own-breaks`), so there is no list of characters to keep |
+| 3. Methods that break only words that are too wide | Typst has no setting for it. A break after every character without a look at the width splits a word that fits on the next line (`always`). A show rule that measures each match misses a word with emphasis inside, because it sees each part alone (`show`). `pm-fit` measures each word as a whole and puts breaks only into those wider than the line. At the limit: a word 0.001pt wider than the line breaks; one exactly as wide, or narrower, stays whole and moves to the next line as before, left and justified. `./run.sh methods` -> `out/methods.txt`, `out/edge.txt` | `pm-fit` in `spike/066-long-words/lib/break.typ` |
+| 4. Available width | `layout()` around the paragraph puts the note on another page than its marker in 6 of 15 positions; with the computed width it is 0 of 15 (`./run.sh methods` -> `out/methods-notes.txt`). The width is computed: `pm-page-column-width()`, minus offsets, frames and hanging indent. The containers hand it down as a function in their show rules, as `inset` today, so `measure()` sees it too. Only table cells use `layout()`. All Go tests, with the footnote tests and `TestPositionsWithoutNotes`, pass with the new library (`./run.sh tests` -> `out/tests.txt`) | Computed width, no `layout()` around paragraphs. D-59 holds |
+| 5. Table cells | Typst gives a column the width of its longest text without a line break. If the columns together are too wide, the widest ones share the rest equally; the longest word plays no part. The columns are the same before and after, also with words that are too wide (`./run.sh columns` -> `out/columns.txt`). 80 tables in which every word fits, and 45 with notes in cells across pages, give the same words, places and pictures, and so do both examples (`./run.sh same` -> `out/same.txt`) | `layout()` in the cells works, and is used only in a table with a word wider than an equal part of the table. Limit: a word can break although another column could give it room |
+| 6. Hyphen | No hyphen with an empty `box()`. The soft hyphen shows one. `./run.sh separators` -> `out/separators.txt` | Break without a hyphen |
+| 7. Text of the PDF | U+200B and U+00AD become part of the text. `box()` adds nothing: `pdftotext` gives the word with a line end at the break, as for a break that Typst makes itself (`out/separators.txt`; column `extra` of `out/places.txt`). The number of `/ActualText` and of every tag is the same before and after (`out/tags.txt`). `h(0pt)` makes no break at all | `box()`. The emitter adds nothing, so INV-BE-1 does not change |
+| 8. Side effects | Only inside a word that breaks: no kerning or ligatures (`AVAToffice` is 3.6pt wider, `out/separators.txt`). A letter keeps its combining marks; Cyrillic, emphasis, code, underline, index terms, quotes and notes in the word work (rows 8 of `out/places.txt`). Justified: in lines with a break the spaces stretch as in others; a `.` or `,` at the end of a line hangs up to 2.2pt over the edge, as Typst does today. `pm-figure-content` and `pm-draw-titlepage` measure the broken text correctly. Both examples: 0.58 -> 0.60s and 0.64 -> 0.68s; 311 pages of text 1.75 -> 2.24s; 400 words that are too wide 0.44 -> 3.28s; 1600 cells with one 0.50 -> 6.13s (`./run.sh time` -> `out/time.txt`). No message about layout passes. Typst accepts the result for all five values of `pdf_standard` (`out/standards.txt`) | Acceptable. Tests of the right edge need a tolerance for hanging punctuation, or a word without it |
+| 9. Narrow places | 0pt beyond the edge, and lines filled up to the edge, in: two and three columns, `.columns` div, page layout with 2 columns or another size, box, box in box, quote, columns in a box and the reverse, list item, table and figure in them, first-line indent, `align: right`, title page with and without notes (rows 9 of `out/places.txt`) | The method covers all of them. A show rule for `columns` must count only once when containers are nested (see `make-fix.py`) |
+| Owner's two decisions | They can be met in every place in scope | No question to the owner from step 1 |
+| Not in scope: headings, table of contents | Fault occurs, also in code in a heading: 71 to 76pt. The same method works. `./run.sh places` -> `out/not-in-scope.txt` (library `lib/pgm-more.typ`), as for the rows below | Not changed: `area: none` in `pm-draw` keeps the old output (`same positions` in `out/places.txt`) |
+| Not in scope: lists of figures and tables, index | Fault occurs: 75 to 76pt. The same method works | Not changed. The index term in the text itself is in a paragraph and breaks |
+| Not in scope: bibliography | Fault occurs with a long address: 74pt. Works in a show rule for `link`, but Typst makes the column of the entry numbers, so the width is a guess (3em there) | Not changed |
+| Not in scope: headers and footers | Fault occurs with `{chapter}`: 60pt or more. Works with `layout()` in the cells of the header | Not changed |
+| Not in scope: code blocks | Fault occurs: 77pt. Works in a show rule for `raw.line` | Not changed; keeps the limit in doc 03 |
+
+Limits of the method, for doc 03:
+
+- It breaks text and inline code. A formula, a reference or a citation is never broken.
+- There is no break directly before or after a quotation mark in a word that is too wide, or between the word and the mark of its footnote.
+- The break can be after any character; a preference for `.`, `_` or `=` is not possible, because Typst has no weaker and stronger breaks.
+- The word starts on the current line and fills it.
+
+For the code: `lib/break.typ` uses three functions that Typst does not name (those of a sequence, of styled content and of an escaped character), so a change of the pinned version must run the tests again. `pm-fit` leaves citations out when it measures, because Typst otherwise stops with "citation could not be located".
+
+Differences from the design docs, for `doc-keeper`:
+
+- Doc 03, Code blocks: "Long lines wrap at spaces" is not complete. Typst also breaks them after `-`, `/` and the other characters of question 2.
+- Doc 08, How blocks are drawn: add `pm-fit`, the width that containers hand down, `layout()` in the cells of some tables, and that `pm-item` and `pm-table` are drawn by the show rules of the container.
+- Doc 08, INV-BE-1: no change needed.
 
 ## Follow-ups
+
+- [x] (fixed) fix-now: `assets/typst/pgm.typ`, `pm-wide-words` and `pm-text`: a word with a cross-reference inside, whose parts each fit but which is wider than the line as a whole, is not broken and leaves the text area without a message, as before the task. `x` + 34 letters + `{@eq:a}` + 34 letters on a line of 278pt ends 78pt past the right edge; a cell `MeasuredV{@eq:a}Value` in the last of five columns still leaves its cell and the text area. The library takes U+FFFC for a place where Typst breaks by itself (comment at `pm-tight-class`), but Typst does not break next to a reference. Doc 03 only says that the reference itself is not broken. No test: "formula and reference next to the word" uses parts that are too wide alone.
+- [x] (fixed) fix-now: the same fault with a citation: 34 letters + `[@alfa]` + 34 letters ends 75pt past the edge, and 44 letters + `[@alfa],` that fit only without the citation end 19pt past it. `pm-fit` also leaves the width of citations out when it measures (doc 08). Correct it, or state it as a known limit in doc 03; there is no test.
+- [x] (fixed) fix-now: an address joined to a formula and more text is not broken: `https://ex.org/abcdefghijklmnopqrst$x$,series` in a list item with a line of 142pt ends 74pt past the edge, before and after the task, also with `align: left` (there with a smaller excess), so it does not come from justified text. Doc 03 says that such a word stays inside its line and names no such limit. Correct it, or state the limit.
+- [x] (fixed) fix-now: doc 08, Words wider than the line, says that the method uses three Typst functions without a public name; `pgm.typ` uses four (`pm-sequence`, `pm-restyle`, `pm-space`, `pm-symbol`). The function of a space is missing in the doc.
+- [x] (fixed) fix-now: `spike/066-long-words/run.sh` stops at once with `0 times in pgm.typ`, because `make-fix.py` changes the live `assets/typst/pgm.typ`, which now has the method. The scope and the evidence named in D-72 and doc 08 need a `run.sh` that repeats every result. Keep a copy of the library from before the task in the spike, and build the "before" PDFs with it too, because `pgm build` now has the method.
+- [ ] new-task: a citation in a table header that is repeated on the next page can stop the build with `E-TYPST-COMPILE: citation could not be located`, depending on the place of the table on the page. It also happens without this task (old library: 32 and 33 lines above the table; new one: 29 to 31 for a header that also has a wide word), so the task only moves the places where it fails.
+- [ ] later: doc 03, Words wider than the line, does not say which width counts in justified text. It is the natural width: a word with no-break spaces that is a little too wide, and that Typst fitted before by squeezing those spaces, now breaks (`mmmmmmmm&nbsp;nnn&nbsp;iiiiiiiiii&nbsp;kg`, 160.4pt wide on a line of 158.3pt).
+- [ ] later: doc 03 does not say that typographic quotation marks and the apostrophe `’` typed in the source count as quotation marks (`pm-tight-class`), nor that in an address Typst breaks a long part with letters and digits after any character (`https://x.org/abcdefghijklmnopqrstuvwx1` breaks between two letters; a part with only letters does not).
+- [ ] later: doc 08 does not say that `pm-fit` first asks Typst whether anything overflows at that width (`pm-overflows`), before it looks for the words.
+- [ ] later: no test fails when the protection of combining marks is removed (`pm-can-break` without the check of clusters, `pm-loose` with `codepoints()`). Typst never starts a line with the mark, so `wantMarksWithLetters` cannot see it; only the position of the mark on its letter could show it.
+- [ ] later: a word that is too wide and has U+2060 directly after a space (` &#8288;word`) can stay unbroken and stick out: 30 letters, ` &#8288;` and 40 letters on a line of 278pt end 71pt past the edge, as before the task.
+- [ ] later: a space before the mark of a footnote (`word [^n]more`): Typst removes the space and joins the text, but `pm-fit` still sees two words, so a line can end 34 to 35pt past the edge without a message (2 random cases). Probably the same cause as the line above about U+2060 after a space. Found in the fix round.
+- [ ] later: with a citation style that prints superscript numbers (`nature`), a word, a space, a group of two citations and more text directly after it can leave the group past the edge: 74 letters + ` [@alfa; @beta]` + 100 letters on a line of 278pt ends 13pt past it (75pt before the task). Of the lengths 20 to 109 for the first word only 74 does this. Typst removes the space, so this is a third case next to the two in doc 03, Known limits, which says "in two cases". Found in the re-check.

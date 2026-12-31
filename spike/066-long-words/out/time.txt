@@ -1,0 +1,11 @@
+document                                      before   after   pages
+article                                        0.57s   0.59s   5
+book                                           0.63s   0.66s   15
+1500 paragraphs of 100 words                   1.67s   2.18s   311
+100 tables of 80 cells                         1.79s   2.41s   135
+400 paragraphs with a word of 120              0.42s   3.09s   52
+20 tables, 80 cells with a word of 60          0.49s   6.02s   40
+one word of 5000 characters                    0.12s   0.42s   2
+one address of 1500 characters                 0.12s   0.61s   1
+Chinese, 200 paragraphs of 400 characters      0.48s   0.49s   45
+Chinese, the same and a word too wide          1.36s   3.35s   54

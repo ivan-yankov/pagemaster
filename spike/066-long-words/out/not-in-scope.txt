@@ -1,0 +1,12 @@
+place                            before: out  lost  after: out  lost extra  free
+- heading                              71.08     0        0.00     0     0   0.2  
+- heading in code                      76.14     0        0.00     0     0   0.9  
+- code block                           77.05     0        0.00     0     0   4.2  
+- contents                             75.74     0        0.00     0     0   0.0  
+- list of figures                      75.39     0        0.00     0     0   0.0  
+- list of tables                       75.95     0        0.00     0     0   0.0  
+- index                                75.43     0        0.00     0     0   0.0  
+- index (2)                            75.40     0        0.00     0     0   5.3  
+- bibliography                          0.00     0        0.00     0     0 430.3  same positions
+- bibliography (2)                     74.39     0        0.00     0     0   1.1  
+header with {chapter}: sticks out 60.32 before and 0 after

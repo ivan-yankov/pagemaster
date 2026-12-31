@@ -1,0 +1,40 @@
+{"name":"nothing","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"55.37pt","unbroken":"! \" # & ' ( ) * , - . / : ; < = > ? @ [ ] ^ _ ` { | } ~ a Z 0 я 。 「 」 、 ー – — … « » “ ” ‘ ’","line":"0pt"}
+{"name":"h(0pt)","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"55.37pt","unbroken":"! \" # & ' ( ) * , - . / : ; < = > ? @ [ ] ^ _ ` { | } ~ a Z 0 я 。 「 」 、 ー – — … « » “ ” ‘ ’","line":"0pt"}
+{"name":"h(0.001pt)","word":"314.03pt","cut":"314.08pt","ligature":"55.37pt","ligature-cut":"58.97pt","unbroken":"! ( ) , . / : ; ? [ ] { } 。 「 」 、 — « » “ ” ‘ ’","line":"0pt"}
+{"name":"U+200B","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"55.37pt","unbroken":null,"line":"0pt"}
+{"name":"soft hyphen","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"55.37pt","unbroken":"! \" ' ) , - . / : ; ? ] | } 。 」 、 ー – … « » “ ” ‘ ’","line":"0pt"}
+{"name":"hide(U+200B)","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"58.96pt","unbroken":null,"line":"0pt"}
+{"name":"box()","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"58.96pt","unbroken":"\" ' « » “ ” ‘ ’","line":"0pt"}
+{"name":"box() twice","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"58.96pt","unbroken":null,"line":"0pt"}
+{"name":"hide(U+200B) in box","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"58.96pt","unbroken":"\" ' « » “ ” ‘ ’","line":"0pt"}
+{"name":"U+200B of size 0","word":"314.03pt","cut":"314.03pt","ligature":"55.37pt","ligature-cut":"58.96pt","unbroken":null,"line":"0pt"}
+nothing:
+abcdefghijklmnopqrstuvwxyzabcd
+h(0pt):
+abcdefghijklmnopqrstuvwxyzabcd
+h(0.001pt):
+abcdefghijklmnopqrstuvwxyz
+abcdefghijklmnopqrstuvwxyz
+U+200B:
+a<200B>b<200B>c<200B>d<200B>e<200B>f<200B>g<200B>h<200B>i<200B>j<200B>k<200B>l<200B>m<200B>n<200B>o<200B>p<200B>q<200B>r<200B>s<200B>t<200B>u<200B>v<200B>w<200B>x<200B>y<200B>z<200B>
+a<200B>b<200B>c<200B>d<200B>e<200B>f<200B>g<200B>h<200B>i<200B>j<200B>k<200B>l<200B>m<200B>n<200B>o<200B>p<200B>q<200B>r<200B>s<200B>t<200B>u<200B>v<200B>w<200B>x<200B>y<200B>z
+soft hyphen:
+a<AD>b<AD>c<AD>d<AD>e<AD>f<AD>g<AD>h<AD>i<AD>j<AD>k<AD>l<AD>m<AD>n<AD>o<AD>p<AD>q<AD>r<AD>s<AD>t<AD>u<AD>v<AD>w<AD>x<AD>y<AD><AD>
+z<AD>a<AD>b<AD>c<AD>d<AD>e<AD>f<AD>g<AD>h<AD>i<AD>j<AD>k<AD>l<AD>m<AD>n<AD>o<AD>p<AD>q<AD>r<AD>s<AD>t<AD>u<AD>v<AD>w<AD>x<AD><AD>
+y<AD>z
+hide(U+200B):
+abcdefghijklmnopqrstuvwxyz
+abcdefghijklmnopqrstuvwxyz
+box():
+abcdefghijklmnopqrstuvwxyz
+abcdefghijklmnopqrstuvwxyz
+box() twice:
+abcdefghijklmnopqrstuvwxyz
+abcdefghijklmnopqrstuvwxyz
+hide(U+200B) in box:
+abcdefghijklmnopqrstuvwxyz
+abcdefghijklmnopqrstuvwxyz
+U+200B of size 0:
+abcdefghijklmnopqrstuvwxyz
+abcdefghijklmnopqrstuvwxyz
+

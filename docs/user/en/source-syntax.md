@@ -48,6 +48,11 @@ An empty line starts a new paragraph. An ordinary line end is printed as a space
 - Directly after a list, a paragraph with a tab usually becomes part of the last item.
 - Indentation never turns text into program code.
 
+A word that is wider than the line, such as a long web address or file name, is broken at the end of the line and continues on the next one, without a hyphen. This also works in lists, captions, footnotes and table cells, and for code inside a line. All other text continues on a new line only at a space or after a character such as `-` or `/`.
+
+- In a table, a word that is wider than its cell is broken even if another column has free space.
+- In headings, the table of contents, the lists of figures and tables, the alphabetical index, the bibliography, headers, footers and blocks of program code, a word that is too wide is not broken and sticks out. There is no message, so check the PDF.
+
 An emphasis marker without a partner is an error. Write an ordinary asterisk in the text as `\*`, see "Special characters" below.
 
 ## Lists

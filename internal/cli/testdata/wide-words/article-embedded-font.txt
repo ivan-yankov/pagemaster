@@ -1,0 +1,151 @@
+1 92.95 132.37 233.49 307.15 353.67 368.79 462.91 | Measuring Gravity with a Pendulum
+1 116.03 261.58 291.41 333.70 | Anna Example
+1 131.23 206.60 245.14 298.66 315.90 351.66 388.68 | Sample Workshop for School Physics
+1 146.42 262.14 276.30 310.81 333.13 | 14 March 2026
+1 181.36 70.87 113.91 123.31 153.87 166.79 173.81 200.17 217.68 224.70 269.23 284.36 317.44 328.09 364.80 380.27 432.05 442.64 460.84 478.45 498.86 524.41 | Abstract. A weight on a string and a stopwatch are enough to measure the acceleration of free fall. This article
+1 194.02 70.87 106.96 127.33 134.26 178.00 186.98 193.91 220.29 267.82 288.72 295.66 324.10 348.43 380.02 395.39 432.16 469.00 486.42 524.41 | explains why a pendulum is a better instrument than a falling body, derives the working formula, and evaluates
+1 201.95 316.43 320.42 | 2
+1 206.68 70.87 91.39 117.92 129.42 194.09 213.27 239.74 249.71 269.71 279.72 299.16 320.98 326.53 345.71 383.84 399.88 431.91 454.83 480.18 494.04 509.26 524.41 | four series of measurements. The result is 9.81 ± 0.02 m/s . The readings are sample data, made up for this
+1 219.34 70.87 98.52 | article.
+1 236.30 70.87 120.92 166.99 200.38 255.59 | Keywords: pendulum, gravity, measurement
+1 279.68 70.87 86.98 167.91 | 1. Introduction
+1 297.71 70.87 81.44 106.75 127.57 149.03 173.60 193.22 231.59 246.62 294.12 325.90 333.85 373.70 394.52 424.93 448.44 465.68 498.22 510.10 524.41 | A body that falls from rest without air resistance covers a distance that grows with the square of the
+1 311.64 70.87 95.44 129.52 174.36 193.22 213.33 232.08 243.22 259.73 284.85 309.37 322.40 368.84 385.35 411.89 423.04 475.04 486.18 524.41 | time. Galileo described this law, and in the same book he compared the times of pendulums of different
+1 325.56 70.87 106.58 124.70 148.86 208.78 229.95 241.72 258.78 284.45 328.07 345.13 402.14 413.85 433.92 450.92 458.86 | lengths [1]. Both observations lead to the same constant, the acceleration of free fall 𝑔.
+1 343.62 70.87 91.02 132.31 144.02 163.43 194.29 204.31 248.29 277.34 288.46 304.70 323.23 347.66 355.76 383.38 409.73 420.85 429.13 451.57 482.56 507.12 | The question of this article is practical: which of the two gives a better value of 𝑔 with simple tools?
+1 376.78 84.07 107.76 150.81 159.89 178.45 | 1.1. Timing a fall
+1 394.83 84.07 104.22 143.90 151.80 175.15 192.21 215.02 221.74 229.01 | The distance 𝑠 after the time 𝑡 is
+1 416.20 304.16 309.66 | 1
+1 419.01 320.25 324.63 | 2
+1 423.65 283.23 291.44 310.76 510.35 524.41 | 𝑠 = 𝑔𝑡 (1)
+1 431.19 304.16 309.66 | 2
+1 447.20 84.07 115.31 123.09 153.94 170.92 201.00 211.31 238.16 278.00 302.31 310.00 341.38 353.00 360.78 372.14 408.58 425.56 460.65 483.90 506.64 524.41 | Figure 1 shows the curve. A stone dropped from a height of 2 m reaches the ground after only 0.64
+1 461.13 84.07 94.00 104.87 138.69 162.51 170.76 220.27 249.28 281.07 295.28 321.16 333.34 349.21 359.15 390.12 400.61 433.77 442.02 467.19 479.37 496.91 524.41 | s. A person with a stopwatch easily makes an error of 0.2 s, which is almost a third of the whole
+1 475.05 84.07 112.57 132.72 149.71 159.74 192.72 210.12 235.86 | time.1 The fall is simply too short.
+1 640.11 123.33 151.81 161.16 199.18 209.82 216.89 235.14 250.59 261.56 268.63 305.57 316.21 339.31 354.82 373.81 395.45 410.63 417.78 424.18 441.73 453.53 463.93 485.14 | Figure 1. Distance of a free fall as a function of time; the grid lines are 1 s and 10 m apart
+1 679.28 84.07 107.76 150.81 159.89 216.05 | 1.2. Timing a pendulum
+1 697.32 84.07 94.60 143.00 178.31 195.52 221.33 256.42 283.81 303.26 333.07 350.46 369.05 392.00 426.52 460.65 495.77 507.61 526.35 | A pendulum repeats the same motion again and again. We can time twenty swings instead of one,
+1 711.25 84.07 103.37 120.43 145.83 157.54 174.60 223.63 233.66 256.68 292.55 306.39 340.61 | and the error of the stopwatch is then divided by twenty:
+1 733.30 116.22 259.50 270.12 301.56 317.24 463.49 479.06 | start 20 periods, one error stop
+1 749.23 84.07 106.57 116.59 133.65 154.90 188.52 205.58 235.83 289.30 | This is the idea behind the whole experiment.
+1 771.10 70.87 90.12 108.78 116.98 148.08 157.64 171.60 204.89 215.18 229.14 258.89 279.67 289.24 296.01 304.21 326.34 336.21 358.95 382.00 398.08 | 1The time is squared in the formula, so the relative error of 𝑔 is twice as large: about 63%.
+1 802.22 70.87 508.63 515.07 520.22 524.41 | 2026-03-14 1 / 5
+2 49.68 70.87 93.24 389.92 431.31 461.58 480.68 487.04 524.41 | Anna Example Measuring Gravity with a Pendulum
+2 86.32 70.87 86.98 126.63 | 2. Model
+2 104.35 70.87 108.36 116.49 147.69 155.72 186.99 236.54 244.58 271.41 301.58 328.74 357.86 375.18 397.12 411.63 419.67 443.47 472.78 484.75 516.43 526.35 | Scheme 1 shows a simple pendulum: a small heavy body, called the bob, on a light string of length 𝐿.
+2 118.28 70.87 91.02 122.45 132.47 178.55 202.94 220.00 257.49 269.26 286.32 317.06 328.76 345.82 367.27 385.00 396.77 410.27 439.37 462.65 | The length is measured from the support to the centre of the bob, not to its upper edge.
+2 260.37 77.15 111.00 120.35 129.80 159.11 205.34 220.85 247.26 264.81 280.32 313.26 345.98 361.49 386.09 396.73 412.24 441.44 458.99 474.50 492.00 518.13 | Scheme 1. A simple pendulum: the string and the vertical enclose the angle of the swing, and the bob moves
+2 273.03 278.67 291.63 304.12 316.61 | on an arc
+2 312.19 84.07 107.76 141.54 178.62 | 2.1. Small swings
+2 330.24 84.07 101.92 109.84 136.54 163.74 180.93 203.89 215.73 235.04 252.98 285.24 302.44 334.29 342.34 347.64 370.93 388.79 424.40 438.79 455.99 483.18 495.71 510.10 524.41 | For a small angle the time of one full swing, the period 𝑇 , does not depend on the angle or on the
+2 344.17 84.07 109.11 120.82 137.88 156.97 | mass of the bob:
+2 371.46 323.38 330.87 | 𝐿
+2 378.91 276.51 287.62 299.23 510.35 524.41 | 𝑇 = 2𝜋√ (2)
+2 386.45 324.36 329.61 | 𝑔
+2 407.75 84.07 101.31 133.68 156.90 181.69 201.00 226.78 242.58 250.69 | We square both sides and solve for 𝑔:
+2 426.27 317.88 322.26 | 2
+2 430.90 305.83 322.87 330.36 | 4𝜋 𝐿
+2 433.72 285.06 289.45 | 2
+2 438.35 277.01 293.12 301.67 | 𝑇 =
+2 445.90 315.34 320.58 | 𝑔
+2 454.01 510.35 524.41 | (3)
+2 459.77 317.88 322.26 | 2
+2 464.41 305.83 322.87 330.36 | 4𝜋 𝐿
+2 471.85 284.54 301.67 | 𝑔=
+2 475.58 319.62 324.01 | 2
+2 479.40 311.57 318.00 | 𝑇
+2 495.41 84.07 127.31 141.73 151.75 168.81 209.40 250.08 259.57 300.27 323.10 330.87 362.30 381.61 389.38 411.76 | Equation (3) is the working formula. It contains only a length and a time.
+2 528.57 84.07 107.76 146.15 183.23 | 2.2. Larger swings
+2 546.62 84.07 104.02 135.54 165.57 173.15 196.36 219.50 236.37 269.13 295.99 303.85 315.36 332.22 364.15 375.64 413.56 423.76 448.62 517.14 524.41 | The period grows a little with the largest angle 𝜃 of the swing, in radians. A good approximation is
+2 567.78 330.65 335.03 | 2
+2 572.41 325.34 330.50 | 𝜃
+2 579.86 261.76 275.71 287.27 295.32 312.89 337.09 346.72 | 𝑇 ≈ 𝑇 (1 + )
+2 581.94 267.85 272.04 | 𝜃
+2 587.41 324.99 335.99 | 16
+2 609.56 84.07 101.79 110.16 121.77 139.64 156.71 205.47 215.49 238.31 263.14 275.73 291.52 309.97 341.63 350.83 378.60 394.39 418.40 435.46 469.45 495.68 | For 𝜃 = 10° the correction is only 0.2%, so we can ignore it when we keep the swings small.
+2 646.93 70.87 86.98 173.72 | 3. Measurement
+2 680.07 84.07 107.76 163.10 | 3.1. Procedure
+2 698.12 84.07 121.35 138.41 186.66 207.28 | Prepare the pendulum first:
+2 716.17 84.07 100.57 117.78 134.84 154.09 165.86 182.92 211.97 231.28 245.58 262.64 291.69 303.46 311.24 332.93 370.26 | 1. Tie the bob to the string and fix the string to a firm support:
+2 730.23 97.27 113.77 131.56 139.34 171.44 189.17 196.95 218.99 257.05 274.11 303.16 330.86 345.12 352.90 372.37 | ○ use a clamp, not a nail, because the string slides on a nail;
+2 744.28 97.27 113.77 142.48 160.37 | ○ check that
+2 758.34 110.47 126.97 144.03 163.28 186.42 204.15 232.39 249.45 271.10 | – the bob does not touch the wall;
+2 802.22 70.87 508.63 515.07 520.22 524.41 | 2026-03-14 2 / 5
+3 49.68 70.87 93.24 389.92 431.31 461.58 480.68 487.04 524.41 | Anna Example Measuring Gravity with a Pendulum
+3 83.01 110.47 126.97 144.03 181.52 204.66 222.39 249.59 272.94 290.00 319.37 | – the support does not move with the swing.
+3 97.07 84.07 100.57 141.54 158.60 190.03 200.27 212.04 229.10 259.84 271.54 288.60 307.30 | 2. Measure the length 𝐿 to the centre of the bob.
+3 115.12 100.57 141.10 167.91 190.82 207.44 225.45 255.67 265.63 286.96 315.58 356.57 387.80 416.49 433.11 456.89 475.75 492.38 524.41 | Measure again after the last series. A new string becomes longer under the load, and the change
+3 129.05 84.07 102.51 115.71 149.91 203.09 | can be several millimetres.
+3 147.10 84.07 110.18 132.63 156.55 173.61 202.66 228.72 267.70 287.85 310.27 335.70 352.40 377.14 401.02 416.82 440.14 471.41 | Then wait until the string stops turning. The next steps are done once for each length:
+3 165.16 84.07 100.57 120.92 137.98 157.23 182.76 196.60 215.75 238.88 254.80 274.10 288.15 297.36 311.15 349.35 357.13 381.31 | 3. Pull the bob aside by less than 10° and let it go without a push.
+3 179.22 84.07 100.57 131.05 159.86 187.43 204.30 223.36 254.44 271.30 303.04 331.77 350.88 373.79 390.66 441.92 472.41 500.13 524.41 | 4. Count "zero" when the bob passes the lowest point, and start the stopwatch. Count "one", "two"
+3 193.14 100.57 119.34 131.39 145.12 167.91 190.19 198.87 229.61 248.50 274.46 285.63 302.16 327.30 369.73 381.27 391.99 422.35 441.97 460.69 491.43 500.11 524.41 | and so on each time it passes this point in the same direction as at "zero". The bob passes it twice
+3 207.07 100.57 112.26 135.58 169.71 182.30 196.16 213.89 242.17 259.23 290.50 302.20 319.26 360.25 402.89 | in each period, so do not count the passes in the opposite direction.
+3 221.12 84.07 100.57 123.38 140.44 189.48 200.73 217.79 246.07 257.78 291.17 | 5. Stop the stopwatch at the count of twenty.
+3 252.58 90.57 120.69 145.20 168.50 186.16 208.00 245.41 279.08 287.53 297.57 317.92 332.76 376.68 386.25 410.97 428.63 453.58 462.03 482.30 517.91 | Count from zero. The most common mistake is to start the stopwatch at "one". The result is then nineteen
+3 265.24 90.57 123.30 155.09 165.73 198.59 216.14 223.66 251.75 267.76 293.37 311.54 327.35 349.85 | periods instead of twenty, and 𝑔 comes out about 11% too large.
+3 295.80 84.07 104.22 151.83 178.77 200.29 217.35 243.03 274.44 286.14 293.91 328.99 353.48 369.02 | The workshop notes give the same advice in a shorter form [2]:
+3 319.86 97.27 121.04 132.51 155.52 175.83 187.30 221.69 240.86 265.93 282.18 317.88 344.12 373.27 392.11 411.86 439.34 448.17 | Start at zero, stop at twenty, and write the reading down before you talk about it.
+3 337.91 97.27 124.34 167.07 213.13 237.04 | Clara Example, Workshop Notes
+3 371.07 84.07 107.76 148.47 162.78 183.37 218.51 | 3.2. Choice of the length
+3 389.12 84.07 94.96 123.92 319.09 329.98 354.87 406.35 | A short pendulum A long pendulum
+3 407.18 84.07 100.57 117.24 131.50 139.28 319.09 335.59 364.14 371.92 394.99 432.32 | ● fits on a table; ● needs a high support;
+3 421.23 84.07 100.57 134.56 155.93 168.51 211.24 221.26 319.09 335.59 369.58 403.55 416.13 458.85 468.87 491.37 | ● swings fast, so counting is hard; ● swings slowly, so counting is easy;
+3 435.29 84.07 100.57 129.17 142.96 169.20 203.09 241.20 254.99 280.43 319.09 335.59 348.99 371.52 416.85 432.00 461.94 495.01 510.10 524.41 | ● needs an exact length, because an error of ● is less sensitive to small errors of the
+3 449.21 100.57 108.43 128.56 138.58 146.36 171.55 192.60 204.31 335.59 366.68 | 2 mm is a large part of it. length.
+3 467.27 84.07 101.31 124.76 146.39 182.11 222.79 238.19 249.63 268.93 276.80 290.66 302.72 314.42 328.16 359.84 379.63 407.80 424.86 450.53 504.33 519.70 | We used four lengths between 0.4 m and 1 m, as in an earlier talk about the same experiment [3].
+3 500.43 84.07 107.76 175.25 195.84 226.82 | 3.3. Completing the series
+3 518.48 84.07 104.22 152.33 175.41 189.67 213.01 234.15 244.44 275.16 292.22 341.26 361.54 399.50 | The procedure goes on after step 5, where the stopwatch was stopped:
+3 536.53 84.07 100.57 128.80 156.77 173.83 205.25 224.56 241.62 264.43 276.14 293.20 327.57 363.25 | 6. Write down the length and the time of the twenty periods.
+3 550.59 84.07 100.57 117.04 134.11 156.52 187.95 207.26 238.13 263.56 271.43 283.20 290.73 | 7. Set the next length and repeat steps 2 to 6.
+3 564.65 84.07 100.57 126.53 143.59 162.03 195.88 226.11 249.43 272.24 286.08 320.46 332.23 348.87 365.93 397.64 405.70 408.12 | 8. After the last length, divide each time by twenty to get the period 𝑇 .
+3 602.01 70.87 86.98 133.74 | 4. Results
+3 620.05 70.87 97.92 105.78 123.77 140.83 184.24 204.40 222.84 259.24 290.14 314.54 356.65 370.74 | Table 1 has the readings. The last column comes from equation (3).
+3 649.00 186.63 211.22 220.57 260.07 270.71 286.22 305.89 331.56 349.11 364.62 392.98 403.62 408.39 | Table 1. Readings of the four series and the values of 𝑔
+3 666.48 403.77 407.75 | 2
+3 671.21 186.97 221.27 233.02 252.07 264.85 303.52 317.79 350.01 357.33 362.27 376.54 386.50 403.77 | Length 𝐿, m 20 periods, s Period 𝑇 , s 𝑔, m/s
+3 692.17 204.12 291.64 345.74 392.16 408.31 | 0.400 25.4 1.270 9.79
+3 713.13 204.12 291.64 345.74 392.16 408.31 | 0.600 31.0 1.550 9.86
+3 734.09 204.12 291.64 345.74 392.16 408.31 | 0.800 35.9 1.795 9.80
+3 755.05 204.12 291.64 345.74 392.16 408.31 | 1.000 40.2 2.010 9.77
+3 802.22 70.87 508.63 515.07 520.22 524.41 | 2026-03-14 3 / 5
+4 49.68 70.87 93.24 389.92 431.31 461.58 480.68 487.04 524.41 | Anna Example Measuring Gravity with a Pendulum
+4 77.81 171.64 176.02 | 2
+4 83.01 70.87 80.02 96.80 126.98 136.72 163.58 179.11 188.86 247.90 259.40 271.78 302.84 310.43 352.35 363.88 380.66 402.02 432.54 445.81 470.65 482.15 489.65 524.41 | If the model is right, 𝑇 is proportional to 𝐿. Figure 2 confirms it: the four points lie close to a straight
+4 96.94 70.87 90.38 129.33 146.39 175.87 | line through the origin.
+4 261.22 463.31 467.29 | 2
+4 265.95 103.71 132.19 141.54 171.91 182.55 198.06 226.89 237.86 244.93 281.87 292.51 308.02 338.95 354.46 373.45 395.09 410.27 424.27 434.67 452.22 459.37 470.35 491.56 | Figure 2. Square of the period as a function of the length; the grid lines are 0.2 m and 1 s apart
+4 305.12 84.07 107.76 140.88 170.24 | 4.1. Mean value
+4 323.17 84.07 94.46 113.68 137.48 149.19 184.45 226.71 243.78 271.12 290.43 303.92 345.59 370.99 386.53 | A few lines of Python calculate the mean and its standard error [4]:
+4 348.73 86.57 113.66 140.75 178.68 200.35 222.03 | from math import pi, sqrt
+4 361.19 86.57 113.66 173.26 211.19 243.70 270.79 | from statistics import mean, stdev
+4 386.10 86.57 129.91 140.75 184.10 222.03 259.96 303.30 314.14 319.56 | lengths = [0.400, 0.600, 0.800, 1.000] # m
+4 398.55 86.57 119.08 129.91 167.84 200.35 232.86 303.30 314.14 330.40 352.07 368.33 406.26 | times = [25.4, 31.0, 35.9, 40.2] # s, for 20 periods
+4 423.46 86.57 97.40 108.24 124.50 135.33 167.84 178.68 189.52 200.35 216.61 227.45 265.38 287.05 303.30 314.14 330.40 400.84 438.77 | g = [4 * pi**2 * L / (t / 20)**2 for L, t in zip(lengths, times)]
+4 435.92 86.57 205.77 227.45 281.63 292.47 395.42 | print(f"{mean(g):.2f} +/- {stdev(g) / sqrt(len(g)):.2f}")
+4 457.88 84.07 104.63 146.35 176.03 210.13 237.60 269.67 290.24 331.28 367.55 402.48 416.73 425.78 436.78 447.86 460.34 469.95 503.18 519.38 524.41 | The program prints 9.81 +/- 0.02. The function stdev divides by 𝑛 − 1, as it should for a
+4 471.81 84.07 110.63 148.42 160.12 190.99 | small number of values.
+4 504.97 84.07 107.76 152.10 166.40 194.19 | 4.2. Sources of error
+4 523.02 84.07 104.22 136.95 148.66 165.72 187.36 218.55 236.54 256.44 281.85 313.52 | The scatter of the four values has two main causes:
+4 541.07 84.07 100.57 122.21 178.06 193.95 218.88 230.11 245.05 251.62 262.84 282.89 289.46 328.06 335.87 349.24 366.06 383.31 399.90 438.19 485.98 494.72 504.27 526.35 | 1. The stopwatch. An error of 0.2 s in 40.2 s changes 𝑔 by 1%. For the shortest pendulum it is 1.6%.
+4 555.13 84.07 100.57 122.68 160.32 176.68 202.07 213.78 221.64 241.77 280.85 289.12 302.96 325.36 336.62 352.02 365.88 385.18 399.02 421.43 432.68 440.54 451.65 | 2. The length. An error of 2 mm changes 𝑔 by 0.5% at 0.4 m, and by 0.2% at 1 m.
+4 573.18 84.07 104.22 131.28 157.62 171.88 192.00 216.81 228.88 261.49 273.18 308.93 324.00 | The angle plays no role here, as shown in Section 2.2.
+4 610.55 70.87 86.98 165.31 | 5. Conclusions
+4 628.58 70.87 81.31 129.62 156.09 163.92 190.04 212.90 233.60 243.68 266.99 278.82 319.31 340.07 347.90 370.61 393.48 414.18 424.25 446.95 458.78 501.57 524.41 | A pendulum turns a short time that is hard to measure into a long time that is easy to measure. With
+4 642.51 70.87 78.64 110.11 117.89 151.56 170.87 178.64 227.68 243.48 269.80 | a string, a weight and a stopwatch we found
+4 661.03 341.93 346.31 | 2
+4 665.66 248.35 256.92 268.54 290.54 301.54 322.93 341.93 | 𝑔 = 9.81 ± 0.02 m/s
+4 684.42 70.87 81.06 112.30 137.24 165.50 179.14 204.16 237.39 263.80 288.72 300.29 319.50 337.42 355.34 375.30 400.77 439.93 472.37 493.98 526.35 | A falling body timed by hand cannot come close to this [1], [4]. The same method, repeat and divide,
+4 698.35 70.87 101.30 117.10 144.91 179.94 217.49 225.26 257.38 265.16 306.41 323.37 335.76 343.53 388.34 | works for every regular motion: a wheel, a dripping tap or a heartbeat.
+4 735.72 70.87 195.76 | Acknowledgements
+4 753.75 70.87 91.17 123.98 157.19 174.40 223.40 253.74 265.60 282.82 317.26 367.33 389.92 428.91 440.84 475.37 501.43 524.41 | The author thanks the imaginary pupils of the sample workshop, who counted to twenty more often
+4 767.67 70.87 94.00 129.74 162.22 | than anyone should.
+4 802.22 70.87 508.63 515.07 520.22 524.41 | 2026-03-14 4 / 5
+5 49.68 70.87 93.24 389.92 431.31 461.58 480.68 487.04 524.41 | Anna Example Measuring Gravity with a Pendulum
+5 86.32 70.87 140.61 | References
+5 103.25 70.87 89.14 100.69 131.98 173.42 221.09 239.81 259.79 296.30 317.66 341.44 389.26 410.06 | [1] G. Galilei, Dialogues Concerning Two New Sciences. New York: Macmillan, 1914.
+5 117.21 70.87 89.14 100.30 140.14 188.49 214.55 227.51 259.72 272.30 297.15 307.08 345.46 374.60 388.96 406.61 445.49 466.29 | [2] C. Example, “Workshop Notes on Timing by Hand (a made-up source for this sample).” 2025.
+5 131.17 70.87 89.14 100.56 140.40 165.57 200.68 211.32 238.68 248.61 286.99 316.13 330.49 348.14 387.02 397.65 446.35 456.46 471.23 513.04 | [3] D. Example, “Four Lengths of String (a made-up source for this sample),” in Proceedings of the Imaginary
+5 143.83 89.14 123.55 135.70 163.49 197.23 241.25 269.77 293.07 308.05 334.33 | Meeting on School Physics, Pendulum Press, 2024, pp. 12–15.
+5 157.79 70.87 89.14 97.06 107.63 138.34 152.19 203.24 213.28 236.14 274.56 292.19 306.49 348.10 393.34 426.32 456.07 476.87 | [4] J. R. Taylor, An Introduction to Error Analysis, 2nd ed. Sausalito: University Science Books, 1997.
+5 802.22 70.87 508.63 515.07 520.22 524.41 | 2026-03-14 5 / 5

@@ -73,6 +73,27 @@ A line end inside a paragraph is a soft break, which prints as a space, or a har
 - Inside an index term a hard break is allowed (see Index terms).
 - Position: the first space of the run of spaces directly before the line end, or the backslash. It is the same for LF and CRLF.
 
+### Words wider than the line
+
+In paragraphs, list items, captions, footnotes and table cells, a word that is wider than the available width is broken, so that it stays inside its line, column or cell (D-72). This includes inline code in these places. The available width is that of a full line of the text: in a list item from `text_x` (doc 05, Layout model), in a table the width of the cell without its padding.
+
+- A word is the text between two places where Typst can break a line by itself. Emphasis or inline code inside it does not divide it. A formula, cross-reference or citation joined to the text is part of the word, and its width counts, unless Typst breaks the line next to it. Typst breaks at spaces and, for example, after `-`, `/`, `?` and an en dash, but not at `_`, `.`, `=`, `+`, `&` or a no-break space. In a text with `://` or `www.` it also breaks after `.`, `_`, `=`, `&` and `#`, and between letters and digits (`spike/066-long-words/out/own-breaks.txt`).
+- A word that is too wide starts on the current line and fills it. It can break after any character, but never between a letter and its combining mark.
+- The break shows no hyphen and adds no characters to the text of the PDF.
+- A word that fits on a line of its own is never broken: if it does not fit on the rest of the current line, it moves to the next line whole, and the output is the same as without this rule.
+
+Known limits:
+
+- Formulas, cross-references and citations are never broken. In a word that is too wide, a break can stand directly before or after one. One that is wider than its line or cell by itself sticks out.
+- In a word that is too wide there is no break directly next to a quotation mark, nor between the word and the mark of its footnote.
+- Typst sets the widths of the table columns before words are broken, so a word in a cell can break although another column has room to spare.
+- Characters such as `.`, `_` or `=` are not preferred as places for the break.
+- Inside a broken word there is no kerning and there are no ligatures.
+- As in all text, a full stop or comma at the end of a line can extend up to about 2.2pt past the right edge.
+- In two cases Typst joins two words, but `pgm` still sees them as two, so together they can stick out: a word joiner (U+2060) directly after a space, and a space before the mark of a footnote with more text directly after the mark (`word [^n]more`), where Typst removes the space.
+- A word that still does not fit gives no message.
+- Not covered: headings, the table of contents, the lists of figures and tables, the index, the bibliography, headers and footers, and code blocks. A word that is too wide sticks out there.
+
 ### CommonMark constructs not in the dialect
 
 The following are not recognised; their source characters stay literal text (escaped, INV-SRC-5): thematic breaks (`---`, `***`, `* * *`; use `{pagebreak}` for structure), setext headings (a line of `===` or `---` under text; the line is ordinary text and continues an open paragraph), HTML blocks and inline HTML (use a `{=typst}` block), links `[t](url)` and `[t][ref]`, autolinks `<https://..>`, link reference definitions. Images `![..](..)` exist only as figures, each on a line of its own; an image in running text is an error (see Figures). Indented code blocks: see INV-SRC-1. Backslash escapes and entity references work as in CommonMark.
@@ -114,7 +135,7 @@ Optional YAML block at the top of the first content file. It has no allowed key 
 | Headings | `#` to `######` | Numbers are generated, never typed. Optional label: `# Title {#sec:intro}`; only `#id` and `-` are allowed in the set (see Attributes) |
 | Emphasis | `*it*` or `_it_`, `**bold**`, `__underline__` | `*it*` and `_it_` are equal; `__x__` is underline in this dialect (not bold). The forms can be nested. A marker without a partner is an error (see Emphasis markers) |
 | Hard line break | two or more spaces, or `\`, at the line end | only inside a paragraph (see Hard line breaks) |
-| Inline code | `` `x` ``, ` `` x `` ` | verbatim text: no emphasis, math, attributes, escapes or entities inside. As in CommonMark, one space is stripped at each end when both are present (and the content is not only spaces), and line endings become spaces. Style: doc 04 |
+| Inline code | `` `x` ``, ` `` x `` ` | verbatim text: no emphasis, math, attributes, escapes or entities inside. As in CommonMark, one space is stripped at each end when both are present (and the content is not only spaces), and line endings become spaces. Code that is too wide can break (see Words wider than the line). Style: doc 04 |
 | Lists | `-`, `*`, `1.`, `1)` | nesting by structure |
 | Math | `$x$`, `$$ x $$` | Typst syntax, see doc 07 |
 | Figure | `![Caption](path){#fig:name width=60%}` | one whole line; caption text and attributes optional; label kind `fig` or `sch` |
@@ -359,7 +380,7 @@ A fenced code block is one block in style `code`, placed as doc 05, Layout model
   - With an unknown language too, only this error is reported, because it stops the pipeline before `resolve.Check` (doc 01, Error policy). `W-SRC-CODE-LANG` appears after the text is removed.
 - Language: optional. A language that Typst does not know is the warning `W-SRC-CODE-LANG` at the opening fence, one per block, reported by `resolve.Check`; the block prints as plain text. Message: `unknown code language "<lang>"; the block is printed as plain text`. Hint: `use a language name that Typst knows, such as "python", or remove the name`. A block without a language gives no warning, and neither does one with `E-SRC-RAW` for its info string (see Raw Typst).
 - The known languages are a fixed list in `internal/resolve` for the pinned Typst version (641 names, `spike/031-footnotes-code/out/languages.txt`), compared without case. Names with spaces, such as `plain text`, can never match one word, so the Go list may leave them out. When the pinned version changes, `spike/031-footnotes-code/run.sh 5` generates it again. `text`, `shell`, `console` and `golang` are not in it, so they give the warning.
-- Long lines wrap at spaces, without a mark. Known limit: a single word longer than the line sticks out.
+- Long lines wrap where Typst can break a line by itself: at spaces, and also after characters such as `-` and `/` (see Words wider than the line). The wrap has no mark. Known limit: a single word wider than the line is not broken in a code block and sticks out.
 - Tabs become spaces up to the next tab stop, every 4 columns. Blank lines are kept; only the final line end is removed. Known limit: Typst prints a lone carriage return, U+000B, U+000C and U+2028 as a line break, also in inline code, although they are ordinary characters for `pgm`; the tab stops do not start again there.
 - The block breaks across pages between lines, unless the style sets `keep_together`.
 - Colours come from Typst's default theme; text that it does not colour has the `font.color` of the style. There is no config key for this in v1.
