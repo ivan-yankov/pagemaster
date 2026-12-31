@@ -56,7 +56,7 @@
 
 ## Locale files
 
-`assets/locales/bg.yml` and `en.yml` embedded (loaded by `internal/i18n`); project `locales/<lang>.yml` overrides keys.
+`assets/locales/bg.yml` and `en.yml` embedded (loaded by `internal/i18n`); project `locales/<lang>.yml` overrides keys. `locales/<lang>.yaml` is not read; for the set `language` it is the error `E-PRJ-FILE-NAME` (doc 04, Misnamed config files).
 
 ```yaml
 names:
@@ -83,7 +83,7 @@ names:
 
 ### Locale error codes
 
-`pgm check` loads the locale of the set `language`, including the project override, so it reports `E-I18N-LANG` and errors in the locale file. An empty string counts as set and is an unknown language.
+`pgm check` loads the locale of the set `language`, including the project override, so it reports `E-I18N-LANG`, errors in the locale file and a misnamed locale file (`E-PRJ-FILE-NAME`, not for an unknown language). An empty string counts as set and is an unknown language.
 
 When `language` is not set, no locale is loaded. An element that prints a label is then `E-I18N-LANG` at that element, reported by `resolve.Check` (D-46). These elements are `{toc}`, `{lof}`, `{lot}`, `{index}`, `{bibliography}`, a numbered figure, scheme or table, a numbered level-1 appendix heading, and a reference whose format contains `{name}` (doc 05). A reference that already has another error is not reported again. For a document without such an element nothing is reported.
 

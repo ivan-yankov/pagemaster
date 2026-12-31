@@ -29,6 +29,14 @@ const (
 	CodeBuildPath = "E-PRJ-BUILD-PATH"
 	// CodeRead: a file named in pgm.yml exists but cannot be read.
 	CodeRead = "E-PRJ-READ"
+	// CodeEncoding: a file named in pgm.yml is not valid UTF-8.
+	CodeEncoding = "E-PRJ-ENCODING"
+	// CodeNoContent: pgm.yml lists no content file.
+	CodeNoContent = "E-PRJ-NO-CONTENT"
+	// CodeEmptyContent: a content file is empty or has only white space.
+	CodeEmptyContent = "W-PRJ-EMPTY-CONTENT"
+	// CodeFileName: a config file has a wrong name, such as layout.yaml.
+	CodeFileName = "E-PRJ-FILE-NAME"
 	// CodeNoConfig: the directory has no pgm.yml.
 	CodeNoConfig = "E-PRJ-NO-CONFIG"
 	// CodeTemplateConfig: a local template has a pgm.yml directly in its
@@ -72,7 +80,8 @@ type Project struct {
 
 // Load locates pgm.yml in dir, strictly decodes it and checks that the
 // template exists and that the content, bibliography and CSL files exist and
-// are not in build/.
+// are not in build/. A project without content is not an error here, because not
+// every command needs content (see CheckHasContent).
 // A non-nil error is always config.Errors, in a deterministic order.
 //
 // When the only errors are missing files, files in build/ or an invalid output

@@ -27,7 +27,7 @@
 
 ## Citations and bibliography
 
-- Input: one BibTeX file, named in `pgm.yml: bibliography`. An empty string counts as not set. Hayagriva/CSL-JSON are future work.
+- Input: one BibTeX file, named in `pgm.yml: bibliography`. An empty string counts as not set. Hayagriva/CSL-JSON are future work. A file that is not valid UTF-8 is `E-PRJ-ENCODING`, in `pgm check` and `pgm build` (doc 04, Encoding of referenced files).
 - Input format: classic BibTeX fields (`journal`, `address`, `school`, `month = jan`, TeX accents such as `{\"u}`) are read by Typst `bibliography()` (backlog 004, S0.7).
 - `pgm` reads only the entry keys and the fields `crossref` and `xdata`, with the lexical rules of Typst 0.15.1: `%` starts a comment outside values, a backslash in a value escapes the next character, and `@comment` ends at the first `}`. Malformed or duplicate entries (a duplicate key, `@book(...)` in parentheses, no comma after the key, an entry that is not closed) are not reported by `pgm check`; Typst rejects the file at build.
 - Parent fields: `crossref` holds one key (a comma is part of the key), `xdata` a comma-separated list of keys. As in Typst 0.15.1:
@@ -40,7 +40,7 @@
 - Style: `bibliography_style` in `pgm.yml` (doc 04, D-57).
   - A value ending in `.csl` is the path of a CSL file (doc 11, Referenced paths); anything else is a built-in Typst style name. The ending is case-sensitive, so `own.CSL` is taken as a style name, and so is an empty string; `pgm check` reports neither, and in `pgm build` Typst reports a file that is not found or an unknown style without a name. `pgm` ships no CSL files.
   - The default is `iso-690-numeric` for every language. Recommended: `iso-690-numeric` and `iso-690-author-date`; any other built-in name works too. Typst has no built-in Bulgarian national style.
-  - A CSL file that is missing or cannot be read is `E-PRJ-MISSING-FILE` or `E-PRJ-READ`, and one in `build/` is `E-PRJ-BUILD-PATH` (doc 04), in `pgm check` and `pgm build`, also when `bibliography` is not set. An unknown name or invalid CSL content is `E-TYPST-COMPILE`, only in `pgm build`; an unknown name is reported at the line of `{bibliography}`.
+  - A CSL file that is missing or cannot be read is `E-PRJ-MISSING-FILE` or `E-PRJ-READ`, one that is not valid UTF-8 is `E-PRJ-ENCODING`, and one in `build/` is `E-PRJ-BUILD-PATH` (doc 04), in `pgm check` and `pgm build`, also when `bibliography` is not set. An unknown name or invalid CSL content is `E-TYPST-COMPILE`, only in `pgm build`; an unknown name is reported at the line of `{bibliography}`.
   - Note styles (such as `chicago-notes`) are not tested.
 - Language: `pgm` sets `text(lang)` from the document language, because the bibliography sort order and the localized terms (title, "и", "и съавт.", "с.", "том") depend on it. With `lang: bg`, the built-in author-date styles `apa`, `chicago-author-date` and `iso-690-author-date` sort in Bulgarian letter order with Cyrillic before Latin; with `en` or `de`, Latin comes first. A custom CSL file that sorts on a name variable (`<key variable="author"/>`) does not get Bulgarian order even with `lang: bg`; sorting through a macro does (FW-11). Numeric styles such as `ieee` use citation order.
 - `[@key]` and `[@a; @b]` emit Typst citations; `[@a; @b]` becomes adjacent `cite` calls, which Typst groups per style. Typst also groups citations with only white space between them: `[@a] [@b]` is printed like `[@a; @b]`. `{bibliography}` places the title from the locale in style `toc_title` and the list in style `bibliography` (doc 06, Bibliography). Citations in headings and captions are printed there, but not in their copies in the table of contents, `{lof}`, `{lot}` and `{chapter}`.
@@ -58,7 +58,7 @@
 | `E-REF-UNKNOWN` | reference to an undefined label | the `{` |
 | `E-REF-KIND` | label kind does not fit its element | the start of the element |
 | `E-REF-UNNUMBERED` | reference to an unnumbered heading, equation, figure, scheme or table; every such reference is reported | the `{` |
-| `E-CITE-UNKNOWN` | key not in the `.bib` file; every citation that has the missing key is reported, a key repeated within one citation once | the `[` of the citation |
+| `E-CITE-UNKNOWN` | key not in the `.bib` file; every citation that has the missing key is reported, a key repeated within one citation once; not reported when the `.bib` file has `E-PRJ-READ` or `E-PRJ-ENCODING` (doc 04) | the `[` of the citation |
 | `E-CITE-NO-BIBLIOGRAPHY` | the document has citations but no `{bibliography}`; reported once, only when `bibliography` is set in `pgm.yml` | the `[` of the first citation |
 | `W-CITE-UNUSED` | `.bib` entry neither cited nor reached from a cited entry through `crossref` or `xdata` (INV-REF-5) | the `@` of the entry |
 

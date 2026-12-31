@@ -83,8 +83,8 @@ type checkedProject struct {
 	copies map[string]string
 }
 
-// checkProject loads the configuration of the project in dir and checks the
-// document, collecting every user message as a diagnostic. The document is not
+// checkProject loads the configuration of the project in dir, checks that it has
+// content and checks the document, collecting every user message as a diagnostic. The document is not
 // read when the configuration has errors (doc 01, error policy). The project is
 // nil when a diagnostic is an error. A non-nil error is an internal error.
 func checkProject(dir string, opts resolve.Options) (*checkedProject, []Diagnostic, error) {
@@ -92,16 +92,19 @@ func checkProject(dir string, opts resolve.Options) (*checkedProject, []Diagnost
 	if err != nil {
 		return nil, nil, err
 	}
-	if cfg == nil {
+	if e := project.CheckHasContent(dir); e != nil {
+		errs = append(errs, e)
+	}
+	if cfg == nil || len(errs) > 0 {
 		return nil, configDiagnostics(dir, errs), nil
 	}
 	return checkDocument(p, cfg, opts)
 }
 
 // loadConfig loads the project in dir, resolves its configuration over its
-// template and adds the locale labels. It does not read the content files. The project and the
-// configuration are nil when there are config errors. A non-nil err is an
-// internal error.
+// template and adds the locale labels. It does not read the content files, and a
+// project without content is not an error here. The project and the configuration
+// are nil when there are config errors. A non-nil err is an internal error.
 func loadConfig(dir string) (p *project.Project, cfg *config.Resolved, errs config.Errors, err error) {
 	collect := func(err error) error {
 		if err == nil {
@@ -138,6 +141,7 @@ func loadConfig(dir string) (p *project.Project, cfg *config.Resolved, errs conf
 		}
 	}
 
+	errs = append(errs, misnamedFiles(dir, p, !hasCode(errs, i18n.CodeLang))...)
 	if p != nil && p.TemplateDir != "" {
 		if e := project.CheckTemplateConfig(p.TemplateDir); e != nil {
 			errs = append(errs, e)
@@ -164,6 +168,38 @@ func loadConfig(dir string) (p *project.Project, cfg *config.Resolved, errs conf
 		return nil, nil, nil, err
 	}
 	return p, cfg, nil, nil
+}
+
+// misnamedFiles returns an error for every config file with a wrong name (doc 04,
+// Misnamed config files). p is nil when the template and the language are not
+// known; knownLanguage reports that a set language has a built-in locale.
+func misnamedFiles(dir string, p *project.Project, knownLanguage bool) config.Errors {
+	var errs config.Errors
+	check := func(dirOfFile, name, right string) {
+		file := filepath.Join(dirOfFile, name)
+		if st, err := os.Stat(file); err != nil || st.IsDir() {
+			return
+		}
+		errs = append(errs, &config.Error{File: file, Code: project.CodeFileName,
+			Message: "the file has a wrong name and is not read",
+			Hint:    fmt.Sprintf("did you mean %q?", projectPath(dir, filepath.Join(dirOfFile, right)))})
+	}
+	layer := func(layerDir string) {
+		check(layerDir, "layout.yaml", layoutFile)
+		check(layerDir, "styles.yaml", stylesFile)
+		check(layerDir, "style.yml", stylesFile)
+	}
+	layer(dir)
+	if p == nil {
+		return errs
+	}
+	if p.TemplateDir != "" {
+		layer(p.TemplateDir)
+	}
+	if p.Config.Language != nil && knownLanguage {
+		check(filepath.Join(dir, localesDir), p.Language+".yaml", p.Language+".yml")
+	}
+	return errs
 }
 
 // loadLabels returns the labels of the project's language, with the project's

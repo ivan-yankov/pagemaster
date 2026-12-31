@@ -216,7 +216,7 @@ The flags of `pgm build`, `pgm check` and `pgm fonts` come before the directory:
 
 `pgm init` is the exception: `<type>` and `[dir]` come before the flags. An argument after the flags is a usage error, and the message states the order.
 
-What `pgm check` validates: locale in doc 10, image files in doc 03 (Figures).
+What `pgm check` validates: configuration, file names, content list and encoding in doc 04 (Config validation checklist, Project error codes), locale in doc 10, image files in doc 03 (Figures).
 
 ## Errors of `pgm init`
 
@@ -245,8 +245,8 @@ Errors of `pgm add`:
 | Exit code | Code | Case |
 |---|---|---|
 | 2 | none | missing or extra argument, a kind other than `chapter` or `appendix`, unknown flag, invalid slug (the message gives the rule and an example) |
-| 1 | `E-PRJ-*`, `E-CFG-*`, `E-SRC-*` | no project; invalid `pgm.yml`, or one that cannot be read, for example because it is a directory (`E-CFG-READ`); missing or invalid content files, including duplicate labels |
-| 1 | `E-ADD-CONTENT` | `content` cannot be edited safely, or has no correct place for a chapter |
+| 1 | `E-PRJ-*`, `E-CFG-*`, `E-SRC-*` | no project; invalid `pgm.yml`, or one that cannot be read, for example because it is a directory (`E-CFG-READ`); missing or invalid content files, including duplicate labels and files that are not valid UTF-8 (`E-PRJ-ENCODING`). Never `E-PRJ-NO-CONTENT`: see `E-ADD-CONTENT` |
+| 1 | `E-ADD-CONTENT` | `content` is missing or empty, cannot be edited safely, or has no correct place for a chapter |
 | 1 | `E-ADD-NUMBER` | no number or letter is left |
 | 1 | `E-ADD-WRITE` | a file or directory cannot be created or replaced, or `chapters/` or `appendices/` cannot be read; the target exists; `pgm.yml`, `chapters/` or `appendices/` is a symbolic link; `chapters` or `appendices` is not a directory |
 
@@ -266,7 +266,7 @@ Positions and hints of the `E-ADD-*` codes (no column):
 
 `pgm setup typst`: a missing or different argument is a usage error (exit 2). Steps and errors: doc 08, Installing Typst.
 
-`pgm fonts`: config errors exit 1 before Typst is located; Typst problems exit 3. If `typst fonts` fails, the exit code is 1 with `E-TYPST-COMPILE`, as for every failed Typst run; if its output cannot be parsed, that is an internal error (exit 4). Content files are not parsed. Missing families give exit 0, because warnings do not fail. Output: doc 10, Fonts.
+`pgm fonts`: config errors exit 1 before Typst is located; Typst problems exit 3. If `typst fonts` fails, the exit code is 1 with `E-TYPST-COMPILE`, as for every failed Typst run; if its output cannot be parsed, that is an internal error (exit 4). Content files are not read, and a project without content is not an error here (doc 04, Missing and empty content). Missing families give exit 0, because warnings do not fail. Output: doc 10, Fonts.
 
 `pgm doctor` takes no directory argument. The report goes to stdout in a fixed order:
 
@@ -281,7 +281,7 @@ font dir: fonts (found)
 - Only `E-TYPST-MISSING` and `E-TYPST-VERSION` are problems (exit 3): the line becomes `typst: not usable`, the diagnostic goes to stderr and the remaining lines are still printed.
 - `pgm home: not set` when no home directory is known (doc 08).
 - One `font dir:` line per `fonts.paths` entry, in configured order, with `(found)` or `(not found)`; an entry that is not a directory (e.g. a file) counts as `(not found)`. This is information only: a missing directory is no error (doc 04).
-- `pgm.yml` is read from the current directory. When there are no directories to list, one line replaces the `font dir:` lines:
+- `pgm.yml` is read from the current directory. A project without content is not a config error here (doc 04, Missing and empty content); a misnamed config file is one (doc 04, Misnamed config files). When there are no directories to list, one line replaces the `font dir:` lines:
 
   | Case | Line |
   |---|---|

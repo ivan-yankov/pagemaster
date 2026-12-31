@@ -24,7 +24,7 @@ const citedAndPrinted = "Text [@alfa; @bravo; @charlie].\n\n{bibliography}\n"
 // needed.
 func TestBuildBibliographyFiles(t *testing.T) {
 	onPath(t, fakeTypst(t, typst.PinnedTypstVersion, ""))
-	const bib = "\ufeff" + "@book{alfa, title = {Книга}}\r\n\r\n@book{bravo, title = {B}}\n@book{charlie, title = {\xff}}"
+	const bib = "\ufeff" + "@book{alfa, title = {Книга}}\r\n\r\n@book{bravo, title = {B}}\n@book{charlie, title = {\ufffd}}"
 	const csl = "\ufeff<style/>\r\n\r\n"
 	for _, tc := range []struct {
 		name, language, override, bib, style string

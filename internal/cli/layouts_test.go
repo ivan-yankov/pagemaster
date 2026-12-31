@@ -96,7 +96,7 @@ func TestIntegrationLayoutPlacement(t *testing.T) {
 	const pages = "{pages format=roman start=1}\n\n"
 	title := titlePage("title")
 	for _, tc := range []struct {
-		name, src, next string   // next: a second content file
+		name, src, next string   // next: a second content file, if not empty
 		want            []string // the text of every page and its width
 	}{
 		{"between paragraphs", "alfa\n\n" + wide + "bravo\n", "", []string{"alfa 400", "bravo 600"}},
@@ -145,10 +145,12 @@ func TestIntegrationLayoutPlacement(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			dir := elementProject(t, tc.src, smallPage+headerFooter(nil, nil)+pageLayouts(wideEntry, "same: {}", "low: { page: { height: 220pt } }"), map[string]string{
-				"pgm.yml": "language: en\ncontent: [main.md, next.md]\noutput: { file: document.pdf }\nfonts: { ignore_system: true }\n",
-				"next.md": tc.next,
-			})
+			content, files := "main.md", map[string]string{}
+			if tc.next != "" {
+				content, files["next.md"] = "main.md, next.md", tc.next
+			}
+			files["pgm.yml"] = "language: en\ncontent: [" + content + "]\noutput: { file: document.pdf }\nfonts: { ignore_system: true }\n"
+			dir := elementProject(t, tc.src, smallPage+headerFooter(nil, nil)+pageLayouts(wideEntry, "same: {}", "low: { page: { height: 220pt } }"), files)
 			got := smallPages(t, dir)
 			wantPages(t, "text and width", got, func(p printedPage) string { return fmt.Sprintf("%s %.0f", p.body, p.width) }, tc.want...)
 		})

@@ -2,7 +2,7 @@
 
 Base: CommonMark via goldmark, restricted as listed under "CommonMark constructs not in the dialect", plus the extensions below. Implementation lives in `internal/md`.
 
-A UTF-8 byte order mark at the start of a content file is ignored; line and column positions are counted as if it were not there. Anywhere else, U+FEFF is an ordinary character, with one exception: directly after the opening `---` line of front matter, at the start of the YAML block, the YAML reader ignores it without an error.
+A content file must be valid UTF-8; otherwise it is the error `E-PRJ-ENCODING` and no content file is parsed (doc 04, Encoding of referenced files). A UTF-8 byte order mark at the start of a content file is ignored; line and column positions are counted as if it were not there. Anywhere else, U+FEFF is an ordinary character, with one exception: directly after the opening `---` line of front matter, at the start of the YAML block, the YAML reader ignores it without an error.
 
 A lone carriage return (not followed by a line feed) is not a line end; it is an ordinary character, also inside the args of a directive. The one exception is the end of a `//` comment in math (see Math capture rules).
 
@@ -363,6 +363,6 @@ A fenced code block is one block in style `code`, placed as doc 05, Layout model
 
 ## Multi-file content
 
-`pgm.yml` lists content files in order. Each file is concatenated at block level. Labels are global; footnote ids are local to their file. A div must be closed in the file that opens it.
+`pgm.yml` lists content files in order, at least one (`E-PRJ-NO-CONTENT`). An empty file is the warning `W-PRJ-EMPTY-CONTENT`; a file with only a front matter block is not empty (doc 04, Missing and empty content). Each file is concatenated at block level. Labels are global; footnote ids are local to their file. A div must be closed in the file that opens it.
 
 Each file is parsed on its own, so an open construct never continues into the next file: paragraphs do not join, and a table caption at the start of a file is `E-SRC-TABLE`. The resulting blocks are then concatenated. INV-SRC-4 applies across the file boundary: a list that ends one file and a list of the same kind that starts the next are one list. To keep them separate, put another block between them. Positions name a file as written in `content:`.

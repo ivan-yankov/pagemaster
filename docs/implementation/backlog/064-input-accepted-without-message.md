@@ -84,22 +84,22 @@ To be settled in the docs. Every "suggested" is a proposal, not a decision:
 
 ## Acceptance (each item is a test or a verifiable result)
 
-- [ ] Regression tests that reproduce cases 1a, 1b, 2a, 2b, 3a, 3b and 3c fail before the fix and pass after
-- [ ] Docs 04 and 11 defined every new code before the tests were written, and each code, severity, position and hint in the tests is that of the docs
-- [ ] A content file in cp1251 and one in UTF-16 with a byte order mark give the error in `pgm check` and `pgm build`; the line is right when the first bad byte is on line 1, on a later line, and after CRLF line ends
-- [ ] The same for the `.bib` file, named as written in `pgm.yml`; no `E-TYPST-COMPILE`, and `E-CITE-UNKNOWN` as the docs say
-- [ ] The same for a CSL file
-- [ ] Several files with bad bytes are all reported in one run, one error per file
-- [ ] Valid UTF-8 gives no new message: Cyrillic text, a byte order mark at the start, and a real U+FFFD character in the text
-- [ ] An empty `pgm.yml`, a missing `content`, `content:`, `content: null` and `content: []` give the error at the position of the docs, in `pgm check` and `pgm build`
-- [ ] A syntax error in `pgm.yml` or a wrong type of `content` gives what the docs say about a second error
-- [ ] An empty content file gives the warning and the build succeeds; `pgm check --strict` exits with 1; every form that the docs count as empty is tested, and one that they do not
-- [ ] `layout.yaml`, `styles.yaml`, `style.yml` and `locales/<lang>.yaml` each give an error with "did you mean" and the right name; a file outside the list, for example `style.yaml`, is not reported
-- [ ] A misnamed file next to the right one, a locale file of another language, and a misnamed file in a local template give what the docs say
-- [ ] In a project without content, `pgm add` still gives `E-ADD-CONTENT` and changes no file, with the tests in `internal/cli/add_errors_test.go` unchanged; `pgm fonts` and `pgm doctor` give the same output and exit code as before
-- [ ] With an error, `pgm build` stops before it locates Typst and writes no PDF
-- [ ] New projects from `pgm init article` and `pgm init book`, and both projects in `examples/`, give no new message
-- [ ] `go vet ./... && go test ./...` is green
+- [x] Regression tests that reproduce cases 1a, 1b, 2a, 2b, 3a, 3b and 3c fail before the fix and pass after
+- [x] Docs 04 and 11 defined every new code before the tests were written, and each code, severity, position and hint in the tests is that of the docs
+- [x] A content file in cp1251 and one in UTF-16 with a byte order mark give the error in `pgm check` and `pgm build`; the line is right when the first bad byte is on line 1, on a later line, and after CRLF line ends
+- [x] The same for the `.bib` file, named as written in `pgm.yml`; no `E-TYPST-COMPILE`, and `E-CITE-UNKNOWN` as the docs say
+- [x] The same for a CSL file
+- [x] Several files with bad bytes are all reported in one run, one error per file
+- [x] Valid UTF-8 gives no new message: Cyrillic text, a byte order mark at the start, and a real U+FFFD character in the text
+- [x] An empty `pgm.yml`, a missing `content`, `content:`, `content: null` and `content: []` give the error at the position of the docs, in `pgm check` and `pgm build`
+- [x] A syntax error in `pgm.yml` or a wrong type of `content` gives what the docs say about a second error
+- [x] An empty content file gives the warning and the build succeeds; `pgm check --strict` exits with 1; every form that the docs count as empty is tested, and one that they do not
+- [x] `layout.yaml`, `styles.yaml`, `style.yml` and `locales/<lang>.yaml` each give an error with "did you mean" and the right name; a file outside the list, for example `style.yaml`, is not reported
+- [x] A misnamed file next to the right one, a locale file of another language, and a misnamed file in a local template give what the docs say
+- [x] In a project without content, `pgm add` still gives `E-ADD-CONTENT` and changes no file, with the tests in `internal/cli/add_errors_test.go` unchanged; `pgm fonts` and `pgm doctor` give the same output and exit code as before
+- [x] With an error, `pgm build` stops before it locates Typst and writes no PDF
+- [x] New projects from `pgm init article` and `pgm init book`, and both projects in `examples/`, give no new message
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -110,3 +110,11 @@ INV-CLI-1, INV-CLI-2, INV-CLI-3, INV-INIT-4, INV-ADD-1, INV-ADD-5 (existing test
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+
+- [x] (fixed) fix-now: doc 04, Missing and empty content, contradicts the code: "An empty file adds nothing to the document", but a file with only U+00A0, U+2003 or U+3000 counts as empty (`isEmpty`, `internal/project/content.go`) and still emits a paragraph (`#pm-p("body")[ ]` in `build/body.typ`); between two paragraphs it moved the second one down by one line (19 pt) in the PDF. Limit the sentence to files without such characters, or make the code add nothing. `TestIntegrationEmptyContentFile` covers only a byte order mark, a space and LF
+- [x] (fixed) fix-now: doc 04, Missing and empty content, says that `E-PRJ-NO-CONTENT` is not reported when `pgm.yml` "is not a mapping", but the code reports it for a `pgm.yml` with only `null`, `~` or `---` (`CheckHasContent`, `internal/project/has_content.go`). The code is right, because these files would otherwise pass without a message; say in the doc that they count as empty, and add the case to `noContentCases` (`internal/cli/no_content_test.go`)
+- [x] (fixed) fix-now: doc 04, Project error codes and Encoding of referenced files, says one `E-PRJ-ENCODING` and one `W-PRJ-EMPTY-CONTENT` per file, but `content: [m.md, m.md]` prints the same line twice (`ParseContent`, `internal/project/content.go`). Say "per `content` entry" in the doc, or report each file once; whether a repeated entry is allowed at all stays out of scope
+- [ ] later: a repeated `content` key gives only `E-CFG-DUPLICATE-KEY`. This fits "`content` already has an error of its own" in doc 04, but the doc does not name the case and no test covers it (`countKey` in `internal/project/has_content.go`); add it to `TestNoContentNotReported`
+- [ ] later: doc 04, Misnamed config files, does not say what happens with a misnamed file that is a broken link. The code reports nothing, because `os.Stat` fails (`misnamedFiles`, `internal/cli/check.go`); there is no test
+- [ ] later: doc 04, Misnamed config files, says that the project's own misnamed files are reported "also when `pgm.yml` has errors", but not that a missing `pgm.yml` gives only `E-PRJ-NO-CONFIG`, as the code does (`loadConfig`, `internal/cli/check.go`); there is no test
+- [ ] later: the comment of `checkProject` in `internal/cli/check.go` is not wrapped like the rest of the file (one line of more than 100 characters)

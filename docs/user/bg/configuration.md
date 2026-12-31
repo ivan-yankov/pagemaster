@@ -377,3 +377,7 @@ pgm.yml:1:1: error E-CFG-UNKNOWN-KEY: unknown key "titel" at top level (hint: di
 | `E-CFG-VALIGN` | `valign` в стил, който не е кутия или клетка на таблица |
 | `E-CFG-SYNTAX` | файлът не е правилен YAML |
 | `E-CFG-READ` | файлът не може да се прочете |
+| `E-PRJ-FILE-NAME` | файлът е с грешно име, например `layout.yaml` вместо `layout.yml`, и не се чете |
+| `E-PRJ-NO-CONTENT` | `content` в `pgm.yml` липсва или е празен |
+| `E-PRJ-ENCODING` | файл с текст, `.bib` файлът или `.csl` файлът не е записан като UTF-8 |
+| `W-PRJ-EMPTY-CONTENT` | предупреждение: файл с текст е празен |

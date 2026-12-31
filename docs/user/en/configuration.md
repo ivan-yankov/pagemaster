@@ -377,3 +377,7 @@ pgm.yml:1:1: error E-CFG-UNKNOWN-KEY: unknown key "titel" at top level (hint: di
 | `E-CFG-VALIGN` | `valign` in a style that is neither a box nor a table cell |
 | `E-CFG-SYNTAX` | the file is not valid YAML |
 | `E-CFG-READ` | the file cannot be read |
+| `E-PRJ-FILE-NAME` | the file has a wrong name, for example `layout.yaml` instead of `layout.yml`, and is not read |
+| `E-PRJ-NO-CONTENT` | `content` in `pgm.yml` is missing or empty |
+| `E-PRJ-ENCODING` | a content file, the `.bib` file or the `.csl` file is not saved as UTF-8 |
+| `W-PRJ-EMPTY-CONTENT` | warning: a content file is empty |

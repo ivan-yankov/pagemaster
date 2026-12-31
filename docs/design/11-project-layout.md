@@ -74,13 +74,13 @@ UTF-8, LF, final newline:
 - The line goes directly after the preceding item, or before the first item if there is none. Comments above the next item therefore stay with that item. The one exception is a chapter inserted before the first item: the new line goes directly above the item's own line, so a comment above the first item ends up above the new line.
 - If the neighbouring item has no line ending (last line of a file without a final newline), the line break is that of the preceding line in the file, CRLF or LF.
 - `content` must be a block list with at least one item, and the neighbouring item must be on one line. Quoted items, comments, blank lines, CRLF and any valid indentation are supported.
-- Everything else is `E-ADD-CONTENT`: a flow list (including `[]`), an empty, `null` or missing `content`, or a neighbouring item over several lines.
+- Everything else is `E-ADD-CONTENT`: a flow list (including `[]`), an empty, `null` or missing `content`, or a neighbouring item over several lines. `pgm add` never gives `E-PRJ-NO-CONTENT` (doc 04, Missing and empty content).
 - Before writing, the new text is parsed again. The `content` list must be the old one plus the new entry, and all other keys must be unchanged. Otherwise it is `E-ADD-CONTENT`.
 
 ### Order of work
 
 1. Check the arguments.
-2. Load the project and parse all content files. Any error found here is printed as by `pgm check`, and nothing is written. Warnings are not printed. `layout.yml` and `styles.yml` are not read, and the template is not checked for a `pgm.yml` (`E-PRJ-TEMPLATE-CONFIG`). Errors that only the semantic checks of `pgm check` find (unknown references, citations, a second `{appendix}`) do not stop `pgm add`; duplicate labels are found while parsing (`E-SRC-LABEL-DUPLICATE`) and do stop it.
+2. Load the project and parse all content files. Any error found here is printed as by `pgm check`, and nothing is written. This includes content files that are not valid UTF-8 (`E-PRJ-ENCODING`), but not a missing or empty `content` (see Editing `pgm.yml`). Warnings are not printed. `layout.yml`, `styles.yml`, the bibliography and a CSL file are not read, the template is not checked for a `pgm.yml` (`E-PRJ-TEMPLATE-CONFIG`), and misnamed config files are not reported (`E-PRJ-FILE-NAME`). Errors that only the semantic checks of `pgm check` find (unknown references, citations, a second `{appendix}`) do not stop `pgm add`; duplicate labels are found while parsing (`E-SRC-LABEL-DUPLICATE`) and do stop it.
 3. Choose the name, prepare the new `pgm.yml` and check both targets, including that `pgm.yml` can be opened for writing.
 4. Create the content file. It must not exist.
 5. Write the new `pgm.yml` to a temporary file `pgm.yml.<random>.tmp` in the same directory, with the same permissions, and rename it over the old one.
@@ -147,6 +147,7 @@ A template is a directory with `layout.yml`, `styles.yml` and a `scaffold/` dire
 - Name resolution: a local `templates/<name>/` wins over a built-in template of the same name.
 - `init` looks for local templates in the current directory, `check` and `build` in the project. So `pgm init article dir --force`, run outside `dir`, writes `template: "article"` also when `dir/templates/article/` exists, and `check` and `build` then use that local template, not the built-in one. INV-INIT-4 does not cover this case.
 - `E-PRJ-TEMPLATE-CONFIG` covers only the local templates that a command uses: for `init` the type and the `--template` template, for a project the one named by `template`. Other directories in `templates/`, built-in templates and `scaffold/pgm.yml` do not count.
+- `layout.yaml`, `styles.yaml` or `style.yml` directly in the local template named by `template` is the error `E-PRJ-FILE-NAME` (doc 04, Misnamed config files). Other directories in `templates/` and `scaffold/` do not count, and `init` does not check these names.
 - `template: base` is rejected: `base` is always loaded first and is not a selectable template (D-27).
 - `init` copies the template's `layout.yml` and `styles.yml` into the project so they are editable; at build time project files override the template (merge rules in doc 04).
 - The built-in templates define every style that any built-in scaffold uses, so each built-in type works with each built-in `--template`. A local template must define the styles that the scaffold uses; otherwise `pgm check` reports them.
@@ -164,6 +165,8 @@ A template is a directory with `layout.yml`, `styles.yml` and a `scaffold/` dire
 ## Referenced paths
 
 Paths in `content`, `bibliography` and `bibliography_style` (`pgm.yml`; the last only when the value ends in `.csl`, D-57) may be relative (to the project directory) or absolute. In version 1 they are not restricted to the project directory: `../shared/intro.md` and `/abs/path/refs.bib` are accepted (D-28).
+
+The files of all three keys must be valid UTF-8, otherwise the error is `E-PRJ-ENCODING` (doc 04, Encoding of referenced files; D-70).
 
 Exception: a file in the project's `build/` cannot be used for any of the three keys; it is the error `E-PRJ-BUILD-PATH` (doc 04, Project error codes; D-58). The same rule covers the images of figures. Unlike the three keys, an image must also be inside the project directory (doc 03, Figures; D-59).
 
