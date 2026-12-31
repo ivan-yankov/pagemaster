@@ -33,7 +33,7 @@ pgm version                    # print the versions of pgm and the pinned Typst
 pgm help build                 # help of one command; pgm help lists all
 ```
 
-All commands and flags: `docs/user/en/cli.md`.
+All commands and flags: `docs/user/en/07-cli.md`.
 
 ## Source example
 

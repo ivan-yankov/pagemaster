@@ -1,0 +1,132 @@
+# Начало
+
+Как да инсталирате PageMaster, да създадете първия си проект и да получите PDF.
+
+## Изисквания
+
+- Linux или macOS. Windows се поддържа само доколкото е възможно.
+- Typst, точно версия 0.15.1. Инсталира се с една команда, вижте по-долу.
+- Шрифт с кирилица за български текст. Новите проекти използват Noto Serif. Ако го няма на компютъра, вижте [Шрифтове и език](06-fonts-and-language.md).
+
+## Инсталиране
+
+### Програмата `pgm`
+
+Има два начина:
+
+- **От готов архив.** Името му е `pgm_<версия>_<система>_<процесор>.tar.gz`, където системата е `linux` или `darwin` (macOS), а процесорът е `amd64` или `arm64`. За Windows е `pgm_<версия>_windows_amd64.zip`. Разархивирайте го, например с `tar -xzf`. Програмата `pgm` е в папката вътре.
+- **От изходния код.** Нужен е Go 1.22 или по-нова версия. В главната папка на хранилището на PageMaster изпълнете:
+
+<!-- snippet: sh -->
+```sh
+make build  # creates bin/pgm
+```
+
+И в двата случая копирайте файла `pgm` в папка, която е в `PATH`, например `~/.local/bin`.
+
+### Typst
+
+<!-- snippet: sh -->
+```sh
+pgm setup typst
+```
+
+Командата изтегля нужната версия, проверява изтегления файл и го записва в `~/.pgm/bin`. Работи на Linux и macOS и има нужда от програмите `tar` и `xz`. На друга система инсталирайте Typst ръчно и го сложете в `PATH`.
+
+### Проверка
+
+<!-- snippet: sh -->
+```sh
+pgm doctor
+```
+
+<!-- snippet: output -->
+```text
+pgm: ...
+platform: ...
+pgm home: ...
+typst: 0.15.1 (...)
+font dirs: no project in this directory
+```
+
+Ако на реда `typst:` пише `not usable`, Typst липсва или е друга версия. Съобщението за грешка казва какво да направите.
+
+## Първа статия
+
+<!-- snippet: sh -->
+```sh
+pgm init article my-article --lang en
+cd my-article
+pgm check
+pgm build
+```
+
+- `pgm init` създава папка `my-article` с малка, но пълна статия. Без `--lang en` езикът на документа е български. Примерният текст винаги е на английски.
+- `pgm check` търси грешки, без да създава PDF.
+- `pgm build` прави същата проверка и после създава PDF файла: `build/my-article.pdf`.
+
+Когато всичко е наред, `pgm check` и `pgm build` не отпечатват нищо.
+
+Сега отворете `article.md`, заменете текста със своя и изпълнете отново `pgm build`. Заглавието, авторът и името на PDF файла са в `pgm.yml`. Заглавието, което се отпечатва на първата страница, е в текста.
+
+## Първа книга
+
+<!-- snippet: sh -->
+```sh
+pgm init book my-book --lang en
+cd my-book
+pgm add chapter results
+pgm build
+```
+
+Книгата има по един файл за всяка глава. `pgm add` създава файла на нова глава и го добавя в списъка `content` в `pgm.yml`. PDF файлът е `build/my-book.pdf`.
+
+За какво служи всеки файл е описано в [Структура на проекта](02-project-structure.md).
+
+## Когато нещо не е наред
+
+Съобщенията са на английски и имат еднакъв вид: `файл:ред:колона`, код на грешката, обяснение и съвет след `hint`. Ето трите най-чести грешки.
+
+### Препратка към етикет, който не съществува
+
+<!-- snippet: markdown error=E-REF-UNKNOWN -->
+```md
+$$ E = m c^2 $$ {#eq:energy}
+
+{@eq:enrgy} is the most famous equation in physics.
+```
+
+<!-- snippet: output -->
+```text
+article.md:3:1: error E-REF-UNKNOWN: unknown label "eq:enrgy" (hint: did you mean "eq:energy"?)
+```
+
+Грешката е във файла `article.md`, на ред 3, колона 1. Съветът показва верния етикет.
+
+### Изображение, което липсва
+
+<!-- snippet: markdown error=E-PRJ-MISSING-FILE -->
+```md
+![Distance of a free fall](figures/fal.svg){#fig:fall}
+```
+
+<!-- snippet: output -->
+```text
+article.md:1:1: error E-PRJ-MISSING-FILE: image "figures/fal.svg" does not exist (hint: create the image or fix the path, which is relative to the content file)
+```
+
+Пътят до изображението се брои от папката на файла с текста, а не от папката на проекта.
+
+### Сгрешен ключ в YAML файл
+
+<!-- snippet: yaml file=layout.yml error=E-CFG-UNKNOWN-KEY -->
+```yaml
+margin: { left: 30mm }
+```
+
+<!-- snippet: output -->
+```text
+layout.yml:1:1: error E-CFG-UNKNOWN-KEY: unknown key "margin" at top level (hint: did you mean "margins"?)
+```
+
+Всички кодове за конфигурацията са в [Конфигурация](05-configuration.md), а кодовете за изход са в [Команден интерфейс](07-cli.md).

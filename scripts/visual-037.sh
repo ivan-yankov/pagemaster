@@ -28,6 +28,6 @@ awk -F'|' '
 		print "|" $2 "|" $3 "|" formula "|"
 	}
 	on && row && !/^\|/ { exit }
-' "docs/user/$1/math.md" >"$dir/article.md"
+' "docs/user/$1/04-math.md" >"$dir/article.md"
 bin/pgm build "$dir"
 echo "PDF: $(ls "$dir"/build/*.pdf)"

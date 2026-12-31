@@ -1,6 +1,6 @@
 # Page, headers and footers, and numbering.
 # A key that is missing here keeps its value from the template and the built-in defaults.
-# User guide: docs/user/en/configuration.md in the PageMaster repository.
+# User guide: docs/user/en/05-configuration.md in the PageMaster repository.
 
 # Page size: width and height, or a name such as a4, a5 or letter.
 page: { width: 210mm, height: 297mm }

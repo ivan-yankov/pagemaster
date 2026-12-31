@@ -1,6 +1,6 @@
 # The project. Run "pgm check" to find mistakes and "pgm build" to create the PDF in build/.
 # More keys: subtitle, date, keywords, bibliography_style, output, text.
-# User guide: docs/user/en/configuration.md in the PageMaster repository.
+# User guide: docs/user/en/05-configuration.md in the PageMaster repository.
 
 # Project name. The PDF is build/<name>.pdf.
 name: {{name}}

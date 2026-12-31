@@ -18,7 +18,7 @@ Everything that is not written keeps its value from the template. So the files c
 | `pgm.yml` | the project: name, title, author, language, template, content files, sources, fonts |
 | `layout.yml` | page, margins, columns, headers and footers, numbering, offsets, cross-references |
 | `styles.yml` | the styles of text and boxes |
-| `locales/bg.yml` | changed labels, see [Fonts and language](fonts-and-language.md) |
+| `locales/bg.yml` | changed labels, see [Fonts and language](06-fonts-and-language.md) |
 
 The values in `layout.yml` and `styles.yml` are collected from three places. Each one overrides the one before it:
 
@@ -48,22 +48,24 @@ bibliography_style: iso-690-numeric
 output: { file: report.pdf }
 ```
 
-| Key | Meaning |
-|---|---|
-| `name` | name of the project; the PDF is `build/<name>.pdf` |
-| `title` | title, for the headers and footers and the properties of the PDF |
-| `subtitle` | subtitle; it is not printed anywhere yet |
-| `author` | one author or a list of authors |
-| `date` | date for the headers and footers, as free text |
-| `keywords` | keywords, for the properties of the PDF |
-| `language` | language of the document: `bg` or `en` |
-| `template` | template: `article`, `book` or your own |
-| `content` | the content files, in the order of the document |
-| `bibliography` | `.bib` file with the sources |
-| `bibliography_style` | style of the citations and the bibliography |
-| `output` | `file`: another name for the PDF; `pdf_standard`: `null` (the default) for an ordinary PDF, or `a-2b`, `a-2u`, `a-3b`, `a-3u` or `a-4` for an archival PDF/A |
-| `text` | `smart_quotes`: typographic quotes, see [Fonts and language](fonts-and-language.md); `edge_probe_extra`: a text with unusual characters, for example `"Ẩ⇶"`, that overlap the neighbouring block when the spacing is 0pt; `pgm` then makes room for them; `""` (the default) adds none |
-| `fonts` | directories with fonts, see [Fonts and language](fonts-and-language.md) |
+| Key | Default | Meaning |
+|---|---|---|
+| `name` | not set | name of the project; the PDF is `build/<name>.pdf` |
+| `title` | not set | title, for the headers and footers and the properties of the PDF |
+| `subtitle` | not set | subtitle; it is not printed anywhere |
+| `author` | not set | one author or a list of authors |
+| `date` | not set | date for the headers and footers, as free text |
+| `keywords` | not set | keywords, for the properties of the PDF |
+| `language` | not set; `pgm init` writes `bg` | language of the document: `bg` or `en` |
+| `template` | not set | template: `article`, `book` or your own, see [Project structure](02-project-structure.md) |
+| `content` | required | the content files, in the order of the document, see [Project structure](02-project-structure.md) |
+| `bibliography` | not set | `.bib` file with the sources |
+| `bibliography_style` | `iso-690-numeric` | style of the citations and the bibliography |
+| `output.file` | `<name>.pdf` | another name for the PDF in `build/` |
+| `output.pdf_standard` | `null` | `null` for an ordinary PDF; `a-2b`, `a-2u`, `a-3b`, `a-3u` or `a-4` for an archival PDF/A |
+| `text.smart_quotes` | `false` | typographic quotes, see [Fonts and language](06-fonts-and-language.md) |
+| `text.edge_probe_extra` | `""` | unusual characters that overlap the neighbouring block when the spacing is 0pt, for example `"Ẩ⇶"`; `pgm` then makes room for them |
+| `fonts.paths`, `fonts.ignore_system` | `[fonts]`, `false` | directories with fonts, see [Fonts and language](06-fonts-and-language.md) |
 
 `title` and `author` do not print a title on the first page. Write it in the text, as in the `article.md` of a new project.
 
@@ -80,12 +82,62 @@ A number in the place of a text needs quotes: `title: "2026"`. Only `date` does 
 
 The default style `iso-690-numeric` prints citations as "(1)". In a new article the numbers of the equations look the same, because their format is `({n})`. To tell them apart, choose another style: `bibliography_style: ieee` prints "[1]".
 
-## Page and headers/footers
+## Page, margins and columns
 
 <!-- snippet: yaml file=layout.yml -->
 ```yaml
 page: a5
 margins: { top: 20mm, bottom: 20mm, left: 18mm, right: 18mm }
+layout:
+  columns: 2
+```
+
+`page` is the name of a size, or `{ width: 210mm, height: 297mm }`. The names are `a3`, `a4`, `a5`, `b5`, `letter` and `legal`. For a landscape page, write the width and the height.
+
+The columns have the same width, and the space between them is 1.5em. Figures, tables and equations take one column. The text and every column must be at least 5em wide, otherwise you get the error `E-CFG-VALUE`. For columns in a part of the text only, use the block `.columns`, see [Source syntax](03-source-syntax.md).
+
+### All keys and defaults
+
+These are the keys of `layout.yml` for the page. The keys for numbers and offsets are in "Numbering" and "Offsets".
+
+| Key | Built-in | In a new article | In a new book |
+|---|---|---|---|
+| `page` | A4 | A4 | A4 |
+| `margins` | 25mm on all sides | the same | the same, but `left: 30mm` |
+| `layout.columns` | `1` | `1` | `1` |
+| `layout.header.left` | `""` | `"{author}"` | `"{title}"` |
+| `layout.header.center` | `""` | `""` | `""` |
+| `layout.header.right` | `""` | `"{title}"` | `"{chapter}"` |
+| `layout.header.first_page` | `none` | `none` | `none` |
+| `layout.header.style` | `header` | `header` | `header` |
+| `layout.footer.left`, `right` | `""` | `""` | `""` |
+| `layout.footer.center` | `"{page}"` | `"{page}"` | `"{page}"` |
+| `layout.footer.first_page` | `same` | `same` | `same` |
+| `layout.footer.style` | `footer` | `footer` | `footer` |
+| `layout.page_numbering` | `{ format: arabic, start: 1 }` | the same | the same |
+| `layout.toc` | `{ depth: 3, leader: dots }` | the same | the same |
+| `layout.titlepage.counts` | `false` | `false` | `false` |
+| `layout.page_layouts` | none | none | none |
+
+### Another layout for a part of the document
+
+<!-- snippet: yaml file=layout.yml -->
+```yaml
+layout:
+  page_layouts:
+    landscape:
+      page: { width: 297mm, height: 210mm }
+    two_columns: { columns: 2 }
+```
+
+In the text, write `{layout landscape}`, and to return to the usual layout, `{layout default}`. Both start a new page. You choose the names. Every layout can have `page`, `margins` and `columns`. The rest is as in the whole document.
+
+## Headers and footers
+
+The header and the footer are described once, in `layout.yml`. In the text you do not write them, but the text changes what they print: the headings change `{chapter}`, and the directive `{pages}` changes `{page}` and `{pages}`.
+
+<!-- snippet: yaml file=layout.yml -->
+```yaml
 layout:
   header:
     left: "{title}"
@@ -95,22 +147,22 @@ layout:
     center: "{page} / {pages}"
 ```
 
-`page` is the name of a size, or `{ width: 210mm, height: 297mm }`. The names are `a3`, `a4`, `a5`, `b5`, `letter` and `legal`.
+Each of them has three texts: `left`, `center` and `right`. An empty text `""` prints nothing.
 
-`header` and `footer` each have three texts: `left`, `center` and `right`. An empty text `""` prints nothing.
-
-| You write in the text | It prints |
+| In these texts you write | It prints |
 |---|---|
 | `{page}` | the number of the page |
 | `{pages}` | the number of the last page with the same page numbering |
 | `{title}`, `{author}`, `{date}` | the value from `pgm.yml` |
-| `{chapter}` | the first level-1 heading on the page, else the last one before it; nothing before the first one. The titles of `{toc}`, `{lof}`, `{lot}`, `{index}` and `{bibliography}` count too |
+| `{chapter}` | the first level-1 heading on the page, without its number; if there is none, the last one before it; nothing before the first one. The titles of `{toc}`, `{lof}`, `{lot}`, `{index}` and `{bibliography}` count too |
 
-With `first_page: none` the header or footer is missing on the first page, and with `same` it is there too. The styles `header` and `footer` set the font. With the key `style` you can choose another style, but not a box.
+- `first_page: none` leaves out the header or the footer on the first page of the document, and `same` prints it there too. This is not the first page of each chapter.
+- The styles `header` and `footer` set the font. With the key `style` you can choose another style, but not a box.
+- The header stands in the top margin and the footer in the bottom margin. Long texts continue on a new line in their part of the width. If they do not fit, make the margin larger.
 
-### Roman and arabic page numbers
+### Page numbers from the text
 
-The page numbering is changed in the text, with the directive `{pages}`:
+This text changes from roman to arabic page numbers:
 
 <!-- snippet: markdown -->
 ```md
@@ -125,26 +177,42 @@ This page has the number I.
 # Introduction
 
 This page has the number 1.
+
+{pagebreak}
+
+This page has the number 2.
 ```
 
-The numbering before the first `{pages}` is set by `page_numbering: { format: arabic, start: 1 }` in the part `layout`. A title page is not counted, unless you set `titlepage: { counts: true }`.
+With the `layout.yml` above and the title "Free Fall" in `pgm.yml`, the pages have:
 
-### Another layout for a part of the document
+| Page of the PDF | Header | Footer |
+|---|---|---|
+| first | nothing, because of `first_page: none` | I / I |
+| second | Free Fall on the left, Introduction on the right | 1 / 2 |
+| third | Free Fall on the left, Introduction on the right | 2 / 2 |
 
-<!-- snippet: yaml file=layout.yml -->
+The numbering before the first `{pages}` is set by `page_numbering: { format: arabic, start: 1 }` in the part `layout`.
+
+### Title page
+
+The title page is a block `.titlepage` in the text, see [Source syntax](03-source-syntax.md). It never has a header or a footer. Its style is `titlepage`:
+
+<!-- snippet: yaml file=styles.yml -->
 ```yaml
-layout:
-  page_layouts:
-    landscape:
-      page: { width: 297mm, height: 210mm }
-    two_columns: { columns: 2 }
+styles:
+  titlepage:
+    font: { size: 16pt }
+    align: center
+    valign: top
 ```
 
-In the text, write `{layout landscape}`, and to return to the usual layout, `{layout default}`. Every layout can have `page`, `margins` and `columns`. The rest is as in the whole document. For columns in the whole document, write `columns: 2` directly in the part `layout`.
+`valign` places the text on the page: `top`, `center` (the default) or `bottom`.
+
+The title page is not counted: the page after it has the number 1. With `titlepage: { counts: true }` in the part `layout` of `layout.yml`, that page has the number 2.
 
 ### Table of contents
 
-`toc: { depth: 2, leader: none }` in the part `layout` shows two levels of headings and removes the dots before the page number. `depth` is from 1 to 3.
+`toc: { depth: 2, leader: none }` in the part `layout` shows two levels of headings and removes the dots before the page number. `depth` is from 1 to 3. `leader` also holds for `{lof}` and `{lot}`. The styles are `toc_title`, `toc_1`, `toc_2` and `toc_3`.
 
 ## Styles
 
@@ -194,20 +262,28 @@ A new box must have `border`, `padding` and `valign`, its own or inherited from 
 
 ### Built-in styles
 
-| Style | What it is for |
-|---|---|
-| `body` | paragraphs |
-| `h1` to `h6` | headings |
-| `list_item` | items of a list |
-| `figure`, `table`, `equation`, `code` | figures, tables, display formulas, program code |
-| `caption` | captions below figures and above tables |
-| `table_header`, `table_cell` | header row and cells of a table |
-| `quote` | quotation with `>` |
-| `footnote` | footnotes |
-| `header`, `footer` | header and footer |
-| `toc_title`, `toc_1`, `toc_2`, `toc_3` | title and levels of the table of contents |
-| `bibliography` | bibliography |
-| `titlepage`, `abstract` | title page and abstract |
+The last column has the most important values in a new project. What is not listed comes from `body`.
+
+| Style | What it is for | Default |
+|---|---|---|
+| `body` | paragraphs | Noto Serif 11pt, black, `align: justify`, `line_gap: 0.17em`, `tab_size: 1.5em`, 6pt after |
+| `h1`, `h2`, `h3` | headings | bold; 14pt, 12pt, 11pt in an article; 20pt, 14pt, 12pt in a book |
+| `h4`, `h5`, `h6` | headings | 11pt; `h5` and `h6` are italic, `h6` is not bold |
+| `list_item` | items of a list | 2pt between the items |
+| `figure`, `table`, `equation` | figures, tables, display formulas | centred |
+| `code` | program code | a box: DejaVu Sans Mono 9pt, border 0.5pt, padding 2pt |
+| `caption` | captions below figures and above tables | 10pt, centred |
+| `table_header`, `table_cell` | header row and cells of a table | 10pt; the header is bold |
+| `quote` | quotation with `>` | italic |
+| `footnote` | footnotes | 9pt |
+| `header`, `footer` | header and footer | 9pt |
+| `toc_title` | titles of the table of contents, the lists, the index and the bibliography | like `h1` |
+| `toc_1`, `toc_2`, `toc_3` | levels of the table of contents; `toc_2` also for the lists and the index | `toc_1` is bold |
+| `bibliography` | bibliography | 10pt |
+| `titlepage` | title page | a box without a border, 14pt, centred, `valign: center` |
+| `abstract` | abstract | 10pt |
+
+A new project also has the styles `doctitle` and `docauthor` in `styles.yml`, for the title and the author that you write in the text.
 
 ## Spacing between paragraphs
 
@@ -268,7 +344,9 @@ refs:
   heading: "§ {number}"
 ```
 
-With these settings the headings are "I." and "I.1.", and the first figure in the first chapter is "Figure 1.1 – Caption".
+The numbers in a new project are `1.`, `1.1.` and `1.1.1.` for headings, and `A`, `B` for appendices. Figures, tables and schemes have the numbers 1, 2, 3 in an article and 1.1, 1.2 in a book, and the numbers of equations are in parentheses. Nested lists have `1.`, `a)`, `i)` and the bullets `●`, `○`, `–`. `caption_sep` is `". "`.
+
+With the settings in the example the headings are "I." and "I.1.", and the first figure in the first chapter is "Figure 1.1 – Caption".
 
 ### Number formats
 
@@ -314,10 +392,10 @@ numbering:
   list: { marker_min_width: 2em }
 ```
 
-- `indent_step` is the offset for each further level. A level-2 heading starts 2em further in than a level-1 heading. The same holds for nested lists.
+- `indent_step` (default `1.2em`) is the offset for each further level. A level-2 heading starts 2em further in than a level-1 heading. The same holds for nested lists.
 - `scope_indent: true` (the default) puts the text below a heading at the offset of the heading. With `false` the paragraphs start at the left margin.
-- `min_width` in `heading` is the smallest space for the number. If it is large enough, the titles of one level start on one line.
-- `marker_min_width` is the smallest space for the number or the bullet in a list. When a number is wider, the whole list moves.
+- `min_width` in `heading` (default `0pt`) is the smallest space for the number. If it is large enough, the titles of one level start on one line.
+- `marker_min_width` (default `1.5em`) is the smallest space for the number or the bullet in a list. When a number is wider, the whole list moves.
 - `gap`, in `heading` and in `list`, is the space between the number or the bullet and the text. The default is `0.5em`.
 
 With `scope_indent: true` the result looks like this:
@@ -326,29 +404,6 @@ With `scope_indent: true` the result looks like this:
 - "1.1. Subheading" and the text below it start one `indent_step` further in.
 
 List items and headings have a hanging indent: the next lines start below the text, not below the number. This does not depend on the spaces in the source text.
-
-## Templates
-
-A template is a ready set of `layout.yml` and `styles.yml`. `article` and `book` are built in.
-
-<!-- snippet: sh -->
-```sh
-pgm init article my-article --template book
-```
-
-This is an article with the look of a book. `pgm init` copies the `layout.yml` and `styles.yml` of the template into the project. Change the copies directly.
-
-If you later change `template` in `pgm.yml`, the copied files still win. To see the new template, delete from them the keys that must come from it.
-
-### Your own template
-
-1. Create the directory `templates/report/` in the project.
-2. Put `layout.yml` and `styles.yml` in it. One of the two files is enough.
-3. Write `template: report` in `pgm.yml`.
-
-Your own template with the name of a built-in one replaces it.
-
-To create new projects from the template, add to it a directory `scaffold/` with the files of the new project. One of them must be `pgm.yml`. Then, in the directory that contains `templates/`, write `pgm init report my-report`. A `pgm.yml` directly in `templates/report/` is an error.
 
 ## Common errors
 

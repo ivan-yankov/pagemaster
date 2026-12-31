@@ -133,7 +133,7 @@ names:
 | `index` | Азбучен указател | Index | title of `{index}` |
 | `bibliography` | Литература | References | title of `{bibliography}` |
 
-The list also has the keys `chapter` ("Chapter"), `abstract` ("Abstract") and `keywords` ("Keywords"), but `pgm` does not print these words yet. If you need them, type them in the text.
+The list also has the keys `chapter` ("Chapter"), `abstract` ("Abstract") and `keywords` ("Keywords"), but `pgm` does not print these words. If you need them, type them in the text.
 
 ## Quotes and hyphenation
 
@@ -142,6 +142,8 @@ By default quotes are printed as they are written. If you want typographic quote
 <!-- snippet: markdown -->
 ```md
 The book “Two New Sciences” is from the year 1638.
+
+Книгата „Две нови науки“ е от 1638 година.
 
 These are "straight" quotes.
 ```
@@ -153,7 +155,7 @@ Straight quotes can be turned into typographic ones automatically. Write in `pgm
 text: { smart_quotes: true }
 ```
 
-Words are not hyphenated at the end of a line. In version 1 this cannot be turned on:
+Words are not hyphenated at the end of a line, and this cannot be turned on:
 
 <!-- snippet: yaml file=pgm.yml error=E-CFG-VALUE -->
 ```yaml

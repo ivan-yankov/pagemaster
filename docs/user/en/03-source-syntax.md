@@ -1,6 +1,19 @@
 # Source syntax
 
-How to write content: Markdown with a few extensions.
+How to write the text of a document.
+
+## What the dialect is
+
+The text is standard Markdown (CommonMark) with additions for typeset documents. What you know from Markdown works, except for the points in the table.
+
+| Group | What belongs to it |
+|---|---|
+| As in Markdown | headings with `#`, paragraphs, `*italic*`, `**bold**`, lists, quotations with `>`, code, tables with vertical bars |
+| Different | `__text__` is underlined, not bold. Indentation never makes program code. An image is always a figure and stands alone on its line. Every row of a table starts and ends with a vertical bar |
+| Added | formulas `$...$`, labels `{#sec:name}`, cross-references `{@sec:name}`, citations `[@key]`, footnotes `[^1]`, captions of tables, words for the index `[word]{.idx}`, directives such as `{toc}`, blocks `::: {.style}`, raw Typst |
+| Not supported | links `[text](address)`, HTML, lines of `---`, headings underlined with `===` or `---`. They are printed as they are written, without a message |
+
+Most mistakes in an added element are errors with the line and the column. A directive that shares its line with other text is not a directive: it is printed as text.
 
 ## Headings
 
@@ -21,9 +34,7 @@ The number of `#` characters gives the level of the heading, from `#` to `######
 - `{-}` removes the number.
 - Only a label and `-` are allowed in the braces. A class or a setting, such as `{.big}` or `{color=red}`, is the error `E-SRC-HEADING`.
 
-By default only the first three levels can have a number. For `####` and deeper levels, write `{-}` or add a format, see [Configuration](configuration.md). Otherwise you get the error `E-NUM-LEVEL`.
-
-Underlining a heading with `===` or `---` on the next line is not supported.
+By default only the first three levels can have a number. For `####` and deeper levels, write `{-}` or add a format, see [Configuration](05-configuration.md). Otherwise you get the error `E-NUM-LEVEL`.
 
 ## Paragraphs and emphasis
 
@@ -46,7 +57,6 @@ An empty line starts a new paragraph. An ordinary line end is printed as a space
 - `__text__` is underlined, not bold as in other programs.
 - A tab at the start of a paragraph indents its first line. Spaces at the start have no meaning.
 - Directly after a list, a paragraph with a tab usually becomes part of the last item.
-- Indentation never turns text into program code.
 
 A word that is wider than the line, such as a long web address or file name, is broken at the end of the line and continues on the next one, without a hyphen. This also works in lists, captions, footnotes and table cells, and for code inside a line. All other text continues on a new line only at a space or after a character such as `-` or `/`.
 
@@ -105,7 +115,7 @@ The area of a circle with radius $r$ is
 $$ A = pi r^2 $$ {#eq:area}
 ```
 
-`$...$` is an inline formula, and `$$...$$` is a display formula with a number. Formulas use the syntax of Typst, not of LaTeX. Details and examples are in [Math](math.md).
+`$...$` is an inline formula, and `$$...$$` is a display formula with a number. Formulas use the syntax of Typst, not of LaTeX. Details and examples are in [Math](04-math.md).
 
 ## Figures and tables
 
@@ -145,11 +155,16 @@ The value of the acceleration is approximate.[^g]
 [^g]: It changes slightly with the latitude.
 ```
 
-`[^g]` puts the number in the text, and the line `[^g]: ...` has the text of the footnote. The name can have lower-case Latin letters, digits, `_` and `-`.
+This prints a small raised 1 after the full stop. At the bottom of the same page, below a short line, stand the number and the text of the footnote.
 
-- Every footnote has exactly one mark in the text.
-- Its text is one paragraph.
-- The names are valid only in their own file, so every chapter can start from `[^1]`.
+`[^g]` is the mark, and the line `[^g]: ...` has the text. The name can have lower-case Latin letters, digits, `_` and `-`. It is not printed: the numbers are 1, 2, 3 and so on through the whole document, in the order of the marks on the page.
+
+- Every footnote has exactly one mark in the text, and every mark has its own footnote.
+- The line with the text can stand anywhere in the same file, but not in a list, a quotation or a block. Right after the paragraph with the mark is a good place.
+- The text is one paragraph. It can have emphasis, formulas, citations and cross-references, but not another footnote.
+- A mark can also stand in a heading, a caption or a table cell. The table of contents, the lists and the header show the text without it.
+- When the page layout has several columns, the footnote stands at the bottom of its column. For a mark in a block `.columns` it stands at the bottom of the page.
+- The style `footnote` sets the font and the spacing, see [Configuration](05-configuration.md).
 
 ## Citations and bibliography
 
@@ -160,40 +175,14 @@ The law of free fall was described by Galileo [@galilei1914].
 {bibliography}
 ```
 
-`[@galilei1914]` is a citation. The key is the first word of the entry in the `.bib` file. `{bibliography}` places the list of sources.
+`[@galilei1914]` is a citation. The key is the first word of the entry in the `.bib` file, see [Project structure](02-project-structure.md). A key that is not in the file is the error `E-CITE-UNKNOWN`. `{bibliography}` places the list of the cited sources, with its title.
 
 - Several sources are written together: `[@a; @b]`. Citations with only white space between them are grouped too: `[@a] [@b]` is printed like `[@a; @b]`.
 - If there are citations, `{bibliography}` is required. It can appear only once in the document.
 - The title of the bibliography is not in the table of contents.
 - You cannot give a page of the source inside the brackets. Write it in the text.
 
-### The file with the sources
-
-The file is in BibTeX format. Its name is in the key `bibliography` of `pgm.yml`.
-
-<!-- snippet: bibtex -->
-```bibtex
-@book{petrov2020,
-  author    = {Petrov, Ivan},
-  title     = {Introduction to Mechanics},
-  publisher = {Sample Press},
-  address   = {Sofia},
-  year      = {2020},
-}
-
-@article{ivanova2022,
-  author  = {Ivanova, Maria},
-  title   = {Measuring Small Lengths},
-  journal = {Sample Journal},
-  volume  = {12},
-  pages   = {34--41},
-  year    = {2022},
-}
-```
-
-A key that is not in the file is the error `E-CITE-UNKNOWN`. A source that is not cited gives the warning `W-CITE-UNUSED` and is not in the list.
-
-You choose the look of the citations with `bibliography_style`, see [Configuration](configuration.md).
+You choose the look of the citations with `bibliography_style`, see [Configuration](05-configuration.md).
 
 ## Cross-references
 
@@ -237,7 +226,7 @@ The model is described in {@sec:model}
 - A label is unique in the whole document, not only in its file.
 - An element with `{-}` cannot have a cross-reference, because it has no number.
 
-The format of the cross-references is set in `layout.yml`, see [Configuration](configuration.md).
+The format of the cross-references is set in `layout.yml`, see [Configuration](05-configuration.md).
 
 ## Directives
 
@@ -274,28 +263,33 @@ We use a [caliper]{.idx}.
 {index}
 ```
 
-| Directive | What it does |
-|---|---|
-| `{pagebreak}` | starts a new page |
-| `{continue}` | continues the numbers of the previous list |
-| `{toc}` | places the table of contents |
-| `{lof}` | places the list of figures |
-| `{lot}` | places the list of tables |
-| `{bibliography}` | places the bibliography |
-| `{index}` | places the alphabetical index |
-| `{appendix}` | the level-1 headings after it are appendices |
-| `{pages format=roman start=1}` | starts new page numbers, on a new page |
-| `{layout landscape}` | changes the page layout, on a new page |
-| `{colbreak}` | continues in the next column |
+These are all the directives:
 
-- `{pages}` needs both arguments. `format` is `arabic` or `roman`.
-- The name in `{layout ...}` is from `page_layouts` in `layout.yml`. `{layout default}` returns to the usual layout. There is an example in [Configuration](configuration.md).
-- Mark the words for the alphabetical index like this: `[caliper]{.idx}`. The word stays in the text, and the index shows its pages.
+| Directive | What it does | Where |
+|---|---|---|
+| `{toc}` | prints the table of contents with its title | anywhere |
+| `{lof}` | prints the list of figures; schemes are not in it | anywhere |
+| `{lot}` | prints the list of tables | anywhere |
+| `{index}` | prints the alphabetical index | anywhere |
+| `{bibliography}` | prints the list of the cited sources | anywhere, once in the document |
+| `{continue}` | the numbered list after it continues the previous one, see "Lists" | directly before a numbered list |
+| `{colbreak}` | continues in the next column | where there are at least two columns |
+| `{pagebreak}` | starts a new page | not in a container |
+| `{pages format=roman start=1}` | starts a new page and new page numbers | not in a container |
+| `{layout name}` | starts a new page with another page layout | not in a container |
+| `{appendix}` | the level-1 headings after it are appendices | not in a container, once in the document |
+
+A container is a list, a quotation with `>` or a block with `:::`. Only `{pages}` and `{layout}` have arguments. An unknown name or a wrong argument is the error `E-SRC-DIRECTIVE`.
+
+- `{pages}` needs both arguments. `format` is `arabic` or `roman`, and `start` is from 1 to 9999.
+- The name in `{layout ...}` is from `page_layouts` in `layout.yml`. `{layout default}` returns to the usual layout.
+- `{pages}` and `{layout}` do not leave an empty page when the current page is still empty, for example after `{pagebreak}`.
 - `{appendix}` does not start a new page. If you want one, add `{pagebreak}`.
-- `{pagebreak}`, `{pages}`, `{layout}` and `{appendix}` cannot stand in a list, a quotation with `>` or a block.
-- `{colbreak}` works only where there are at least two columns.
+- The words for the index are marked like this: `[caliper]{.idx}`. The word stays in the text, and the index shows its pages.
 
-## Blocks (fenced div)
+How `{pages}` and `{layout}` change the page numbers, the headers and the footers is shown in [Configuration](05-configuration.md).
+
+## Blocks
 
 A block gives a style to a part of the text. It starts with `::: {.style}` and ends with `:::`.
 
@@ -328,7 +322,7 @@ The second column describes the measurement.
 :::
 ```
 
-- `.titlepage` is a title page: a page of its own without a header and a footer. Usually it has no page number either.
+- `.titlepage` is a title page: a page of its own without a header and a footer. Its settings are in [Configuration](05-configuration.md).
 - `.abstract` is the style for an abstract. Type the word "Abstract" yourself.
 - `.columns` divides the text into columns. `n` is their number, at least 2.
 - `.doctitle` and `.docauthor` are styles from the file `styles.yml` of a new project.
@@ -351,7 +345,7 @@ Always start counting from zero.
 article.md:1:1: error E-SRC-DIV-CLASS: unknown class "note": it is not a style (hint: define a style with this name in styles.yml, or use a built-in class such as abstract or columns)
 ```
 
-[Configuration](configuration.md) shows how to create a style `note` with a border and a background.
+[Configuration](05-configuration.md) shows how to create a style `note` with a border and a background.
 
 ### Quotations and program code
 
@@ -407,9 +401,7 @@ An asterisk or an underscore next to a word or a number is easily confused with 
 article.md:1:2: error E-SRC-EMPHASIS: emphasis marker "*" has no partner in this block (hint: add the matching marker, or write a backslash before each character for literal text)
 ```
 
-Links such as `[text](address)`, HTML and lines of `---` are not supported. They are printed as they are written.
-
-### Raw Typst
+## Raw Typst
 
 If something cannot be done with Markdown, insert Typst code:
 

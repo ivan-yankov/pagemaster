@@ -2,7 +2,7 @@
 # so a new font in body changes the whole document, except code.
 # The built-in styles that are not listed here, such as caption, quote, code, header and footnote,
 # can be changed in the same way.
-# User guide: docs/user/en/configuration.md in the PageMaster repository.
+# User guide: docs/user/en/05-configuration.md in the PageMaster repository.
 
 # One entry for each style. The space between two blocks is "after" of the first plus "before" of
 # the second; "same" is for a neighbour of the same style, "other" for any other neighbour.

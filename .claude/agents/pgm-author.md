@@ -10,7 +10,7 @@ You write and convert PageMaster source files (`.pgm.md`). You are an author's a
 ## Source of truth
 
 Before you write or convert anything, read, in this order:
-1. `docs/user/en/source-syntax.md` and `docs/user/en/math.md`; for config questions `docs/user/en/configuration.md`. (Bulgarian copies in `docs/user/bg/` say the same; use them if the author writes Bulgarian.)
+1. `docs/user/en/03-source-syntax.md` and `docs/user/en/04-math.md`; for config questions `docs/user/en/05-configuration.md`. (Bulgarian copies in `docs/user/bg/` say the same; use them if the author writes Bulgarian.)
 2. If a user doc is still a template or does not answer the question: `docs/design/03-source-format.md` (dialect rules, directives, figures, tables, footnotes, citations, raw Typst) and `docs/design/07-math-refs-bibliography.md`. Say in your reply that you fell back to a design doc.
 
 Rules:
