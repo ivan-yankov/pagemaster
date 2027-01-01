@@ -18,12 +18,13 @@ Patterns are `heading.levels`, `list.ordered` and the `pattern` keys. `list.bull
 
 - `numbering.list.ordered` accepts only the token `{n}` (with any number style), the number of the item. `{h1}`..`{h6}` there are an error `E-CFG-PATTERN`. `{n}` is required only in `numbering.appendix.pattern`.
 - `numbering.list.ordered` and `numbering.list.bullets` must have at least one entry; an empty list is `E-CFG-VALUE` (doc 04).
-- A counter can be 0: an element before the first level-1 heading or right after `{appendix}`, or a skipped level. Zero is shown as `0` in the arabic and alpha styles, `N` in `roman` and `n` in `roman_lower`, equal to Typst 0.15.1. Typst warns that zero in alpha will become an error in a future version.
+- A counter can be 0: an element before the first level-1 heading or right after `{appendix}`, a skipped level, or an element outside the appendix when heading numbers are off (see Heading numbers off). Zero is shown as `0` in the arabic and alpha styles, `N` in `roman` and `n` in `roman_lower`, equal to Typst 0.15.1. Typst warns that zero in alpha will become an error in a future version.
 - Limit: roman numbers computed in Go (list numbers) repeat `M` from 4000 on (`MMMM`), while Typst 0.15.1 draws overlined letters. 0 to 3999 are equal.
 
 ```yaml
 numbering:
   heading:                        # one pattern per level used (INV-NUM-13)
+    enabled: true                 # false: no heading numbers outside the appendix (see Heading numbers off)
     levels:
       - "{h1}."                   # 1.
       - "{h1}.{h2}."              # 1.1.
@@ -58,12 +59,35 @@ Reference formats (`refs`), one per kind:
 - A format has only the tokens `{name}` (the locale word, doc 10) and `{number}` (the displayed number), without a number style. `{number}` is required. An unknown token, an unbalanced brace or a missing `{number}` is `E-CFG-PATTERN` (doc 04).
 - All other characters are printed as written; no no-break space is added.
 
-- INV-NUM-1: A numbered level-k heading increments counter k and resets counters k+1.. . An unnumbered heading (`{-}`), at any level, shows no number and changes no counter: neither the heading counters nor the element counters (INV-NUM-2), in the main part and inside an appendix. A numbered heading after it continues the current counters: after `# A`, `## A1` (1.1) and `# B {-}`, the next numbered level-2 heading is 1.2. INV-NUM-10 and INV-NUM-11 apply to unnumbered headings too.
+- INV-NUM-1: A numbered level-k heading increments counter k and resets counters k+1.. . A heading is unnumbered when it has `{-}`, or when `numbering.heading.enabled` is `false` and it is outside the appendix (D-75); every other heading is numbered. An unnumbered heading, at any level, shows no number and changes no counter: neither the heading counters nor the element counters (INV-NUM-2), in the main part and inside an appendix. A numbered heading after it continues the current counters: after `# A`, `## A1` (1.1) and `# B {-}`, the next numbered level-2 heading is 1.2. INV-NUM-10 and INV-NUM-11 apply to unnumbered headings too.
 - INV-NUM-2: `reset_on: h1` resets the element counter at each numbered level-1 heading (and at each appendix start). An unnumbered level-1 heading does not reset it, because `{h1}` does not change and the numbers would repeat. `never` is document-global. Typst does not reset element counters at headings by itself (backlog 002, `spike/002-numbering/out/t2-noreset.txt`), so `pgm` emits the resets explicitly: before each numbered level-1 heading and at the appendix start, one counter reset per element kind with `reset_on: h1` (doc 08).
-- INV-NUM-3: Inside `{appendix}` the level-1 counter uses `numbering.appendix`; dependent patterns using `{h1}` show the appendix number in the number style of the `{n}` token of `numbering.appendix`. The style written in the `{h1}` token is ignored there: `{h1:roman}` shows `A` when the appendix pattern is `{n:alpha_upper}`. With the default arabic pattern, elements of appendix 1 have the same numbers as those of chapter 1 (`Figure 1.1`); set `numbering.appendix.pattern: "{n:alpha_upper}"` to avoid it. A numbered level-1 appendix heading shows `names.appendix` (doc 10), a space and its number, in the heading and in its TOC entry. The word is part of the number box (INV-NUM-7), but not of the displayed number, so references and `{h1}` do not repeat it. An unnumbered one shows only its title.
+- INV-NUM-3: Inside `{appendix}` the level-1 counter uses `numbering.appendix`; dependent patterns using `{h1}` show the appendix number in the number style of the `{n}` token of `numbering.appendix`. The style written in the `{h1}` token is ignored there: `{h1:roman}` shows `A` when the appendix pattern is `{n:alpha_upper}`. With the default arabic pattern, elements of appendix 1 have the same numbers as those of chapter 1 (`Figure 1.1`); set `numbering.appendix.pattern: "{n:alpha_upper}"` to avoid it. A numbered level-1 appendix heading shows `names.appendix` (doc 10), a space and its number, in the heading and in its TOC entry. The word is part of the number box (INV-NUM-7), but not of the displayed number, so references and `{h1}` do not repeat it. An unnumbered one shows only its title. `numbering.heading.enabled: false` has no effect inside the appendix: headings of every level keep their numbers there, level 1 also its word, and only `{-}` makes one unnumbered.
 - INV-NUM-4: Enclosure characters belong to the pattern; the reference text uses the displayed number as is. This includes trailing literals: with heading pattern `{h1}.{h2}.` a reference reads `Section 1.1.` (known limitation, accepted; a separate reference number form is not supported).
 - INV-NUM-5: A display equation is numbered unless `{-}`; label optional. An unnumbered equation shows no number and does not change the equation counter. The same holds for a figure, scheme or table with `{-}` and its counter: it prints only the caption text, without label word, number and `caption_sep`, and nothing without a caption.
-- INV-NUM-13: `numbering.heading.levels` defines heading levels 1..len(levels). A numbered heading of a deeper level is an error `E-NUM-LEVEL`; patterns never repeat for deeper levels (a repeated pattern would keep its literal `{hK}` tokens and show wrong numbers). `resolve.Check` reports it at the heading, one error per heading (D-46). This also holds in an appendix: level 1 needs an entry in `heading.levels`, although its format comes from `numbering.appendix`. Hint: add a pattern to `numbering.heading.levels` or mark the heading `{-}`. An empty list is allowed: it defines no levels, so every numbered heading is `E-NUM-LEVEL` and only `{-}` headings can be used. It does not switch numbering off. At most six entries are allowed (`E-CFG-VALUE`, doc 04).
+- INV-NUM-13: `numbering.heading.levels` defines heading levels 1..len(levels). A numbered heading of a deeper level is an error `E-NUM-LEVEL`; patterns never repeat for deeper levels (a repeated pattern would keep its literal `{hK}` tokens and show wrong numbers). `resolve.Check` reports it at the heading, one error per heading (D-46). This also holds in an appendix: level 1 needs an entry in `heading.levels`, although its format comes from `numbering.appendix`. Hint: add a pattern to `numbering.heading.levels` or mark the heading `{-}`. An empty list is allowed: it defines no levels, so every numbered heading is `E-NUM-LEVEL` and only `{-}` headings can be used. It does not switch numbering off; `numbering.heading.enabled: false` does. Then headings outside the appendix are unnumbered (INV-NUM-1) and never give `E-NUM-LEVEL`, whatever their level. Numbered headings in the appendix still need their entry in `levels`. At most six entries are allowed (`E-CFG-VALUE`, doc 04).
+
+### Heading numbers off
+
+`numbering.heading.enabled` is a boolean, default `true`. With `false`, every heading outside the appendix behaves as if it had `{-}` (D-75):
+
+- It shows no number, in the text and in the table of contents, where its entry stays (doc 06). It changes no counter, never gives `E-NUM-LEVEL`, and a reference to it is `E-REF-UNNUMBERED` (doc 07). Its layout is that of an unnumbered heading (see Layout model).
+- `{-}` on such a heading is allowed and changes nothing.
+- The appendix is everything after the first `{appendix}` at the top level, in all later content files and also in containers. Headings there keep their numbers at every level (INV-NUM-3).
+- The other keys of `numbering.heading` are still checked. `levels` is used in the appendix; `gap` and `min_width` are used there and in the lists of figures and tables (doc 06).
+- Equations, figures, tables and schemes keep their numbers. Outside the appendix the level-1 counter stays 0, so the base pattern `{h1}.{n}` prints `0.1`, `0.2`, and `reset_on: h1` never resets there. The resets at the start of the appendix and at each numbered level-1 appendix heading stay (INV-NUM-2). `pgm` gives no message about this.
+
+Recommended settings with numbers off:
+
+```yaml
+numbering:
+  heading:  { enabled: false }
+  equation: { pattern: "({n})", reset_on: never }
+  figure:   { pattern: "{n}", reset_on: never }
+  table:    { pattern: "{n}", reset_on: never }
+  scheme:   { pattern: "{n}", reset_on: never }
+```
+
+Elements are then numbered 1, 2, 3 through the whole document. With `{n}` and `reset_on: h1`, the numbers would start again in each appendix and repeat.
 
 ## Global offsets
 

@@ -45,6 +45,10 @@ const (
 type Result struct {
 	// ListStart is the number of the first item of every ordered list.
 	ListStart map[*ir.List]int
+	// Unnumbered has every heading without a number: with {-}, or outside the
+	// appendix when heading numbers are off (doc 05, INV-NUM-1). Attrs.Unnumbered
+	// is only the {-} in the source.
+	Unnumbered map[*ir.Heading]bool
 	// Index has the entries of {index} in their order (doc 06, Alphabetical index).
 	Index []IndexEntry
 	// TermNumber is the number of every index term, ascending in document order.
@@ -67,20 +71,21 @@ type Options struct {
 // Check checks the document. Errors are returned as config.Errors in
 // document order, together with the result.
 func Check(doc *ir.Document, labels *ir.Labels, bib []BibEntry, cfg *config.Resolved, opts Options) (*Result, error) {
-	errs, refs := checkLabels(doc, labels)
+	unnumbered := unnumberedHeadings(doc, cfg)
+	errs, refs := checkLabels(doc, labels, cfg, unnumbered)
 	citeErrs, warnings := checkCitations(doc, bib, cfg)
 	errs = append(errs, citeErrs...)
 	errs = append(errs, checkBibliographyPlaced(doc, cfg)...)
 	starts, listErrs := numberLists(doc)
 	errs = append(errs, listErrs...)
-	errs = append(errs, checkHeadingLevels(doc, cfg)...)
-	errs = append(errs, checkLanguage(doc, cfg, refs)...)
+	errs = append(errs, checkHeadingLevels(doc, cfg, unnumbered)...)
+	errs = append(errs, checkLanguage(doc, cfg, refs, unnumbered)...)
 	errs = append(errs, checkContext(doc, cfg)...)
 	if opts.NoRaw {
 		errs = append(errs, checkRaw(doc)...)
 	}
 
-	res := &Result{ListStart: starts, Warnings: warnings}
+	res := &Result{ListStart: starts, Unnumbered: unnumbered, Warnings: warnings}
 	res.TermNumber, res.Index = indexTerms(doc, cfg)
 	res.Warnings = append(res.Warnings, checkIndex(doc, res.Index)...)
 	res.Warnings = append(res.Warnings, checkCodeLanguages(doc)...)

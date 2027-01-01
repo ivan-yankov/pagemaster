@@ -60,19 +60,19 @@ No open points.
 
 ## Acceptance
 
-- [ ] The design docs are changed before the tests and the code
-- [ ] With numbers off, no heading outside an appendix shows a number, in the text and in the table of contents, and `pgm check` gives no `E-NUM-LEVEL` (test)
-- [ ] With numbers off, a reference to a heading gives `E-REF-UNNUMBERED`, and appendix headings of every level keep their numbers (test)
-- [ ] With the real Typst, a heading of a chosen level is the first text on its page, and a heading of another level starts no page (test)
-- [ ] No blank page comes from such a heading at the start of the document, after a title page, after `{pagebreak}`, `{pages}` or `{layout}`, or directly after another such heading (test)
-- [ ] A heading of a chosen level in a div, a block quote, a list item, a `.columns` div, or a document or page layout with several columns starts no page, gives no message, and loses no content (test)
-- [ ] A heading that starts a page and has a footnote keeps the note on its page (test)
-- [ ] `{page}`, `{pages}` and `{chapter}` are correct on a page started by a heading (test)
-- [ ] Each setting works without the other (test)
-- [ ] An invalid value of each setting is an error at its position (test)
-- [ ] With the defaults, `body.typ` of `examples/article` and `examples/book` is unchanged, and the text and number of their pages are the same as before
-- [ ] Every new invariant has its `TestINV_*` test
-- [ ] `go vet ./... && go test ./...` is green
+- [x] The design docs are changed before the tests and the code
+- [x] With numbers off, no heading outside an appendix shows a number, in the text and in the table of contents, and `pgm check` gives no `E-NUM-LEVEL` (test)
+- [x] With numbers off, a reference to a heading gives `E-REF-UNNUMBERED`, and appendix headings of every level keep their numbers (test)
+- [x] With the real Typst, a heading of a chosen level is the first text on its page, and a heading of another level starts no page (test)
+- [x] No blank page comes from such a heading at the start of the document, after a title page, after `{pagebreak}`, `{pages}` or `{layout}`, or directly after another such heading (test)
+- [x] A heading of a chosen level in a div, a block quote, a list item, a `.columns` div, or a document or page layout with several columns starts no page, gives no message, and loses no content (test)
+- [x] A heading that starts a page and has a footnote keeps the note on its page (test)
+- [x] `{page}`, `{pages}` and `{chapter}` are correct on a page started by a heading (test)
+- [x] Each setting works without the other (test)
+- [x] An invalid value of each setting is an error at its position (test)
+- [x] With the defaults, `body.typ` of `examples/article` and `examples/book` is unchanged, and the text and number of their pages are the same as before
+- [x] Every new invariant has its `TestINV_*` test
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -83,3 +83,7 @@ INV-NUM-1, INV-NUM-3 and INV-NUM-13 (extended to numbers off); a new one for pag
 All acceptance items pass, `go vet ./... && go test ./...` is green, `design-reviewer` says PASS, and the status in `README.md` is set to `done`.
 
 ## Follow-ups
+- [ ] later: `{continue}` between a heading with a note and a page start can never reach the emitter: `resolve.Check` gives `E-NUM-CONTINUE` unless an ordered list follows. So the `continue` case in `pageStartFollows` (`internal/emit/emit.go:489`) is dead code without a test, and doc 08, How blocks are drawn, should not name `{continue}` in the exception without a reserve. Remove both.
+- [ ] later: A heading with a note directly before a manual `{pagebreak}`, `{pages}`, `{layout}`, `{colbreak}`, a title page or the end of the document still keeps its reserve, so it can move to the next page too early and its note can be split although it fits. Doc 06, Footnotes, lists it as a known limit. `reserve: false` would fix it, but changes how existing documents look.
+- [ ] later: No requirement `R-NUM-*` or `R-PAGE-*` covers `numbering.heading.enabled` or `layout.page_start_levels`, and R-PAGE-10 describes page breaks as controlled through styles. Add them to the requirements in both languages.
+- [ ] later: A wrong item written as a YAML alias is reported at the alias in `layout.page_start_levels`, but at the anchor in string lists such as `numbering.heading.levels` (`stringList` in `internal/config/decode.go`).

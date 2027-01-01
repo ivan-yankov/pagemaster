@@ -92,8 +92,8 @@ func metadata(p *config.PGM) string {
 // the result of resolve.Check for doc; the list numbers and the index come from it.
 func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output, error) {
 	b := bodyWriter{
-		cfg: cfg, listStart: res.ListStart, termNumber: res.TermNumber, indexEntries: res.Index,
-		columns: *cfg.Layout.Layout.Columns,
+		cfg: cfg, unnumbered: res.Unnumbered, listStart: res.ListStart, termNumber: res.TermNumber,
+		indexEntries: res.Index, columns: *cfg.Layout.Layout.Columns,
 	}
 	b.document(doc)
 	if len(b.errs) > 0 {
@@ -122,6 +122,7 @@ func Typst(doc *ir.Document, cfg *config.Resolved, res *resolve.Result) (*Output
 // bodyWriter writes body.typ and collects the source map and the errors.
 type bodyWriter struct {
 	cfg          *config.Resolved
+	unnumbered   map[*ir.Heading]bool
 	listStart    map[*ir.List]int
 	termNumber   map[*ir.IndexTerm]int
 	indexEntries []resolve.IndexEntry
@@ -154,6 +155,10 @@ type container struct {
 	// afterKept tells that a block with keep_with_next stands directly before the next one.
 	// The first block of a .columns div counts too, because it is always drawn like that.
 	afterKept bool
+	// endsPage tells that no block follows the next one on its page, because a heading starts
+	// a page there. In a div or block quote it is false: a note stays with its heading less
+	// often there without the reserve (doc 06, Footnotes, known limits).
+	endsPage bool
 }
 
 func newContainer(paragraphs string) container {
@@ -170,7 +175,10 @@ func (b *bodyWriter) document(doc *ir.Document) {
 // block when it stands below a marker alone on its line, otherwise "".
 func (b *bodyWriter) blocks(doc *ir.Document, nodes []ir.Node, lead string) {
 	nodes = withoutEmptyContainers(nodes)
+	outerEndsPage := b.endsPage
+	defer func() { b.endsPage = outerEndsPage }()
 	for i, n := range nodes {
+		b.endsPage = b.pageStartFollows(nodes[i+1:], outerEndsPage)
 		place := b.place()
 		startsItem := i == 0 && lead != ""
 		if startsItem {
@@ -380,7 +388,9 @@ func (b *bodyWriter) list(doc *ir.Document, n *ir.List) {
 	}
 
 	b.listDepth++
+	outerEndsPage := b.endsPage
 	for i, child := range n.Children {
+		b.endsPage = outerEndsPage && i == len(n.Children)-1
 		item, ok := child.(*ir.ListItem)
 		if !ok {
 			b.unsupported(child)
@@ -432,16 +442,22 @@ func (b *bodyWriter) markers(n *ir.List) []string {
 // heading writes a heading and opens its scope. The library derives the style
 // name and the offset of the heading from the level. next are the blocks after it.
 func (b *bodyWriter) heading(n *ir.Heading, next []ir.Node) {
+	if b.startsPage(n) {
+		b.freshPage()
+	}
 	args := strconv.Itoa(n.Level)
-	if n.Attrs.Unnumbered {
+	if n.Attrs.Unnumbered || b.unnumbered[n] {
 		args += ", numbered: false"
 	}
 	args += labelArg(n.Attrs)
 	name := headingStyle(n.Level)
-	if b.columnsDepth == 0 && hasFootnote(n.Children) {
-		args += ", reserve: " + length(b.gapAfter(name, next))
-	} else {
+	switch {
+	case b.columnsDepth > 0 || !hasFootnote(n.Children):
 		args += b.keepArg(name)
+	case b.endsPage:
+		args += ", reserve: false"
+	default:
+		args += ", reserve: " + length(b.gapAfter(name, next))
 	}
 	code := fmt.Sprintf("#pm-heading(%s)[%s]", args, b.text(n.Children))
 	// After an error there is no output, and chapterText would report it again.
@@ -452,6 +468,31 @@ func (b *bodyWriter) heading(n *ir.Heading, next []ir.Node) {
 	if offsets := b.cfg.Layout.Layout; *offsets.ScopeIndent {
 		b.base.Value = float64(n.Level-1) * offsets.IndentStep.Value
 	}
+}
+
+// startsPage reports whether the heading n, the next block, is the first one on its page
+// because of its level. Only a heading of the document itself is, in a page layout with one
+// column (INV-PAGE-8).
+func (b *bodyWriter) startsPage(n *ir.Heading) bool {
+	topLevel := !b.inDiv && b.listDepth == 0 && b.columnsDepth == 0
+	return topLevel && b.columns == 1 && slices.Contains(b.cfg.Layout.Layout.PageStartLevels, n.Level)
+}
+
+// pageStartFollows reports whether the first block of next is a heading that starts a page.
+// outer is the answer when next has no block.
+func (b *bodyWriter) pageStartFollows(next []ir.Node, outer bool) bool {
+	for _, n := range next {
+		switch n := n.(type) {
+		case *ir.Heading:
+			return b.startsPage(n)
+		case *ir.Directive:
+			if n.Name == "appendix" || n.Name == "continue" {
+				continue // prints nothing
+			}
+		}
+		return false
+	}
+	return outer
 }
 
 // gapAfter returns the gap between a block of the named style and next, the nodes after it: 0

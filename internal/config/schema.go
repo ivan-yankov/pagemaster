@@ -82,7 +82,8 @@ type Margins struct {
 
 // Offsets is layout.yml `layout`: the offsets (doc 05, "Global offsets"), the
 // columns, the header and footer, the page numbering, the named page layouts,
-// the table of contents and the title pages (doc 06).
+// the heading levels that start a page, the table of contents and the title
+// pages (doc 06).
 type Offsets struct {
 	Columns       *int                   `yaml:"columns"`
 	IndentStep    *Length                `yaml:"indent_step"`
@@ -91,8 +92,11 @@ type Offsets struct {
 	Footer        *HeaderFooter          `yaml:"footer"`
 	PageNumbering *PageNumbering         `yaml:"page_numbering"`
 	PageLayouts   map[string]*PageLayout `yaml:"page_layouts"`
-	TOC           *TOC                   `yaml:"toc"`
-	TitlePage     *TitlePage             `yaml:"titlepage"`
+	// PageStartLevels are levels from 1 to 6 in any order. The empty list switches
+	// the setting off and differs from nil, which is unset.
+	PageStartLevels []int      `yaml:"page_start_levels"`
+	TOC             *TOC       `yaml:"toc"`
+	TitlePage       *TitlePage `yaml:"titlepage"`
 }
 
 // HeaderFooter is layout.yml `layout.header` or `layout.footer` (doc 06). The
@@ -147,10 +151,13 @@ type Numbering struct {
 	List     *ListNumbering      `yaml:"list"`
 }
 
-// HeadingNumbering is layout.yml `numbering.heading`.
+// HeadingNumbering is layout.yml `numbering.heading`. Enabled false switches off
+// the numbers of the headings outside the appendix (INV-NUM-1);
+// resolve.Result.Unnumbered tells which headings have none.
 // Levels[k-1] is the pattern of level k; an empty list defines no levels and
 // differs from nil, which is unset (INV-NUM-13).
 type HeadingNumbering struct {
+	Enabled  *bool    `yaml:"enabled"`
 	Levels   []string `yaml:"levels"`
 	Gap      *Length  `yaml:"gap"`
 	MinWidth *Length  `yaml:"min_width"`

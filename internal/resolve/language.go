@@ -10,8 +10,8 @@ import (
 
 // checkLanguage reports every element that prints a locale label when the
 // language is not set (doc 10, Locale error codes; D-46). refs are the
-// references without another error.
-func checkLanguage(doc *ir.Document, cfg *config.Resolved, refs []*ir.Ref) config.Errors {
+// references without another error, unnumbered the headings without a number.
+func checkLanguage(doc *ir.Document, cfg *config.Resolved, refs []*ir.Ref, unnumbered map[*ir.Heading]bool) config.Errors {
 	if cfg.PGM.Language != nil {
 		return nil
 	}
@@ -29,7 +29,7 @@ func checkLanguage(doc *ir.Document, cfg *config.Resolved, refs []*ir.Ref) confi
 				report(n.Pos, fmt.Sprintf("{%s} prints a title", n.Name))
 			}
 		case *ir.Heading:
-			if appendix && n.Level == 1 && !n.Attrs.Unnumbered {
+			if appendix && n.Level == 1 && !unnumbered[n] {
 				report(n.Pos, "a numbered appendix heading prints a word")
 			}
 		case *ir.Figure:

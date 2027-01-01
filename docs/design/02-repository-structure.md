@@ -50,7 +50,7 @@ pagemaster/
 │
 ├── examples/                     article/, book/: full sample projects, also integration tests [035]
 ├── testdata/                     shared fixtures (config/, md/); golden/ expected generated .typ files
-├── spike/                        hand-written Typst experiments, one directory per task [001-004, 023, 024, 026-032, 039, 040]
+├── spike/                        hand-written Typst experiments, one directory per task [001-004, 023, 024, 026-032, 039, 040, 066, 069]
 ├── scripts/                      release.sh, release-smoke.sh: build and smoke-test a release (doc 12) [038]; visual-NNN.sh, demo-*.sh: manual visual checks of backlog tasks
 │
 └── docs/

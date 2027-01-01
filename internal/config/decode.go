@@ -61,6 +61,8 @@ func (d *decoder) decode(n *yaml.Node, dst reflect.Value, path string) {
 		d.integer(n, dst, path)
 	case t == reflect.TypeFor[[]string]():
 		d.stringList(n, dst, path)
+	case t == reflect.TypeFor[[]int]():
+		d.pageStartLevels(n, dst, path)
 	case t == reflect.TypeFor[*Page]() && n.Kind != yaml.MappingNode:
 		d.pageSize(n, dst, path)
 	case t.Kind() == reflect.Map:

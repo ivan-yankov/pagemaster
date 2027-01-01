@@ -28,12 +28,14 @@ layout:
   page_numbering:
     format: arabic            # arabic or roman
     start: 1
+  page_start_levels: []       # heading levels that start a new page, e.g. [1, 2]
   toc:                        # table of contents (doc 06)
     depth: 3                  # heading levels with an entry, 1 to 3
     leader: dots              # dots or none
   titlepage: { counts: false }  # true: title pages use page numbers
 numbering:
   heading:
+    enabled: true             # false: no heading numbers outside the appendix
     levels:                   # one pattern per heading level, at most six
       - "{h1}."
       - "{h1}.{h2}."

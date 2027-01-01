@@ -577,7 +577,8 @@
 // A native heading, drawn in the style h<level>. Without a number it does not
 // change the counters. A label (none: no label) must follow the native element
 // directly, here and below (INV-BE-4). reserve is for a heading with a note: the gap to the
-// next block, see pm-reserve. The supplement, which is never printed, carries reserve and cell
+// next block, see pm-reserve; false when a page break follows: the heading is then in one piece
+// without a reserve (spike/069-page-starts). The supplement, which is never printed, carries reserve and cell
 // to the show rule.
 #let pm-heading(level, numbered: true, label: none, reserve: none, cell: false, body) = {
   if numbered and level == 1 { pm-reset-elements() }
@@ -1195,7 +1196,7 @@
         number: pm-heading-prefix(
           it, if it.numbering != none { counter(heading).display(it.numbering) }, pm-appendix.get(),
         ),
-        reserve: if reserve != none { pm-reserve(reserve, edges) }, cell: cell, it.body,
+        reserve: if reserve == false { 0pt } else if reserve != none { pm-reserve(reserve, edges) }, cell: cell, it.body,
       )
     }
     show <pm-equation>: it => {

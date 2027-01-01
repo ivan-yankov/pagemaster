@@ -24,6 +24,7 @@ layout:
     style: footer
     first_page: same          # none | same
   page_numbering: { format: arabic, start: 1 }   # format: arabic | roman
+  page_start_levels: []     # heading levels that start a new page, e.g. [1, 2] (see Headings that start a page)
   page_layouts:
     landscape: { page: { width: 297mm, height: 210mm } }   # example only; base defines no entries
   toc: { depth: 3, leader: dots }
@@ -68,6 +69,19 @@ The document's own layout is the top-level `page` and `margins` and `layout.colu
 - `{layout default}` returns to the document's own layout. `default` is a reserved name: an entry called `default`, also with a `null` value, is `E-CFG-VALUE` at that key.
 - `{layout name}` starts a new page only if the current page is not empty, also when the named layout is already active. So there is no blank page at the start of the document or directly after `{pagebreak}`, `{pages}` or another `{layout}`; the empty page gets the new layout. Exception: a page with a raw Typst block is never empty (INV-PAGE-3). Directly after a title page there is one break. `{pagebreak}` directly after `{layout}` leaves an empty page in the new layout (INV-PAGE-2). A `{layout}` that ends the document starts an empty last page, like `{pages}`.
 - Error codes and positions: doc 04, Config validation checklist and Positions of page layout errors.
+
+## Headings that start a page
+
+`layout.page_start_levels` is a list of heading levels, whole numbers from 1 to 6 in any order, each at most once. The default is the empty list: no heading starts a page. A heading of a listed level starts a new page (INV-PAGE-8, D-76). Errors: doc 04, Config validation checklist.
+
+- The setting applies to numbered and unnumbered headings, in the main part and in the appendix. It does not depend on `numbering.heading.enabled`. A listed level does not include the levels above or below it.
+- It applies only at the top level of the document body, and only while the active layout has one column. A heading in a fenced div (also a title page or a `.columns` div), a block quote or a list item, or in a document or page layout with `columns` above 1, ignores it: the heading stays where it is, without a message. After a `{layout}` that returns to one column the setting applies again.
+- The break comes only if the current page is not empty, by the same rules as for `{pages}` and `{layout}` (INV-PAGE-3). So there is no blank page at the start of the document, after a title page, or after `{pagebreak}`, `{pages}` or `{layout}`. A page with a raw Typst block is never empty, so after one on the same page there is always a break, also when the block prints nothing.
+- Two such headings in a row give a page with only the first one. `keep_with_next` of the block before the break has no effect across it.
+- The heading is the first block on its page, so there is no gap above it (doc 04 INV-STY-5). Its offset and scope do not change.
+- The page layout stays active, and the page numbers go on: the break starts no section. On the new page `{chapter}` follows its usual rule (Placeholders).
+- The table of contents and the titles of `{toc}`, `{lof}`, `{lot}`, `{index}` and `{bibliography}` are not affected: entries and these titles are not headings and start no page.
+- The list holds for the whole document and is not allowed in an entry of `page_layouts` (`E-CFG-UNKNOWN-KEY`).
 
 ## Headers and footers
 
@@ -129,6 +143,7 @@ number = section.start + (page - section.page)
 - INV-PAGE-5: `valign` is honoured only for boxes, table cells and the title page (R-STY-6). The title page is a box whose height is the page body, or the part of it above the footnotes (Title page). A box other than the title page is as high as its content, so its `valign` changes nothing visible. It is still required (doc 04 INV-STY-9), and there is no warning.
 - INV-PAGE-6: `keep_with_next` and `keep_together` come only from styles (R-PAGE-10). No Markdown syntax for them. Mapping: `keep_with_next` -> `block(sticky: true)`, `keep_together` -> an unbreakable block (doc 08, How blocks are drawn); both may be set on one block. Exceptions for figures, one with a very long caption and one with a footnote in its caption: doc 05, Captions. Typst headings keep with the next block by default, so heading styles default to `keep_with_next: true`. `{colbreak}` anywhere inside a `keep_together` block is an error (doc 03, Context checks), because Typst ignores a column break in an unbreakable block. The blocks that count are divs (by the style of their class; `.columns` has none), list items (style `list_item`) and blockquotes (style `quote`), with the flattened value, so a `keep_together` inherited through `based_on` counts. The flags of a div apply to the whole div, not to the paragraphs in it (doc 04, Spacing model). This and all other rules for divs in this document hold for block quotes too (doc 05, Layout model; D-61). A div with `keep_with_next` and without `keep_together` moves to the next page as a whole when its end and the next block do not fit on the page, also when it is longer than a page, and leaves the rest of the page empty. `keep_with_next` of a block works only towards the next block of the same flow. A block that is the last one in a `.columns` div or in any other fenced div can end a page alone, also a heading, although the block after a `.columns` div sees its style for the gap (D-55). This is a limit of Typst: 0.15.1 has no reliable way to keep a heading at the end of a div with the text after the div. Put the heading after the div to keep it with the text that follows. A heading directly before a tall image can also stay alone on its page (doc 03, Figures, Height).
 - INV-PAGE-7: `columns > 1` is allowed for the whole document, for a page layout (an entry of `page_layouts`) or for `.columns n=N` divs. Each column must be at least 5em wide, measured in the `body` font size: with n columns its width is `(text width - (n - 1) * gap) / n`, where the gap is 1.5em of `body` (next bullet). Exactly 5em is valid. There is no other upper limit for n. With the base margins and an 11pt `body`, at most 6 columns fit on A4 and 4 on A5. Too many columns are `E-CFG-VALUE` for `layout.columns` and for the `columns` of an entry (doc 04, Positions of page layout errors), and `E-SRC-DIV-KEY` for a `.columns` div (doc 03, Classes and keys, which also says which text width counts there). Figures, tables and display equations span one column. v1 has no syntax or configuration for spanning all columns (FW-18). A later version can do it only as a float at the top or bottom of the page (inside a `.columns` div: of that div), never in-flow at the source position: `figure(placement: top|bottom, scope: "parent")` for figures, `place(top|bottom, scope: "parent", float: true)` for display equations. Floats keep source-order numbers, so the visible order can differ from the numbering (Fig. 2 above Fig. 1 on a page).
+- INV-PAGE-8: A heading whose level is in `layout.page_start_levels`, at the top level of the document body and in an active layout with one column, is the first block on its page. It starts a new page only if the current page is not empty (INV-PAGE-3), so it never causes a blank page, except after a raw Typst block that prints nothing. Every other heading starts no page: one of another level, in a container (fenced div, block quote, list item), or in a layout with several columns. It gives no message, and no content is lost.
 - Columns are equally wide. The gap between them is 1.5em, measured in the `body` font size and emitted in `pt`, for the document, page layouts and `.columns` divs. There is no config key for this in v1. Columns are filled in order and are not balanced, also at the end of a `.columns` div and on the last page. Text that fits in the first column leaves the others empty; `{colbreak}` divides it.
 
 Open point (keep rules): a `keep_together` block taller than the page body cannot be honoured. Typst starts it on a new page and the part below the page bottom is lost, without any diagnostic (backlog 004, S0.6). This is a known limitation; whether and how `pgm` can warn about it is not decided. The own block of a figure is not affected: the image is reduced, or the figure breaks across pages (doc 03, Figures). A figure inside another `keep_together` block that is higher than a page is still cut. Example: a tall image in a block quote with `keep_together` fits when it is the only block of the quote; with other blocks the quote is higher than a page and is cut. Without `keep_together` the image is reduced to one page and stands on its own page.
@@ -141,7 +156,7 @@ Table of contents (D-45):
 
 - Configuration: `layout.toc.depth` (1 to 3, default 3) and `layout.toc.leader` (`dots` or `none`, default `dots`). Invalid values: doc 04, Config validation checklist.
 - `{toc}` prints the label `names.contents` (doc 10) in style `toc_title`, then one entry in style `toc_<k>` for every heading of the document with level k <= `depth`, in document order. Without entries, only the title is printed. When `language` is not set, `{toc}` is an error (`E-I18N-LANG`, doc 10).
-- Numbers shown in entries are the displayed heading numbers, for a numbered level-1 appendix heading preceded by the appendix word (doc 05 INV-NUM-3). An unnumbered heading has an entry without a number.
+- Numbers shown in entries are the displayed heading numbers, for a numbered level-1 appendix heading preceded by the appendix word (doc 05 INV-NUM-3). An unnumbered heading, with `{-}` or because heading numbers are off (doc 05 INV-NUM-1), has an entry without a number.
 - The title is not a heading: it has no number and no entry, opens or closes no scope, and does not clear the list history. It does set `{chapter}` (Placeholders; D-69).
 - The table ignores the scope offset. An entry starts at `(k-1) * indent_step`, in a fenced div counted from the left edge of its content (doc 05, Layout model), and is laid out like a heading (doc 05), with its own number measured in the entry's style, using `numbering.heading.gap` and `min_width`. `align` of `toc_1..3` works as for headings (doc 05 INV-NUM-7, D-47): `center` and `right` align each line between `marker_x` and the right edge, without hanging indent. The last line is always filled by the leader space and the page number, so `align` shows only on the lines before it; with `center` and `right` the last line starts at `marker_x`, also when `leader` is `none`.
 - The page number is at the right edge of the last line, after the leader; with `leader: none` the space is empty. When the last word of the title fits on its line but not together with the page number, the page number goes to a line of its own, at the right edge; it never leaves the text area.
@@ -221,7 +236,7 @@ Title page (D-54):
   - With footnotes, the content is drawn without the box: no border, padding or background, and `keep_together` has no effect. This is a known limit, because Typst loses lines of a box that breaks across pages and has a long note (`spike/031-footnotes-code/lost.typ`).
 - An empty title page prints nothing, not even a page (doc 04, Spacing model).
 
-A heading in a title page, or in any other div, is an ordinary heading: it is numbered, has a TOC entry, sets `{chapter}` (level 1) and clears the list history (doc 05 INV-NUM-11). `{-}` removes only the number.
+A heading in a title page, or in any other div, is an ordinary heading: it is numbered, has a TOC entry, sets `{chapter}` (level 1) and clears the list history (doc 05 INV-NUM-11). `{-}`, or `numbering.heading.enabled: false`, removes only the number. A heading in a div never starts a page (INV-PAGE-8).
 
 ## Footnotes
 
@@ -234,7 +249,15 @@ Syntax: doc 03, Footnotes. Decision: D-59.
 - Title pages: see Title page.
 - In a paragraph or list item with a note, a single line can stand alone at the end or the start of a page. Typst's rule against such lines (widows and orphans) is switched off there, because it would move lines to the next page after their note is placed. This holds only for text drawn as a plain paragraph (doc 08, How blocks are drawn); text without notes keeps the rule.
 
-A note stands on the page of its marker, also when the marker is near the end of the page (doc 08, How blocks are drawn). To make this possible, a heading with a note can move to the next page up to 16pt earlier than needed. Known limits, where Typst 0.15.1 can still put the note on the page before or after the marker (`spike/031-footnotes-code/out/1-library.txt`, `out/1-after-heading.txt`):
+A note stands on the page of its marker, also when the marker is near the end of the page (doc 08, How blocks are drawn). To make this possible, a heading with a note can move to the next page up to 16pt earlier than needed when text follows it.
+
+Known limit: when no text follows such a heading on its page, it can move earlier by its whole reserve (doc 08, How blocks are drawn), and a note of several lines can continue on an extra page earlier by the same amount.
+
+- This holds directly before `{pagebreak}`, `{pages}`, `{layout}`, `{colbreak}` or a title page, and at the end of the document.
+- The reserve is the gap to the next block, also to one after the break, and three lines of `body`. In the base template it is about 67pt for a level-2 heading before `{pagebreak}` and a level-1 heading. In `spike/069-page-starts/out/results.txt` a reserve of 48pt moved the heading 48pt earlier.
+- It does not hold directly before a heading that starts a page (INV-PAGE-8): there the heading has no reserve. In a fenced div or block quote it keeps the reserve also there.
+
+Known limits, where Typst 0.15.1 can still put the note on the page before or after the marker (`spike/031-footnotes-code/out/1-library.txt`, `out/1-after-heading.txt`):
 
 - a note in a table row, in a fenced div or in a `.columns` div;
 - a note in a paragraph or list item that is drawn as a block because its style has `font.background`, `kind: box` or `keep_with_next`, or because it has `align: center` or `right` and an offset that is not 0;

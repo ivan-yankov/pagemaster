@@ -20,6 +20,7 @@
 - A label on a figure must have kind `fig` or `sch`, a label on a table kind `tbl`. Another known kind is a kind mismatch, reported by `resolve` (INV-REF-3). `internal/md` registers these labels and reports syntax and duplicate errors at the start of the figure or table (doc 03, Labels).
 - A label on a level-1 heading after `{appendix}` must have kind `app`, numbered or not. A label on any other heading, including deeper headings in an appendix, must have kind `sec`. Another known kind is a kind mismatch (INV-REF-3).
 - A `{@label}` to an unnumbered (`{-}`) heading, equation, figure, scheme or table is an error `E-REF-UNNUMBERED`, because there is no number to show. It is reported at the `{` of every such reference: also when a label is referenced several times, for forward references, and across content files. The error is on the reference: a label on an unnumbered element that nothing refers to is valid.
+- With `numbering.heading.enabled: false` every heading outside the appendix is unnumbered (doc 05 INV-NUM-1), so every reference to one is `E-REF-UNNUMBERED`, by the same rules. References to numbered headings in the appendix, of every level, and to numbered equations, figures, schemes and tables work as before.
 - The label kind selects the counter: `sch` makes an image a scheme; an image without a label is a figure.
 - INV-REF-3: Unknown label, duplicate label, kind mismatch, or a reference to an unnumbered heading, equation, figure, scheme or table is an error before rendering (R-TOOL-4). Duplicate labels are reported by `internal/md` as `E-SRC-LABEL-DUPLICATE` (doc 03, Labels); `resolve` does not report them again.
 - INV-REF-4: References are dynamic in Typst (counters), so they follow renumbering. Labels are emitted as Typst labels with a deterministic mangling `pm-<kind>-<name>`.
@@ -57,7 +58,7 @@
 |---|---|---|
 | `E-REF-UNKNOWN` | reference to an undefined label | the `{` |
 | `E-REF-KIND` | label kind does not fit its element | the start of the element |
-| `E-REF-UNNUMBERED` | reference to an unnumbered heading, equation, figure, scheme or table; every such reference is reported | the `{` |
+| `E-REF-UNNUMBERED` | reference to an unnumbered heading (`{-}`, or heading numbers are off), equation, figure, scheme or table; every such reference is reported | the `{` |
 | `E-CITE-UNKNOWN` | key not in the `.bib` file; every citation that has the missing key is reported, a key repeated within one citation once; not reported when the `.bib` file has `E-PRJ-READ` or `E-PRJ-ENCODING` (doc 04) | the `[` of the citation |
 | `E-CITE-NO-BIBLIOGRAPHY` | the document has citations but no `{bibliography}`; reported once, only when `bibliography` is set in `pgm.yml` | the `[` of the first citation |
 | `W-CITE-UNUSED` | `.bib` entry neither cited nor reached from a cited entry through `crossref` or `xdata` (INV-REF-5) | the `@` of the entry |
