@@ -28,7 +28,7 @@ Division of labour: **Go decides everything that is static** (configuration, inh
 | D-03 | Style inheritance: single, `based_on`, flattened once at load. |
 | D-04 | Go resolves config and computes inter-paragraph gaps; Typst never reads YAML. Go emits one generated Typst data file. |
 | D-05 | Output is PDF only in v1. |
-| D-06 | Linux + macOS required, Windows best effort. |
+| D-06 | Linux + macOS only (amd64, arm64). Windows is not supported; WSL can be used. |
 | D-07 | No hyphenation in v1. Quotes are straight by default, typographic with `text.smart_quotes: true`. Both settings exist and are emitted explicitly. |
 | D-08 | Source dialect: CommonMark + extensions (attributes, fenced divs, block directives, math, footnotes, pipe tables). Indented code blocks are disabled. Thematic breaks, setext headings, HTML, links, autolinks and link reference definitions are disabled (doc 03). |
 | D-09 | Heading/equation/figure/table numbers use Typst counters with number-format functions generated from config. Fallback if spike fails: numbers computed in Go. |

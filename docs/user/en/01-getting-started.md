@@ -4,7 +4,7 @@ How to install PageMaster, create your first project and get a PDF.
 
 ## Requirements
 
-- Linux or macOS. Windows is supported only as far as possible.
+- Linux or macOS. Windows is not supported, but you can use WSL (Windows Subsystem for Linux).
 - Typst, exactly version 0.15.1. One command installs it, see below.
 - A font with Cyrillic letters for Bulgarian text. New projects use Noto Serif. If your computer does not have it, see [Fonts and language](06-fonts-and-language.md).
 
@@ -14,7 +14,7 @@ How to install PageMaster, create your first project and get a PDF.
 
 There are two ways:
 
-- **From a release archive.** Its name is `pgm_<version>_<system>_<processor>.tar.gz`, where the system is `linux` or `darwin` (macOS) and the processor is `amd64` or `arm64`. For Windows it is `pgm_<version>_windows_amd64.zip`. Unpack it, for example with `tar -xzf`. The program `pgm` is in the directory inside.
+- **From a release archive.** Its name is `pgm_<version>_<system>_<processor>.tar.gz`, where the system is `linux` or `darwin` (macOS) and the processor is `amd64` or `arm64`. Unpack it, for example with `tar -xzf`. The program `pgm` is in the directory inside.
 - **From the source.** You need Go 1.22 or newer. In the main directory of the PageMaster repository, run:
 
 <!-- snippet: sh -->

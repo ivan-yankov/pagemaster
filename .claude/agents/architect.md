@@ -21,7 +21,7 @@ Answer from what is written. If the documents are silent, say "not documented" a
 - Overlap of blocks is never acceptable; spacing is the plain sum of "after" and "before".
 - Go decides what is static, Typst what is dynamic. No font parsing in Go.
 - Start with a working, usable system; defer extras (hyphenation, typographic quotes, book print layout, DOCX, tests module). Future work is recorded, not built.
-- Linux and macOS are required, Windows is best effort.
+- Linux and macOS only (amd64, arm64); Windows is not supported, WSL can be used.
 - Tasks are small, closed and testable, with a time or attempt limit. Open-ended investigations are split.
 
 ## How to answer (keep it short)

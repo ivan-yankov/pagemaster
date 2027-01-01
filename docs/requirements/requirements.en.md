@@ -24,7 +24,7 @@ Priorities used below: MUST, SHOULD (planned, may slip), MAY (optional).
 | R-GEN-3 | Simple, flexible, extensible system. | MUST |
 | R-GEN-4 | Command-line tools. | MUST |
 | R-GEN-5 | Source content is Markdown (dialect in design doc 03). | MUST |
-| R-GEN-6 | Linux and macOS supported; Windows nice to have. | MUST / MAY |
+| R-GEN-6 | Linux and macOS are supported (amd64 and arm64). Windows is not supported; WSL can be used. | MUST |
 | R-GEN-7 | Implementation: Go CLI + Typst as layout engine + YAML configuration. | MUST |
 | R-GEN-8 | The file structure of a document project (article, book) is created by the CLI with an argument (`init <type>`), from embedded templates, and builds without edits. A local template can be used too. | MUST |
 

@@ -16,7 +16,7 @@ Everything below is deliberately NOT in v1. The architecture must not block any 
 | FW-11 | Advanced bibliography: CSL styles shipped with `pgm` (v1 has the built-in Typst styles and the user's own CSL files), Cyrillic sorting guarantees (user CSL files that sort on a name variable do not get Bulgarian order; sorting through a macro does), Hayagriva and CSL-JSON input, national standards (no built-in Bulgarian style), fixes for Bulgarian locale defects found in spike task 004 ("Doctoral dissertation" not translated, ieee month "Яну", apa "(2015,)", chicago stray conference text, iso-690 literal `\url{..}`) | bibliography settings are data, not code |
 | FW-12 | Per-paragraph property overrides on top of a style | not allowed in v1 (R-STY-5) |
 | FW-13 | Named/alternating lists | rejected for now; `{continue}` only |
-| FW-14 | Full Windows support (v1 is best effort) | no platform-specific code outside `internal/typst` and `internal/fonts` |
+| FW-14 | Full Windows support | no platform-specific code outside `internal/typst` and `internal/fonts` |
 | FW-15 | Plugin mechanism for custom blocks/directives | directive and div registries are tables in code |
 | FW-16 | Extend the text-edge probe automatically from the characters of the document | config `text.edge_probe_extra` (appended to the built-in probe); users add characters by hand in v1 (doc 04) |
 | FW-17 | Hyperlinks and autolinks in PDF | link and autolink parsing is disabled in v1; their source stays literal text (doc 03, D-29) |

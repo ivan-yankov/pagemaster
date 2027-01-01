@@ -61,20 +61,3 @@ jobs:
         run: go vet ./...
       - name: test
         run: go test ./... -count=1
-
-  # Best effort (doc 12): a failure does not fail the workflow. There is no pinned
-  # Typst for Windows (doc 08), so the integration tests skip here.
-  windows:
-    runs-on: windows-latest
-    continue-on-error: true
-    steps:
-      - name: keep the line endings of the golden files
-        run: git config --global core.autocrlf false
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod # its toolchain line; the go line is the oldest Go that builds pgm
-      - name: vet
-        run: go vet ./...
-      - name: test
-        run: go test ./... -count=1

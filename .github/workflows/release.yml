@@ -55,29 +55,6 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           scripts/release-smoke.sh "dist/pgm_${version}_$PLATFORM.tar.gz" "$version"
 
-  # Best effort: publishing does not wait for it. Typst cannot be set up on
-  # Windows (doc 08), so doctor must report that it is missing (exit code 3).
-  smoke-windows:
-    needs: build
-    runs-on: windows-latest
-    continue-on-error: true
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: dist
-          path: dist
-      - name: smoke test
-        run: |
-          name=pgm_${GITHUB_REF_NAME#v}_windows_amd64
-          unzip -q "dist/$name.zip"
-          "$name/pgm.exe" version
-          code=0
-          "$name/pgm.exe" doctor || code=$?
-          test "$code" -eq 3
-
   publish:
     needs: smoke
     runs-on: ubuntu-latest
