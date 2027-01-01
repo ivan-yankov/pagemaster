@@ -206,6 +206,8 @@ All help goes to stdout, with nothing on stderr and exit code 0. It works outsid
 
 ## Rules for flags
 
+`pgm --version` is the same as `pgm version`: same output, exit code 0. It stands before any command, and an argument after it is a usage error (exit 2). It is not in the command list and has no section in the Command reference.
+
 `--strict` exists today only in `pgm check`. It is not yet available in `pgm build`, where it is a usage error like any unknown flag.
 
 With `--allow-typst-mismatch` a wrong Typst version is the warning `W-TYPST-VERSION` instead of an error (doc 08).

@@ -81,6 +81,7 @@ func dispatch(e env, args []string) int {
 	fs := flag.NewFlagSet("pgm", flag.ContinueOnError)
 	// Errors and usage are printed by us so the text is stable (INV-CLI-2).
 	fs.SetOutput(io.Discard)
+	showVersion := fs.Bool("version", false, "the same as the command version")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			writeCommandList(e.stdout)
@@ -90,6 +91,9 @@ func dispatch(e env, args []string) int {
 	}
 
 	rest := fs.Args()
+	if *showVersion {
+		return runVersion(e, versionCommand(), rest)
+	}
 	if len(rest) == 0 {
 		return usageError(e, "no command given")
 	}

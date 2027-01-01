@@ -20,7 +20,7 @@ func versionCommand() command {
 	}
 }
 
-// runVersion implements `pgm version` (doc 09).
+// runVersion implements `pgm version` and `pgm --version` (doc 09).
 func runVersion(e env, c command, args []string) int {
 	fs := newFlags(c)
 	if code, done := parseFlags(e, c, fs, args); done {

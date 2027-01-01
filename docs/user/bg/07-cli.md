@@ -250,7 +250,7 @@ pgm setup typst
 
 ## `pgm version`
 
-Показва версията на `pgm` и версията на Typst, която е нужна.
+Показва версията на `pgm` и версията на Typst, която е нужна. `pgm --version` показва същото.
 
 <!-- snippet: sh -->
 ```sh

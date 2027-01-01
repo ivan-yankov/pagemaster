@@ -250,7 +250,7 @@ This command has no flags. Exit codes: 0, 2, 3.
 
 ## `pgm version`
 
-Shows the version of `pgm` and the version of Typst that it needs.
+Shows the version of `pgm` and the version of Typst that it needs. `pgm --version` prints the same.
 
 <!-- snippet: sh -->
 ```sh

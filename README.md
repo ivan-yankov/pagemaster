@@ -76,3 +76,7 @@ Separated by purpose; see `docs/README.md`.
 ## Language policy
 
 Requirements and user documentation: Bulgarian and English (separate files and directories). Everything else: English.
+
+## License
+
+MIT; see `LICENSE`.

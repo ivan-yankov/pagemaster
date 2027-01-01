@@ -98,6 +98,13 @@ func TestDispatch(t *testing.T) {
 			stdoutEmpty: true,
 		},
 		{
+			name:        "--version rejects extra arguments",
+			args:        []string{"--version", "extra"},
+			wantCode:    ExitUsage,
+			stderrHas:   []string{"extra", "Usage"},
+			stdoutEmpty: true,
+		},
+		{
 			name:        "help prints usage to stdout and succeeds",
 			args:        []string{"help"},
 			wantCode:    ExitOK,
@@ -145,19 +152,23 @@ func TestDispatch(t *testing.T) {
 	}
 }
 
-// The tool version is passed in, not read from global state (doc 13).
+// The tool version is passed in, not read from global state (doc 13). `pgm
+// --version` prints the same as `pgm version` (doc 09).
 func TestVersionUsesInjectedToolVersion(t *testing.T) {
 	tests := []string{"0.0.1", "dev", "1.2.3-rc.1+abc"}
 	for _, v := range tests {
-		t.Run(v, func(t *testing.T) {
-			code, stdout, _ := run([]string{"version"}, v)
-			if code != ExitOK {
-				t.Fatalf("exit code = %d, want %d", code, ExitOK)
-			}
-			if !strings.Contains(stdout, v) {
-				t.Errorf("stdout does not contain tool version %q:\n%s", v, stdout)
-			}
-		})
+		for _, arg := range []string{"version", "--version"} {
+			t.Run(arg+" "+v, func(t *testing.T) {
+				code, stdout, stderr := run([]string{arg}, v)
+				if code != ExitOK || stderr != "" {
+					t.Fatalf("exit code = %d, want %d; stderr:\n%s", code, ExitOK, stderr)
+				}
+				want := "pgm " + v + "\ntypst " + typst.PinnedTypstVersion + " (pinned)\n"
+				if stdout != want {
+					t.Errorf("stdout = %q, want %q", stdout, want)
+				}
+			})
+		}
 	}
 }
 

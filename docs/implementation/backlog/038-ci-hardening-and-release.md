@@ -50,11 +50,24 @@ Control: `keep` built with `null`, checked as 2b, is FAIL, as it must be. The tw
 
 ### Release artifacts
 
-Built with `scripts/release.sh 0.1.0-rc.1` on Linux. The workflows use Go 1.27, whose macOS binaries have `LC_UUID` (checked in both `darwin` archives); those of Go 1.22 have none. The `linux_amd64` archive passed `scripts/release-smoke.sh` in a clean `debian:stable-slim` container (with `ca-certificates` and `xz-utils`): `pgm version` is right, `pgm doctor` gives exit code 3 before `pgm setup typst` and 0 after it. The other archives were only built, not run. The workflows `ci.yml` and `release.yml` have not run on GitHub yet: the repository has no remote.
+Built with `scripts/release.sh 0.1.0-rc.1` on Linux. The workflows use Go 1.27, whose macOS binaries have `LC_UUID` (checked in both `darwin` archives); those of Go 1.22 have none. The `linux_amd64` archive passed `scripts/release-smoke.sh` in a clean `debian:stable-slim` container (with `ca-certificates` and `xz-utils`): `pgm version` is right, `pgm doctor` gives exit code 3 before `pgm setup typst` and 0 after it. The other archives were only built, not run. The workflows `ci.yml` and `release.yml` have not run on GitHub yet (see GitHub remote and version below).
 
 ### Re-verification after 061-063
 
 On 2026-12-30, on commit `da0e00e`: `go vet` and `go test ./...` green, `scripts/visual-038.sh` gives the same table, and the archives of `scripts/release.sh 0.1.0-rc.1` build; the `linux_amd64` one passed `scripts/release-smoke.sh` in the same clean container.
+
+### GitHub remote and version
+
+On 2027-01-01, after the remote was created. Nothing has run on GitHub yet, so two Acceptance boxes stay open.
+
+- Version: `pgm --version` is new and prints the same as `pgm version` (doc 09). `make build` and `make release` inject `git describe --tags --always --dirty` without the leading `v`; `release.yml` passes the tag name without the `v` to `scripts/release.sh`, which refuses one with a `v`. A plain `go build` prints `dev`. Tests: `TestVersionOfTheBuild` (builds `pgm` with and without ldflags), `TestVersionUsesInjectedToolVersion`, `TestDispatch`. No version number of `pgm` is written by hand; the numbers left (`0.1.0`, `0.1.0-rc.1`, `0.1.2`) are examples in comments, docs and tests.
+- `ci.yml`: runs on a push to `main` or `master` (the branch is `master` today) and on pull requests, no longer on every branch. Tests run with `-count=1`. Linux installs `fonts-noto-core`. macOS keeps the four static files of the pinned Noto archive: the Homebrew cask installs only the variable fonts, and the tests would skip.
+- Go in both workflows comes from `go.mod`, which now has `toolchain go1.27.5`. With `go 1.22` alone the macOS binaries would have no `LC_UUID` (see Follow-ups).
+- `release.yml`: only the Go version changed. Triggers, platforms, generated notes and `SHA256SUMS` were right. `scripts/release.sh 0.1.0-rc.1` built all five archives; they contain only the binary, no Typst. The checksums match, and the `linux_amd64` archive passed `scripts/release-smoke.sh` on the development machine.
+- `actionlint` 1.7.12 reports nothing for both workflows.
+- Tests, on Linux with Go 1.27.5: `go vet ./...` and all tests green, `internal/cli` and `internal/emit` split into parallel parts. They are also green with Noto Serif hidden from the system and only the static files given, as on the macOS runner; there `TestIntegrationExamplesUnchanged` skips its two cases with Noto Serif, because the font version differs from the recorded one.
+- Licenses of the dependencies: `github.com/yuin/goldmark` MIT, `go.yaml.in/yaml/v3` MIT and Apache-2.0. There are no others.
+- No secrets, tokens or personal documents were found. Absolute home paths are in `spike/040-measured-edges/out/evidence-residual.txt` and `fonts.txt`; they were left as they are.
 
 ### Requirement coverage
 
@@ -137,8 +150,10 @@ Every MUST requirement of `requirements.en.md`. Test names are Go tests in `inte
 - [x] (doc applied) later: `docs/user/en/configuration.md:64` and `docs/user/bg/configuration.md:64` name only `a-2b` for `pdf_standard`; list all allowed values (`null`, `a-2b`, `a-2u`, `a-3b`, `a-3u`, `a-4`)
 - [ ] later: `docs/user/en/getting-started.md` and `docs/user/bg/getting-started.md`, Installation, say that there are no ready-made packages. This becomes wrong with the first published release; then describe the archives, `SHA256SUMS` and `pgm setup typst`
 - [x] (code: reported) later: the search for the Noto Serif files is in two test helpers, `notoSerifPaths` (`internal/emit/render_test.go`) and `notoSerifRegular` (`internal/cli/fonts_test.go`); sharing them needs a helper package
-- [x] (code: reported) later: the repository has no `LICENSE` file, so the release archives contain only the binary; the owner decides on a license before the first public release
+- [x] (code: reported) later: the repository has no `LICENSE` file, so the release archives contain only the binary; the owner decides on a license before the first public release. Since 2027-01-01 there is a `LICENSE` (MIT); the archives are in a new line below
 - [x] (code: reported) later: set to `done` by decision of the owner with two Acceptance boxes open, because they need GitHub: a green run of `ci.yml` on Linux and macOS, and the smoke test of the macOS and arm64 archives by `release.yml`. Tick them after the first runs
 - [x] (doc applied) later: Results, Requirement coverage, R-GEN-8: the requirement now also says "A local template can be used too", but the cited `TestINV_INIT_4` and `TestINV_CLI_4` use only the built-in types. Cite `TestInitTemplateChoice` (`internal/cli/init_test.go`) too: it runs `pgm init` with a local type and a local `--template`, and `pgm check` on the project of the local type
 - [x] (doc applied) later: Results, Requirement coverage, R-NUM-10: no cited test covers the exception for entries of the table of contents and of the lists of figures and tables (`TestHeadingAlign` covers only headings). Cite `TestIntegrationTOCAlign` (`internal/cli/toc_layout_test.go`) and `TestIntegrationLOFAlign` (`internal/cli/lof_test.go`)
 - [x] (doc applied) later: Results, Requirement coverage, R-PAGE-3: since task 062 the titles of `{toc}`, `{lof}`, `{lot}`, `{index}` and `{bibliography}` also set `{chapter}` (doc 06, Placeholders; D-69), and the cited `TestIntegrationChapter` covers only headings. Cite `TestIntegrationChapterOfDirectives` (`internal/cli/chapter_titles_test.go`) too
+- [ ] later: the release archives contain only the binary. The MIT license of `pgm` and the licenses of goldmark and yaml ask for their notices in copies: add `LICENSE` and the third-party notices in `scripts/release.sh`, best before the first public release
+- [ ] later: `spike/040-measured-edges/out/evidence-residual.txt` and `fonts.txt` contain absolute paths of the home directory of the owner
