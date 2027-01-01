@@ -201,4 +201,8 @@ pgm init article my-article --template book
 
 `pgm init` слага и Noto Serif и DejaVu Sans Mono в `fonts/` на новия проект. Други шрифтове сложете в `scaffold/fonts/`. Ако файл там има същия път като някой от файловете, които `pgm init` добавя, новият проект получава вашия.
 
+Препоръчваме реда `fonts: { paths: [fonts], ignore_system: true }` в `scaffold/pgm.yml`. Така новите проекти не използват шрифтовете на системата и изглеждат еднакво на всеки компютър. `pgm init` не добавя този ред към вашия шаблон. С него всички други шрифтове на шаблона трябва да са в `scaffold/fonts/`.
+
+Можете да използвате и само оформлението на своя шаблон: `pgm init article my-article --template report`. Тогава `pgm.yml` идва от вградената статия и винаги има `ignore_system: true`, а `scaffold/` на `report` не се използва. Ако шаблонът използва други шрифтове освен Noto Serif и DejaVu Sans Mono, копирайте ги в `fonts/` на новия проект, вижте [Шрифтове и език](06-fonts-and-language.md).
+
 `layout.yml` и `styles.yml` не се слагат в `scaffold/`, а файл `pgm.yml` направо в `templates/report/` е грешка.

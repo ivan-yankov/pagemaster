@@ -201,4 +201,8 @@ In the `.yml` and `.md` files of `scaffold/`, `pgm init` replaces `{{name}}`, `{
 
 `pgm init` also puts Noto Serif and DejaVu Sans Mono in `fonts/` of the new project. Other fonts go in `scaffold/fonts/`. If a file there has the same path as one of the files that `pgm init` adds, the new project gets yours.
 
+We recommend the line `fonts: { paths: [fonts], ignore_system: true }` in `scaffold/pgm.yml`. Then new projects do not use the fonts of the system and look the same on every computer. `pgm init` does not add this line to your template. With it, all other fonts of the template must be in `scaffold/fonts/`.
+
+You can also use only the look of your template: `pgm init article my-article --template report`. Then `pgm.yml` comes from the built-in article and always has `ignore_system: true`, and `scaffold/` of `report` is not used. If the template uses fonts other than Noto Serif and DejaVu Sans Mono, copy them into `fonts/` of the new project, see [Fonts and language](06-fonts-and-language.md).
+
 `layout.yml` and `styles.yml` do not belong in `scaffold/`, and a `pgm.yml` directly in `templates/report/` is an error.

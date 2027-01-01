@@ -65,7 +65,7 @@ output: { file: report.pdf }
 | `output.pdf_standard` | `null` | `null` for an ordinary PDF; `a-2b`, `a-2u`, `a-3b`, `a-3u` or `a-4` for an archival PDF/A |
 | `text.smart_quotes` | `false` | typographic quotes, see [Fonts and language](06-fonts-and-language.md) |
 | `text.edge_probe_extra` | `""` | unusual characters that overlap the neighbouring block when the spacing is 0pt, for example `"Ẩ⇶"`; `pgm` then makes room for them |
-| `fonts.paths`, `fonts.ignore_system` | `[fonts]`, `false` | directories with fonts, see [Fonts and language](06-fonts-and-language.md) |
+| `fonts.paths`, `fonts.ignore_system` | `[fonts]`, `false`; a new project has `[fonts]`, `true` | directories with fonts, and whether to leave out the fonts of the system, see [Fonts and language](06-fonts-and-language.md) |
 
 `title` and `author` do not print a title on the first page. Write it in the text, as in the `article.md` of a new project.
 

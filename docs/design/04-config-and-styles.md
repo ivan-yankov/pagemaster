@@ -36,7 +36,7 @@ text:
   hyphenation: false
   smart_quotes: false
   edge_probe_extra: ""     # default; characters appended to the built-in probe in pgm.typ; text edges are measured from the result per font family (see Spacing model)
-fonts: { paths: [fonts], ignore_system: false }
+fonts: { paths: [fonts], ignore_system: false }   # the defaults; pgm init writes ignore_system: true (D-74)
 ```
 
 ### pgm.yml defaults
@@ -48,7 +48,7 @@ fonts: { paths: [fonts], ignore_system: false }
 | `text.smart_quotes` | boolean | `false` | straight quotes (D-07); applies to the text of the content files, not to header and footer texts or metadata (doc 06) |
 | `text.edge_probe_extra` | string | `""` | the built-in probe alone (see Spacing model) |
 | `fonts.paths` | list of strings | `[fonts]` | directories passed as `--font-path`, relative to the project directory or absolute; a directory that does not exist adds no fonts and is not an error; `[]` means no project fonts |
-| `fonts.ignore_system` | boolean | `false` | system fonts are used (doc 10) |
+| `fonts.ignore_system` | boolean | `false` | system fonts are used (doc 10); `pgm init article` and `pgm init book` write `true` (doc 11, INV-INIT-6; D-74) |
 | `output.file` | string | `<name>.pdf`, or `document.pdf` when `name` is not set | file name inside `build/`, ends in `.pdf` (see "Output name" below) |
 | `output.pdf_standard` | string or null | none (`null`) | plain PDF, no `--pdf-standard` flag (R-OUT-2) |
 

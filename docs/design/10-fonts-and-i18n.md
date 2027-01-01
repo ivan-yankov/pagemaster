@@ -3,6 +3,7 @@
 ## Fonts
 
 - The build searches three sources: the directories in `fonts.paths` (default: project `fonts/`; passed with `--font-path`), the system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires all other fonts of the document in `fonts.paths`), and the fonts embedded in the pinned Typst binary (always on, D-14).
+- The code default of `fonts.ignore_system` is `false` (doc 04), but new projects of the types `article` and `book` set it to `true` (D-74). A font that is only on the system is then not found (`W-FONT-MISSING`, see below). Remedies: copy its files into `fonts/`, or set `ignore_system: false`.
 - The same font in two sources: if a system font and a font in `fonts.paths` have the same family, style, weight and stretch, Typst uses the system font and gives no message. Only `fonts.ignore_system: true` guarantees that the system font is not used. This was measured with Typst 0.15.1 on Linux only (backlog 067, Results). No order is known between an embedded font and one in `fonts.paths`: with DejaVu Sans Mono the PDF was identical with and without the installed files.
 - Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono. Formulas use New Computer Modern Math (doc 07, Math).
 - A style names one font family (`font.family`). A family not found is a warning `W-FONT-MISSING`. Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm build` maps that warning (doc 08). The warning does not name the fallback font: Typst chooses fallbacks per character and never reports them.
@@ -22,7 +23,7 @@
   ```
 
 - Decision (D-16): `pgm.typ` never sets `fallback: false`. Reason: backlog 001 showed (`spike/001-environment/out/font-path-compile.log`) that with `fallback: false` text in a missing family is dropped silently with only a warning; with the default `fallback: true` the text is kept in another font and `pgm` reports `W-FONT-MISSING`.
-- Known limit: with `fonts.ignore_system: true`, a character that no available font has is printed as a box, and the build gives no message. It is an error only with `output.pdf_standard`.
+- Known limit: with `fonts.ignore_system: true`, as in new projects, a character that no available font has is printed as a box, and the build gives no message. It is an error only with `output.pdf_standard`.
 - No usable font at all is the error `E-FONT-NONE` (exit code 1; detection: doc 08, Diagnostics). Hint: `add font files to a directory in fonts.paths, set fonts.ignore_system: false, or install the official Typst <version>`, where `<version>` is the pinned version (D-14).
 - PageMaster has a font library in `assets/fonts/<Family>/` of its repository (D-73). Each family has static `.ttf` files for Regular, Italic, Bold and BoldItalic, as far as it has these variants, and its licence file. `assets/fonts/README.md` gives the source URL, version and SHA-256 of every file.
 

@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -121,6 +122,18 @@ func TestINV_INIT_5(t *testing.T) {
 
 var imageFile = regexp.MustCompile(`^figures/[^/]+\.(png|jpe?g|svg|gif|webp)$`)
 
+// wantNewProjectFonts checks the value of fonts in the pgm.yml of a new project (INV-INIT-6).
+func wantNewProjectFonts(t *testing.T, src string) {
+	t.Helper()
+	var got map[string]any
+	if err := yamlValue(t, src, "fonts").Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]any{"paths": []any{"fonts"}, "ignore_system": true}; !reflect.DeepEqual(got, want) {
+		t.Errorf("fonts = %v, want %v", got, want)
+	}
+}
+
 // INV-INIT-6: pgm.yml has the keys, no content file has front matter, and the layout is the one
 // of doc 11, with .gitkeep in empty directories. fonts/ has the embedded fonts and no .gitkeep.
 func TestINV_INIT_6(t *testing.T) {
@@ -179,9 +192,7 @@ func TestINV_INIT_6(t *testing.T) {
 			if pgm.Bibliography == nil || *pgm.Bibliography != "refs.bib" {
 				t.Errorf("bibliography = %s, want refs.bib", deref(pgm.Bibliography))
 			}
-			if pgm.Fonts == nil || !slices.Equal(pgm.Fonts.Paths, []string{"fonts"}) {
-				t.Errorf("fonts = %+v, want the paths [fonts]", pgm.Fonts)
-			}
+			wantNewProjectFonts(t, files["pgm.yml"])
 			for name, src := range files {
 				first, _, _ := strings.Cut(src, "\n")
 				if strings.HasSuffix(name, ".md") && strings.TrimRight(first, " \t\r") == "---" {
@@ -193,6 +204,73 @@ func TestINV_INIT_6(t *testing.T) {
 			initOK(t, tc.typ, plain)
 			if v := yamlValue(t, readTree(t, plain)["pgm.yml"], "author"); v.Tag != "!!null" {
 				t.Errorf("author = %s %q without --author, want null", v.Tag, v.Value)
+			}
+		})
+	}
+}
+
+// INV-INIT-6 and D-74 (a): the value of fonts is the same for every --template, built-in or local.
+func TestInitFontsEveryTemplate(t *testing.T) {
+	for _, typ := range initTypes {
+		for _, template := range append([]string{"mytpl"}, initTypes...) {
+			t.Run(typ+" with "+template, func(t *testing.T) {
+				root := newCwd(t)
+				writeFiles(t, root, localTemplate("templates/mytpl"))
+				initOK(t, typ, "doc", "--template", template)
+				wantNewProjectFonts(t, readTree(t, "doc")["pgm.yml"])
+			})
+		}
+	}
+}
+
+// D-74 (c): a local type gets the pgm.yml of its own scaffold/, and init adds no key to it.
+func TestInitLocalTypeConfig(t *testing.T) {
+	const before = "# My config.\nname: "
+	for _, tc := range []struct{ name, after string }{
+		{"no fonts", "\nlanguage: en\ncontent: [main.md]\n"},
+		{"fonts without ignore_system", "\nlanguage: en\ncontent: [main.md]\nfonts: { paths: [fonts] }\n"},
+		{"ignore_system is false", "\nlanguage: en\ncontent: [main.md]\nfonts: { ignore_system: false }\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := newCwd(t)
+			writeFiles(t, root, map[string]string{
+				"templates/mytpl/scaffold/pgm.yml": before + "{{name}}" + tc.after,
+				"templates/mytpl/scaffold/main.md": "Text.\n",
+			})
+			for _, args := range [][]string{{"mytpl", "doc"}, {"mytpl", "other", "--template", "article"}} {
+				initOK(t, args...)
+				if got, want := readTree(t, args[1])["pgm.yml"], before+`"`+args[1]+`"`+tc.after; got != want {
+					t.Errorf("pgm init %q: pgm.yml:\n%s\nwant:\n%s", args, got, want)
+				}
+			}
+		})
+	}
+}
+
+// Backlog 068: the comment above fonts does not say that the system fonts are used, and has both
+// remedies for a font that is only on the system. Only the path and the key are fixed, not the words.
+func TestInitFontsComment(t *testing.T) {
+	t.Parallel()
+	for _, typ := range initTypes {
+		t.Run(typ, func(t *testing.T) {
+			src := embeddedFiles(t, "templates/"+typ+"/scaffold")["pgm.yml"]
+			above, _, ok := strings.Cut(src, "\nfonts:")
+			if !ok {
+				t.Fatalf("pgm.yml has no key fonts:\n%s", src)
+			}
+			lines := strings.Split(above, "\n")
+			first := len(lines)
+			for first > 0 && strings.HasPrefix(lines[first-1], "#") {
+				first--
+			}
+			comment := strings.Join(lines[first:], "\n")
+			if strings.Contains(comment, "system are used too") {
+				t.Errorf("the comment says that the system fonts are used:\n%s", comment)
+			}
+			for _, s := range []string{"system", "fonts/", "ignore_system: false"} {
+				if !strings.Contains(comment, s) {
+					t.Errorf("the comment does not mention %q:\n%s", s, comment)
+				}
 			}
 		})
 	}

@@ -155,3 +155,4 @@ Status values: `todo`, `doing`, `done`.
 | 065 | [Reject ignored attributes and info string text](backlog/065-reject-ignored-attributes.md) | 012, 013, 016, 017, 031, 044 | done |
 | 066 | [Break words wider than the line](backlog/066-break-words-wider-than-line.md) | 022, 023, 026, 031 | done |
 | 067 | [Bundle a font library and install the template fonts](backlog/067-bundle-font-library.md) | 033, 036, 037, 038, 066 | done |
+| 068 | [Set `ignore_system: true` in new projects](backlog/068-ignore-system-fonts-new-projects.md) | 033, 037, 067 | done |

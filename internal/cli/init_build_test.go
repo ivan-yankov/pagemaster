@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/ivan-yankov/pagemaster/internal/config"
+	"github.com/ivan-yankov/pagemaster/internal/typst"
 )
 
 // Tests for task 033: check and build of new projects, and of projects that use a built-in
@@ -41,8 +42,8 @@ func wantBuilt(t *testing.T, pdf string, args ...string) {
 }
 
 // INV-INIT-4: a new project passes check and builds without edits. The build is skipped without
-// Typst. TestINV_CLI_4 builds the projects with the default arguments. Task 067, test (a): the
-// fonts of the project are enough, without those of the system.
+// Typst. TestINV_CLI_4 builds the projects with the default arguments. The build uses no system
+// font; a fake Typst records the call, because the result of a real build does not show it.
 func TestINV_INIT_4(t *testing.T) {
 	t.Parallel()
 	for _, typ := range initTypes {
@@ -57,17 +58,38 @@ func TestINV_INIT_4(t *testing.T) {
 			t.Run("build", func(t *testing.T) {
 				wantBuilt(t, filepath.Join(full, "build", "my-doc.pdf"), "--typst-path", pinnedTypst(t), full)
 			})
-			t.Run("build without system fonts", func(t *testing.T) {
-				bin := pinnedTypst(t)
-				const fonts = "fonts: { paths: [fonts] }"
-				config := filepath.Join(plain, "pgm.yml")
-				text := readFile(t, config)
-				if strings.Count(text, fonts) != 1 {
-					t.Fatalf("pgm.yml does not have the line %q once:\n%s", fonts, text)
+			t.Run("no system fonts", func(t *testing.T) {
+				bin := fakeTypst(t, typst.PinnedTypstVersion, "")
+				build(t, ExitOK, "--typst-path", bin, plain)
+				if args := compileArgs(t, bin); !slices.Contains(args, "--ignore-system-fonts") {
+					t.Errorf("pgm build runs Typst without --ignore-system-fonts: %q", args)
 				}
-				writeFile(t, config, strings.Replace(text, fonts, "fonts: { paths: [fonts], ignore_system: true }", 1))
-				wantBuilt(t, filepath.Join(plain, "build", "plain.pdf"), "--typst-path", bin, plain)
 			})
+		})
+	}
+}
+
+// D-74 (d): in a new project a family that no font has is a warning, and the PDF is created.
+func TestIntegrationInitMissingFont(t *testing.T) {
+	t.Parallel()
+	bin := pinnedTypst(t)
+	for _, typ := range initTypes {
+		t.Run(typ, func(t *testing.T) {
+			dir := filepath.Join(newRoot(t), "doc")
+			initOK(t, typ, dir)
+			const family = `family: "Noto Serif"`
+			styles := filepath.Join(dir, stylesFile)
+			text := readFile(t, styles)
+			if strings.Count(text, family) != 1 {
+				t.Fatalf("styles.yml does not have %q once:\n%s", family, text)
+			}
+			writeFile(t, styles, strings.Replace(text, family, `family: "No Such Font"`, 1))
+
+			wantOutput(t, build(t, ExitOK, "--typst-path", bin, dir),
+				`[^\n]+: warning W-FONT-MISSING: [^\n]*(?i:no such font)[^\n]* \(hint: [^\n]+\)\n`)
+			if pdf := readFile(t, filepath.Join(dir, "build", "doc.pdf")); !strings.HasPrefix(pdf, "%PDF-") {
+				t.Errorf("the output starts with %.8q, want a PDF", pdf)
+			}
 		})
 	}
 }

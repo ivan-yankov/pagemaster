@@ -17,15 +17,15 @@ styles:
 
 The name is the one that `pgm fonts` shows. By default the text uses Noto Serif and the code uses DejaVu Sans Mono. Formulas always use New Computer Modern Math.
 
-`pgm` finds fonts in three places:
+`pgm` can find fonts in three places:
 
 1. in the directory `fonts/` of the project;
-2. among the fonts of the system;
+2. among the fonts of the system, unless `pgm.yml` has `ignore_system: true`. A new article or book has it, so there the fonts of the system are not used;
 3. in Typst itself: Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
 
 `pgm init` puts Noto Serif and DejaVu Sans Mono in `fonts/` of every new project, so you do not have to install them. In a project without them, for example an older one, copy them from the library below.
 
-If the same font is both installed on the computer and in `fonts/`, the one on the computer is used, without a message. It may be another version. To use only the files of the project, see "The same result on every computer" below.
+A project without `ignore_system: true`, for example an older one, also uses the fonts of the system. If the same font is then both installed on the computer and in `fonts/`, the one on the computer is used, without a message. It may be another version. To use only the files of the project, see "The same result on every computer" below.
 
 ### More fonts from the PageMaster library
 
@@ -75,7 +75,7 @@ For the Bulgarian forms see "Bulgarian language" below.
 
 ### The same result on every computer
 
-Put all the fonts that you need in `fonts/` and turn off those of the system. The fonts of the built-in templates are already there in a new project:
+A new article or book has this line in `pgm.yml`, and the fonts of the built-in templates in `fonts/`. In an older project, put all the fonts that you need in `fonts/` and write the line yourself:
 
 <!-- snippet: yaml file=pgm.yml -->
 ```yaml
@@ -84,7 +84,12 @@ fonts: { paths: [fonts], ignore_system: true }
 
 Then `pgm` does not use the fonts installed on the computer, only those in `fonts/` and in Typst itself, and the result is the same everywhere. `paths` can have other directories too.
 
-With `ignore_system: true`, a character that no available font has is printed as a box, and `pgm build` gives no message. There is an error only if `output.pdf_standard` is set. So look at unusual characters in the finished PDF, and add a font that has them to `fonts/`.
+A font that is only installed on the computer is then not found: `pgm build` gives the warning `W-FONT-MISSING` and uses another font. There are two ways to use such a font:
+
+- copy its files into `fonts/`. The result stays the same on every computer;
+- set `ignore_system: false`. Then all fonts of the system are used, and the result can be different on another computer.
+
+With `ignore_system: true`, so also in a new project, a character that no available font has is printed as a box, and `pgm build` gives no message. Without the fonts of the system this can happen more often. There is an error only if `output.pdf_standard` is set. So look at unusual characters in the finished PDF, and add a font that has them to `fonts/`.
 
 ## Checking fonts
 
@@ -106,7 +111,7 @@ Libertinus Serif
 
 The line without an indent is the name of the font. Below it are its variants: kind (`normal` or `italic`), weight (400 is regular, 700 is bold), width and file. `(embedded)` means that the font is built into Typst.
 
-If a style uses a font that is missing, the list is followed by the warning `W-FONT-MISSING` with the name of the font and the styles that use it. `pgm build` gives the same warning. The PDF is created, but with another font. Add the font files to `fonts/`, or change `family` in `styles.yml`.
+If a style uses a font that is missing, the list is followed by the warning `W-FONT-MISSING` with the name of the font and the styles that use it. `pgm build` gives the same warning. The PDF is created, but with another font. Add the font files to `fonts/`, or change `family` in `styles.yml`. If the font is installed on the computer, you can also set `ignore_system: false` in `pgm.yml`, see "The same result on every computer" above.
 
 `pgm check` does not check fonts.
 

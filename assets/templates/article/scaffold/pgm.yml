@@ -24,5 +24,7 @@ content:
 # BibTeX file with the sources that the text cites.
 bibliography: refs.bib
 
-# Directories with font files of the project. The fonts of the system are used too.
-fonts: { paths: [fonts] }
+# Directories with the font files of the project. The system fonts are not used.
+# For a font that is only on the system, copy its files into fonts/ or set
+# ignore_system: false.
+fonts: { paths: [fonts], ignore_system: true }

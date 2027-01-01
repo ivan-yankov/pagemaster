@@ -65,7 +65,7 @@ output: { file: report.pdf }
 | `output.pdf_standard` | `null` | `null` за обикновен PDF; `a-2b`, `a-2u`, `a-3b`, `a-3u` или `a-4` за архивен PDF/A |
 | `text.smart_quotes` | `false` | типографски кавички, вижте [Шрифтове и език](06-fonts-and-language.md) |
 | `text.edge_probe_extra` | `""` | необичайни знаци, които се застъпват със съседния блок при отстояние 0pt, например `"Ẩ⇶"`; тогава `pgm` оставя място за тях |
-| `fonts.paths`, `fonts.ignore_system` | `[fonts]`, `false` | папки с шрифтове, вижте [Шрифтове и език](06-fonts-and-language.md) |
+| `fonts.paths`, `fonts.ignore_system` | `[fonts]`, `false`; новият проект има `[fonts]`, `true` | папки с шрифтове и дали да се пропускат шрифтовете на системата, вижте [Шрифтове и език](06-fonts-and-language.md) |
 
 `title` и `author` не отпечатват заглавие на първата страница. То се пише в текста, както в `article.md` на новия проект.
 

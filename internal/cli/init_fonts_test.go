@@ -308,7 +308,7 @@ func TestInitFontConflictOrder(t *testing.T) {
 }
 
 // Acceptance, test (d): in a fresh project `pgm fonts` lists the installed files, all of them and
-// under the family of their directory. Other families come from the system or from Typst.
+// under the family of their directory. Other families come from Typst.
 func TestIntegrationInitFontsListed(t *testing.T) {
 	t.Parallel()
 	bin := pinnedTypst(t)
