@@ -138,16 +138,19 @@ func wantNewProjectFonts(t *testing.T, src string) {
 // of doc 11, with .gitkeep in empty directories. fonts/ has the embedded fonts and no .gitkeep.
 func TestINV_INIT_6(t *testing.T) {
 	t.Parallel()
-	common := append([]string{".gitignore", "layout.yml", "pgm.yml", "refs.bib", "styles.yml"}, sortedNames(embeddedFonts(t))...)
+	common := append([]string{".gitignore", "layout.yml", "pgm.yml", "styles.yml"}, sortedNames(embeddedFonts(t))...)
 	bookContent := []string{"front/titlepage.md", "front/preface.md", "chapters/01-introduction.md",
 		"chapters/02-methods.md", "appendices/a-supplement.md"}
 	for _, tc := range []struct {
 		typ     string
-		files   []string // without the sample image of an article
+		files   []string // without the sample image
+		images  int
 		content []string
+		bib     string // "": bibliography is null, and there is no refs.bib
 	}{
-		{"article", append([]string{"article.md"}, common...), []string{"article.md"}},
-		{"book", append(append([]string{"figures/.gitkeep", "locales/.gitkeep", "templates/.gitkeep"}, bookContent...), common...), bookContent},
+		{"article", append([]string{"article.md", "refs.bib"}, common...), 1, []string{"article.md"}, "refs.bib"},
+		{"presentation", append([]string{"presentation.md"}, common...), 1, []string{"presentation.md"}, ""},
+		{"book", append(append([]string{"refs.bib", "figures/.gitkeep", "locales/.gitkeep", "templates/.gitkeep"}, bookContent...), common...), 0, bookContent, "refs.bib"},
 	} {
 		t.Run(tc.typ, func(t *testing.T) {
 			root := newRoot(t)
@@ -168,8 +171,8 @@ func TestINV_INIT_6(t *testing.T) {
 			if !slices.Equal(names, tc.files) {
 				t.Errorf("files:\n%q\nwant:\n%q", names, tc.files)
 			}
-			if want := map[string]int{"article": 1}[tc.typ]; len(images) != want {
-				t.Errorf("images = %q, want %d", images, want)
+			if len(images) != tc.images {
+				t.Errorf("images = %q, want %d", images, tc.images)
 			}
 			if isDir(filepath.Join(doc, "build")) {
 				t.Error("build/ was created; only pgm build creates it")
@@ -189,8 +192,12 @@ func TestINV_INIT_6(t *testing.T) {
 			if !slices.Equal(pgm.Content, tc.content) {
 				t.Errorf("content = %q, want %q", pgm.Content, tc.content)
 			}
-			if pgm.Bibliography == nil || *pgm.Bibliography != "refs.bib" {
-				t.Errorf("bibliography = %s, want refs.bib", deref(pgm.Bibliography))
+			wantTag := "!!null"
+			if tc.bib != "" {
+				wantTag = "!!str"
+			}
+			if v := yamlValue(t, files["pgm.yml"], "bibliography"); v.Tag != wantTag || tc.bib != "" && v.Value != tc.bib {
+				t.Errorf("bibliography = %s %q, want %s %q", v.Tag, v.Value, wantTag, tc.bib)
 			}
 			wantNewProjectFonts(t, files["pgm.yml"])
 			for name, src := range files {
@@ -388,6 +395,35 @@ func TestInitArticleSample(t *testing.T) {
 	wantOneBibliography(t, doc)
 }
 
+// Doc 11, "Structure created by pgm init presentation": the elements of presentation.md. The
+// slides themselves are tested in presentation_test.go.
+func TestInitPresentationSample(t *testing.T) {
+	t.Parallel()
+	dir := filepath.Join(newRoot(t), "doc")
+	initOK(t, "presentation", dir)
+	doc, blocks := parsedProject(t, dir)
+	sample := blocks["presentation.md"]
+	for _, level := range []int{1, 2} {
+		wantSome(t, fmt.Sprintf("heading of level %d", level), sample, func(h *ir.Heading) bool { return h.Level == level })
+	}
+	wantSome(t, "list", sample, anyNode[*ir.List])
+	wantSome(t, "figure with a caption, a width and a file in figures/", sample, func(f *ir.Figure) bool {
+		width := slices.ContainsFunc(f.Attrs.Pairs, func(a ir.Attr) bool { return a.Key == "width" })
+		return f.Caption != nil && width && imageFile.MatchString(f.Path) && isFile(filepath.Join(dir, f.Path))
+	})
+	wantSome(t, "table", sample, anyNode[*ir.Table])
+	wantSome(t, "code block", sample, anyNode[*ir.CodeBlock])
+	wantSome(t, "formula", sample, anyNode[*ir.MathDisplay])
+	if n := len(nodesOf[*ir.Citation](doc)); n > 0 {
+		t.Errorf("the sample has %d citations, want none", n)
+	}
+	for _, d := range directives(sample) {
+		if d == "bibliography" || d == "toc" {
+			t.Errorf("the sample has {%s}", d)
+		}
+	}
+}
+
 // Doc 11, "Structure created by pgm init book": the elements of the content files.
 func TestInitBookSample(t *testing.T) {
 	t.Parallel()
@@ -417,7 +453,7 @@ func TestInitBookSample(t *testing.T) {
 }
 
 // D-54: the sample title page has the document title as a paragraph with its own style, not as a
-// heading. Doc 11: a .titlepage block with title and author.
+// heading. Doc 11: a .titlepage block with title and author, and in a presentation the date line.
 func TestInitTitlePage(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct{ name, title, author string }{
@@ -440,50 +476,65 @@ func TestInitTitlePage(t *testing.T) {
 		{"Cyrillic", "Увод в „анализа“", "Иван Петров"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			dir := filepath.Join(newRoot(t), "doc")
-			initOK(t, "book", dir, "--name", "my-doc", "--title", tc.title, "--author", tc.author)
-			_, all := parsedProject(t, dir)
-			blocks := all["front/titlepage.md"]
-			if len(blocks) != 1 {
-				t.Fatalf("front/titlepage.md has %d blocks, want only the .titlepage div", len(blocks))
-			}
-			page, ok := blocks[0].(*ir.Div)
-			if !ok || !slices.Equal(page.Attrs.Classes, []string{"titlepage"}) {
-				t.Fatalf("front/titlepage.md has %T, want a .titlepage div", blocks[0])
-			}
-			if len(nodesOf[*ir.Heading](page)) > 0 {
-				t.Error("the title page has a heading (D-54)")
-			}
-
-			// The title is the only paragraph of a div with a style of its own.
-			var classes []string
-			for _, div := range nodesOf[*ir.Div](page) {
-				if len(div.Children) == 1 && plainText(div) == tc.title {
-					classes = append(classes, div.Attrs.Classes...)
-				}
-			}
-			if len(classes) != 1 {
-				t.Fatalf("the title %q is in the divs %q, want one", tc.title, classes)
-			}
-			base, err := config.Base()
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, ok := base.Styles.Styles[classes[0]]; ok || classes[0] == "columns" {
-				t.Errorf("the title has the built-in class %q, not a style of its own", classes[0])
-			}
-			styles, err := config.LoadStyles(filepath.Join(dir, stylesFile))
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, ok := styles.Styles[classes[0]]; !ok {
-				t.Errorf("styles.yml does not define the style %q of the title", classes[0])
-			}
-
-			if !slices.ContainsFunc(nodesOf[*ir.Paragraph](page), func(p *ir.Paragraph) bool { return plainText(p) == tc.author }) {
-				t.Errorf("the title page has no paragraph with the author %q", tc.author)
-			}
+			t.Run("book", func(t *testing.T) { wantTitlePage(t, "book", "front/titlepage.md", tc.title, tc.author, tc.author) })
+			t.Run("presentation", func(t *testing.T) {
+				wantTitlePage(t, "presentation", "presentation.md", tc.title, tc.author, tc.author, "YYYY-MM-DD")
+			})
 		})
+	}
+}
+
+// wantTitlePage creates a project and checks the title page at the start of file: the title, then
+// the paragraphs in after. In a book it is the whole file.
+func wantTitlePage(t *testing.T, typ, file, title, author string, after ...string) {
+	t.Helper()
+	dir := filepath.Join(newRoot(t), "doc")
+	initOK(t, typ, dir, "--name", "my-doc", "--title", title, "--author", author)
+	_, all := parsedProject(t, dir)
+	blocks := all[file]
+	if len(blocks) == 0 || typ == "book" && len(blocks) != 1 {
+		t.Fatalf("%s has %d blocks, want the .titlepage div, in a book nothing else", file, len(blocks))
+	}
+	page, ok := blocks[0].(*ir.Div)
+	if !ok || !slices.Equal(page.Attrs.Classes, []string{"titlepage"}) {
+		t.Fatalf("%s starts with %T, want a .titlepage div", file, blocks[0])
+	}
+	if len(nodesOf[*ir.Heading](page)) > 0 {
+		t.Error("the title page has a heading (D-54)")
+	}
+
+	// The title is the only paragraph of a div with a style of its own.
+	var classes []string
+	for _, div := range nodesOf[*ir.Div](page) {
+		if len(div.Children) == 1 && plainText(div) == title {
+			classes = append(classes, div.Attrs.Classes...)
+		}
+	}
+	if len(classes) != 1 {
+		t.Fatalf("the title %q is in the divs %q, want one", title, classes)
+	}
+	base, err := config.Base()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := base.Styles.Styles[classes[0]]; ok || classes[0] == "columns" {
+		t.Errorf("the title has the built-in class %q, not a style of its own", classes[0])
+	}
+	styles, err := config.LoadStyles(filepath.Join(dir, stylesFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := styles.Styles[classes[0]]; !ok {
+		t.Errorf("styles.yml does not define the style %q of the title", classes[0])
+	}
+
+	// Title first, then the others, each in a paragraph of its own.
+	var texts []string
+	for _, p := range nodesOf[*ir.Paragraph](page) {
+		texts = append(texts, plainText(p))
+	}
+	if want := append([]string{title}, after...); !slices.Equal(texts, want) {
+		t.Errorf("the paragraphs of the title page are %q, want %q", texts, want)
 	}
 }
 

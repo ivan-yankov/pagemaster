@@ -5,12 +5,13 @@ Deferred items: `future-work.en.md`.
 
 ## 1. Purpose and scope
 
-PageMaster is a typesetting system for documents and books, organised as a code base: plain-text sources plus configuration are compiled and rendered to PDF by command-line tools.
+PageMaster is a typesetting system for documents, books and presentations, organised as a code base: plain-text sources plus configuration are compiled and rendered to PDF by command-line tools.
 
 Rationale: office editors are clumsy for formula-heavy documents and need too much clicking. The goal is NOT an office suite, but easy production of:
 
 - scientific papers;
 - books and monographs;
+- presentations (slides as a PDF);
 - teaching materials (tests and exams are deferred, see future work).
 
 Priorities used below: MUST, SHOULD (planned, may slip), MAY (optional).
@@ -26,7 +27,7 @@ Priorities used below: MUST, SHOULD (planned, may slip), MAY (optional).
 | R-GEN-5 | Source content is Markdown (dialect in design doc 03). | MUST |
 | R-GEN-6 | Linux and macOS are supported (amd64 and arm64). Windows is not supported; WSL can be used. | MUST |
 | R-GEN-7 | Implementation: Go CLI + Typst as layout engine + YAML configuration. | MUST |
-| R-GEN-8 | The file structure of a document project (article, book) is created by the CLI with an argument (`init <type>`), from embedded templates, and builds without edits. A local template can be used too. | MUST |
+| R-GEN-8 | The file structure of a document project (article, book, presentation) is created by the CLI with an argument (`init <type>`), from embedded templates, and builds without edits. A local template can be used too. | MUST |
 
 ## 3. Page layout
 

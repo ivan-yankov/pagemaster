@@ -21,7 +21,7 @@ import (
 // Tests that need no local template pass an absolute directory to init, so that they can run in
 // parallel. The others change the working directory and run one after the other.
 
-var initTypes = []string{"article", "book"}
+var initTypes = []string{"article", "book", "presentation"}
 
 // newRoot returns a new empty directory, without symbolic links in its path.
 func newRoot(t *testing.T) string {

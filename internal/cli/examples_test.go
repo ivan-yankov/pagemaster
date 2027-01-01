@@ -19,7 +19,7 @@ import (
 	"github.com/ivan-yankov/pagemaster/internal/resolve"
 )
 
-// Tests for tasks 035 and 063: the projects in examples/ are also end-to-end tests (doc 11, doc 12).
+// Tests for tasks 035, 063 and 070: the projects in examples/ are also end-to-end tests (doc 11, doc 12).
 // The tests that run Typst build a copy, so nothing is written into examples/.
 
 // example is a project in examples/ with what its PDF must have.
@@ -34,6 +34,11 @@ type example struct {
 	// captions are the numbers of the numbered elements with a caption, by kind and in
 	// document order.
 	captions map[string][]string
+	// fonts are the families of assets/fonts that the tests copy into the project. Then its
+	// build uses no system font, and gives no message (doc 12).
+	fonts []string
+	// noScheme: the example needs no scheme (doc 12).
+	noScheme bool
 }
 
 var examples = []example{
@@ -51,19 +56,44 @@ var examples = []example{
 			"figure": {"1.1", "2.1"}, "table": {"2.1", "A.1", "C.1"}, "scheme": {"2.1"}, // INV-NUM-3
 		},
 	},
+	{
+		// The headings have no numbers. About 6 slides.
+		name: "presentation", minPages: 5, maxPages: 8,
+		equations: []string{"(1)"},
+		captions:  map[string][]string{"figure": {"1"}, "table": {"1"}},
+		fonts:     []string{"NotoSans", "NotoSansMono"},
+		noScheme:  true,
+	},
 }
 
 func exampleDir(name string) string {
 	return filepath.Join("..", "..", "examples", name)
 }
 
-// copyExample copies an example without the build/ that the user may have there.
+// copyExample copies an example without the build/ that the user may have there, and adds its
+// fonts.
 func copyExample(t *testing.T, name string) string {
 	t.Helper()
 	dir := copyProject(t, exampleDir(name))
 	if err := os.RemoveAll(filepath.Join(dir, buildDir)); err != nil {
 		t.Fatal(err)
 	}
+	ex := examples[slices.IndexFunc(examples, func(ex example) bool { return ex.name == name })]
+	if len(ex.fonts) == 0 {
+		return dir
+	}
+	for _, family := range ex.fonts {
+		for file, data := range readTree(t, filepath.Join(libraryDir, family)) {
+			writeFile(t, filepath.Join(dir, "fonts", family, file), data)
+		}
+	}
+	const shipped, own = "\nfonts: { paths: [fonts] }\n", "\nfonts: { paths: [fonts], ignore_system: true }\n"
+	config := filepath.Join(dir, "pgm.yml")
+	text := readFile(t, config)
+	if strings.Count(text, shipped) != 1 {
+		t.Fatalf("pgm.yml of examples/%s does not have the line %q once (D-74)", name, strings.TrimSpace(shipped))
+	}
+	writeFile(t, config, strings.Replace(text, shipped, own, 1))
 	return dir
 }
 
@@ -99,15 +129,21 @@ func emitExample(t *testing.T, dir string) map[string]string {
 }
 
 // buildExample builds the example in dir with the real Typst and returns the path of the PDF.
-// The only message allowed is a missing font, because fonts can be missing on the machine.
+// The only message allowed is a missing font, because fonts can be missing on the machine. An
+// example that ignores the system fonts has its own, so it gives no message.
 func buildExample(t *testing.T, dir string) string {
 	t.Helper()
-	pdf := filepath.Join(dir, buildDir, *checkExample(t, dir).cfg.PGM.Output.File)
-	wantOutput(t, build(t, ExitOK, dir), `(?:[^\n]+: warning W-FONT-MISSING: [^\n]+\n)*`)
+	pgm := checkExample(t, dir).cfg.PGM
+	pdf := filepath.Join(dir, buildDir, *pgm.Output.File)
+	allowed := `(?:[^\n]+: warning W-FONT-MISSING: [^\n]+\n)*`
+	if *pgm.Fonts.IgnoreSystem {
+		allowed = ""
+	}
+	wantOutput(t, build(t, ExitOK, dir), allowed)
 	return pdf
 }
 
-// Acceptance: both examples build to PDF, with every font embedded and a page count in the
+// Acceptance: all examples build to PDF, with every font embedded and a page count in the
 // expected range (doc 12).
 func TestIntegrationExamples(t *testing.T) {
 	realTypst(t)
@@ -171,6 +207,9 @@ func TestIntegrationExamplesNumbers(t *testing.T) {
 				{"scheme", layout.Scheme.CaptionSep},
 			} {
 				numbers := ex.captions[kind.name]
+				if kind.name == "scheme" && ex.noScheme && len(captions["scheme"]) == 0 {
+					continue
+				}
 				if len(numbers) == 0 || len(captions[kind.name]) != len(numbers) {
 					t.Errorf("the captions of kind %s are %q, want one for each of the numbers %q, at least 1",
 						kind.name, captions[kind.name], numbers)

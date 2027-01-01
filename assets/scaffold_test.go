@@ -12,7 +12,7 @@ import (
 // .gitignore and .gitkeep.
 func TestEmbeddedTemplatesComplete(t *testing.T) {
 	disk := os.DirFS(".")
-	for _, name := range []string{"article", "book"} {
+	for _, name := range []string{"article", "book", "presentation"} {
 		t.Run(name, func(t *testing.T) {
 			root := "templates/" + name
 			for _, file := range []string{"layout.yml", "styles.yml", "scaffold/pgm.yml", "scaffold/.gitignore"} {

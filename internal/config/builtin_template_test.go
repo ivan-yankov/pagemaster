@@ -13,7 +13,7 @@ import (
 
 // Acceptance: "internal/config exports a loader for the built-in template layer".
 func TestBuiltinTemplate(t *testing.T) {
-	for _, name := range []string{"article", "book"} {
+	for _, name := range []string{"article", "book", "presentation"} {
 		t.Run(name, func(t *testing.T) {
 			layer, err := BuiltinTemplate(name)
 			if err != nil {

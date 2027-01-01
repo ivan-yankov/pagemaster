@@ -16,9 +16,9 @@ const defaultLanguage = "bg"
 func initCommand() command {
 	return command{
 		name:    "init",
-		purpose: "create a new document project: an article, a book or a local template",
+		purpose: "create a new document project: an article, a book, a presentation or a local template",
 		usage:   "pgm init <type> [dir] [flags]",
-		arguments: `  type   article, book, or the name of a template in ./templates/
+		arguments: `  type   article, book, presentation, or the name of a template in ./templates/
   dir    the directory of the project; without it, ./<name>`,
 		exitCodes: []exitCode{
 			{ExitOK, "the project was created, or with --dry-run its files were listed"},

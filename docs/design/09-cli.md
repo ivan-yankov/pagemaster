@@ -27,7 +27,7 @@ Every command has `-h` and `--help` (see Help), so they are not in the flag tabl
 
 ### `pgm init`
 
-Purpose: create a new document project: an article, a book or a local template
+Purpose: create a new document project: an article, a book, a presentation or a local template
 
 Usage: `pgm init <type> [dir] [flags]`
 

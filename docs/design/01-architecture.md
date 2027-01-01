@@ -8,7 +8,7 @@ Summary only; the full annotated tree is in `02-repository-structure.md`.
 cmd/pgm/      main, wiring only
 internal/     all logic (cli, project, config, style, md, ir, resolve, numbering, emit, typst, fonts, i18n, scaffold)
 assets/       embedded via go:embed: templates/, typst/, locales/, part of fonts/ (D-73)
-examples/     article/, book/ (also integration tests)
+examples/     article/, book/, presentation/ (also integration tests)
 testdata/     golden inputs and outputs
 spike/        experiments with Typst, one directory per backlog task
 scripts/      release scripts and manual visual checks

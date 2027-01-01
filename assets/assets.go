@@ -9,5 +9,5 @@ import "embed"
 // .gitignore and .gitkeep of the scaffolds, which go:embed leaves out otherwise.
 //
 //go:embed all:templates locales typst
-//go:embed fonts/DejaVuSansMono fonts/NotoSerif
+//go:embed fonts/DejaVuSansMono fonts/NotoSans fonts/NotoSansMono fonts/NotoSerif
 var FS embed.FS

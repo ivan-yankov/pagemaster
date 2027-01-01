@@ -14,7 +14,7 @@ pgm help
 Usage: pgm <command> [arguments]
 
 Commands:
-  init         create a new document project: an article, a book or a local template
+  init         create a new document project: an article, a book, a presentation or a local template
   add          add a chapter or an appendix to the project in the current directory
   build        check the project and compile it to a PDF in build/
   check        validate the configuration, locale, labels, references, citations and image files; no Typst needed
@@ -37,7 +37,7 @@ Run "pgm help <command>" or "pgm <command> --help" for the help of one command.
 
 ## `pgm init`
 
-`pgm init <type> [dir] [flags]` създава нов проект. Видът е `article` (статия), `book` (книга) или името на ваш шаблон в папка `templates/`. Без `[dir]` флагът `--name` е задължителен и папката получава това име.
+`pgm init <type> [dir] [flags]` създава нов проект. Видът е `article` (статия), `book` (книга), `presentation` (презентация) или името на ваш шаблон в папка `templates/`. Без `[dir]` флагът `--name` е задължителен и папката получава това име.
 
 <!-- snippet: sh -->
 ```sh
@@ -89,6 +89,14 @@ keep fonts/DejaVuSansMono/DejaVuSansMono-BoldOblique.ttf
 keep fonts/DejaVuSansMono/DejaVuSansMono-Oblique.ttf
 keep fonts/DejaVuSansMono/DejaVuSansMono.ttf
 keep fonts/DejaVuSansMono/LICENSE
+keep fonts/NotoSans/NotoSans-Bold.ttf
+keep fonts/NotoSans/NotoSans-BoldItalic.ttf
+keep fonts/NotoSans/NotoSans-Italic.ttf
+keep fonts/NotoSans/NotoSans-Regular.ttf
+keep fonts/NotoSans/OFL.txt
+keep fonts/NotoSansMono/NotoSansMono-Bold.ttf
+keep fonts/NotoSansMono/NotoSansMono-Regular.ttf
+keep fonts/NotoSansMono/OFL.txt
 keep fonts/NotoSerif/NotoSerif-Bold.ttf
 keep fonts/NotoSerif/NotoSerif-BoldItalic.ttf
 keep fonts/NotoSerif/NotoSerif-Italic.ttf

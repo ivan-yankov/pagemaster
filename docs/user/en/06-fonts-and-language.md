@@ -15,15 +15,15 @@ styles:
     font: { family: "DejaVu Sans Mono", size: 9pt }
 ```
 
-The name is the one that `pgm fonts` shows. By default the text uses Noto Serif and the code uses DejaVu Sans Mono. Formulas always use New Computer Modern Math.
+The name is the one that `pgm fonts` shows. By default the text uses Noto Serif and the code uses DejaVu Sans Mono. A presentation uses Noto Sans and Noto Sans Mono. Formulas always use New Computer Modern Math.
 
 `pgm` can find fonts in three places:
 
 1. in the directory `fonts/` of the project;
-2. among the fonts of the system, unless `pgm.yml` has `ignore_system: true`. A new article or book has it, so there the fonts of the system are not used;
+2. among the fonts of the system, unless `pgm.yml` has `ignore_system: true`. A new article, book or presentation has it, so there the fonts of the system are not used;
 3. in Typst itself: Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
 
-`pgm init` puts Noto Serif and DejaVu Sans Mono in `fonts/` of every new project, so you do not have to install them. In a project without them, for example an older one, copy them from the library below.
+`pgm init` puts Noto Serif, DejaVu Sans Mono, Noto Sans and Noto Sans Mono in `fonts/` of every new project, whatever its type, so you do not have to install them. In a project without them, for example an older one, copy them from the library below.
 
 A project without `ignore_system: true`, for example an older one, also uses the fonts of the system. If the same font is then both installed on the computer and in `fonts/`, the one on the computer is used, without a message. It may be another version. To use only the files of the project, see "The same result on every computer" below.
 
@@ -35,26 +35,26 @@ The directory [assets/fonts](../../../assets/fonts/) of the PageMaster repositor
 |---|---|---|
 | Noto Serif | `NotoSerif` | yes |
 | DejaVu Sans Mono | `DejaVuSansMono` | yes |
-| Noto Sans | `NotoSans` | no |
-| Noto Sans Mono | `NotoSansMono` | no |
+| Noto Sans | `NotoSans` | yes |
+| Noto Sans Mono (no italic) | `NotoSansMono` | yes |
 | JetBrains Mono | `JetBrainsMono` | no |
 | Liberation Serif | `LiberationSerif` | no |
 | Liberation Sans | `LiberationSans` | no |
 | Liberation Mono | `LiberationMono` | no |
 
-No command adds a font from the library to a project. Copy it by hand, for example Noto Sans:
+No command adds a font from the library to a project. Copy it by hand, for example JetBrains Mono:
 
-1. Copy the whole directory `assets/fonts/NotoSans/` of the repository into `fonts/` of your project, so that you have `fonts/NotoSans/`. Keep the licence file in it.
+1. Copy the whole directory `assets/fonts/JetBrainsMono/` of the repository into `fonts/` of your project, so that you have `fonts/JetBrainsMono/`. Keep the licence file in it.
 2. Set the font in `styles.yml`. The name has spaces, unlike the name of the directory:
 
 <!-- snippet: yaml file=styles.yml -->
 ```yaml
 styles:
-  body:
-    font: { family: "Noto Sans", size: 11pt }
+  code:
+    font: { family: "JetBrains Mono", size: 9pt }
 ```
 
-3. Run `pgm fonts` in the project. The list must have `Noto Sans` with files from `fonts/NotoSans/`, and there must be no warning `W-FONT-MISSING` for it.
+3. Run `pgm fonts` in the project. The list must have `JetBrains Mono` with files from `fonts/JetBrainsMono/`, and there must be no warning `W-FONT-MISSING` for it.
 
 You can add fonts from other places in the same way.
 
@@ -75,7 +75,7 @@ For the Bulgarian forms see "Bulgarian language" below.
 
 ### The same result on every computer
 
-A new article or book has this line in `pgm.yml`, and the fonts of the built-in templates in `fonts/`. In an older project, put all the fonts that you need in `fonts/` and write the line yourself:
+A new article, book or presentation has this line in `pgm.yml`, and the fonts of the built-in templates in `fonts/`. In an older project, put all the fonts that you need in `fonts/` and write the line yourself:
 
 <!-- snippet: yaml file=pgm.yml -->
 ```yaml

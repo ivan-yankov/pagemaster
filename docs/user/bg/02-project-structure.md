@@ -20,6 +20,16 @@ my-article/
       DejaVuSansMono-Oblique.ttf
       DejaVuSansMono.ttf
       LICENSE
+    NotoSans/
+      NotoSans-Bold.ttf
+      NotoSans-BoldItalic.ttf
+      NotoSans-Italic.ttf
+      NotoSans-Regular.ttf
+      OFL.txt
+    NotoSansMono/
+      NotoSansMono-Bold.ttf
+      NotoSansMono-Regular.ttf
+      OFL.txt
     NotoSerif/
       NotoSerif-Bold.ttf
       NotoSerif-BoldItalic.ttf
@@ -53,6 +63,16 @@ my-book/
       DejaVuSansMono-Oblique.ttf
       DejaVuSansMono.ttf
       LICENSE
+    NotoSans/
+      NotoSans-Bold.ttf
+      NotoSans-BoldItalic.ttf
+      NotoSans-Italic.ttf
+      NotoSans-Regular.ttf
+      OFL.txt
+    NotoSansMono/
+      NotoSansMono-Bold.ttf
+      NotoSansMono-Regular.ttf
+      OFL.txt
     NotoSerif/
       NotoSerif-Bold.ttf
       NotoSerif-BoldItalic.ttf
@@ -72,6 +92,47 @@ my-book/
 
 `pgm add chapter <име>` и `pgm add appendix <име>` добавят още файлове, вижте [Команден интерфейс](07-cli.md).
 
+## Презентация
+
+`pgm init presentation my-presentation` създава:
+
+<!-- snippet: tree project=presentation -->
+```text
+my-presentation/
+  .gitignore
+  figures/           # the images
+    fall.svg
+  fonts/             # fonts for this project only
+    DejaVuSansMono/
+      DejaVuSansMono-Bold.ttf
+      DejaVuSansMono-BoldOblique.ttf
+      DejaVuSansMono-Oblique.ttf
+      DejaVuSansMono.ttf
+      LICENSE
+    NotoSans/
+      NotoSans-Bold.ttf
+      NotoSans-BoldItalic.ttf
+      NotoSans-Italic.ttf
+      NotoSans-Regular.ttf
+      OFL.txt
+    NotoSansMono/
+      NotoSansMono-Bold.ttf
+      NotoSansMono-Regular.ttf
+      OFL.txt
+    NotoSerif/
+      NotoSerif-Bold.ttf
+      NotoSerif-BoldItalic.ttf
+      NotoSerif-Italic.ttf
+      NotoSerif-Regular.ttf
+      OFL.txt
+  layout.yml
+  pgm.yml
+  presentation.md    # the slides
+  styles.yml
+```
+
+Файл с източници няма. За да цитирате, добавете такъв, вижте „Файлът с източници“ по-долу.
+
 ## Файлове и папки
 
 | Име | За какво служи |
@@ -88,7 +149,7 @@ my-book/
 | `.gitignore` | казва на Git да пропуска `build/` |
 | `build/` | появява се при първото компилиране и съдържа PDF файла. Не пазете нищо в нея: `pgm` презаписва и изтрива файлове там |
 
-Постоянни са само имената `pgm.yml`, `layout.yml`, `styles.yml`, `locales/`, `templates/` и `build/`. Статията също може да има `locales/` и `templates/`.
+Постоянни са само имената `pgm.yml`, `layout.yml`, `styles.yml`, `locales/`, `templates/` и `build/`. Всеки проект може да има `locales/` и `templates/`.
 
 ## Файлове с текст
 
@@ -122,7 +183,7 @@ content:
 | етикети | важат в целия документ. `{@sec:methods}` намира заглавие във всеки файл, също и в следващ. Затова всеки етикет е уникален в целия документ |
 | бележки под линия | имената им важат само в своя файл, затова всяка глава може да има `[^1]` |
 | изображения | пътят се брои от папката на файла с текста: в `chapters/` той е `../figures/plan.svg`. Изображението трябва да е в папката на проекта |
-| нова страница | новият файл не започва нова страница. Напишете `{pagebreak}` в началото на главата |
+| нова страница | новият файл не започва нова страница. Напишете `{pagebreak}` в началото на главата или задайте `page_start_levels`, вижте [Конфигурация](05-configuration.md) |
 | директиви | `{pages}`, `{layout}` и `{appendix}` остават в сила и в следващите файлове |
 | `{appendix}`, `{bibliography}` | най-много по веднъж в целия документ |
 | отворени елементи | параграф, таблица с надписа ѝ и блок с `:::` завършват във файла, в който започват |
@@ -148,7 +209,7 @@ article.md:2:1: error E-SRC-FRONTMATTER-KEY: front matter key "title" is not all
 
 ## Файлът с източници
 
-Източниците са в един файл във формат BibTeX. Името му е в ключа `bibliography` на `pgm.yml`.
+Източниците са в един файл във формат BibTeX. Името му е в ключа `bibliography` на `pgm.yml`. В новата презентация няма нито файла, нито името: създайте например `refs.bib` и напишете `bibliography: refs.bib`.
 
 <!-- snippet: bibtex -->
 ```bibtex
@@ -174,7 +235,7 @@ article.md:2:1: error E-SRC-FRONTMATTER-KEY: front matter key "title" is not all
 
 ## Шаблони
 
-Шаблонът е готов набор от `layout.yml` и `styles.yml`. Вградени са `article` и `book`.
+Шаблонът е готов набор от `layout.yml` и `styles.yml`. Вградени са `article`, `book` и `presentation`.
 
 <!-- snippet: sh -->
 ```sh
@@ -199,10 +260,10 @@ pgm init article my-article --template book
 
 Във файловете `.yml` и `.md` на `scaffold/` командата `pgm init` заменя `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}` и `{{template}}` със стойностите на новия проект. В YAML ги пишете без кавички: `title: {{title}}`.
 
-`pgm init` слага и Noto Serif и DejaVu Sans Mono в `fonts/` на новия проект. Други шрифтове сложете в `scaffold/fonts/`. Ако файл там има същия път като някой от файловете, които `pgm init` добавя, новият проект получава вашия.
+`pgm init` слага в `fonts/` на новия проект и шрифтовете на вградените шаблони: Noto Serif, Noto Sans, Noto Sans Mono и DejaVu Sans Mono. Други шрифтове сложете в `scaffold/fonts/`. Ако файл там има същия път като някой от файловете, които `pgm init` добавя, новият проект получава вашия.
 
 Препоръчваме реда `fonts: { paths: [fonts], ignore_system: true }` в `scaffold/pgm.yml`. Така новите проекти не използват шрифтовете на системата и изглеждат еднакво на всеки компютър. `pgm init` не добавя този ред към вашия шаблон. С него всички други шрифтове на шаблона трябва да са в `scaffold/fonts/`.
 
-Можете да използвате и само оформлението на своя шаблон: `pgm init article my-article --template report`. Тогава `pgm.yml` идва от вградената статия и винаги има `ignore_system: true`, а `scaffold/` на `report` не се използва. Ако шаблонът използва други шрифтове освен Noto Serif и DejaVu Sans Mono, копирайте ги в `fonts/` на новия проект, вижте [Шрифтове и език](06-fonts-and-language.md).
+Можете да използвате и само оформлението на своя шаблон: `pgm init article my-article --template report`. Тогава `pgm.yml` идва от вградената статия и винаги има `ignore_system: true`, а `scaffold/` на `report` не се използва. Ако шаблонът използва други шрифтове освен тези четири, копирайте ги в `fonts/` на новия проект, вижте [Шрифтове и език](06-fonts-and-language.md).
 
 `layout.yml` и `styles.yml` не се слагат в `scaffold/`, а файл `pgm.yml` направо в `templates/report/` е грешка.

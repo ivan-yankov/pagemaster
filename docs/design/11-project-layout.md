@@ -1,13 +1,13 @@
 # 11. Document project layout, templates, scaffolding
 
-A **document project** is the directory a user writes in (an article, a book). It is created ONLY by the CLI: `pgm init <type> [dir]` (D-13). The structure of the tool's own code repository is a different thing: see `02-repository-structure.md`.
+A **document project** is the directory a user writes in (an article, a book, a presentation). It is created ONLY by the CLI: `pgm init <type> [dir]` (D-13). The structure of the tool's own code repository is a different thing: see `02-repository-structure.md`.
 
 ## Scaffolding command
 
 ```text
 pgm init <type> [dir] [flags]
 
-type:   article | book | <local template name>
+type:   article | book | presentation | <local template name>
 dir:    target directory (default: ./<name>); created if missing
 ```
 
@@ -24,9 +24,9 @@ Invariants:
 - INV-INIT-1: `init` writes only into `dir`; it refuses a non-empty `dir` without `--force`; with `--force` alone it keeps every existing file; with `--force --overwrite` it replaces the existing files that the template also has and never touches other files. For both flags the embedded fonts count as files of the template.
 - INV-INIT-2: Works offline: a built-in template and the installed fonts come only from embedded assets, a local template only from `./templates/<name>/`.
 - INV-INIT-3: Deterministic: same arguments give byte-identical files (no timestamps).
-- INV-INIT-4: A freshly created project passes `pgm check` and builds with `pgm build` without edits (given Typst is available). The fonts of the built-in templates are in the project, and its `pgm.yml` has `fonts.ignore_system: true` (INV-INIT-6), so the build uses no system font and gives no `W-FONT-MISSING`, whatever fonts the computer has. This is an integration test for both types, on the unedited project. This does not cover a project where `--force` kept existing files, or the fonts that a local `--template` names.
+- INV-INIT-4: A freshly created project passes `pgm check` and builds with `pgm build` without edits (given Typst is available). The fonts of the built-in templates are in the project, and its `pgm.yml` has `fonts.ignore_system: true` (INV-INIT-6), so the build uses no system font and gives no `W-FONT-MISSING`, whatever fonts the computer has. This is an integration test for every built-in type, on the unedited project. This does not cover a project where `--force` kept existing files, or the fonts that a local `--template` names.
 - INV-INIT-5: Generated YAML files carry short English comments explaining each top-level key and a pointer to the user guide, which describes the nested keys.
-- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content`, `bibliography`, `fonts` (keys of doc 04), for both types; the value of `fonts` is `{ paths: [fonts], ignore_system: true }`, for every `--template` (D-74); it writes no key to a front matter, because none is allowed (doc 03, Front matter; D-52, D-65); the project layout below is created exactly, including empty directories (with a `.gitkeep`). `fonts/` has the embedded fonts and no `.gitkeep`.
+- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content`, `bibliography`, `fonts` (keys of doc 04), for every built-in type; the value of `bibliography` is `refs.bib` for `article` and `book`, and `null` (not set) for `presentation`, whose sample has no citation and which gets no `refs.bib`; the value of `fonts` is `{ paths: [fonts], ignore_system: true }`, for every `--template` (D-74); it writes no key to a front matter, because none is allowed (doc 03, Front matter; D-52, D-65); the project layout below is created exactly, including empty directories (with a `.gitkeep`). `fonts/` has the embedded fonts and no `.gitkeep`.
 
 ## Adding content files
 
@@ -93,7 +93,7 @@ If step 5 fails, `pgm add` removes the new file, the temporary file and any dire
 - INV-ADD-2: The new `pgm.yml` without the inserted line is byte-identical to the old one, except for the line break needed when the old file had no final newline.
 - INV-ADD-3: An existing content file is never overwritten, also when it appears between the checks and the write.
 - INV-ADD-4: A chapter is never placed after `{appendix}`, and `pgm add` never adds a second `{appendix}`.
-- INV-ADD-5: A project fresh from `pgm init article` or `book` passes `pgm check` after any sequence of successful `pgm add` commands.
+- INV-ADD-5: A project fresh from `pgm init` with a built-in type (`article`, `book` or `presentation`) passes `pgm check` after any sequence of successful `pgm add` commands.
 - INV-ADD-6: If `pgm.yml` cannot be replaced, it is unchanged, and the new content file and the temporary file are removed; if a removal fails too, the message names what is left.
 - INV-ADD-7: The same project and arguments give the same files and output. Exception: if the temporary file cannot be removed (INV-ADD-6), its random name is on the disk and in the message.
 
@@ -109,6 +109,8 @@ my-article/
   figures/             images (contains one small sample image)
   fonts/               project font files (add your own)
     DejaVuSansMono/    installed by init: .ttf files and the licence file
+    NotoSans/          the same
+    NotoSansMono/      the same
     NotoSerif/         the same
   .gitignore           ignores build/
   build/               created by `pgm build`, never by hand
@@ -133,6 +135,8 @@ my-book/
   figures/             empty; your images
   fonts/               as in an article
     DejaVuSansMono/
+    NotoSans/
+    NotoSansMono/
     NotoSerif/
   locales/             empty; optional label overrides (<lang>.yml)
   templates/           empty; optional project-local templates
@@ -140,13 +144,35 @@ my-book/
   build/               created by `pgm build`
 ```
 
-A sample that contains a citation also contains one `{bibliography}`, in both types; without it `pgm check` reports `E-CITE-NO-BIBLIOGRAPHY` (doc 07, INV-INIT-4).
+## Structure created by `pgm init presentation my-slides`
+
+```text
+my-slides/
+  pgm.yml              same keys as in an article; `bibliography: null`
+  layout.yml
+  styles.yml
+  presentation.md      sample slides, see below
+  figures/             images (contains one small sample image)
+  fonts/               as in an article
+    DejaVuSansMono/
+    NotoSans/
+    NotoSansMono/
+    NotoSerif/
+  .gitignore
+  build/               created by `pgm build`
+```
+
+- There is no `refs.bib`. To cite, the user adds a `.bib` file and names it in `bibliography`.
+- `presentation.md` starts with the title slide: a `::: {.titlepage}` block with the title in a nested `::: {.doctitle}` div, then the author, then the line `YYYY-MM-DD`, each in a paragraph of its own. `init` fills in the title and the author. The user replaces the date line.
+- About five more slides follow: a list, a figure with a caption, a table, a code block and a formula, with at least one level-1 and one level-2 title. There is no citation, no `{bibliography}` and no `{toc}`. The figure sets `width`, so that it fits below its slide title (doc 03, Figures).
+
+A sample that contains a citation also contains one `{bibliography}`, in every type; without it `pgm check` reports `E-CITE-NO-BIBLIOGRAPHY` (doc 07, INV-INIT-4).
 
 ## Templates
 
-A template is a directory with `layout.yml`, `styles.yml` and a `scaffold/` directory, which holds the other files and directories `init` creates for that type (path and content, with placeholders `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}`, `{{template}}`). The built-in templates `article` and `book` have both YAML files; a local template may omit `layout.yml` or `styles.yml`: `init` then creates no such file, and the values come from `base`. A template has no `pgm.yml` of its own: that file belongs to the project. One directly in a local template is the error `E-PRJ-TEMPLATE-CONFIG` (doc 04, Project error codes; see below). A template that needs other `output`, `fonts` or `text` values in new projects sets them in `scaffold/pgm.yml`, which `init` writes into the project.
+A template is a directory with `layout.yml`, `styles.yml` and a `scaffold/` directory, which holds the other files and directories `init` creates for that type (path and content, with placeholders `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}`, `{{template}}`). The built-in templates `article`, `book` and `presentation` have both YAML files; a local template may omit `layout.yml` or `styles.yml`: `init` then creates no such file, and the values come from `base`. A template has no `pgm.yml` of its own: that file belongs to the project. One directly in a local template is the error `E-PRJ-TEMPLATE-CONFIG` (doc 04, Project error codes; see below). A template that needs other `output`, `fonts` or `text` values in new projects sets them in `scaffold/pgm.yml`, which `init` writes into the project.
 
-- Built-in (embedded in the binary, see `assets/templates/`): `base` (always loaded first at build time), `article`, `book`.
+- Built-in (embedded in the binary, see `assets/templates/`): `base` (always loaded first at build time), `article`, `book`, `presentation`.
 - Local templates: `<project>/templates/<name>/` (same structure); `pgm init <name>` can use a template found in the current directory's `templates/`.
 - Name resolution: a local `templates/<name>/` wins over a built-in template of the same name.
 - `init` looks for local templates in the current directory, `check` and `build` in the project. So `pgm init article dir --force`, run outside `dir`, writes `template: "article"` also when `dir/templates/article/` exists, and `check` and `build` then use that local template, not the built-in one. INV-INIT-4 does not cover this case.
@@ -159,6 +185,32 @@ A template is a directory with `layout.yml`, `styles.yml` and a `scaffold/` dire
 - INV-INIT-7: `init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template, each only if the template has it, plus the embedded fonts as `fonts/<Family>/<file>`. If `scaffold/` has a file with the same path as an embedded one, the file of `scaffold/` is used. No list of scaffold files or font files is hard-coded in Go.
 - The embedded fonts are the families that the built-in templates use, with their licence files (doc 10, Fonts; D-73). `init` installs them for every type and every `--template`, built-in or local. The built-in templates have no `scaffold/fonts/`. Only equal paths are compared: if `scaffold/fonts/` has a family under another path, the project gets both copies, and no rule is known for which one Typst uses. A template that needs its own version of an embedded family therefore uses the same paths, for example `scaffold/fonts/NotoSerif/NotoSerif-Regular.ttf`. This decides only which file is in the project: without `fonts.ignore_system: true`, a system font of the same family is used instead (doc 10, Fonts). Projects of the built-in types have this setting; a local type sets it in its own `scaffold/pgm.yml`, and `init` does not add it (D-74).
 - A type is refused as a usage error (exit 2, doc 09), and the message names the entry, if an entry in its `scaffold/` makes it impossible to install an embedded font file: a file where the font path needs a directory (`scaffold/fonts` or `scaffold/fonts/NotoSerif` as a file), or a directory in the place of a font or licence file (`scaffold/fonts/NotoSerif/OFL.txt/`).
+
+### The template `presentation`
+
+Every page is one slide (D-77). The template uses only existing keys:
+
+| Behaviour | Keys |
+|---|---|
+| page of 254 mm x 143 mm (16:9) | `page: { width: 254mm, height: 143mm }` |
+| a level-1 or level-2 heading starts a slide | `layout.page_start_levels: [1, 2]` |
+| the title slide counts in the slide numbers | `layout.titlepage.counts: true`; it shows no number (doc 06 INV-PAGE-4) |
+| no header | `layout.header` with empty `left`, `center` and `right` |
+| small slide number at the bottom right | `layout.footer` with `right: "{page}"` and empty `left` and `center`; `center` must be set to `""`, because `base` prints the number there |
+| no heading numbers | `numbering.heading.enabled: false` |
+| plain element numbers that never restart | `pattern: "{n}"` for `figure`, `table` and `scheme`, `"({n})"` for `equation`, each with `reset_on: never` |
+| text at the left edge of its title | `layout.scope_indent: true`, with a `layout.indent_step` above 0 and smaller than that of `base` |
+| fonts | `font.family`: Noto Sans in `body`, Noto Sans Mono in `code` |
+| sizes | `font.size`: `body` 28pt, `h1` 48pt, `h2` 40pt, `code` 20pt |
+
+- All other styles with a size of their own in `base` (`h3`, `h4`, `caption`, `table_cell`, `footnote`, `header`, `bibliography`, `abstract`) get a size that fits slides, because the sizes of `base` are for paper. `h3` is smaller than `h2`. Lists have generous spacing. Values that this document does not name are only in the files of the template.
+- Number of pages when nothing overflows: title slides + level-1 headings + level-2 headings + slides started by `{pagebreak}` without a heading. Headings in containers do not count (doc 06, Headings that start a page).
+  - The first heading after the title slide starts the next page, without a blank page between them. A `{pagebreak}` directly before a heading, as `pgm add` writes it, gives one slide, not two.
+  - A level-1 heading directly before a level-2 heading is a slide with only its title. A document may have only level-2 headings.
+- A level-2 title, its text and the markers of its lists start at one `indent_step`, and nested lists one step further right. A level-1 title and its text start at the margin (doc 05, Layout model).
+- Headings in the appendix keep their word and number (doc 05 INV-NUM-3).
+- Content that is too long for a slide continues on the next page, without a title and without a message. A figure that is too tall can leave its slide title alone on a page (doc 03, Figures).
+- The title of `{bibliography}` is not a heading and starts no slide. Write `{pagebreak}` before it.
 
 ### Placeholders
 
@@ -186,4 +238,4 @@ Exception: a file in the project's `build/` cannot be used for any of the three 
 
 ## Examples shipped in the code repository
 
-`examples/article/` and `examples/book/` are projects as created by `init` plus richer content, with two differences: they do not have the installed fonts, and their `pgm.yml` has `fonts: { paths: [fonts] }` without `ignore_system: true`, because otherwise they would not find Noto Serif (D-74). They double as golden integration tests (doc 12) and are the basis of the user documentation (`docs/user/`, backlog task 037).
+`examples/article/`, `examples/book/` and `examples/presentation/` are projects as created by `init` with their own content, richer for the article and the book and about 6 slides for the presentation. There are two differences: they do not have the installed fonts, and their `pgm.yml` has `fonts: { paths: [fonts] }` without `ignore_system: true`, because otherwise they would not find Noto Serif, or Noto Sans and Noto Sans Mono for the presentation (D-74). On a computer without these fonts a build in `examples/` gives `W-FONT-MISSING`. The tests of `examples/presentation/` therefore build a copy with the two families from `assets/fonts` and with `ignore_system: true` (doc 12). The examples double as golden integration tests (doc 12) and are the basis of the user documentation (`docs/user/`, backlog task 037).

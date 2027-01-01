@@ -61,7 +61,7 @@ func wantFonts(t *testing.T, project, own map[string]string) {
 	}
 }
 
-// Acceptance: a fresh article and book have fonts/<Family>/ byte-identical to the library on the
+// Acceptance: a fresh project of every type has fonts/<Family>/ byte-identical to the library on the
 // disk, with the licence file, and no fonts/.gitkeep.
 func TestInitInstallsFonts(t *testing.T) {
 	t.Parallel()

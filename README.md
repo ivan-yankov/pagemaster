@@ -1,6 +1,6 @@
 # PageMaster
 
-Typesetting system for scientific papers, books and teaching materials, organised as a code base. Write Markdown, configure layout in YAML, build a PDF with one command. Layout is separate from content; formulas use Typst math; Typst does the page layout.
+Typesetting system for scientific papers, books, teaching materials and presentations, organised as a code base. Write Markdown, configure layout in YAML, build a PDF with one command. Layout is separate from content; formulas use Typst math; Typst does the page layout.
 
 Status: version 1 is implemented; all tasks of the backlog are done. There are no ready-made packages yet: build `pgm` from this repository. Working names: `PageMaster`, CLI `pgm`.
 
@@ -22,7 +22,7 @@ pgm setup typst                # installs the pinned Typst in ~/.pgm/bin (Linux,
 ## CLI
 
 ```sh
-pgm init article my-article    # create a project: article, book or a local template
+pgm init article my-article    # create a project: article, book, presentation or a local template
 cd my-article
 pgm check                      # validate config, labels, references, citations, images
 pgm build                      # produce build/<name>.pdf
@@ -51,7 +51,7 @@ as shown in {@eq:energy} [@einstein1905].
 
 ## Requirements
 
-Linux or macOS, amd64 or arm64 (Windows is not supported; WSL can be used); Go to build; Typst at a pinned version (shown by `pgm version`); fonts with Cyrillic coverage for Bulgarian documents (`pgm init` puts Noto Serif and DejaVu Sans Mono in every new project).
+Linux or macOS, amd64 or arm64 (Windows is not supported; WSL can be used); Go to build; Typst at a pinned version (shown by `pgm version`); fonts with Cyrillic coverage for Bulgarian documents (`pgm init` puts Noto Serif, DejaVu Sans Mono, Noto Sans and Noto Sans Mono in every new project).
 
 ## Repository
 

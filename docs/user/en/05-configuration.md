@@ -57,7 +57,7 @@ output: { file: report.pdf }
 | `date` | not set | date for the headers and footers, as free text |
 | `keywords` | not set | keywords, for the properties of the PDF |
 | `language` | not set; `pgm init` writes `bg` | language of the document: `bg` or `en` |
-| `template` | not set | template: `article`, `book` or your own, see [Project structure](02-project-structure.md) |
+| `template` | not set | template: `article`, `book`, `presentation` or your own, see [Project structure](02-project-structure.md) |
 | `content` | required | the content files, in the order of the document, see [Project structure](02-project-structure.md) |
 | `bibliography` | not set | `.bib` file with the sources |
 | `bibliography_style` | `iso-690-numeric` | style of the citations and the bibliography |
@@ -80,7 +80,7 @@ A number in the place of a text needs quotes: `title: "2026"`. Only `date` does 
 
 `pgm check` checks that the `.csl` file exists. An unknown style name is found only by `pgm build`. The two `iso-690` styles print some words, such as `Vol.` and `Available from`, in English also in a Bulgarian document.
 
-The default style `iso-690-numeric` prints citations as "(1)". In a new article the numbers of the equations look the same, because their format is `({n})`. To tell them apart, choose another style: `bibliography_style: ieee` prints "[1]".
+The default style `iso-690-numeric` prints citations as "(1)". In a new article or presentation the numbers of the equations look the same, because their format is `({n})`. To tell them apart, choose another style: `bibliography_style: ieee` prints "[1]".
 
 ## Page, margins and columns
 
@@ -100,24 +100,26 @@ The columns have the same width, and the space between them is 1.5em. Figures, t
 
 These are the keys of `layout.yml` for the page. The keys for numbers and offsets are in "Numbering" and "Offsets".
 
-| Key | Built-in | In a new article | In a new book |
-|---|---|---|---|
-| `page` | A4 | A4 | A4 |
-| `margins` | 25mm on all sides | the same | the same, but `left: 30mm` |
-| `layout.columns` | `1` | `1` | `1` |
-| `layout.header.left` | `""` | `"{author}"` | `"{title}"` |
-| `layout.header.center` | `""` | `""` | `""` |
-| `layout.header.right` | `""` | `"{title}"` | `"{chapter}"` |
-| `layout.header.first_page` | `none` | `none` | `none` |
-| `layout.header.style` | `header` | `header` | `header` |
-| `layout.footer.left`, `right` | `""` | `""` | `""` |
-| `layout.footer.center` | `"{page}"` | `"{page}"` | `"{page}"` |
-| `layout.footer.first_page` | `same` | `same` | `same` |
-| `layout.footer.style` | `footer` | `footer` | `footer` |
-| `layout.page_numbering` | `{ format: arabic, start: 1 }` | the same | the same |
-| `layout.toc` | `{ depth: 3, leader: dots }` | the same | the same |
-| `layout.titlepage.counts` | `false` | `false` | `false` |
-| `layout.page_layouts` | none | none | none |
+| Key | Built-in | In a new article | In a new book | In a new presentation |
+|---|---|---|---|---|
+| `page` | A4 | A4 | A4 | `{ width: 254mm, height: 143mm }` |
+| `margins` | 25mm on all sides | the same | the same, but `left: 30mm` | `{ top: 12mm, bottom: 16mm, left: 16mm, right: 16mm }` |
+| `layout.columns` | `1` | `1` | `1` | `1` |
+| `layout.page_start_levels` | `[]` | `[]` | `[]` | `[1, 2]` |
+| `layout.header.left` | `""` | `"{author}"` | `"{title}"` | `""` |
+| `layout.header.center` | `""` | `""` | `""` | `""` |
+| `layout.header.right` | `""` | `"{title}"` | `"{chapter}"` | `""` |
+| `layout.header.first_page` | `none` | `none` | `none` | `none` |
+| `layout.header.style` | `header` | `header` | `header` | `header` |
+| `layout.footer.left` | `""` | `""` | `""` | `""` |
+| `layout.footer.center` | `"{page}"` | `"{page}"` | `"{page}"` | `""` |
+| `layout.footer.right` | `""` | `""` | `""` | `"{page}"` |
+| `layout.footer.first_page` | `same` | `same` | `same` | `same` |
+| `layout.footer.style` | `footer` | `footer` | `footer` | `footer` |
+| `layout.page_numbering` | `{ format: arabic, start: 1 }` | the same | the same | the same |
+| `layout.toc` | `{ depth: 3, leader: dots }` | the same | the same | the same |
+| `layout.titlepage.counts` | `false` | `false` | `false` | `true` |
+| `layout.page_layouts` | none | none | none | none |
 
 ### Another layout for a part of the document
 
@@ -131,6 +133,21 @@ layout:
 ```
 
 In the text, write `{layout landscape}`, and to return to the usual layout, `{layout default}`. Both start a new page. You choose the names. Every layout can have `page`, `margins` and `columns`. The rest is as in the whole document.
+
+### Headings that start a page
+
+<!-- snippet: yaml file=layout.yml -->
+```yaml
+layout:
+  page_start_levels: [1]
+```
+
+Now every level-1 heading starts a new page, and you do not need `{pagebreak}` before each one. The list can have the levels from 1 to 6, each at most once. Without it no heading starts a page. It works in every type of document, for headings with and without a number, and also after `{appendix}`.
+
+- There is no empty page when the current page is still empty, for example after `{pagebreak}` or a title page.
+- Two such headings in a row give a page with only the first one.
+- A heading in a list, a quotation or a block, and a heading on a page with several columns, stays where it is, without a message.
+- The titles of `{toc}`, `{lof}`, `{lot}`, `{index}` and `{bibliography}` start no page.
 
 ## Headers and footers
 
@@ -208,7 +225,7 @@ styles:
 
 `valign` places the text on the page: `top`, `center` (the default) or `bottom`.
 
-The title page is not counted: the page after it has the number 1. With `titlepage: { counts: true }` in the part `layout` of `layout.yml`, that page has the number 2.
+The title page is not counted: the page after it has the number 1. With `titlepage: { counts: true }` in the part `layout` of `layout.yml`, that page has the number 2. A new presentation has this setting, so the slide numbers match the pages in the PDF viewer.
 
 ### Table of contents
 
@@ -262,7 +279,7 @@ A new box must have `border`, `padding` and `valign`, its own or inherited from 
 
 ### Built-in styles
 
-The last column has the most important values in a new project. What is not listed comes from `body`.
+The last column has the most important values in a new article and a new book. What is not listed comes from `body`. The values of a presentation are below the table.
 
 | Style | What it is for | Default |
 |---|---|---|
@@ -282,6 +299,8 @@ The last column has the most important values in a new project. What is not list
 | `bibliography` | bibliography | 10pt |
 | `titlepage` | title page | a box without a border, 14pt, centred, `valign: center` |
 | `abstract` | abstract | 10pt |
+
+A new presentation has larger type, for a slide that is read from a distance: `body` is Noto Sans 28pt with `align: left`, `h1` 48pt, `h2` 40pt, `h3` 32pt, `code` Noto Sans Mono 20pt, `table_cell` 24pt, `caption` 20pt, `footnote` 16pt, and the slide number 14pt.
 
 A new project also has the styles `doctitle` and `docauthor` in `styles.yml`, for the title and the author that you write in the text.
 
@@ -344,7 +363,7 @@ refs:
   heading: "§ {number}"
 ```
 
-The numbers in a new project are `1.`, `1.1.` and `1.1.1.` for headings, and `A`, `B` for appendices. Figures, tables and schemes have the numbers 1, 2, 3 in an article and 1.1, 1.2 in a book, and the numbers of equations are in parentheses. Nested lists have `1.`, `a)`, `i)` and the bullets `●`, `○`, `–`. `caption_sep` is `". "`.
+The numbers in a new project are `1.`, `1.1.` and `1.1.1.` for headings (a presentation has none), and `A`, `B` for appendices. Figures, tables and schemes have the numbers 1, 2, 3 in an article and a presentation and 1.1, 1.2 in a book, and the numbers of equations are in parentheses. Nested lists have `1.`, `a)`, `i)` and the bullets `●`, `○`, `–`, in a presentation `•`, `–`. `caption_sep` is `". "`.
 
 With the settings in the example the headings are "I." and "I.1.", and the first figure in the first chapter is "Figure 1.1 – Caption".
 
@@ -368,9 +387,27 @@ The letters are Latin.
 - `ordered` and `bullets` have one entry for each level of nested lists. In `ordered` you can use only `{n}`.
 - `caption_sep` is the text between the number and the caption.
 
+### Headings without numbers
+
+<!-- snippet: yaml file=layout.yml -->
+```yaml
+numbering:
+  heading: { enabled: false }
+  equation: { pattern: "({n})", reset_on: never }
+  figure: { pattern: "{n}", reset_on: never }
+  table: { pattern: "{n}", reset_on: never }
+  scheme: { pattern: "{n}", reset_on: never }
+```
+
+`enabled: false` removes the numbers of all headings in every type of document, as if each one had `{-}`. The default is `true`, but a new presentation has `false`.
+
+- The headings stay in the table of contents, without a number. A cross-reference to one is the error `E-REF-UNNUMBERED`.
+- Headings after `{appendix}` keep their numbers.
+- Formats with `{h1}` then print 0, for example "Figure 0.1", without a message. So in a book also write the other four lines of the example.
+
 ### Reset
 
-With `reset_on: h1` the numbers of equations, figures, tables or schemes start again in every chapter. With `reset_on: never` they run through the whole document. A new article uses `never`, and a new book uses `h1`. The key for schemes is `scheme`.
+With `reset_on: h1` the numbers of equations, figures, tables or schemes start again in every chapter. With `reset_on: never` they run through the whole document. A new article and a new presentation use `never`, and a new book uses `h1`. The key for schemes is `scheme`.
 
 ### Appendices
 
@@ -397,6 +434,8 @@ numbering:
 - `min_width` in `heading` (default `0pt`) is the smallest space for the number. If it is large enough, the titles of one level start on one line.
 - `marker_min_width` (default `1.5em`) is the smallest space for the number or the bullet in a list. When a number is wider, the whole list moves.
 - `gap`, in `heading` and in `list`, is the space between the number or the bullet and the text. The default is `0.5em`.
+
+A new presentation has a smaller `indent_step` and `marker_min_width`, both `0.8em`, and `gap: 0.35em` for lists.
 
 With `scope_indent: true` the result looks like this:
 

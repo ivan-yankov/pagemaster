@@ -157,4 +157,4 @@ Status values: `todo`, `doing`, `done`.
 | 067 | [Bundle a font library and install the template fonts](backlog/067-bundle-font-library.md) | 033, 036, 037, 038, 066 | done |
 | 068 | [Set `ignore_system: true` in new projects](backlog/068-ignore-system-fonts-new-projects.md) | 033, 037, 067 | done |
 | 069 | [Headings without numbers and on a new page](backlog/069-heading-numbers-and-page-start.md) | 024, 029, 031, 035, 046, 047 | done |
-| 070 | [Built-in template `presentation`](backlog/070-presentation-template.md) | 027, 028, 033, 035, 037, 067, 068, 069 | todo |
+| 070 | [Built-in template `presentation`](backlog/070-presentation-template.md) | 027, 028, 033, 035, 037, 067, 068, 069 | done |

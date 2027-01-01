@@ -15,15 +15,15 @@ styles:
     font: { family: "DejaVu Sans Mono", size: 9pt }
 ```
 
-Името е това, което показва `pgm fonts`. По подразбиране текстът използва Noto Serif, а кодът DejaVu Sans Mono. Формулите винаги са с New Computer Modern Math.
+Името е това, което показва `pgm fonts`. По подразбиране текстът използва Noto Serif, а кодът DejaVu Sans Mono. Презентацията използва Noto Sans и Noto Sans Mono. Формулите винаги са с New Computer Modern Math.
 
 `pgm` може да намери шрифтове на три места:
 
 1. в папката `fonts/` на проекта;
-2. сред шрифтовете на системата, освен ако в `pgm.yml` има `ignore_system: true`. Новата статия или книга го има, затова там шрифтовете на системата не се използват;
+2. сред шрифтовете на системата, освен ако в `pgm.yml` има `ignore_system: true`. Новата статия, книга или презентация го има, затова там шрифтовете на системата не се използват;
 3. в самия Typst: Libertinus Serif, New Computer Modern, New Computer Modern Math и DejaVu Sans Mono.
 
-`pgm init` слага Noto Serif и DejaVu Sans Mono в `fonts/` на всеки нов проект, затова не е нужно да ги инсталирате. В проект без тях, например по-стар, ги копирайте от библиотеката по-долу.
+`pgm init` слага Noto Serif, DejaVu Sans Mono, Noto Sans и Noto Sans Mono в `fonts/` на всеки нов проект, независимо от вида му, затова не е нужно да ги инсталирате. В проект без тях, например по-стар, ги копирайте от библиотеката по-долу.
 
 Проект без `ignore_system: true`, например по-стар, използва и шрифтовете на системата. Ако тогава един и същ шрифт е и инсталиран на компютъра, и в `fonts/`, използва се този на компютъра, без съобщение. Той може да е друга версия. За да се използват само файловете на проекта, вижте „Еднакъв резултат на всеки компютър“ по-долу.
 
@@ -35,26 +35,26 @@ styles:
 |---|---|---|
 | Noto Serif | `NotoSerif` | да |
 | DejaVu Sans Mono | `DejaVuSansMono` | да |
-| Noto Sans | `NotoSans` | не |
-| Noto Sans Mono | `NotoSansMono` | не |
+| Noto Sans | `NotoSans` | да |
+| Noto Sans Mono (без курсив) | `NotoSansMono` | да |
 | JetBrains Mono | `JetBrainsMono` | не |
 | Liberation Serif | `LiberationSerif` | не |
 | Liberation Sans | `LiberationSans` | не |
 | Liberation Mono | `LiberationMono` | не |
 
-Няма команда, която добавя шрифт от библиотеката в проект. Копирайте го ръчно, например Noto Sans:
+Няма команда, която добавя шрифт от библиотеката в проект. Копирайте го ръчно, например JetBrains Mono:
 
-1. Копирайте цялата папка `assets/fonts/NotoSans/` на хранилището в `fonts/` на проекта си, така че да имате `fonts/NotoSans/`. Запазете файла с лиценза в нея.
+1. Копирайте цялата папка `assets/fonts/JetBrainsMono/` на хранилището в `fonts/` на проекта си, така че да имате `fonts/JetBrainsMono/`. Запазете файла с лиценза в нея.
 2. Задайте шрифта в `styles.yml`. Името е с интервали, за разлика от името на папката:
 
 <!-- snippet: yaml file=styles.yml -->
 ```yaml
 styles:
-  body:
-    font: { family: "Noto Sans", size: 11pt }
+  code:
+    font: { family: "JetBrains Mono", size: 9pt }
 ```
 
-3. Изпълнете `pgm fonts` в проекта. В списъка трябва да има `Noto Sans` с файлове от `fonts/NotoSans/` и да няма предупреждение `W-FONT-MISSING` за него.
+3. Изпълнете `pgm fonts` в проекта. В списъка трябва да има `JetBrains Mono` с файлове от `fonts/JetBrainsMono/` и да няма предупреждение `W-FONT-MISSING` за него.
 
 По същия начин можете да добавите шрифтове от други места.
 
@@ -75,7 +75,7 @@ styles:
 
 ### Еднакъв резултат на всеки компютър
 
-Новата статия или книга има този ред в `pgm.yml`, а шрифтовете на вградените шаблони са в `fonts/`. В по-стар проект сложете всички нужни шрифтове в `fonts/` и напишете реда сами:
+Новата статия, книга или презентация има този ред в `pgm.yml`, а шрифтовете на вградените шаблони са в `fonts/`. В по-стар проект сложете всички нужни шрифтове в `fonts/` и напишете реда сами:
 
 <!-- snippet: yaml file=pgm.yml -->
 ```yaml

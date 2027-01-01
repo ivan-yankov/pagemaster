@@ -93,29 +93,29 @@ No open points.
 
 ## Acceptance
 
-- [ ] The `doc-keeper` step of Scope 5 is done before the tests and the code
-- [ ] `pgm init presentation` creates the project that doc 11 describes, and `pgm check` gives no message on it (test)
-- [ ] With the real Typst, the unedited project builds without any message, also no `W-FONT-MISSING`, with `ignore_system: true`; the PDF has Noto Sans and Noto Sans Mono (test)
-- [ ] Every page of the PDF is 254 mm x 143 mm, within a rounding tolerance stated in the test
-- [ ] The page count equals the rule under "Decided by the owner", for the sample, for a document with only level-2 headings, and for one with both levels (test)
-- [ ] Level-1 and level-2 headings are the first text on their page, text after a level-1 heading stands on the same slide, and the level-1 title is larger (test)
-- [ ] `{pagebreak}` starts a slide without a heading, and there is no blank page after the title slide (test)
-- [ ] The title slide shows title, author and the typed date (test)
-- [ ] Captions and formulas have plain numbers without a chapter number, and they do not restart at a heading (test)
-- [ ] A level-2 title, its text and its lists share one left edge, nested lists are indented, and a level-1 title starts one `indent_step` further left (test)
-- [ ] Headings show no number, there is no header and no table of contents, and the slide number is at the bottom right with the title slide counted (test)
-- [ ] A slide with too much content continues on the next page, loses no text and gives no message (test)
-- [ ] Figure, table, code block, footnote, formula and bibliography work in a presentation; the sample figure with its caption and the sample table are on the same page as their slide title (test)
-- [ ] Each built-in type works with each built-in `--template`, including `presentation` (test)
-- [ ] `pgm add chapter` and `pgm add appendix` keep a fresh presentation valid (INV-ADD-5 test)
-- [ ] The embedded fonts are exactly those of the built-in templates, with their licence files, and a fresh project of every type has all of them (test)
-- [ ] The help, the error for an unknown type and the hint for an unknown template name `presentation` (test)
-- [ ] `examples/presentation` is checked and built by the example tests, with golden files
-- [ ] The generated Typst of `examples/article` and `examples/book` is unchanged
-- [ ] The future-work entry is in both languages and lists the four items of Scope 5
-- [ ] The user docs (en and bg, same headings and code) say what Scope 6 lists, and the tests of their snippets pass
-- [ ] The sizes under Results and the manual check card are filled in, and the card is given to the owner
-- [ ] `go vet ./... && go test ./...` is green
+- [x] The `doc-keeper` step of Scope 5 is done before the tests and the code
+- [x] `pgm init presentation` creates the project that doc 11 describes, and `pgm check` gives no message on it (test)
+- [x] With the real Typst, the unedited project builds without any message, also no `W-FONT-MISSING`, with `ignore_system: true`; the PDF has Noto Sans and Noto Sans Mono (test)
+- [x] Every page of the PDF is 254 mm x 143 mm, within a rounding tolerance stated in the test
+- [x] The page count equals the rule under "Decided by the owner", for the sample, for a document with only level-2 headings, and for one with both levels (test)
+- [x] Level-1 and level-2 headings are the first text on their page, text after a level-1 heading stands on the same slide, and the level-1 title is larger (test)
+- [x] `{pagebreak}` starts a slide without a heading, and there is no blank page after the title slide (test)
+- [x] The title slide shows title, author and the typed date (test)
+- [x] Captions and formulas have plain numbers without a chapter number, and they do not restart at a heading (test)
+- [x] A level-2 title, its text and its lists share one left edge, nested lists are indented, and a level-1 title starts one `indent_step` further left (test)
+- [x] Headings show no number, there is no header and no table of contents, and the slide number is at the bottom right with the title slide counted (test)
+- [x] A slide with too much content continues on the next page, loses no text and gives no message (test)
+- [x] Figure, table, code block, footnote, formula and bibliography work in a presentation; the sample figure with its caption and the sample table are on the same page as their slide title (test)
+- [x] Each built-in type works with each built-in `--template`, including `presentation` (test)
+- [x] `pgm add chapter` and `pgm add appendix` keep a fresh presentation valid (INV-ADD-5 test)
+- [x] The embedded fonts are exactly those of the built-in templates, with their licence files, and a fresh project of every type has all of them (test)
+- [x] The help, the error for an unknown type and the hint for an unknown template name `presentation` (test)
+- [x] `examples/presentation` is checked and built by the example tests, with golden files
+- [x] The generated Typst of `examples/article` and `examples/book` is unchanged
+- [x] The future-work entry is in both languages and lists the four items of Scope 5
+- [x] The user docs (en and bg, same headings and code) say what Scope 6 lists, and the tests of their snippets pass
+- [x] The sizes under Results and the manual check card are filled in, and the card is given to the owner
+- [x] `go vet ./... && go test ./...` is green
 
 ## Invariants covered
 
@@ -129,26 +129,28 @@ All acceptance items pass, `go vet ./... && go test ./...` is green, `design-rev
 
 | Item | Before | After |
 |---|---|---|
-| Binary size (`go build`) | | |
-| Fresh `article` project | | |
-| Fresh `book` project | | |
-| Fresh `presentation` project | - | |
+| Binary size (`go build`) | 17,508,654 B | 21,145,166 B |
+| Fresh `article` project | 4,215,157 B | 7,859,667 B |
+| Fresh `book` project | 4,236,327 B | 7,880,837 B |
+| Fresh `presentation` project | - | 7,860,420 B |
+
+Project sizes are from `du -sb`, before the first build. The growth is Noto Sans and Noto Sans Mono.
 
 ### Manual check card
 
-For the owner. Correct the commands and the expected results to the final behaviour, and repeat the card in the final report.
+For the owner. Run from the repo root.
 
-| # | Command | What to see | File |
+| # | command to run | what I must see | file to open |
 |---|---|---|---|
-| 1 | `pgm init presentation my-slides` | the list of created files, no error | `my-slides/pgm.yml` |
-| 2 | `pgm build my-slides` | no warning | `my-slides/build/my-slides.pdf` |
-| 3 | open the PDF, full screen, page with one key | about 6 slides, one per key press | the same |
-| 4 | - | 16:9 shape that fills a 16:9 screen | the same |
-| 5 | - | title slide with title, author and the date line | the same |
-| 6 | - | level-1 title larger than level-2 title, no heading numbers | the same |
-| 7 | - | text, slide titles and code readable from a distance | the same |
-| 8 | - | slide number at the bottom right, none on the title slide | the same |
-| 9 | - | the figure with its caption fits below its slide title | the same |
-| 10 | - | the table fits below its slide title | the same |
+| 1 | `scripts/visual-070.sh` | a list of `create` lines (`overwrite` on a second run) and no warning or error | - |
+| 2 | open the PDF full screen and page with one key | 6 slides, one per key press, filling a 16:9 screen; text, titles and code readable from a distance | `build/visual-070/my-slides/build/my-slides.pdf` |
+| 3 | - | slide 1: title, author and `YYYY-MM-DD`, well placed, no slide number; slides 2 to 6: small number at the bottom right | the same |
+| 4 | - | slide 2 has a larger title, one small step further left than the titles of slides 3 to 6; no heading numbers | the same |
+| 5 | - | slides 3 and 4: the figure with its caption and the table fit below their slide titles | the same |
 
 ## Follow-ups
+
+- [ ] later: `docs/design/11-project-layout.md` line 202 ("The template `presentation`", row "text at the left edge of its title") says `layout.indent_step` is "smaller than that of `base`" without the unit. It is true in em (0.8em against 1.2em), not in absolute length (22.4pt against 13.2pt). Write "smaller in em", as `TestPresentationTemplateIndentStep` compares it.
+- [ ] later: `.claude/agents/user-docs.md` names only the article and the book: line 21 (`pgm init` commands to run), lines 31 and 32 (content of `01-getting-started.md` and `02-project-structure.md`), line 56 (file structures) and line 66 (`examples/`). Add the presentation.
+- [ ] later: `.claude/agents/doc-keeper.md` line 12 names a glossary in `docs/user/README.md`, which does not exist (older than this task). Remove the reference or create the glossary.
+- [ ] later: `docs/user/en/03-source-syntax.md` and `docs/user/bg/03-source-syntax.md`, section "Slides", say that the slides have no heading numbers, without the exception that headings after `{appendix}` (also from `pgm add appendix`) keep word and number. Only `05-configuration.md` says it.

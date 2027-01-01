@@ -6,7 +6,7 @@ How to install PageMaster, create your first project and get a PDF.
 
 - Linux or macOS. Windows is not supported, but you can use WSL (Windows Subsystem for Linux).
 - Typst, exactly version 0.15.1. One command installs it, see below.
-- No fonts to install. New projects use Noto Serif, which has Cyrillic letters, and DejaVu Sans Mono for program code. `pgm init` puts both in the project. For other fonts see [Fonts and language](06-fonts-and-language.md).
+- No fonts to install. `pgm init` puts the fonts that the built-in templates use in every new project. They have Cyrillic letters. For other fonts see [Fonts and language](06-fonts-and-language.md).
 
 ## Installation
 
@@ -82,6 +82,35 @@ pgm build
 A book has one file for each chapter. `pgm add` creates the file of a new chapter and adds it to the list `content` in `pgm.yml`. The PDF is `build/my-book.pdf`.
 
 What each file is for is described in [Project structure](02-project-structure.md).
+
+## First presentation
+
+<!-- snippet: sh -->
+```sh
+pgm init presentation my-slides --title "Free Fall" --author "Anna Example" --lang en
+cd my-slides
+pgm build
+```
+
+The PDF is `build/my-slides.pdf`. Every page is one slide in the 16:9 shape of most screens. The title and the author are already on the title slide.
+
+Now open `presentation.md`, type the date in the place of `YYYY-MM-DD` and replace the sample slides with your own. How to write slides is described in [Source syntax](03-source-syntax.md), in "Slides".
+
+### Showing the slides
+
+Open the PDF in a viewer and turn on the full screen:
+
+| Viewer | Shortcut |
+|---|---|
+| Evince (GNOME Document Viewer) | F5 |
+| Okular | Ctrl+Shift+P |
+| Firefox | Ctrl+Alt+P; on macOS Command+Option+P |
+| Adobe Acrobat Reader | Ctrl+L |
+| Preview on macOS | Control+Command+F |
+
+In Evince, Space, Right or Down shows the next slide, Left or Up the previous one, and Esc ends the presentation. Shortcuts can differ by version, so try yours before the talk.
+
+There are no speaker notes. Keep them in a separate document.
 
 ## When something goes wrong
 

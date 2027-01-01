@@ -337,7 +337,7 @@ func validName(name string) bool {
 // embedded tree: go:embed drops directories that hold only dot files, so
 // a template without layout.yml or styles.yml yet would not be found.
 func BuiltinTemplates() []string {
-	return []string{"article", "book"}
+	return []string{"article", "book", "presentation"}
 }
 
 // localTemplates returns the names of the templates under templates/ of

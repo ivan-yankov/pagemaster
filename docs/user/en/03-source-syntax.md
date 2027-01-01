@@ -31,7 +31,7 @@ Most mistakes in an added element are errors with the line and the column. A dir
 The number of `#` characters gives the level of the heading, from `#` to `######`. Do not type numbers: `pgm` adds them.
 
 - `{#sec:method}` is a label. With it you make a cross-reference to the heading. The name after `sec:` has lower-case Latin letters, digits, `_` and `-`.
-- `{-}` removes the number.
+- `{-}` removes the number. To remove the numbers of all headings, use `numbering.heading.enabled`, see [Configuration](05-configuration.md).
 - Only a label and `-` are allowed in the braces. A class or a setting, such as `{.big}` or `{color=red}`, is the error `E-SRC-HEADING`.
 
 By default only the first three levels can have a number. For `####` and deeper levels, write `{-}` or add a format, see [Configuration](05-configuration.md). Otherwise you get the error `E-NUM-LEVEL`.
@@ -224,7 +224,7 @@ The model is described in {@sec:model}
 - The number of a heading ends with a full stop, if its format has one. So do not add a second full stop at the end of a sentence, as in the example.
 - In the middle of a sentence this full stop is printed too: "Section 1. describes the model". To avoid it, remove the last full stop from the formats in `numbering.heading.levels` in `layout.yml`, for example `levels: ["{h1}", "{h1}.{h2}", "{h1}.{h2}.{h3}"]`. Then the headings have no full stop after the number either, and you type the one at the end of a sentence yourself.
 - A label is unique in the whole document, not only in its file.
-- An element with `{-}` cannot have a cross-reference, because it has no number.
+- An element without a number cannot have a cross-reference: one with `{-}`, and a heading when the heading numbers are off, as in a new presentation.
 
 The format of the cross-references is set in `layout.yml`, see [Configuration](05-configuration.md).
 
@@ -366,6 +366,59 @@ The function `sum` adds the numbers.
 - `>` sets a passage from another text apart.
 - Three backticks open and close program code. After the first ones you can write the language, so that the code gets colours. An unknown language gives the warning `W-SRC-CODE-LANG`. Write only the language there: more text, such as `python title="x.py"`, is the error `E-SRC-CODE-INFO`.
 - Code inside a line has one backtick on each side.
+
+## Slides
+
+This section is for a project made with `pgm init presentation`. Every page of the PDF is one slide. This text gives four slides:
+
+<!-- snippet: markdown project=presentation -->
+```md
+::: {.titlepage}
+::: {.doctitle}
+Free Fall
+:::
+
+Anna Example
+
+20 May 2026
+:::
+
+# Measurement
+
+- Drop the ball
+- Stop the clock
+  - write down the time
+
+## Result
+
+![Distance of a free fall](figures/fall.svg){width=60%}
+
+{pagebreak}
+
+Thank you!
+```
+
+| You write | It gives |
+|---|---|
+| a block `.titlepage` | the title slide. The date is ordinary text: type it. `pgm` does not take it from `date` in `pgm.yml` |
+| `# Title` | a new slide with a large title |
+| `## Title` | a new slide with a smaller title |
+| `{pagebreak}` | a new slide without a title |
+| `### Title` | a heading inside the slide |
+
+- You can use only `##`. A `#` directly before a `##` is a slide with only its title.
+- `#` titles and the text below them start one step further left than `##` titles and their text. If you do not want this, use one level for all slides.
+- A heading in a list, a quotation or a block starts no slide.
+- `pgm add chapter results` adds a file for more slides, see [Command line](07-cli.md). Its first slide has the title "Results". The `{pagebreak}` before that title gives no extra slide.
+- To cite, add a `.bib` file and write its name in `bibliography` of `pgm.yml`, see [Project structure](02-project-structure.md). Write `{pagebreak}` before `{bibliography}`, because its title starts no slide.
+- The slides have no heading numbers, and the title slide counts as slide 1. What starts a slide and how it looks is set in `layout.yml` and `styles.yml`, see [Configuration](05-configuration.md).
+
+Look at the finished PDF, because `pgm` gives no message in these cases:
+
+- Too much content for one slide continues on the next page, without a title.
+- A figure that is too tall moves to the next page and leaves the title alone. Set a smaller `width`.
+
+How to show the slides is described in [Getting started](01-getting-started.md).
 
 ## Special characters
 

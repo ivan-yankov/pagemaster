@@ -20,6 +20,16 @@ my-article/
       DejaVuSansMono-Oblique.ttf
       DejaVuSansMono.ttf
       LICENSE
+    NotoSans/
+      NotoSans-Bold.ttf
+      NotoSans-BoldItalic.ttf
+      NotoSans-Italic.ttf
+      NotoSans-Regular.ttf
+      OFL.txt
+    NotoSansMono/
+      NotoSansMono-Bold.ttf
+      NotoSansMono-Regular.ttf
+      OFL.txt
     NotoSerif/
       NotoSerif-Bold.ttf
       NotoSerif-BoldItalic.ttf
@@ -53,6 +63,16 @@ my-book/
       DejaVuSansMono-Oblique.ttf
       DejaVuSansMono.ttf
       LICENSE
+    NotoSans/
+      NotoSans-Bold.ttf
+      NotoSans-BoldItalic.ttf
+      NotoSans-Italic.ttf
+      NotoSans-Regular.ttf
+      OFL.txt
+    NotoSansMono/
+      NotoSansMono-Bold.ttf
+      NotoSansMono-Regular.ttf
+      OFL.txt
     NotoSerif/
       NotoSerif-Bold.ttf
       NotoSerif-BoldItalic.ttf
@@ -72,6 +92,47 @@ my-book/
 
 `pgm add chapter <name>` and `pgm add appendix <name>` add more files, see [Command line](07-cli.md).
 
+## A presentation
+
+`pgm init presentation my-presentation` creates:
+
+<!-- snippet: tree project=presentation -->
+```text
+my-presentation/
+  .gitignore
+  figures/           # the images
+    fall.svg
+  fonts/             # fonts for this project only
+    DejaVuSansMono/
+      DejaVuSansMono-Bold.ttf
+      DejaVuSansMono-BoldOblique.ttf
+      DejaVuSansMono-Oblique.ttf
+      DejaVuSansMono.ttf
+      LICENSE
+    NotoSans/
+      NotoSans-Bold.ttf
+      NotoSans-BoldItalic.ttf
+      NotoSans-Italic.ttf
+      NotoSans-Regular.ttf
+      OFL.txt
+    NotoSansMono/
+      NotoSansMono-Bold.ttf
+      NotoSansMono-Regular.ttf
+      OFL.txt
+    NotoSerif/
+      NotoSerif-Bold.ttf
+      NotoSerif-BoldItalic.ttf
+      NotoSerif-Italic.ttf
+      NotoSerif-Regular.ttf
+      OFL.txt
+  layout.yml
+  pgm.yml
+  presentation.md    # the slides
+  styles.yml
+```
+
+There is no file with sources. To cite, add one, see "The bibliography file" below.
+
 ## Files and directories
 
 | Name | What it is for |
@@ -88,7 +149,7 @@ my-book/
 | `.gitignore` | tells Git to leave out `build/` |
 | `build/` | appears with the first build and has the PDF. Keep nothing in it: `pgm` overwrites and deletes files there |
 
-Only the names `pgm.yml`, `layout.yml`, `styles.yml`, `locales/`, `templates/` and `build/` are fixed. An article can have `locales/` and `templates/` too.
+Only the names `pgm.yml`, `layout.yml`, `styles.yml`, `locales/`, `templates/` and `build/` are fixed. Every project can have `locales/` and `templates/`.
 
 ## Content files
 
@@ -122,7 +183,7 @@ The paths start from the directory of `pgm.yml`.
 | labels | valid in the whole document. `{@sec:methods}` finds a heading in any file, also in a later one. So every label is unique in the whole document |
 | footnotes | their names are valid only in their own file, so every chapter can have `[^1]` |
 | images | the path starts from the directory of the content file: in `chapters/` it is `../figures/plan.svg`. The image must be in the project directory |
-| new page | a new file does not start a new page. Write `{pagebreak}` at the start of the chapter |
+| new page | a new file does not start a new page. Write `{pagebreak}` at the start of the chapter, or set `page_start_levels`, see [Configuration](05-configuration.md) |
 | directives | `{pages}`, `{layout}` and `{appendix}` stay in force in the next files |
 | `{appendix}`, `{bibliography}` | at most once in the whole document |
 | open elements | a paragraph, a table with its caption, and a block with `:::` end in the file in which they start |
@@ -148,7 +209,7 @@ article.md:2:1: error E-SRC-FRONTMATTER-KEY: front matter key "title" is not all
 
 ## The bibliography file
 
-The sources are in one file in BibTeX format. Its name is in the key `bibliography` of `pgm.yml`.
+The sources are in one file in BibTeX format. Its name is in the key `bibliography` of `pgm.yml`. A new presentation has neither the file nor the name: create for example `refs.bib` and write `bibliography: refs.bib`.
 
 <!-- snippet: bibtex -->
 ```bibtex
@@ -174,7 +235,7 @@ The first word of an entry, here `petrov2020`, is the key for the citation in th
 
 ## Templates
 
-A template is a ready set of `layout.yml` and `styles.yml`. `article` and `book` are built in.
+A template is a ready set of `layout.yml` and `styles.yml`. `article`, `book` and `presentation` are built in.
 
 <!-- snippet: sh -->
 ```sh
@@ -199,10 +260,10 @@ Add to the template a directory `scaffold/` with the files of the new project. O
 
 In the `.yml` and `.md` files of `scaffold/`, `pgm init` replaces `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}` and `{{template}}` with the values of the new project. In YAML write them without quotes: `title: {{title}}`.
 
-`pgm init` also puts Noto Serif and DejaVu Sans Mono in `fonts/` of the new project. Other fonts go in `scaffold/fonts/`. If a file there has the same path as one of the files that `pgm init` adds, the new project gets yours.
+`pgm init` also puts the fonts of the built-in templates in `fonts/` of the new project: Noto Serif, Noto Sans, Noto Sans Mono and DejaVu Sans Mono. Other fonts go in `scaffold/fonts/`. If a file there has the same path as one of the files that `pgm init` adds, the new project gets yours.
 
 We recommend the line `fonts: { paths: [fonts], ignore_system: true }` in `scaffold/pgm.yml`. Then new projects do not use the fonts of the system and look the same on every computer. `pgm init` does not add this line to your template. With it, all other fonts of the template must be in `scaffold/fonts/`.
 
-You can also use only the look of your template: `pgm init article my-article --template report`. Then `pgm.yml` comes from the built-in article and always has `ignore_system: true`, and `scaffold/` of `report` is not used. If the template uses fonts other than Noto Serif and DejaVu Sans Mono, copy them into `fonts/` of the new project, see [Fonts and language](06-fonts-and-language.md).
+You can also use only the look of your template: `pgm init article my-article --template report`. Then `pgm.yml` comes from the built-in article and always has `ignore_system: true`, and `scaffold/` of `report` is not used. If the template uses fonts other than these four, copy them into `fonts/` of the new project, see [Fonts and language](06-fonts-and-language.md).
 
 `layout.yml` and `styles.yml` do not belong in `scaffold/`, and a `pgm.yml` directly in `templates/report/` is an error.

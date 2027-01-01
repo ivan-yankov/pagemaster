@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -25,12 +26,12 @@ func wantChecked(t *testing.T, args ...string) {
 	}
 }
 
-// wantBuilt runs `pgm build` with the real Typst. The fonts of a new project are in the project, so
-// none is missing (INV-INIT-4).
+// wantBuilt runs `pgm build` with the real Typst, which must print nothing. The fonts of a new
+// project are in the project, so none is missing (INV-INIT-4).
 func wantBuilt(t *testing.T, pdf string, args ...string) {
 	t.Helper()
-	if stderr := build(t, ExitOK, args...); strings.Contains(stderr, "W-FONT-MISSING") {
-		t.Errorf("a font is missing:\n%s", stderr)
+	if stderr := build(t, ExitOK, args...); stderr != "" {
+		t.Errorf("pgm build gives messages, want none:\n%s", stderr)
 	}
 	data, err := os.ReadFile(pdf)
 	if err != nil {
@@ -77,7 +78,10 @@ func TestIntegrationInitMissingFont(t *testing.T) {
 		t.Run(typ, func(t *testing.T) {
 			dir := filepath.Join(newRoot(t), "doc")
 			initOK(t, typ, dir)
-			const family = `family: "Noto Serif"`
+			family := `family: "Noto Serif"`
+			if typ == "presentation" {
+				family = `family: "Noto Sans"`
+			}
 			styles := filepath.Join(dir, stylesFile)
 			text := readFile(t, styles)
 			if strings.Count(text, family) != 1 {
@@ -95,7 +99,8 @@ func TestIntegrationInitMissingFont(t *testing.T) {
 }
 
 // Doc 11, Templates: the built-in templates define every style of the built-in scaffolds, so
-// each type works with each --template.
+// each type works with each --template. The fonts do not depend on the type (D-78), so none is
+// missing in the build. It is skipped without Typst.
 func TestInitEveryTemplate(t *testing.T) {
 	t.Parallel()
 	for _, typ := range initTypes {
@@ -104,6 +109,9 @@ func TestInitEveryTemplate(t *testing.T) {
 				dir := filepath.Join(newRoot(t), "doc")
 				initOK(t, typ, dir, "--template", template)
 				wantChecked(t, dir)
+				t.Run("build", func(t *testing.T) {
+					wantBuilt(t, filepath.Join(dir, "build", "doc.pdf"), "--typst-path", pinnedTypst(t), dir)
+				})
 			})
 		}
 	}
@@ -127,6 +135,10 @@ func TestINV_CLI_4(t *testing.T) {
 					t.Errorf("pgm init %q does not print %q:\n%s", args, s, stdout)
 				}
 			}
+			// The purpose is compared with doc 09 in TestHelpMatchesDoc; the arguments are not in it.
+			if !regexp.MustCompile(`(?m)^ *type  +article, book, presentation\b`).MatchString(stdout) {
+				t.Errorf("pgm init %q does not list the types article, book, presentation:\n%s", args, stdout)
+			}
 		}
 		if files := readTree(t, root); len(files) > 0 {
 			t.Errorf("pgm init -h created files: %v", files)
@@ -148,7 +160,7 @@ func TestINV_CLI_4(t *testing.T) {
 	}
 }
 
-// Acceptance: "pgm check works with template: article and template: book". The project has no
+// Acceptance: pgm check works with every built-in template. The project has no
 // layout.yml or styles.yml of its own, so the values must come from the template.
 func TestCheckBuiltinTemplate(t *testing.T) {
 	t.Parallel()

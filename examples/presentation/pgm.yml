@@ -1,0 +1,35 @@
+# The project. Run "pgm check" to find mistakes and "pgm build" to create the PDF in build/.
+# More keys: subtitle, output, text.
+# User guide: docs/user/en/05-configuration.md in the PageMaster repository.
+
+# Project name. The PDF is build/<name>.pdf.
+name: "tree-height"
+
+# Title, for the properties of the PDF. The printed title is on the title slide in presentation.md.
+title: "How Tall Is That Tree?"
+
+# Author, used like the title. A list for several authors; null means not set.
+author: "Anna Example"
+
+# Date, any text, for the properties of the PDF. The printed date is on the title slide.
+date: 2026-05-20
+
+# Keywords, for the properties of the PDF.
+keywords: [tree, height, angle, measurement]
+
+# Document language, for words such as "Figure" and "Contents": bg or en.
+language: "en"
+
+# Built-in template with the values that layout.yml and styles.yml do not set; null for none.
+template: "presentation"
+
+# Content files, in the order of the document.
+content:
+  - presentation.md
+
+# BibTeX file with the sources that the slides cite; null means not set.
+bibliography: null
+
+# Directories with font files of the project. The fonts of the system are used too.
+# The slides need Noto Sans and Noto Sans Mono, which pgm init installs in a new project.
+fonts: { paths: [fonts] }

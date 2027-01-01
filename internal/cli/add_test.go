@@ -239,9 +239,10 @@ func TestINV_ADD_5(t *testing.T) {
 		}
 	}
 
-	t.Run("content of both types", func(t *testing.T) {
+	t.Run("content of every type", func(t *testing.T) {
 		for typ, want := range map[string]string{
-			"article": "article.md chapters/01-more.md chapters/02-more.md appendices/a-data.md appendices/b-data.md",
+			"article":      "article.md chapters/01-more.md chapters/02-more.md appendices/a-data.md appendices/b-data.md",
+			"presentation": "presentation.md chapters/01-more.md chapters/02-more.md appendices/a-data.md appendices/b-data.md",
 			"book": "front/titlepage.md front/preface.md chapters/01-introduction.md chapters/02-methods.md " +
 				"chapters/03-more.md chapters/04-more.md appendices/a-supplement.md appendices/b-data.md appendices/c-data.md",
 		} {

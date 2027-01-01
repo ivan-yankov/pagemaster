@@ -31,7 +31,7 @@ layout:
   titlepage: { counts: false }   # true: title pages use page numbers
 ```
 
-All values are those of the base template, where every key is visible, except the `landscape` entry, which is only an example. So base prints an empty header and the page number in the centre of the footer. Running heads with the title or the chapter, such as `left: "{title}"` and `right: "{chapter}"`, belong to the `article` and `book` templates.
+All values are those of the base template, where every key is visible, except the `landscape` entry, which is only an example. So base prints an empty header and the page number in the centre of the footer. Running heads with the title or the chapter, such as `left: "{title}"` and `right: "{chapter}"`, belong to the `article` and `book` templates. The `presentation` template prints no header, and the page number at the right of the footer (doc 11, The template `presentation`).
 
 ## Page size
 

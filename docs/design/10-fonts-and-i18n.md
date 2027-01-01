@@ -3,7 +3,7 @@
 ## Fonts
 
 - The build searches three sources: the directories in `fonts.paths` (default: project `fonts/`; passed with `--font-path`), the system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires all other fonts of the document in `fonts.paths`), and the fonts embedded in the pinned Typst binary (always on, D-14).
-- The code default of `fonts.ignore_system` is `false` (doc 04), but new projects of the types `article` and `book` set it to `true` (D-74). A font that is only on the system is then not found (`W-FONT-MISSING`, see below). Remedies: copy its files into `fonts/`, or set `ignore_system: false`.
+- The code default of `fonts.ignore_system` is `false` (doc 04), but new projects of the built-in types `article`, `book` and `presentation` set it to `true` (D-74, D-77). A font that is only on the system is then not found (`W-FONT-MISSING`, see below). Remedies: copy its files into `fonts/`, or set `ignore_system: false`.
 - The same font in two sources: if a system font and a font in `fonts.paths` have the same family, style, weight and stretch, Typst uses the system font and gives no message. Only `fonts.ignore_system: true` guarantees that the system font is not used. This was measured with Typst 0.15.1 on Linux only (backlog 067, Results). No order is known between an embedded font and one in `fonts.paths`: with DejaVu Sans Mono the PDF was identical with and without the installed files.
 - Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono. Formulas use New Computer Modern Math (doc 07, Math).
 - A style names one font family (`font.family`). A family not found is a warning `W-FONT-MISSING`. Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm build` maps that warning (doc 08). The warning does not name the fallback font: Typst chooses fallbacks per character and never reports them.
@@ -29,10 +29,10 @@
 
   | Group | Families (directory) |
   |---|---|
-  | Embedded in `pgm`, and installed by every `pgm init` in `fonts/<Family>/` of the project | Noto Serif (`NotoSerif`), DejaVu Sans Mono (`DejaVuSansMono`) |
-  | Only in the library | Noto Sans (`NotoSans`), Noto Sans Mono (`NotoSansMono`), JetBrains Mono (`JetBrainsMono`), Liberation Serif (`LiberationSerif`), Liberation Sans (`LiberationSans`), Liberation Mono (`LiberationMono`) |
+  | Embedded in `pgm`, and installed by every `pgm init` in `fonts/<Family>/` of the project | Noto Serif (`NotoSerif`), DejaVu Sans Mono (`DejaVuSansMono`), Noto Sans (`NotoSans`), Noto Sans Mono (`NotoSansMono`, no italic) |
+  | Only in the library | JetBrains Mono (`JetBrainsMono`), Liberation Serif (`LiberationSerif`), Liberation Sans (`LiberationSans`), Liberation Mono (`LiberationMono`) |
 
-  The first group is exactly the set of families that `font.family` names in the built-in templates, including `base`; a test compares them. What `init` writes: doc 11, INV-INIT-7.
+  The first group is exactly the set of families that `font.family` names in the built-in templates, including `base`; a test compares them. `base`, `article` and `book` use Noto Serif and DejaVu Sans Mono, and `presentation` uses Noto Sans and Noto Sans Mono. Every new project gets all four, whatever its type (D-78). What `init` writes: doc 11, INV-INIT-7.
 - Users put other font files in the project `fonts/` directory, from the library or from elsewhere. No command installs a family from the library. The build and `pgm fonts` treat installed fonts like any other files in `fonts.paths`.
 - Recommended open-licensed families (backlog 001, S0.1; JetBrains Mono: backlog 067):
 

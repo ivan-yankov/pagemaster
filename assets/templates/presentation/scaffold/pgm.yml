@@ -1,0 +1,30 @@
+# The project. Run "pgm check" to find mistakes and "pgm build" to create the PDF in build/.
+# More keys: subtitle, date, keywords, bibliography_style, output, text.
+# User guide: docs/user/en/05-configuration.md in the PageMaster repository.
+
+# Project name. The PDF is build/<name>.pdf.
+name: {{name}}
+
+# Title, for the properties of the PDF. The printed title is on the title slide in presentation.md.
+title: {{title}}
+
+# Author, used like the title. A list for several authors; null means not set.
+author: {{author}}
+
+# Document language, for words such as "Figure" and "Contents": bg or en.
+language: {{language}}
+
+# Built-in template with the values that layout.yml and styles.yml do not set; null for none.
+template: {{template}}
+
+# Content files, in the order of the document.
+content:
+  - presentation.md
+
+# BibTeX file with the sources that the slides cite, such as refs.bib; null means not set.
+bibliography: null
+
+# Directories with the font files of the project. The system fonts are not used.
+# For a font that is only on the system, copy its files into fonts/ or set
+# ignore_system: false.
+fonts: { paths: [fonts], ignore_system: true }

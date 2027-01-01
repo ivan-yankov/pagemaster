@@ -30,7 +30,7 @@ func TestInitUsageErrors(t *testing.T) {
 		{"flags between type and directory", []string{"article", "--name", "x", "doc"}, order},
 		{"argument after the flags", []string{"article", "doc", "--force", "extra"}, order},
 
-		{"unknown type", []string{"artikel", "doc"}, "artikel"},
+		{"unknown type", []string{"artikel", "doc"}, "artikel.*article, book, presentation"},
 		{"base as a type", []string{"base", "doc"}, "base"},
 		{"path as a type", []string{"../article", "doc"}, `\.\./article`},
 		{"path to a local template", []string{"templates/mytpl", "doc"}, "templates/mytpl"},
@@ -42,7 +42,7 @@ func TestInitUsageErrors(t *testing.T) {
 		{"type with scaffold/layout.yml and --template", []string{"with-layout", "doc", "--template", "book"}, `layout\.yml`},
 		{"type with scaffold/styles.yml", []string{"with-styles", "doc"}, `styles\.yml`},
 		{"type with scaffold/styles.yml and --template", []string{"with-styles", "doc", "--template", "book"}, `styles\.yml`},
-		{"unknown template", []string{"article", "doc", "--template", "nope"}, "nope"},
+		{"unknown template", []string{"article", "doc", "--template", "nope"}, "nope.*article, book, presentation"},
 		{"base as a template", []string{"article", "doc", "--template", "base"}, "base"},
 		{"path as a template", []string{"article", "doc", "--template", "../article"}, `\.\./article`},
 

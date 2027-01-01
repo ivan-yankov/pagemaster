@@ -26,7 +26,7 @@ import (
 //	<!-- snippet: tree -->                     the files that pgm init creates, and nothing else
 //	<!-- snippet: math-table column=2 -->      not a fenced block: every code span in the column is a formula
 //
-// markdown, yaml, sh and tree take project=book; sh with project= starts inside that project.
+// markdown, yaml, sh and tree take project=book and project=presentation; sh with project= starts inside that project.
 // sh takes exit=N, the exit code of its last command. yaml takes error= and warning= too.
 
 var userDocsRoot = filepath.Join("..", "..", "docs", "user")
@@ -205,7 +205,7 @@ func TestUserDocsSnippets(t *testing.T) {
 func runSnippet(t *testing.T, lang string, s snippet) string {
 	t.Helper()
 	dir := filepath.Join(newRoot(t), "my-"+s.project())
-	content := map[string]string{"article": "article.md", "book": "chapters/01-introduction.md"}[s.project()]
+	content := map[string]string{"article": "article.md", "book": "chapters/01-introduction.md", "presentation": "presentation.md"}[s.project()]
 	if s.kind != "sh" || s.opts["project"] != "" {
 		initOK(t, s.project(), dir, "--lang", lang)
 	}
@@ -244,9 +244,10 @@ func runSnippet(t *testing.T, lang string, s snippet) string {
 	case "math-table":
 		writeFile(t, filepath.Join(dir, content), mathTable(t, s))
 	}
+	// A new presentation has no refs.bib.
 	// The sample refs.bib of a project whose content cites nothing gives a warning that has
 	// nothing to do with the block.
-	if (s.kind == "markdown" || s.kind == "math-table") && !strings.Contains(s.text, "[@") {
+	if (s.kind == "markdown" || s.kind == "math-table") && s.project() != "presentation" && !strings.Contains(s.text, "[@") {
 		writeFile(t, filepath.Join(dir, "refs.bib"), "")
 	}
 	return checkAndBuild(t, dir, s)

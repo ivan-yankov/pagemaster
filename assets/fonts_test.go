@@ -305,6 +305,15 @@ func TestEmbeddedFontsAreThoseOfTemplates(t *testing.T) {
 	}
 }
 
+// Doc 10, Fonts: the first group of the library. TestEmbeddedFontsAreThoseOfTemplates compares it
+// with the templates; this list finds a family that is missing in both (D-78).
+func TestEmbeddedFontFamilies(t *testing.T) {
+	want := []string{"DejaVuSansMono", "NotoSans", "NotoSansMono", "NotoSerif"}
+	if got := embeddedFamilies(t); !slices.Equal(got, want) {
+		t.Errorf("embedded families = %q, want %q", got, want)
+	}
+}
+
 // Acceptance: an embedded family is complete, with its licence file, and identical to the library.
 func TestEmbeddedFontsComplete(t *testing.T) {
 	embedded := embeddedFamilies(t)
