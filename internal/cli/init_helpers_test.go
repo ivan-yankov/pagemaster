@@ -149,11 +149,13 @@ func hasPlaceholder(s string) bool {
 }
 
 // wantFromTemplate checks that the project files are those of scaffold, plus the layout.yml and
-// styles.yml of the template, and nothing else. Only .yml, .yaml and .md files of the scaffold
+// styles.yml of the template, plus the embedded fonts that scaffold does not have, and nothing
+// else. Only .yml, .yaml and .md files of the scaffold
 // may differ from the template, and only when they have a placeholder.
 func wantFromTemplate(t *testing.T, project, scaffold map[string]string, layout, styles string) {
 	t.Helper()
-	want := map[string]string{layoutFile: layout, stylesFile: styles}
+	want := embeddedFonts(t)
+	want[layoutFile], want[stylesFile] = layout, styles
 	for name, data := range scaffold {
 		want[name] = data
 	}

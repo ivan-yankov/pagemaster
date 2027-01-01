@@ -7,7 +7,7 @@ Summary only; the full annotated tree is in `02-repository-structure.md`.
 ```text
 cmd/pgm/      main, wiring only
 internal/     all logic (cli, project, config, style, md, ir, resolve, numbering, emit, typst, fonts, i18n, scaffold)
-assets/       embedded via go:embed: templates/, typst/, locales/
+assets/       embedded via go:embed: templates/, typst/, locales/, part of fonts/ (D-73)
 examples/     article/, book/ (also integration tests)
 testdata/     golden inputs and outputs
 spike/        experiments with Typst, one directory per backlog task
@@ -17,7 +17,7 @@ docs/
 
 ## Dependency rules (enforced by review)
 
-- `scaffold` is the only package that writes new project files; for `pgm init` it reads only the chosen templates, built-in (embedded) or local, and checks the target directory. For `pgm add` it loads the project and parses its content files through `internal/project`; it reads `pgm.yml` directly for the text edit, lists `chapters/` or `appendices/` itself, and updates `pgm.yml` (doc 11).
+- `scaffold` is the only package that writes new project files; for `pgm init` it reads only the chosen templates, built-in (embedded) or local, and the embedded fonts, and checks the target directory. For `pgm add` it loads the project and parses its content files through `internal/project`; it reads `pgm.yml` directly for the text edit, lists `chapters/` or `appendices/` itself, and updates `pgm.yml` (doc 11).
 - `config`, `style`, `ir` do not import `md`, `emit`, or `typst`.
 - `config.Error` / `config.Errors` is the shared diagnostic type, for document errors too (`ir`, `md`, `resolve` and `project` use it), so `config` never imports `ir`.
 - `config` may import `numbering` (to check and parse patterns). `numbering` imports no other internal package, in its tests too, because `ir` imports `config`.

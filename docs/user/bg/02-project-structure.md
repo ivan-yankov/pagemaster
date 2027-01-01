@@ -14,6 +14,18 @@ my-article/
   figures/        # the images
     fall.svg
   fonts/          # fonts for this project only
+    DejaVuSansMono/
+      DejaVuSansMono-Bold.ttf
+      DejaVuSansMono-BoldOblique.ttf
+      DejaVuSansMono-Oblique.ttf
+      DejaVuSansMono.ttf
+      LICENSE
+    NotoSerif/
+      NotoSerif-Bold.ttf
+      NotoSerif-BoldItalic.ttf
+      NotoSerif-Italic.ttf
+      NotoSerif-Regular.ttf
+      OFL.txt
   layout.yml
   pgm.yml
   refs.bib
@@ -35,6 +47,18 @@ my-book/
     02-methods.md
   figures/                # the images
   fonts/                  # fonts for this project only
+    DejaVuSansMono/
+      DejaVuSansMono-Bold.ttf
+      DejaVuSansMono-BoldOblique.ttf
+      DejaVuSansMono-Oblique.ttf
+      DejaVuSansMono.ttf
+      LICENSE
+    NotoSerif/
+      NotoSerif-Bold.ttf
+      NotoSerif-BoldItalic.ttf
+      NotoSerif-Italic.ttf
+      NotoSerif-Regular.ttf
+      OFL.txt
   front/                  # the pages before the first chapter
     preface.md
     titlepage.md
@@ -58,7 +82,7 @@ my-book/
 | файловете `.md` | текстът, вижте [Синтаксис на изходния текст](03-source-syntax.md) |
 | `refs.bib` | източниците, които цитирате, вижте по-долу |
 | `figures/` | изображенията. Името е само навик: пътят е в текста |
-| `fonts/` | файлове с шрифтове за този проект, вижте [Шрифтове и език](06-fonts-and-language.md) |
+| `fonts/` | файлове с шрифтове за този проект, всеки шрифт с лиценза си. Новият проект има шрифтовете на вградените шаблони; можете да добавите и други, вижте [Шрифтове и език](06-fonts-and-language.md) |
 | `locales/` | променени надписи, вижте [Шрифтове и език](06-fonts-and-language.md) |
 | `templates/` | ваши шаблони, вижте по-долу |
 | `.gitignore` | казва на Git да пропуска `build/` |
@@ -174,5 +198,7 @@ pgm init article my-article --template book
 Добавете в шаблона папка `scaffold/` с файловете на новия проект. Сред тях трябва да има `pgm.yml`. После, от папката, която съдържа `templates/`, напишете `pgm init report my-report`.
 
 Във файловете `.yml` и `.md` на `scaffold/` командата `pgm init` заменя `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}` и `{{template}}` със стойностите на новия проект. В YAML ги пишете без кавички: `title: {{title}}`.
+
+`pgm init` слага и Noto Serif и DejaVu Sans Mono в `fonts/` на новия проект. Други шрифтове сложете в `scaffold/fonts/`. Ако файл там има същия път като някой от файловете, които `pgm init` добавя, новият проект получава вашия.
 
 `layout.yml` и `styles.yml` не се слагат в `scaffold/`, а файл `pgm.yml` направо в `templates/report/` е грешка.

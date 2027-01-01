@@ -253,7 +253,7 @@ func TestINV_INIT_7(t *testing.T) {
 		}
 	})
 
-	// No Go file outside the tests names a file of a scaffold. pgm.yml has a meaning for other
+	// No Go file outside the tests names a file of a scaffold or an embedded font. pgm.yml has a meaning for other
 	// commands, and .gitkeep for empty directories.
 	t.Run("no names in Go", func(t *testing.T) {
 		names := map[string]bool{}
@@ -261,6 +261,9 @@ func TestINV_INIT_7(t *testing.T) {
 			for file := range embeddedFiles(t, "templates/"+typ+"/scaffold") {
 				names[file], names[path.Base(file)] = true, true
 			}
+		}
+		for file := range embeddedFonts(t) {
+			names[file], names[path.Base(file)], names[path.Base(path.Dir(file))] = true, true, true
 		}
 		for _, name := range []string{"pgm.yml", ".gitkeep"} {
 			delete(names, name)
@@ -272,7 +275,7 @@ func TestINV_INIT_7(t *testing.T) {
 			for file, text := range goStrings(t, dir) {
 				for _, s := range text {
 					if names[strings.TrimPrefix(s, "/")] {
-						t.Errorf("%s names the scaffold file %q", file, s)
+						t.Errorf("%s names the scaffold or font file %q", file, s)
 					}
 				}
 			}

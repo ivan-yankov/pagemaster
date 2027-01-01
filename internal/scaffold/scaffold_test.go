@@ -2,12 +2,14 @@ package scaffold
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/ivan-yankov/pagemaster/assets"
 	"github.com/ivan-yankov/pagemaster/internal/config"
 )
 
@@ -46,7 +48,7 @@ func localPlan(t *testing.T, prepare func(scaffold string) error) (*Plan, string
 }
 
 // An empty directory of a local template is created, but it has no output line. A missing
-// layout.yml or styles.yml gives no file.
+// layout.yml or styles.yml gives no file. The embedded fonts come before pgm.yml.
 func TestEmptyDirectory(t *testing.T) {
 	plan, dir, err := localPlan(t, func(scaffold string) error {
 		return os.MkdirAll(filepath.Join(scaffold, "a", "empty"), 0o755)
@@ -54,7 +56,18 @@ func TestEmptyDirectory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := plan.String(), "create pgm.yml\n"; got != want {
+	want := ""
+	err = fs.WalkDir(assets.FS, "fonts", func(name string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			want += "create " + name + "\n"
+		}
+		return err
+	})
+	if err != nil {
+		t.Errorf("no fonts are embedded: %v", err)
+	}
+	want += "create pgm.yml\n"
+	if got := plan.String(); got != want {
 		t.Errorf("output = %q, want %q", got, want)
 	}
 	if err := plan.Write(); err != nil {

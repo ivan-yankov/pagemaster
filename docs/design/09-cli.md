@@ -224,12 +224,12 @@ What `pgm check` validates: configuration, file names, content list and encoding
 
 | Exit code | Code | Case |
 |---|---|---|
-| 2 | none | missing or extra argument; unknown flag; unknown type or template (including `base`, a path, or a type without `scaffold/pgm.yml`); a type with `layout.yml` or `styles.yml` directly in `scaffold/` (the message names the file; doc 11, Templates); unknown language; invalid name, title or author; `--overwrite` without `--force` (always, even if `dir` is empty) |
+| 2 | none | missing or extra argument; unknown flag; unknown type or template (including `base`, a path, or a type without `scaffold/pgm.yml`); a type with `layout.yml` or `styles.yml` directly in `scaffold/` (the message names the file; doc 11, Templates); a type with an entry in `scaffold/` that is in the way of an embedded font file (the message names the entry; doc 11, Templates); unknown language; invalid name, title or author; `--overwrite` without `--force` (always, even if `dir` is empty) |
 | 1 | `E-PRJ-TEMPLATE-CONFIG` | the type or the `--template` template is local and has a `pgm.yml` directly in its directory (doc 04, Project error codes); one error per template, sorted by path |
 | 1 | `E-INIT-DIR` | `dir` is not empty and `--force` is missing, or `dir` is not a directory |
 | 1 | `E-INIT-WRITE` | a file or directory cannot be created; a file or directory of the template cannot be read; without `--force`, an existing `dir` cannot be read |
 
-Usage errors come first, then `E-PRJ-TEMPLATE-CONFIG`, then the `E-INIT-*` codes; errors of a later group are not printed. So a faulty template and a `dir` that is not empty give only `E-PRJ-TEMPLATE-CONFIG`.
+Usage errors come first, then `E-PRJ-TEMPLATE-CONFIG`, then the `E-INIT-*` codes; errors of a later group are not printed. So a faulty template and a `dir` that is not empty give only `E-PRJ-TEMPLATE-CONFIG`. One usage error comes later: an entry in the way of an embedded font file is found after the template has been read and before `dir` is checked. So `E-PRJ-TEMPLATE-CONFIG`, and `E-INIT-WRITE` for a template that cannot be read, come before it.
 
 All checks run before the first write, also with `--dry-run`. A missing write permission or a full disk is found only while writing: `--dry-run` does not report it, and after such an error some files may already exist. `init` never follows a symbolic link inside `dir`: a link at or above a path to be created is `E-INIT-WRITE`. Rules for the values: doc 11 (D-66).
 

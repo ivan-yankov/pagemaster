@@ -51,7 +51,7 @@ as shown in {@eq:energy} [@einstein1905].
 
 ## Requirements
 
-Linux or macOS, amd64 or arm64 (Windows is not supported; WSL can be used); Go to build; Typst at a pinned version (shown by `pgm version`); fonts with Cyrillic coverage for Bulgarian documents.
+Linux or macOS, amd64 or arm64 (Windows is not supported; WSL can be used); Go to build; Typst at a pinned version (shown by `pgm version`); fonts with Cyrillic coverage for Bulgarian documents (`pgm init` puts Noto Serif and DejaVu Sans Mono in every new project).
 
 ## Repository
 
@@ -79,4 +79,4 @@ Requirements and user documentation: Bulgarian and English (separate files and d
 
 ## License
 
-MIT; see `LICENSE`.
+MIT; see `LICENSE`. The fonts in `assets/fonts/` keep their own licences; see `THIRD-PARTY.md`.

@@ -122,10 +122,10 @@ func TestINV_INIT_5(t *testing.T) {
 var imageFile = regexp.MustCompile(`^figures/[^/]+\.(png|jpe?g|svg|gif|webp)$`)
 
 // INV-INIT-6: pgm.yml has the keys, no content file has front matter, and the layout is the one
-// of doc 11, with .gitkeep in empty directories.
+// of doc 11, with .gitkeep in empty directories. fonts/ has the embedded fonts and no .gitkeep.
 func TestINV_INIT_6(t *testing.T) {
 	t.Parallel()
-	common := []string{".gitignore", "fonts/.gitkeep", "layout.yml", "pgm.yml", "refs.bib", "styles.yml"}
+	common := append([]string{".gitignore", "layout.yml", "pgm.yml", "refs.bib", "styles.yml"}, sortedNames(embeddedFonts(t))...)
 	bookContent := []string{"front/titlepage.md", "front/preface.md", "chapters/01-introduction.md",
 		"chapters/02-methods.md", "appendices/a-supplement.md"}
 	for _, tc := range []struct {

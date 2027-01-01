@@ -23,7 +23,40 @@ styles:
 2. сред шрифтовете на системата;
 3. в самия Typst: Libertinus Serif, New Computer Modern, New Computer Modern Math и DejaVu Sans Mono.
 
-PageMaster не носи други шрифтове. Ако Noto Serif липсва на компютъра ви, изтеглете го и сложете файловете му в `fonts/`, или изберете друг шрифт.
+`pgm init` слага Noto Serif и DejaVu Sans Mono в `fonts/` на всеки нов проект, затова не е нужно да ги инсталирате. В проект без тях, например по-стар, ги копирайте от библиотеката по-долу.
+
+Ако един и същ шрифт е и инсталиран на компютъра, и в `fonts/`, използва се този на компютъра, без съобщение. Той може да е друга версия. За да се използват само файловете на проекта, вижте „Еднакъв резултат на всеки компютър“ по-долу.
+
+### Още шрифтове от библиотеката на PageMaster
+
+В папката [assets/fonts](../../../assets/fonts/) на хранилището на PageMaster са тези шрифтове, всеки в своя папка заедно с лиценза си:
+
+| Шрифт | Папка | В нов проект |
+|---|---|---|
+| Noto Serif | `NotoSerif` | да |
+| DejaVu Sans Mono | `DejaVuSansMono` | да |
+| Noto Sans | `NotoSans` | не |
+| Noto Sans Mono | `NotoSansMono` | не |
+| JetBrains Mono | `JetBrainsMono` | не |
+| Liberation Serif | `LiberationSerif` | не |
+| Liberation Sans | `LiberationSans` | не |
+| Liberation Mono | `LiberationMono` | не |
+
+Няма команда, която добавя шрифт от библиотеката в проект. Копирайте го ръчно, например Noto Sans:
+
+1. Копирайте цялата папка `assets/fonts/NotoSans/` на хранилището в `fonts/` на проекта си, така че да имате `fonts/NotoSans/`. Запазете файла с лиценза в нея.
+2. Задайте шрифта в `styles.yml`. Името е с интервали, за разлика от името на папката:
+
+<!-- snippet: yaml file=styles.yml -->
+```yaml
+styles:
+  body:
+    font: { family: "Noto Sans", size: 11pt }
+```
+
+3. Изпълнете `pgm fonts` в проекта. В списъка трябва да има `Noto Sans` с файлове от `fonts/NotoSans/` и да няма предупреждение `W-FONT-MISSING` за него.
+
+По същия начин можете да добавите шрифтове от други места.
 
 ### Подходящи шрифтове
 
@@ -31,8 +64,9 @@ PageMaster не носи други шрифтове. Ако Noto Serif липс
 
 | Шрифт | Лиценз | Български форми на буквите |
 |---|---|---|
-| Noto Serif, Noto Sans | OFL | не са потвърдени |
-| DejaVu Serif, DejaVu Sans, DejaVu Sans Mono | свободен (Bitstream Vera) | не |
+| Noto Serif, Noto Sans, JetBrains Mono | OFL | не са потвърдени |
+| Noto Sans Mono | OFL | не, във версията, която проверихме |
+| DejaVu Serif, DejaVu Sans, DejaVu Sans Mono | свободен (Bitstream Vera и Arev) | не |
 | Liberation Serif, Liberation Sans, Liberation Mono | OFL | не |
 | PT Serif | OFL | не са потвърдени |
 | Source Serif 4, Source Sans 3 | OFL | има данни, че ги съдържат, но не сме ги проверили |
@@ -41,14 +75,14 @@ PageMaster не носи други шрифтове. Ако Noto Serif липс
 
 ### Еднакъв резултат на всеки компютър
 
-Сложете всички нужни шрифтове в `fonts/` и изключете тези на системата:
+Сложете всички нужни шрифтове в `fonts/` и изключете тези на системата. В нов проект шрифтовете на вградените шаблони вече са там:
 
 <!-- snippet: yaml file=pgm.yml -->
 ```yaml
 fonts: { paths: [fonts], ignore_system: true }
 ```
 
-Така документът не зависи от това какво е инсталирано на компютъра. `paths` може да съдържа и други папки.
+Така `pgm` не използва шрифтовете, инсталирани на компютъра, а само тези в `fonts/` и в самия Typst, и резултатът е еднакъв навсякъде. `paths` може да съдържа и други папки.
 
 С `ignore_system: true` знак, който липсва във всички налични шрифтове, се отпечатва като квадратче, а `pgm build` не дава съобщение. Грешка има само ако е зададен `output.pdf_standard`. Затова разгледайте необичайните знаци в готовия PDF файл и добавете в `fonts/` шрифт, който ги съдържа.
 

@@ -2,7 +2,7 @@
 name: commit-message-generator
 description: Inspects a specified Git change set and draft a copy-ready commit message without creating a commit.
 tools: Read, Grep
-model: inherit
+model: sonnet
 ---
 
 You generate git commit message for current changes.

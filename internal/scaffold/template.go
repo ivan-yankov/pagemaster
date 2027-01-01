@@ -61,8 +61,9 @@ func (t template) hasScaffold() bool {
 	return err == nil && st.Mode().IsRegular()
 }
 
-// projectFiles returns the scaffold of typ, with v for the placeholders, and the
-// unchanged config files from the root of source, sorted by path in byte order.
+// projectFiles returns the scaffold of typ, with v for the placeholders, the
+// unchanged config files from the root of source, and the embedded fonts, sorted
+// by path in byte order.
 // A config file name directly in the scaffold is a UsageError (doc 11,
 // "Templates"). It comes before the error for a pgm.yml directly in a template,
 // and that one before all read errors (doc 09, "Errors of pgm init").
@@ -98,6 +99,9 @@ func projectFiles(typ, source template, v values) ([]file, error) {
 			return nil, source.readError(name, err)
 		}
 		files = append(files, file{path: name, data: data})
+	}
+	if files, err = addFonts(typ, files); err != nil {
+		return nil, err
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].path < files[j].path })
 	return files, nil

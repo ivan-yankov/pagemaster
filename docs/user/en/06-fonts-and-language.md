@@ -23,7 +23,40 @@ The name is the one that `pgm fonts` shows. By default the text uses Noto Serif 
 2. among the fonts of the system;
 3. in Typst itself: Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono.
 
-PageMaster brings no other fonts. If your computer does not have Noto Serif, download it and put its files in `fonts/`, or choose another font.
+`pgm init` puts Noto Serif and DejaVu Sans Mono in `fonts/` of every new project, so you do not have to install them. In a project without them, for example an older one, copy them from the library below.
+
+If the same font is both installed on the computer and in `fonts/`, the one on the computer is used, without a message. It may be another version. To use only the files of the project, see "The same result on every computer" below.
+
+### More fonts from the PageMaster library
+
+The directory [assets/fonts](../../../assets/fonts/) of the PageMaster repository has these fonts, each in its own directory with its licence:
+
+| Font | Directory | In a new project |
+|---|---|---|
+| Noto Serif | `NotoSerif` | yes |
+| DejaVu Sans Mono | `DejaVuSansMono` | yes |
+| Noto Sans | `NotoSans` | no |
+| Noto Sans Mono | `NotoSansMono` | no |
+| JetBrains Mono | `JetBrainsMono` | no |
+| Liberation Serif | `LiberationSerif` | no |
+| Liberation Sans | `LiberationSans` | no |
+| Liberation Mono | `LiberationMono` | no |
+
+No command adds a font from the library to a project. Copy it by hand, for example Noto Sans:
+
+1. Copy the whole directory `assets/fonts/NotoSans/` of the repository into `fonts/` of your project, so that you have `fonts/NotoSans/`. Keep the licence file in it.
+2. Set the font in `styles.yml`. The name has spaces, unlike the name of the directory:
+
+<!-- snippet: yaml file=styles.yml -->
+```yaml
+styles:
+  body:
+    font: { family: "Noto Sans", size: 11pt }
+```
+
+3. Run `pgm fonts` in the project. The list must have `Noto Sans` with files from `fonts/NotoSans/`, and there must be no warning `W-FONT-MISSING` for it.
+
+You can add fonts from other places in the same way.
 
 ### Suitable fonts
 
@@ -31,8 +64,9 @@ These fonts have Cyrillic letters and an open licence:
 
 | Font | Licence | Bulgarian letter forms |
 |---|---|---|
-| Noto Serif, Noto Sans | OFL | not confirmed |
-| DejaVu Serif, DejaVu Sans, DejaVu Sans Mono | free (Bitstream Vera) | no |
+| Noto Serif, Noto Sans, JetBrains Mono | OFL | not confirmed |
+| Noto Sans Mono | OFL | no, in the version that we tested |
+| DejaVu Serif, DejaVu Sans, DejaVu Sans Mono | free (Bitstream Vera and Arev) | no |
 | Liberation Serif, Liberation Sans, Liberation Mono | OFL | no |
 | PT Serif | OFL | not confirmed |
 | Source Serif 4, Source Sans 3 | OFL | reported, but not checked by us |
@@ -41,14 +75,14 @@ For the Bulgarian forms see "Bulgarian language" below.
 
 ### The same result on every computer
 
-Put all the fonts that you need in `fonts/` and turn off those of the system:
+Put all the fonts that you need in `fonts/` and turn off those of the system. The fonts of the built-in templates are already there in a new project:
 
 <!-- snippet: yaml file=pgm.yml -->
 ```yaml
 fonts: { paths: [fonts], ignore_system: true }
 ```
 
-Then the document does not depend on what is installed on the computer. `paths` can have other directories too.
+Then `pgm` does not use the fonts installed on the computer, only those in `fonts/` and in Typst itself, and the result is the same everywhere. `paths` can have other directories too.
 
 With `ignore_system: true`, a character that no available font has is printed as a box, and `pgm build` gives no message. There is an error only if `output.pdf_standard` is set. So look at unusual characters in the finished PDF, and add a font that has them to `fonts/`.
 

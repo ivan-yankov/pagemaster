@@ -8,6 +8,8 @@ Package boundaries and import rules: `01-architecture.md`. A file marked with a 
 pagemaster/
 ├── CLAUDE.md                     short entry instructions for Claude Code
 ├── README.md                     what the system is, how to use it in brief
+├── LICENSE                       licence of pgm (MIT)
+├── THIRD-PARTY.md                licences of the fonts in assets/fonts/                [067]
 ├── go.mod                        Go module (final module path set by task 005)
 ├── Makefile                      build, test, vet, golden-update (wrappers over go); release (runs scripts/release.sh)
 ├── .gitignore
@@ -35,7 +37,10 @@ pagemaster/
 │   ├── fonts/                    font listing via `typst fonts`, `pgm fonts`         [036]
 │   └── scaffold/                 `pgm init` from templates; `pgm add`                [033, 034]
 │
-├── assets/                       embedded into the binary (go:embed, one Go package)
+├── assets/                       embedded into the binary (go:embed, one Go package), except part of fonts/
+│   ├── fonts/                    font library; only the families of the built-in templates are embedded (doc 10) [067]
+│   │   ├── README.md             source URL, version and SHA-256 of every file
+│   │   └── <Family>/             static .ttf files and the licence file; name without spaces, e.g. NotoSerif
 │   ├── templates/
 │   │   ├── base/                 default layout.yml, styles.yml, always loaded first [007]
 │   │   ├── article/              layout.yml, styles.yml, scaffold/                   [033]
@@ -59,7 +64,8 @@ pagemaster/
 ## Placement rules
 
 - New logic goes into the package named for its responsibility. A new package needs a line in `01-architecture.md` and here first.
-- `pgm init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template, each only if the template has it; no list of scaffold files is hard-coded in Go (INV-INIT-7). This holds for the built-in templates under `assets/templates/<name>/`; local templates (doc 11) have the same structure.
+- `pgm init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template, each only if the template has it, plus the embedded fonts as `fonts/<Family>/<file>`; a file of `scaffold/` with the same path wins. No list of scaffold files or font files is hard-coded in Go (INV-INIT-7). This holds for the built-in templates under `assets/templates/<name>/`; local templates (doc 11) have the same structure.
+- Font files are only in `assets/fonts/`, never in the `scaffold/` of a built-in template. Families that no built-in template uses are not embedded and not installed (D-73).
 - Language-dependent user-visible text lives in `assets/locales/`, never in Go or Typst code (INV-I18N-1).
 - Generated output is never committed: `build/` directories (also in examples) are git-ignored. Golden files in `testdata/golden/` are the only committed generated files.
 - Fixtures used by one package may live in `internal/<pkg>/testdata/`; the top-level `testdata/` is for shared fixtures and golden `.typ` files.

@@ -2,7 +2,9 @@
 
 ## Fonts
 
-- Resolution order for the build: the directories in `fonts.paths` (default: project `fonts/`) (via `--font-path`), then system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires bundled fonts), then the fonts embedded in the pinned Typst binary (always on, D-14). Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono. Formulas use New Computer Modern Math (doc 07, Math).
+- The build searches three sources: the directories in `fonts.paths` (default: project `fonts/`; passed with `--font-path`), the system fonts unless `fonts.ignore_system: true` (recommended for reproducible builds, requires all other fonts of the document in `fonts.paths`), and the fonts embedded in the pinned Typst binary (always on, D-14).
+- The same font in two sources: if a system font and a font in `fonts.paths` have the same family, style, weight and stretch, Typst uses the system font and gives no message. Only `fonts.ignore_system: true` guarantees that the system font is not used. This was measured with Typst 0.15.1 on Linux only (backlog 067, Results). No order is known between an embedded font and one in `fonts.paths`: with DejaVu Sans Mono the PDF was identical with and without the installed files.
+- Typst 0.15.1 embeds Libertinus Serif, New Computer Modern, New Computer Modern Math and DejaVu Sans Mono. Formulas use New Computer Modern Math (doc 07, Math).
 - A style names one font family (`font.family`). A family not found is a warning `W-FONT-MISSING`. Typst itself only warns (`unknown font family`, exit 0) and falls back to another available font; `pgm build` maps that warning (doc 08). The warning does not name the fallback font: Typst chooses fallbacks per character and never reports them.
 - `pgm fonts` lists the fonts visible to the build on stdout, without blank lines. Each family is followed by all its variants (style, weight, stretch, path); embedded fonts show `(embedded)` as path. Families are sorted case-insensitively, variants by style (in the order normal, italic, oblique), weight, stretch, path:
 
@@ -22,16 +24,26 @@
 - Decision (D-16): `pgm.typ` never sets `fallback: false`. Reason: backlog 001 showed (`spike/001-environment/out/font-path-compile.log`) that with `fallback: false` text in a missing family is dropped silently with only a warning; with the default `fallback: true` the text is kept in another font and `pgm` reports `W-FONT-MISSING`.
 - Known limit: with `fonts.ignore_system: true`, a character that no available font has is printed as a box, and the build gives no message. It is an error only with `output.pdf_standard`.
 - No usable font at all is the error `E-FONT-NONE` (exit code 1; detection: doc 08, Diagnostics). Hint: `add font files to a directory in fonts.paths, set fonts.ignore_system: false, or install the official Typst <version>`, where `<version>` is the pinned version (D-14).
-- PageMaster does not bundle fonts. Users put font files in the project `fonts/` directory. Recommended open-licensed families (backlog 001, S0.1):
+- PageMaster has a font library in `assets/fonts/<Family>/` of its repository (D-73). Each family has static `.ttf` files for Regular, Italic, Bold and BoldItalic, as far as it has these variants, and its licence file. `assets/fonts/README.md` gives the source URL, version and SHA-256 of every file.
+
+  | Group | Families (directory) |
+  |---|---|
+  | Embedded in `pgm`, and installed by every `pgm init` in `fonts/<Family>/` of the project | Noto Serif (`NotoSerif`), DejaVu Sans Mono (`DejaVuSansMono`) |
+  | Only in the library | Noto Sans (`NotoSans`), Noto Sans Mono (`NotoSansMono`), JetBrains Mono (`JetBrainsMono`), Liberation Serif (`LiberationSerif`), Liberation Sans (`LiberationSans`), Liberation Mono (`LiberationMono`) |
+
+  The first group is exactly the set of families that `font.family` names in the built-in templates, including `base`; a test compares them. What `init` writes: doc 11, INV-INIT-7.
+- Users put other font files in the project `fonts/` directory, from the library or from elsewhere. No command installs a family from the library. The build and `pgm fonts` treat installed fonts like any other files in `fonts.paths`.
+- Recommended open-licensed families (backlog 001, S0.1; JetBrains Mono: backlog 067):
 
   | Family | Licence | Bulgarian forms (`locl` for `cyrl/BGR`) | Status |
   |---|---|---|---|
   | Source Serif 4 | OFL-1.1 | reported (`locl`, also `ss01`); not yet verified locally | candidate |
   | Source Sans 3 | OFL-1.1 | reported (since 3.006R); not yet verified locally | candidate |
   | IBM Plex Sans/Serif/Mono | OFL-1.1 | reported (Plex Sans also `ss06`); not yet verified locally. If Plex Sans has Bulgarian forms only in `ss06`, v1 does not use them (D-15) | candidate |
-  | DejaVu Serif/Sans/Mono | Bitstream Vera licence + public domain | none: Russian forms | verified: DejaVu Serif, DejaVu Sans Mono; candidate: DejaVu Sans |
+  | DejaVu Serif/Sans/Mono | Bitstream Vera and Arev licences; DejaVu changes are public domain | none: Russian forms | verified: DejaVu Serif, DejaVu Sans Mono; candidate: DejaVu Sans |
   | Liberation Serif/Sans/Mono | OFL-1.1 (2.x) | none: Russian forms | candidate |
   | Noto Serif/Sans/Sans Mono | OFL-1.1 | not confirmed; Russian forms in the tested Noto Sans Mono | verified: Noto Serif; candidate: Noto Sans, Noto Sans Mono |
+  | JetBrains Mono | OFL-1.1 | not confirmed | candidate |
   | PT Serif | OFL-1.1 | not confirmed | candidate |
 
   A candidate becomes verified after it passes the zero-gap matrix of spike 040; edges are measured for any font automatically, verification only confirms it. The matrix covers regular text with the edges of the regular variant only, so "verified" says nothing about bold and italic text or about the four-variant method of D-18.
@@ -44,7 +56,7 @@
 - Platform notes:
   - Typst finds system fonts itself. Linux: it reads the fontconfig configuration files (`$FONTCONFIG_FILE`, `~/.config/fontconfig/fonts.conf`, `/etc/fonts/fonts.conf`) without calling libfontconfig; fallback directories `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.fonts`, `~/.local/share/fonts`. macOS (not verified on a Mac): `/Library/Fonts`, `/System/Library/Fonts`, `/System/Library/AssetsV2/com_apple_MobileAsset_Font*`, `/Network/Library/Fonts`, `~/Library/Fonts`.
   - `internal/fonts` lists fonts by running `typst fonts --variants` with the same `--font-path` and `--ignore-system-fonts` flags as the build. It does not scan OS directories itself, so the list matches what the build sees. Font-related platform code stays only in `internal/fonts`.
-  - Ambiguous variants: two files can declare the same family, weight and stretch (e.g. `Ubuntu-C.ttf`, Ubuntu Condensed, declares family Ubuntu like `Ubuntu-R.ttf`). Typst may then pick either (seen in backlog 001: `font: "Ubuntu"` gave Ubuntu Condensed). This is a known risk; `typst fonts --variants` shows such duplicates.
+  - Ambiguous variants: two files of the same source can declare the same family, style, weight and stretch (e.g. `Ubuntu-C.ttf`, Ubuntu Condensed, declares family Ubuntu like `Ubuntu-R.ttf`). Typst may then pick either (seen in backlog 001: `font: "Ubuntu"` gave Ubuntu Condensed). This is a known risk; `typst fonts --variants` shows such duplicates. The same holds for two copies in `fonts.paths`: no rule is known. For a system font and a font in `fonts.paths` see "The same font in two sources" above.
 - INV-FONT-1: PDF embeds all used fonts (engine behaviour). An integration test builds with `ignore_system: true` and two embedded families and asserts that each expected `/FontName` is present and that the number of `/Type/FontDescriptor` objects equals the number of `/FontFile` references.
 
 ## Language

@@ -16,17 +16,17 @@ dir:    target directory (default: ./<name>); created if missing
 - The name, given or default, must satisfy the output name rule of doc 04 (D-41), because it also gives the default `output.file`, `<name>.pdf`.
 - An empty `--title` or `--author` counts as not given. In Markdown, a missing author is empty text.
 - `--lang` must have a built-in locale (doc 10); the message lists them. The sample texts are English for every `--lang` in version 1.
-- Output: one line per file, sorted by path in byte order: `create <path>`, `keep <path>` or `overwrite <path>`. The path is relative to `dir`, with `/`. A normal run prints the same lines as `--dry-run`.
+- Output: one line per file, sorted by path in byte order: `create <path>`, `keep <path>` or `overwrite <path>`. The path is relative to `dir`, with `/`. A normal run prints the same lines as `--dry-run`. The installed fonts and their licence files have lines like all other files.
 - Order of arguments, errors and exit codes: doc 09.
 
 Invariants:
 
-- INV-INIT-1: `init` writes only into `dir`; it refuses a non-empty `dir` without `--force`; with `--force` alone it keeps every existing file; with `--force --overwrite` it replaces the existing files that the template also has and never touches other files.
-- INV-INIT-2: Works offline: a built-in template comes only from embedded assets, a local one only from `./templates/<name>/`.
+- INV-INIT-1: `init` writes only into `dir`; it refuses a non-empty `dir` without `--force`; with `--force` alone it keeps every existing file; with `--force --overwrite` it replaces the existing files that the template also has and never touches other files. For both flags the embedded fonts count as files of the template.
+- INV-INIT-2: Works offline: a built-in template and the installed fonts come only from embedded assets, a local template only from `./templates/<name>/`.
 - INV-INIT-3: Deterministic: same arguments give byte-identical files (no timestamps).
-- INV-INIT-4: A freshly created project passes `pgm check` and builds with `pgm build` without edits (given Typst and fonts are available). This is an integration test for both types. This does not cover a project where `--force` kept existing files.
+- INV-INIT-4: A freshly created project passes `pgm check` and builds with `pgm build` without edits (given Typst is available). The fonts of the built-in templates are in the project, so there is no `W-FONT-MISSING`, also with `fonts.ignore_system: true`. Without that setting, a system font of the same family may be used instead of the installed one (doc 10, Fonts). This is an integration test for both types. This does not cover a project where `--force` kept existing files.
 - INV-INIT-5: Generated YAML files carry short English comments explaining each top-level key and a pointer to the user guide, which describes the nested keys.
-- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content`, `bibliography`, `fonts` (keys of doc 04), for both types; it writes no key to a front matter, because none is allowed (doc 03, Front matter; D-52, D-65); the project layout below is created exactly, including empty directories (with a `.gitkeep`).
+- INV-INIT-6: `init` writes `pgm.yml` with `name`, `title`, `author`, `language`, `template`, `content`, `bibliography`, `fonts` (keys of doc 04), for both types; it writes no key to a front matter, because none is allowed (doc 03, Front matter; D-52, D-65); the project layout below is created exactly, including empty directories (with a `.gitkeep`). `fonts/` has the embedded fonts and no `.gitkeep`.
 
 ## Adding content files
 
@@ -108,6 +108,8 @@ my-article/
   refs.bib             sample bibliography entry
   figures/             images (contains one small sample image)
   fonts/               project font files (add your own)
+    DejaVuSansMono/    installed by init: .ttf files and the licence file
+    NotoSerif/         the same
   .gitignore           ignores build/
   build/               created by `pgm build`, never by hand
 ```
@@ -129,7 +131,9 @@ my-book/
     a-supplement.md    starts with {appendix}
   refs.bib
   figures/             empty; your images
-  fonts/
+  fonts/               as in an article
+    DejaVuSansMono/
+    NotoSerif/
   locales/             empty; optional label overrides (<lang>.yml)
   templates/           empty; optional project-local templates
   .gitignore
@@ -152,12 +156,14 @@ A template is a directory with `layout.yml`, `styles.yml` and a `scaffold/` dire
 - `init` copies the template's `layout.yml` and `styles.yml` into the project so they are editable; at build time project files override the template (merge rules in doc 04).
 - The built-in templates define every style that any built-in scaffold uses, so each built-in type works with each built-in `--template`. A local template must define the styles that the scaffold uses; otherwise `pgm check` reports them.
 - `layout.yml` and `styles.yml` come only from the root of the chosen template (`--template`, otherwise the type); a file that it omits is not created. `scaffold/` must not contain either file directly in its root: a type that does is refused as a usage error (exit 2, doc 09), and the message names the file.
-- INV-INIT-7: `init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template, each only if the template has it; no list of scaffold files is hard-coded in Go.
+- INV-INIT-7: `init` creates exactly the files and directories of the type's `scaffold/`, plus `layout.yml` and `styles.yml` from the root of the chosen template, each only if the template has it, plus the embedded fonts as `fonts/<Family>/<file>`. If `scaffold/` has a file with the same path as an embedded one, the file of `scaffold/` is used. No list of scaffold files or font files is hard-coded in Go.
+- The embedded fonts are the families that the built-in templates use, with their licence files (doc 10, Fonts; D-73). `init` installs them for every type and every `--template`, built-in or local. The built-in templates have no `scaffold/fonts/`. Only equal paths are compared: if `scaffold/fonts/` has a family under another path, the project gets both copies, and no rule is known for which one Typst uses. A template that needs its own version of an embedded family therefore uses the same paths, for example `scaffold/fonts/NotoSerif/NotoSerif-Regular.ttf`. This decides only which file is in the project; a system font of the same family can still be used instead (doc 10, Fonts).
+- A type is refused as a usage error (exit 2, doc 09), and the message names the entry, if an entry in its `scaffold/` makes it impossible to install an embedded font file: a file where the font path needs a directory (`scaffold/fonts` or `scaffold/fonts/NotoSerif` as a file), or a directory in the place of a font or licence file (`scaffold/fonts/NotoSerif/OFL.txt/`).
 
 ### Placeholders
 
-- `{{template}}` is the template that gave `layout.yml` and `styles.yml` (`--template`, otherwise the type). For a local template it is `null`: the project has a full copy of each of the two files that the template has, and does not need the template (D-66). `init` does not copy the template directory. Fonts and locale files for new projects go in `scaffold/fonts/` and `scaffold/locales/`.
-- Placeholders are replaced in one pass, only in `.yml`, `.yaml` and `.md` files in `scaffold/`. Inserted values are not scanned again, and unknown `{{...}}` text stays. All other files, file names, and the template's `layout.yml` and `styles.yml` are copied unchanged.
+- `{{template}}` is the template that gave `layout.yml` and `styles.yml` (`--template`, otherwise the type). For a local template it is `null`: the project has a full copy of each of the two files that the template has, and does not need the template (D-66). `init` does not copy the template directory. Locale files for new projects go in `scaffold/locales/`, and fonts other than the embedded ones in `scaffold/fonts/`.
+- Placeholders are replaced in one pass, only in `.yml`, `.yaml` and `.md` files in `scaffold/`. Inserted values are not scanned again, and unknown `{{...}}` text stays. All other files, file names, the template's `layout.yml` and `styles.yml`, and the embedded fonts are copied unchanged.
 - YAML: the placeholder is the whole value, without quotes (`title: {{title}}`). `init` writes a double-quoted string, or `null`.
 - Markdown: use it in running text, not in code, math, raw Typst or attributes. `init` puts a backslash before every ASCII punctuation character.
 - Values must be valid UTF-8 without control characters or line separators (the character set of D-58).
@@ -180,4 +186,4 @@ Exception: a file in the project's `build/` cannot be used for any of the three 
 
 ## Examples shipped in the code repository
 
-`examples/article/` and `examples/book/` are projects as created by `init` plus richer content. They double as golden integration tests (doc 12) and are the basis of the user documentation (`docs/user/`, backlog task 037).
+`examples/article/` and `examples/book/` are projects as created by `init` plus richer content, but without the installed fonts. They double as golden integration tests (doc 12) and are the basis of the user documentation (`docs/user/`, backlog task 037).

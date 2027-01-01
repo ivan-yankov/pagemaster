@@ -6,7 +6,7 @@ How to install PageMaster, create your first project and get a PDF.
 
 - Linux or macOS. Windows is not supported, but you can use WSL (Windows Subsystem for Linux).
 - Typst, exactly version 0.15.1. One command installs it, see below.
-- A font with Cyrillic letters for Bulgarian text. New projects use Noto Serif. If your computer does not have it, see [Fonts and language](06-fonts-and-language.md).
+- No fonts to install. New projects use Noto Serif, which has Cyrillic letters, and DejaVu Sans Mono for program code. `pgm init` puts both in the project. For other fonts see [Fonts and language](06-fonts-and-language.md).
 
 ## Installation
 

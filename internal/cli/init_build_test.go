@@ -24,11 +24,13 @@ func wantChecked(t *testing.T, args ...string) {
 	}
 }
 
-// wantBuilt runs `pgm build` with the real Typst. A warning is allowed, because fonts can be
-// missing on the machine.
+// wantBuilt runs `pgm build` with the real Typst. The fonts of a new project are in the project, so
+// none is missing (INV-INIT-4).
 func wantBuilt(t *testing.T, pdf string, args ...string) {
 	t.Helper()
-	build(t, ExitOK, args...)
+	if stderr := build(t, ExitOK, args...); strings.Contains(stderr, "W-FONT-MISSING") {
+		t.Errorf("a font is missing:\n%s", stderr)
+	}
 	data, err := os.ReadFile(pdf)
 	if err != nil {
 		t.Fatal(err)
@@ -39,7 +41,8 @@ func wantBuilt(t *testing.T, pdf string, args ...string) {
 }
 
 // INV-INIT-4: a new project passes check and builds without edits. The build is skipped without
-// Typst. TestINV_CLI_4 builds the projects with the default arguments.
+// Typst. TestINV_CLI_4 builds the projects with the default arguments. Task 067, test (a): the
+// fonts of the project are enough, without those of the system.
 func TestINV_INIT_4(t *testing.T) {
 	t.Parallel()
 	for _, typ := range initTypes {
@@ -53,6 +56,17 @@ func TestINV_INIT_4(t *testing.T) {
 			wantChecked(t, full)
 			t.Run("build", func(t *testing.T) {
 				wantBuilt(t, filepath.Join(full, "build", "my-doc.pdf"), "--typst-path", pinnedTypst(t), full)
+			})
+			t.Run("build without system fonts", func(t *testing.T) {
+				bin := pinnedTypst(t)
+				const fonts = "fonts: { paths: [fonts] }"
+				config := filepath.Join(plain, "pgm.yml")
+				text := readFile(t, config)
+				if strings.Count(text, fonts) != 1 {
+					t.Fatalf("pgm.yml does not have the line %q once:\n%s", fonts, text)
+				}
+				writeFile(t, config, strings.Replace(text, fonts, "fonts: { paths: [fonts], ignore_system: true }", 1))
+				wantBuilt(t, filepath.Join(plain, "build", "plain.pdf"), "--typst-path", bin, plain)
 			})
 		})
 	}

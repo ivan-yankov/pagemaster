@@ -19,6 +19,6 @@ The version of `pgm` is never written by hand. It is the tag name without the le
 Each stage needs the one before it:
 
 1. Test: all jobs of `ci.yml`.
-2. Build: `scripts/release.sh <version>`, locally also `make release`. It cross-compiles `pgm` without cgo and writes to `dist/` (git-ignored) `pgm_<version>_<os>_<arch>.tar.gz` for linux and darwin, each amd64 and arm64, and `SHA256SUMS`.
+2. Build: `scripts/release.sh <version>`, locally also `make release`. It cross-compiles `pgm` without cgo and writes to `dist/` (git-ignored) `pgm_<version>_<os>_<arch>.tar.gz` for linux and darwin, each amd64 and arm64, and `SHA256SUMS`. Each archive has one directory with `pgm`, `LICENSE`, `THIRD-PARTY.md` and the licence files of the embedded font families, as `licenses/<Family>/<licence file>` (D-73).
 3. Smoke test: each `.tar.gz` runs on a new machine of its platform, where the workflow sets up neither Go nor Typst. The checksums are verified, then `scripts/release-smoke.sh <archive> <version>` runs with an empty `PGM_HOME`: `pgm version` must print the version, `pgm doctor` must exit with 3 (or 0 if `PATH` has the pinned Typst), `pgm setup typst` must succeed, and `pgm doctor` must then use the installed Typst.
 4. Publish: a GitHub release with all files of `dist/`; a version with a hyphen, such as `0.1.0-rc.1`, is a pre-release.

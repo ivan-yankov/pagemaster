@@ -14,6 +14,18 @@ my-article/
   figures/        # the images
     fall.svg
   fonts/          # fonts for this project only
+    DejaVuSansMono/
+      DejaVuSansMono-Bold.ttf
+      DejaVuSansMono-BoldOblique.ttf
+      DejaVuSansMono-Oblique.ttf
+      DejaVuSansMono.ttf
+      LICENSE
+    NotoSerif/
+      NotoSerif-Bold.ttf
+      NotoSerif-BoldItalic.ttf
+      NotoSerif-Italic.ttf
+      NotoSerif-Regular.ttf
+      OFL.txt
   layout.yml
   pgm.yml
   refs.bib
@@ -35,6 +47,18 @@ my-book/
     02-methods.md
   figures/                # the images
   fonts/                  # fonts for this project only
+    DejaVuSansMono/
+      DejaVuSansMono-Bold.ttf
+      DejaVuSansMono-BoldOblique.ttf
+      DejaVuSansMono-Oblique.ttf
+      DejaVuSansMono.ttf
+      LICENSE
+    NotoSerif/
+      NotoSerif-Bold.ttf
+      NotoSerif-BoldItalic.ttf
+      NotoSerif-Italic.ttf
+      NotoSerif-Regular.ttf
+      OFL.txt
   front/                  # the pages before the first chapter
     preface.md
     titlepage.md
@@ -58,7 +82,7 @@ my-book/
 | the `.md` files | the text, see [Source syntax](03-source-syntax.md) |
 | `refs.bib` | the sources that you cite, see below |
 | `figures/` | the images. The name is only a habit: the path is in the text |
-| `fonts/` | font files for this project, see [Fonts and language](06-fonts-and-language.md) |
+| `fonts/` | font files for this project, each font with its licence. A new project has the fonts of the built-in templates; you can add others, see [Fonts and language](06-fonts-and-language.md) |
 | `locales/` | changed labels, see [Fonts and language](06-fonts-and-language.md) |
 | `templates/` | your own templates, see below |
 | `.gitignore` | tells Git to leave out `build/` |
@@ -174,5 +198,7 @@ Your own template with the name of a built-in one replaces it.
 Add to the template a directory `scaffold/` with the files of the new project. One of them must be `pgm.yml`. Then, in the directory that contains `templates/`, write `pgm init report my-report`.
 
 In the `.yml` and `.md` files of `scaffold/`, `pgm init` replaces `{{name}}`, `{{title}}`, `{{author}}`, `{{language}}` and `{{template}}` with the values of the new project. In YAML write them without quotes: `title: {{title}}`.
+
+`pgm init` also puts Noto Serif and DejaVu Sans Mono in `fonts/` of the new project. Other fonts go in `scaffold/fonts/`. If a file there has the same path as one of the files that `pgm init` adds, the new project gets yours.
 
 `layout.yml` and `styles.yml` do not belong in `scaffold/`, and a `pgm.yml` directly in `templates/report/` is an error.

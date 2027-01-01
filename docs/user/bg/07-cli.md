@@ -84,7 +84,16 @@ pgm init article . --force
 keep .gitignore
 keep article.md
 keep figures/fall.svg
-keep fonts/.gitkeep
+keep fonts/DejaVuSansMono/DejaVuSansMono-Bold.ttf
+keep fonts/DejaVuSansMono/DejaVuSansMono-BoldOblique.ttf
+keep fonts/DejaVuSansMono/DejaVuSansMono-Oblique.ttf
+keep fonts/DejaVuSansMono/DejaVuSansMono.ttf
+keep fonts/DejaVuSansMono/LICENSE
+keep fonts/NotoSerif/NotoSerif-Bold.ttf
+keep fonts/NotoSerif/NotoSerif-BoldItalic.ttf
+keep fonts/NotoSerif/NotoSerif-Italic.ttf
+keep fonts/NotoSerif/NotoSerif-Regular.ttf
+keep fonts/NotoSerif/OFL.txt
 keep layout.yml
 keep pgm.yml
 keep refs.bib
